@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v5</title>
+  <title>Anchor PVP — Bow Duel v6</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -99,7 +99,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div class="mode-label">Без ветра · v5</div>
+      <div class="mode-label">Без ветра · v6</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
@@ -142,8 +142,7 @@
     const DMG = { head: 30, body: 20, legs: 10 };
     const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
-    // Новый ключ, чтобы старые значения вроде 1000/1300 не подтягивались
-    const savedRank = localStorage.getItem("anchor_rank_v5");
+    const savedRank = localStorage.getItem("anchor_rank_v6");
     let rating = savedRank === null ? 0 : Math.max(0, Number(savedRank) || 0);
 
     let state = "DICE"; // DICE | AIMING | FLIGHT | SWITCH | DEATH | GAMEOVER
@@ -151,17 +150,24 @@
     let roundNumber = 1;
     let stateTimer = 0;
     let deadTarget = null;
+    let timeSec = 0;
+    let screenShake = 0;
 
-    const player = {
-      id: "player", x: 240, y: GROUND_Y, hp: 100, facing: 1,
-      aimAngle: -0.35, pullPower: 0,
-      drawProgress: 0, dead: false, fallAngle: 0
-    };
-    const bot = {
-      id: "bot", x: WORLD_WIDTH - 240, y: GROUND_Y, hp: 100, facing: -1,
-      aimAngle: -0.35, pullPower: 0,
-      drawProgress: 0, dead: false, fallAngle: 0
-    };
+    function createFighter(id, x, facing) {
+      return {
+        id, x, y: GROUND_Y, hp: 100, facing,
+        aimAngle: -0.35, pullPower: 0,
+        drawProgress: 0,
+        recoil: 0,
+        dead: false,
+        kneeBuckle: 0,
+        fallAngle: 0,
+        scarfPhase: Math.random() * Math.PI * 2
+      };
+    }
+
+    const player = createFighter("player", 240, 1);
+    const bot = createFighter("bot", WORLD_WIDTH - 240, -1);
 
     const cam = { x: WORLD_WIDTH / 2, y: GROUND_Y - 140, zoom: 0.45 };
     const targetCam = { x: WORLD_WIDTH / 2, y: GROUND_Y - 140, zoom: 0.45 };
@@ -169,7 +175,7 @@
     const dice = { pVal: 1, bVal: 1, rolling: true, ticks: 0 };
     const arrow = { active: false, owner: null, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, angle: 0, trail: [] };
 
-    const stuckArrows = []; // { targetId, dx, dy, angle, expiresRound }
+    const stuckArrows = [];
     const bloodParticles = [];
     const floatingTexts = [];
 
@@ -210,6 +216,23 @@
       ratingEl.textContent = `Ранг: ${rating}`;
     }
 
+    function solveTwoBoneIK(rx, ry, tx, ty, l1, l2, bendDir) {
+      const dx = tx - rx;
+      const dy = ty - ry;
+      const maxReach = (l1 + l2) * 0.995;
+      const minReach = Math.abs(l1 - l2) + 0.001;
+      const d = Math.max(minReach, Math.min(maxReach, Math.hypot(dx, dy)));
+      const baseAngle = Math.atan2(dy, dx);
+      const cosA = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
+      const jointAngle = baseAngle + bendDir * Math.acos(cosA);
+      return {
+        jx: rx + Math.cos(jointAngle) * l1,
+        jy: ry + Math.sin(jointAngle) * l1,
+        ex: rx + Math.cos(baseAngle) * d,
+        ey: ry + Math.sin(baseAngle) * d
+      };
+    }
+
     function pruneExpiredArrows() {
       for (let i = stuckArrows.length - 1; i >= 0; i--) {
         if (roundNumber >= stuckArrows[i].expiresRound) {
@@ -219,9 +242,8 @@
     }
 
     function computeBotAim() {
-      // Точный подбор угла и силы под дистанцию до игрока с лёгким разбросом
       const dx = Math.abs(bot.x - player.x) - 72;
-      const dy = -12; // лёгкая поправка на высоту головы/корпуса
+      const dy = -12;
       const candidates = [0.88, 0.94, 1.0];
       let bestAngle = -0.68;
       let bestPower = 0.94;
@@ -244,11 +266,22 @@
         }
       }
 
-      // Небольшой разброс (точнее прежнего)
-      const jitterAngle = (Math.random() - 0.5) * 0.045;
-      const jitterPower = (Math.random() - 0.5) * 0.025;
-      botTargetAngle = Math.max(-1.25, Math.min(-0.2, bestAngle + jitterAngle));
-      botTargetPower = Math.max(0.75, Math.min(1, bestPower + jitterPower));
+      botTargetAngle = Math.max(-1.25, Math.min(-0.2, bestAngle + (Math.random() - 0.5) * 0.045));
+      botTargetPower = Math.max(0.75, Math.min(1, bestPower + (Math.random() - 0.5) * 0.025));
+    }
+
+    function resetFighter(f, x, facing) {
+      f.x = x;
+      f.y = GROUND_Y;
+      f.hp = 100;
+      f.facing = facing;
+      f.aimAngle = -0.35;
+      f.pullPower = 0;
+      f.drawProgress = 0;
+      f.recoil = 0;
+      f.dead = false;
+      f.kneeBuckle = 0;
+      f.fallAngle = 0;
     }
 
     function startDiceRoll() {
@@ -257,13 +290,14 @@
       dice.rolling = true;
       dice.ticks = 0;
       deadTarget = null;
+      screenShake = 0;
       arrow.active = false;
       stuckArrows.length = 0;
       bloodParticles.length = 0;
       floatingTexts.length = 0;
 
-      player.drawProgress = 0; player.dead = false; player.fallAngle = 0; player.pullPower = 0;
-      bot.drawProgress = 0; bot.dead = false; bot.fallAngle = 0; bot.pullPower = 0;
+      resetFighter(player, 240, 1);
+      resetFighter(bot, WORLD_WIDTH - 240, -1);
 
       bannerEl.textContent = "Бросаем кости...";
     }
@@ -307,17 +341,19 @@
       arrow.trail = [];
 
       shooter.pullPower = 0;
+      shooter.recoil = 1;
+      screenShake = 5;
       state = "FLIGHT";
       bannerEl.textContent = "Стрела в полёте...";
     }
 
     function spawnBlood(x, y, vx, vy, zone) {
-      const count = zone === "head" ? 28 : zone === "body" ? 18 : 14;
+      const count = zone === "head" ? 30 : zone === "body" ? 20 : 14;
       const baseAngle = Math.atan2(vy, vx);
       for (let i = 0; i < count; i++) {
         const ang = baseAngle + (Math.random() - 0.5) * 1.5;
         const spd = 2.5 + Math.random() * 6.5;
-        const life = 40 + Math.floor(Math.random() * 35);
+        const life = 42 + Math.floor(Math.random() * 35);
         bloodParticles.push({
           x, y,
           vx: Math.cos(ang) * spd,
@@ -390,8 +426,6 @@
     window.addEventListener("pointerup", onUp);
 
     document.getElementById("restartBtn").addEventListener("click", () => {
-      player.hp = 100;
-      bot.hp = 100;
       gameoverEl.classList.remove("show");
       updateHud();
       startDiceRoll();
@@ -471,9 +505,10 @@
       if (hit) {
         const dmg = DMG[hit.zone];
         target.hp -= dmg;
+        target.recoil = 1.25;
+        screenShake = hit.zone === "head" ? 11 : 7;
         updateHud();
 
-        // Стрела остаётся на текущий раунд и следующий, затем исчезает
         stuckArrows.push({
           targetId: target.id,
           dx: hit.hitX - target.x,
@@ -564,7 +599,7 @@
       ctx.translate(0, -112);
       if (dead) {
         ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(2, -5); ctx.lineTo(8, 1);
         ctx.moveTo(8, -5); ctx.lineTo(2, 1);
@@ -584,105 +619,208 @@
       ctx.restore();
     }
 
-    function drawArcher(p, isActiveShooter) {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.scale(p.facing, 1);
-      if (p.fallAngle > 0) ctx.rotate(-p.fallAngle);
-
+    function drawLimbIK(rootX, rootY, jointX, jointY, endX, endY, width) {
       ctx.strokeStyle = "#111111";
-      ctx.fillStyle = "#111111";
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(rootX, rootY);
+      ctx.lineTo(jointX, jointY);
+      ctx.lineTo(endX, endY);
+      ctx.stroke();
+    }
+
+    function drawArcher(p, isActiveShooter) {
+      const breath = p.dead ? 0 : Math.sin(timeSec * 3.2 + p.scarfPhase) * 2.2;
+      const recoilOffset = -p.recoil * 9;
+      const buckleY = p.kneeBuckle * 18;
+
+      ctx.save();
+      ctx.translate(p.x + recoilOffset * p.facing, p.y);
+      ctx.scale(p.facing, 1);
+
+      if (p.fallAngle > 0) {
+        ctx.rotate(-p.fallAngle);
+      }
+
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      ctx.lineWidth = 6;
+      // Таз и плечи с дыханием/отдачей
+      const hipX = 0;
+      const hipY = -45 + buckleY * 0.65;
+      const shoulderX = -p.recoil * 4;
+      const shoulderY = -95 + breath + buckleY;
+
+      // Две ноги через IK (колени чуть разнесены для глубины)
+      const backLeg = solveTwoBoneIK(hipX - 3, hipY, -18, -2 + buckleY * 0.25, 25, 25, 1);
+      const frontLeg = solveTwoBoneIK(hipX + 3, hipY, 17, 0, 25, 25, 1);
+      drawLimbIK(hipX - 3, hipY, backLeg.jx, backLeg.jy, backLeg.ex, backLeg.ey, 6.2);
+      drawLimbIK(hipX + 3, hipY, frontLeg.jx, frontLeg.jy, frontLeg.ex, frontLeg.ey, 6.8);
+
+      // Корпус
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 7.2;
       ctx.beginPath();
-      ctx.moveTo(0, -45); ctx.lineTo(-16, 0);
-      ctx.moveTo(0, -45); ctx.lineTo(16, 0);
+      ctx.moveTo(hipX, hipY);
+      ctx.lineTo(shoulderX, shoulderY);
       ctx.stroke();
 
+      // Лёгкая повязка/лента на шее (живость без перегруза)
+      const wave = Math.sin(timeSec * 6 + p.scarfPhase) * 5;
+      ctx.strokeStyle = "#1f2937";
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.moveTo(0, -45); ctx.lineTo(0, -95);
+      ctx.moveTo(shoulderX - 4, shoulderY + 2);
+      ctx.quadraticCurveTo(shoulderX - 18, shoulderY + 6 + wave * 0.5, shoulderX - 30, shoulderY + 14 + wave);
       ctx.stroke();
 
+      // Голова + глаза ниндзя
+      const headY = shoulderY - 17;
+      ctx.fillStyle = "#111111";
       ctx.beginPath();
-      ctx.arc(0, -112, 14, 0, Math.PI * 2);
+      ctx.arc(shoulderX, headY, 14, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.save();
+      ctx.translate(shoulderX, headY + 112);
       drawNinjaEyes(p.dead);
+      ctx.restore();
 
       const d = isActiveShooter && !p.dead ? p.drawProgress : 0;
 
       if (d < 0.99) {
+        // Достаём лук из-за спины обеими руками
+        const bowX = -16 + d * 32;
+        const bowY = shoulderY + 12 - Math.sin(d * Math.PI) * 26;
+        const bowRot = -2.2 + d * (2.2 + p.aimAngle);
+
         ctx.save();
-        const backX = -16 + d * 32;
-        const backY = -80 - Math.sin(d * Math.PI) * 26;
-        const backRot = -2.2 + d * (2.2 + p.aimAngle);
-        ctx.translate(backX, backY);
-        ctx.rotate(backRot);
+        ctx.translate(bowX, bowY);
+        ctx.rotate(bowRot);
+        ctx.strokeStyle = "#111111";
         ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(12, 0, 26, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
         ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(18, -25); ctx.lineTo(14, 0); ctx.lineTo(18, 25); ctx.stroke();
         ctx.restore();
 
-        const handX = -18 + d * 46;
-        const handY = -98 + d * 10;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(0, -88); ctx.lineTo(handX, handY);
-        ctx.moveTo(0, -88); ctx.lineTo(-10 + d * 24, -68 - d * 18);
-        ctx.stroke();
+        const frontHandX = -18 + d * 46;
+        const frontHandY = shoulderY - 6 + d * 12;
+        const backHandX = -12 + d * 24;
+        const backHandY = shoulderY + 16 - d * 14;
+
+        const ikFront = solveTwoBoneIK(shoulderX, shoulderY + 6, frontHandX, frontHandY, 24, 24, -1);
+        const ikBack = solveTwoBoneIK(shoulderX, shoulderY + 6, backHandX, backHandY, 22, 22, 1);
+        drawLimbIK(shoulderX, shoulderY + 6, ikFront.jx, ikFront.jy, ikFront.ex, ikFront.ey, 5);
+        drawLimbIK(shoulderX, shoulderY + 6, ikBack.jx, ikBack.jy, ikBack.ex, ikBack.ey, 4.8);
       } else {
-        ctx.save();
-        ctx.translate(0, -88);
-        ctx.rotate(p.aimAngle);
+        // Боевая стойка: IK-руки держат лук и тянут тетиву
+        const pivotX = shoulderX;
+        const pivotY = shoulderY + 7;
         const pull = Math.min(p.pullPower * 24, 24);
 
-        ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(28, 0); ctx.stroke();
+        const cosA = Math.cos(p.aimAngle);
+        const sinA = Math.sin(p.aimAngle);
 
+        const gripX = pivotX + cosA * 28;
+        const gripY = pivotY + sinA * 28;
+        const ikFront = solveTwoBoneIK(pivotX, pivotY, gripX, gripY, 24, 24, -1);
+        drawLimbIK(pivotX, pivotY, ikFront.jx, ikFront.jy, ikFront.ex, ikFront.ey, 5.2);
+
+        const stringX = pivotX + cosA * (18 - pull);
+        const stringY = pivotY + sinA * (18 - pull);
+        const ikBack = solveTwoBoneIK(pivotX, pivotY, stringX, stringY, 23, 23, 1);
+        drawLimbIK(pivotX, pivotY, ikBack.jx, ikBack.jy, ikBack.ex, ikBack.ey, 4.8);
+
+        ctx.save();
+        ctx.translate(pivotX, pivotY);
+        ctx.rotate(p.aimAngle);
+
+        ctx.strokeStyle = "#111111";
         ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(16, 0, 28, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
 
         ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(23, -27); ctx.lineTo(18 - pull, 0); ctx.lineTo(23, 27); ctx.stroke();
-
-        ctx.lineWidth = 4.6;
         ctx.beginPath();
-        ctx.moveTo(0, 0); ctx.lineTo(-8 - pull * 0.3, 12); ctx.lineTo(16 - pull, 0);
+        ctx.moveTo(23, -27);
+        ctx.lineTo(18 - pull, 0);
+        ctx.lineTo(23, 27);
         ctx.stroke();
 
         if (isActiveShooter && state === "AIMING") {
           ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.moveTo(18 - pull, 0); ctx.lineTo(54 - pull * 0.35, 0); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(18 - pull, 0);
+          ctx.lineTo(54 - pull * 0.35, 0);
+          ctx.stroke();
         }
         ctx.restore();
       }
+
       ctx.restore();
+    }
+
+    function drawParallaxBackdrop(w, h) {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#cfdbe6");
+      grad.addColorStop(0.65, "#e6edf3");
+      grad.addColorStop(1, "#f3f6f8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Дальний туманный слой деревьев/холмов
+      const offsetFar = -(cam.x * 0.08) % 240;
+      ctx.fillStyle = "rgba(148, 163, 184, 0.24)";
+      for (let x = offsetFar - 240; x < w + 280; x += 240) {
+        ctx.beginPath();
+        ctx.moveTo(x, h);
+        ctx.lineTo(x + 40, h * 0.56);
+        ctx.lineTo(x + 115, h * 0.44);
+        ctx.lineTo(x + 190, h * 0.62);
+        ctx.lineTo(x + 240, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Средний слой силуэтов
+      const offsetMid = -(cam.x * 0.16) % 180;
+      ctx.fillStyle = "rgba(100, 116, 139, 0.16)";
+      for (let x = offsetMid - 180; x < w + 220; x += 180) {
+        ctx.fillRect(x + 25, h * 0.58, 12, h * 0.42);
+        ctx.beginPath();
+        ctx.arc(x + 31, h * 0.58, 26, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     function drawWorld() {
       const w = viewW(), h = viewH();
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, "#dbe5ef");
-      grad.addColorStop(1, "#f4f6f8");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+      drawParallaxBackdrop(w, h);
+
+      const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
+      const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
 
       ctx.save();
-      ctx.translate(w / 2, h / 2);
+      ctx.translate(w / 2 + shakeX, h / 2 + shakeY);
       ctx.scale(cam.zoom, cam.zoom);
       ctx.translate(-cam.x, -cam.y);
 
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      // Мягкие облака
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
       for (let x = 100; x < WORLD_WIDTH; x += 360) {
-        ctx.beginPath(); ctx.ellipse(x, GROUND_Y - 360, 75, 24, 0, 0, Math.PI * 2); ctx.fill();
+        const drift = Math.sin(timeSec * 0.35 + x) * 14;
+        ctx.beginPath();
+        ctx.ellipse(x + drift, GROUND_Y - 360, 78, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      // Чистая земля без отметок метров и километров
+      // Чистая земля без отметок дистанции
       ctx.fillStyle = "#1f2937";
       ctx.fillRect(-600, GROUND_Y, WORLD_WIDTH + 1200, 500);
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(-600, GROUND_Y, WORLD_WIDTH + 1200, 7);
 
+      // Пунктирная траектория
       if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.08 && player.drawProgress >= 0.99) {
         const speed = 13 + player.pullPower * 18;
         let px = player.x + 36, py = player.y - 88;
@@ -697,6 +835,7 @@
       drawArcher(player, state === "AIMING" && currentTurn === "player");
       drawArcher(bot, state === "AIMING" && currentTurn === "bot");
 
+      // Воткнутые стрелы (живут 2 раунда)
       for (const sa of stuckArrows) {
         if (sa.targetId === "player") {
           if (player.fallAngle > 0) {
@@ -769,12 +908,17 @@
     }
 
     function loop() {
+      timeSec += 1 / 60;
+      screenShake = Math.max(0, screenShake - 0.55);
+      player.recoil = Math.max(0, player.recoil - 0.09);
+      bot.recoil = Math.max(0, bot.recoil - 0.09);
+
       if (state === "DICE") {
         updateDice();
       } else if (state === "AIMING") {
         const shooter = currentTurn === "player" ? player : bot;
         if (shooter.drawProgress < 1) {
-          shooter.drawProgress = Math.min(1, shooter.drawProgress + 0.045);
+          shooter.drawProgress = Math.min(1, shooter.drawProgress + 0.05);
         }
         updateBot();
       } else if (state === "FLIGHT") {
@@ -786,7 +930,7 @@
             deadTarget = player.hp <= 0 ? player : bot;
             deadTarget.dead = true;
             state = "DEATH";
-            stateTimer = 85;
+            stateTimer = 95;
             bannerEl.textContent = player.hp <= 0 ? "Поражение..." : "Победа!";
           } else {
             roundNumber++;
@@ -794,15 +938,18 @@
           }
         }
       } else if (state === "DEATH") {
-        if (deadTarget && deadTarget.fallAngle < Math.PI / 2) {
-          deadTarget.fallAngle = Math.min(Math.PI / 2, deadTarget.fallAngle + 0.065);
+        if (deadTarget) {
+          deadTarget.kneeBuckle = Math.min(1, deadTarget.kneeBuckle + 0.09);
+          if (deadTarget.kneeBuckle > 0.45 && deadTarget.fallAngle < Math.PI / 2) {
+            deadTarget.fallAngle = Math.min(Math.PI / 2, deadTarget.fallAngle + 0.06);
+          }
         }
         stateTimer--;
         if (stateTimer <= 0) {
           state = "GAMEOVER";
           const won = player.hp > 0;
           rating = Math.max(0, rating + (won ? 25 : -15));
-          localStorage.setItem("anchor_rank_v5", String(rating));
+          localStorage.setItem("anchor_rank_v6", String(rating));
           updateHud();
           resultTitle.textContent = won ? "Победа!" : "Поражение";
           resultSub.textContent = `Ранг: ${rating}`;
