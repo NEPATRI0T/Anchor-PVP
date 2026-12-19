@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Anchor PVP — Bow Duel</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Anchor PVP — Bow Duel v3</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -15,11 +16,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       touch-action: none;
     }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+    canvas { display: block; width: 100%; height: 100%; }
     .hud {
       position: fixed;
       top: 10px;
@@ -32,16 +29,15 @@
       z-index: 10;
     }
     .card {
-      background: rgba(17, 24, 39, 0.86);
+      background: rgba(17, 24, 39, 0.88);
       color: #f9fafb;
       border-radius: 12px;
       padding: 8px 10px;
-      backdrop-filter: blur(6px);
     }
-    .card.center { text-align: center; min-width: 112px; }
+    .card.center { text-align: center; min-width: 116px; }
     .name-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
     .hp-bar { height: 6px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
-    .hp-fill { height: 100%; width: 100%; transition: width 0.25s ease; }
+    .hp-fill { height: 100%; width: 100%; transition: width 0.2s ease; }
     .hp-player { background: #22c55e; }
     .hp-bot { background: #ef4444; }
     .mode-label { font-size: 13px; font-weight: 700; }
@@ -51,7 +47,7 @@
       top: 74px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.88);
+      background: rgba(17, 24, 39, 0.9);
       color: #fff;
       padding: 7px 14px;
       border-radius: 999px;
@@ -103,7 +99,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div class="mode-label">Дуэль луков</div>
+      <div class="mode-label">Без ветра · v3</div>
       <div id="ratingText" class="rating">Рейтинг: 1000</div>
     </div>
     <div class="card">
@@ -143,17 +139,8 @@
     const GROUND_Y = 560;
     const GRAVITY = 0.28;
 
-    const ZONE_DAMAGE = {
-      head: 30,
-      body: 20,
-      legs: 10
-    };
-
-    const ZONE_LABEL = {
-      head: "В голову!",
-      body: "В живот!",
-      legs: "В ногу!"
-    };
+    const DMG = { head: 30, body: 20, legs: 10 };
+    const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
     let rating = Number(localStorage.getItem("anchor_rating") || 1000);
     let state = "DICE"; // DICE | AIMING | FLIGHT | SWITCH | GAMEOVER
@@ -166,16 +153,17 @@
     const cam = { x: WORLD_WIDTH / 2, y: GROUND_Y - 140, zoom: 0.45 };
     const targetCam = { x: WORLD_WIDTH / 2, y: GROUND_Y - 140, zoom: 0.45 };
 
-    const dice = { pVal: 1, bVal: 1, rolling: true, ticks: 0, winnerText: "" };
+    const dice = { pVal: 1, bVal: 1, rolling: true, ticks: 0 };
     const arrow = { active: false, owner: null, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, angle: 0, trail: [] };
 
-    const stuckArrows = []; // { targetId, dx, dy, angle } (dx, dy относительно target.x, target.y)
-    const bloodParticles = []; // { x, y, vx, vy, r, life, maxLife }
+    const stuckArrows = [];
+    const bloodParticles = [];
+    const floatingTexts = [];
 
-    let drag = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
+    let drag = { active: false, startX: 0, startY: 0 };
     let botThinkTimer = 0;
     let botTargetAngle = -0.45;
-    let botTargetPower = 0.75;
+    let botTargetPower = 0.78;
 
     const bannerEl = document.getElementById("banner");
     const ratingEl = document.getElementById("ratingText");
@@ -213,11 +201,11 @@
       state = "DICE";
       dice.rolling = true;
       dice.ticks = 0;
-      dice.winnerText = "";
       arrow.active = false;
       stuckArrows.length = 0;
       bloodParticles.length = 0;
-      bannerEl.textContent = "Бросаем кости — кто ходит первым...";
+      floatingTexts.length = 0;
+      bannerEl.textContent = "Бросаем кости...";
     }
 
     function beginAimTurn(turn) {
@@ -229,9 +217,8 @@
         bannerEl.textContent = "Твой ход: тяни от себя и отпусти";
       } else {
         bannerEl.textContent = "Ход бота...";
-        botThinkTimer = 55;
-        const baseAngle = -0.62 + (Math.random() * 0.34 - 0.17);
-        botTargetAngle = Math.max(-1.25, Math.min(-0.15, baseAngle));
+        botThinkTimer = 45;
+        botTargetAngle = -0.62 + (Math.random() * 0.34 - 0.17);
         botTargetPower = 0.72 + Math.random() * 0.24;
       }
     }
@@ -257,50 +244,41 @@
       bannerEl.textContent = "Стрела в полёте...";
     }
 
-    function spawnBlood(x, y, dirX, dirY, zone) {
-      const count = zone === "head" ? 26 : zone === "body" ? 18 : 12;
-      const baseAngle = Math.atan2(dirY, dirX);
+    function spawnBlood(x, y, vx, vy, zone) {
+      const count = zone === "head" ? 28 : zone === "body" ? 18 : 14;
+      const baseAngle = Math.atan2(vy, vx);
       for (let i = 0; i < count; i++) {
-        const spread = (Math.random() - 0.5) * 1.4;
-        const spd = 2.2 + Math.random() * 6.5;
-        const ang = baseAngle + spread;
-        const life = 28 + Math.floor(Math.random() * 26);
+        const ang = baseAngle + (Math.random() - 0.5) * 1.5;
+        const spd = 2.5 + Math.random() * 6.5;
+        const life = 40 + Math.floor(Math.random() * 35);
         bloodParticles.push({
-          x,
-          y,
+          x, y,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 1.4,
-          r: 2.2 + Math.random() * 3.8,
+          vy: Math.sin(ang) * spd - 1.5,
+          r: 2.5 + Math.random() * 3.8,
           life,
           maxLife: life
         });
       }
     }
 
-    // Точная проверка попадания в голову, живот/тело и ноги (включая кончики ног)
-    function checkHitZone(target, x1, y1, x2, y2) {
-      const samples = 5;
-      for (let i = 0; i <= samples; i++) {
-        const t = i / samples;
+    function classifyPoint(target, sx, sy) {
+      const dx = sx - target.x;
+      const dy = sy - target.y; // 0 = пол, -126 = макушка
+      if (Math.hypot(dx, dy + 112) <= 22 && Math.abs(dx) <= 24) return "head";
+      if (dy >= -96 && dy < -45 && Math.abs(dx) <= 22) return "body";
+      if (dy >= -45 && dy <= 10 && Math.abs(dx) <= 34) return "legs";
+      return null;
+    }
+
+    function checkHitSegment(target, x1, y1, x2, y2) {
+      const steps = 12;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
         const sx = x1 + (x2 - x1) * t;
         const sy = y1 + (y2 - y1) * t;
-        const dx = sx - target.x;
-        const dy = sy - target.y; // 0 = земля, -126 = макушка
-
-        // Голова: круг с центром (0, -112), радиус 18
-        if (Math.hypot(dx, dy + 112) <= 18) {
-          return { zone: "head", hitX: sx, hitY: sy };
-        }
-
-        // Ноги (включая кончики стоп от -45 до +4)
-        if (dy >= -45 && dy <= 4 && Math.abs(dx) <= 28) {
-          return { zone: "legs", hitX: sx, hitY: sy };
-        }
-
-        // Тело / живот
-        if (dy >= -96 && dy < -45 && Math.abs(dx) <= 16) {
-          return { zone: "body", hitX: sx, hitY: sy };
-        }
+        const zone = classifyPoint(target, sx, sy);
+        if (zone) return { zone, hitX: sx, hitY: sy };
       }
       return null;
     }
@@ -314,21 +292,16 @@
       if (state !== "AIMING" || currentTurn !== "player") return;
       const p = pointerPos(e);
       drag.active = true;
-      drag.startX = drag.curX = p.x;
-      drag.startY = drag.curY = p.y;
+      drag.startX = p.x;
+      drag.startY = p.y;
     }
 
     function onMove(e) {
       if (!drag.active || state !== "AIMING" || currentTurn !== "player") return;
       const p = pointerPos(e);
-      drag.curX = p.x;
-      drag.curY = p.y;
-
-      const dx = drag.startX - drag.curX;
-      const dy = drag.startY - drag.curY;
-      const dist = Math.hypot(dx, dy);
-      player.pullPower = Math.min(1, dist / 140);
-
+      const dx = drag.startX - p.x;
+      const dy = drag.startY - p.y;
+      player.pullPower = Math.min(1, Math.hypot(dx, dy) / 140);
       let angle = Math.atan2(dy, dx);
       if (angle > 0.35) angle = 0.35;
       if (angle < -1.35) angle = -1.35;
@@ -360,9 +333,7 @@
     function updateDice() {
       if (!dice.rolling) {
         stateTimer--;
-        if (stateTimer <= 0) {
-          beginAimTurn(dice.pVal > dice.bVal ? "player" : "bot");
-        }
+        if (stateTimer <= 0) beginAimTurn(dice.pVal > dice.bVal ? "player" : "bot");
         return;
       }
       dice.ticks++;
@@ -373,13 +344,12 @@
       if (dice.ticks >= 44) {
         if (dice.pVal === dice.bVal) {
           dice.ticks = 22;
-          bannerEl.textContent = `Ничья (${dice.pVal}:${dice.bVal}) — переброс!`;
+          bannerEl.textContent = `Ничья (${dice.pVal}:${dice.bVal}) — переброс`;
           return;
         }
         dice.rolling = false;
-        stateTimer = 75;
-        dice.winnerText = dice.pVal > dice.bVal ? "Ты ходишь первым!" : "Бот ходит первым!";
-        bannerEl.textContent = dice.winnerText;
+        stateTimer = 70;
+        bannerEl.textContent = dice.pVal > dice.bVal ? "Ты ходишь первым!" : "Бот ходит первым!";
       }
     }
 
@@ -392,25 +362,25 @@
         return;
       }
       bot.pullPower += (botTargetPower - bot.pullPower) * 0.16;
-      if (Math.abs(bot.pullPower - botTargetPower) < 0.04) {
-        shootArrow(bot);
-      }
+      if (Math.abs(bot.pullPower - botTargetPower) < 0.04) shootArrow(bot);
     }
 
-    function updateBlood() {
+    function updateBloodAndTexts() {
       for (let i = bloodParticles.length - 1; i >= 0; i--) {
         const p = bloodParticles[i];
         p.vx *= 0.98;
         p.vy += GRAVITY * 0.85;
         p.x += p.vx;
         p.y += p.vy;
-        if (p.y > GROUND_Y) {
-          p.y = GROUND_Y;
-          p.vy *= -0.25;
-          p.vx *= 0.5;
-        }
+        if (p.y > GROUND_Y) { p.y = GROUND_Y; p.vy *= -0.25; p.vx *= 0.5; }
         p.life--;
         if (p.life <= 0) bloodParticles.splice(i, 1);
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 0.7;
+        ft.life--;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
       }
     }
 
@@ -418,21 +388,20 @@
       if (!arrow.active) return;
 
       arrow.trail.push({ x: arrow.x, y: arrow.y });
-      if (arrow.trail.length > 18) arrow.trail.shift();
+      if (arrow.trail.length > 20) arrow.trail.shift();
 
       arrow.prevX = arrow.x;
       arrow.prevY = arrow.y;
-
       arrow.vy += GRAVITY;
       arrow.x += arrow.vx;
       arrow.y += arrow.vy;
       arrow.angle = Math.atan2(arrow.vy, arrow.vx);
 
       const target = arrow.owner === "player" ? bot : player;
-      const hit = checkHitZone(target, arrow.prevX, arrow.prevY, arrow.x, arrow.y);
+      const hit = checkHitSegment(target, arrow.prevX, arrow.prevY, arrow.x, arrow.y);
 
       if (hit) {
-        const dmg = ZONE_DAMAGE[hit.zone];
+        const dmg = DMG[hit.zone];
         target.hp -= dmg;
         updateHud();
 
@@ -443,30 +412,25 @@
           angle: arrow.angle
         });
         spawnBlood(hit.hitX, hit.hitY, arrow.vx, arrow.vy, hit.zone);
+        floatingTexts.push({ x: hit.hitX, y: hit.hitY - 18, text: ZONE_TEXT[hit.zone], life: 65, maxLife: 65 });
 
         arrow.active = false;
-        bannerEl.textContent = `${ZONE_LABEL[hit.zone]} -${dmg} HP`;
+        bannerEl.textContent = `${ZONE_TEXT[hit.zone]} HP`;
         state = "SWITCH";
-        stateTimer = 85;
+        stateTimer = 95;
         return;
       }
 
       if (arrow.y >= GROUND_Y) {
-        arrow.y = GROUND_Y;
-        stuckArrows.push({
-          targetId: null,
-          dx: arrow.x,
-          dy: GROUND_Y,
-          angle: arrow.angle
-        });
+        stuckArrows.push({ targetId: null, dx: arrow.x, dy: GROUND_Y, angle: arrow.angle });
         arrow.active = false;
         bannerEl.textContent = "Мимо!";
         state = "SWITCH";
-        stateTimer = 65;
+        stateTimer = 70;
         return;
       }
 
-      if (arrow.x < -200 || arrow.x > WORLD_WIDTH + 200) {
+      if (arrow.x < -300 || arrow.x > WORLD_WIDTH + 300) {
         arrow.active = false;
         bannerEl.textContent = "Улетела за арену!";
         state = "SWITCH";
@@ -494,7 +458,6 @@
         targetCam.y = target.y - 125;
         targetCam.zoom = 1.05;
       }
-
       const speed = state === "FLIGHT" ? 0.14 : 0.08;
       cam.x += (targetCam.x - cam.x) * speed;
       cam.y += (targetCam.y - cam.y) * speed;
@@ -506,17 +469,15 @@
       ctx.translate(x, y);
       ctx.rotate(angle);
       ctx.strokeStyle = "#111111";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.moveTo(-24, 0); ctx.lineTo(18, 0);
+      ctx.moveTo(-26, 0); ctx.lineTo(18, 0);
       ctx.stroke();
-
-      // Наконечник
-      ctx.fillStyle = "#374151";
+      ctx.fillStyle = "#dc2626";
       ctx.beginPath();
-      ctx.moveTo(23, 0);
-      ctx.lineTo(14, -4.5);
-      ctx.lineTo(14, 4.5);
+      ctx.moveTo(24, 0);
+      ctx.lineTo(14, -5);
+      ctx.lineTo(14, 5);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -532,62 +493,44 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      // Ноги
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.moveTo(0, -45); ctx.lineTo(-16, 0);
       ctx.moveTo(0, -45); ctx.lineTo(16, 0);
       ctx.stroke();
 
-      // Тело
       ctx.beginPath();
       ctx.moveTo(0, -45); ctx.lineTo(0, -95);
       ctx.stroke();
 
-      // Голова
       ctx.beginPath();
       ctx.arc(0, -112, 14, 0, Math.PI * 2);
       ctx.fill();
 
-      // Лук и руки
       ctx.save();
       ctx.translate(0, -88);
       ctx.rotate(p.aimAngle);
-
       ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(0, 0); ctx.lineTo(28, 0);
-      ctx.stroke();
-
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(28, 0); ctx.stroke();
       ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(16, 0, 28, -Math.PI * 0.42, Math.PI * 0.42);
-      ctx.stroke();
+      ctx.beginPath(); ctx.arc(16, 0, 28, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
 
       const pull = Math.min(p.pullPower * 24, 24);
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(23, -27);
-      ctx.lineTo(18 - pull, 0);
-      ctx.lineTo(23, 27);
+      ctx.moveTo(23, -27); ctx.lineTo(18 - pull, 0); ctx.lineTo(23, 27);
       ctx.stroke();
 
       if (isActiveShooter && state === "AIMING") {
         ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(18 - pull, 0);
-        ctx.lineTo(54 - pull * 0.35, 0);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(18 - pull, 0); ctx.lineTo(54 - pull * 0.35, 0); ctx.stroke();
       }
-
       ctx.restore();
       ctx.restore();
     }
 
     function drawWorld() {
-      const w = viewW();
-      const h = viewH();
-
+      const w = viewW(), h = viewH();
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, "#dbe5ef");
       grad.addColorStop(1, "#f4f6f8");
@@ -599,15 +542,11 @@
       ctx.scale(cam.zoom, cam.zoom);
       ctx.translate(-cam.x, -cam.y);
 
-      // Облака для ощущения расстояния
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       for (let x = 100; x < WORLD_WIDTH; x += 360) {
-        ctx.beginPath();
-        ctx.ellipse(x, GROUND_Y - 360, 75, 24, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x, GROUND_Y - 360, 75, 24, 0, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Земля и отметки дистанции
       ctx.fillStyle = "#1f2937";
       ctx.fillRect(-600, GROUND_Y, WORLD_WIDTH + 1200, 500);
 
@@ -619,50 +558,32 @@
         ctx.fillText(`${m}m`, m, GROUND_Y + 34);
       }
 
-      // Пунктирная дуга прицела без ветра
       if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.08) {
         const speed = 13 + player.pullPower * 18;
-        let px = player.x + 36;
-        let py = player.y - 88;
-        let vx = Math.cos(player.aimAngle) * speed;
-        let vy = Math.sin(player.aimAngle) * speed;
+        let px = player.x + 36, py = player.y - 88;
+        let vx = Math.cos(player.aimAngle) * speed, vy = Math.sin(player.aimAngle) * speed;
         ctx.fillStyle = "rgba(17, 17, 17, 0.45)";
         for (let i = 0; i < 18; i++) {
-          for (let s = 0; s < 3; s++) {
-            vy += GRAVITY;
-            px += vx;
-            py += vy;
-          }
-          ctx.beginPath();
-          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
-          ctx.fill();
+          for (let s = 0; s < 3; s++) { vy += GRAVITY; px += vx; py += vy; }
+          ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
         }
       }
 
       drawArcher(player, state === "AIMING" && currentTurn === "player");
       drawArcher(bot, state === "AIMING" && currentTurn === "bot");
 
-      // Воткнутые стрелы (в целях и в земле)
       for (const sa of stuckArrows) {
-        if (sa.targetId === "player") {
-          drawArrowShape(player.x + sa.dx, player.y + sa.dy, sa.angle);
-        } else if (sa.targetId === "bot") {
-          drawArrowShape(bot.x + sa.dx, bot.y + sa.dy, sa.angle);
-        } else {
-          drawArrowShape(sa.dx, sa.dy, sa.angle);
-        }
+        if (sa.targetId === "player") drawArrowShape(player.x + sa.dx, player.y + sa.dy, sa.angle);
+        else if (sa.targetId === "bot") drawArrowShape(bot.x + sa.dx, bot.y + sa.dy, sa.angle);
+        else drawArrowShape(sa.dx, sa.dy, sa.angle);
       }
 
-      // Брызги крови
       for (const bp of bloodParticles) {
         const alpha = Math.max(0, bp.life / bp.maxLife);
         ctx.fillStyle = `rgba(185, 28, 28, ${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2); ctx.fill();
       }
 
-      // След и летящая стрела
       if (arrow.trail.length > 1) {
         ctx.strokeStyle = "rgba(17, 17, 17, 0.25)";
         ctx.lineWidth = 2;
@@ -671,54 +592,42 @@
         for (const pt of arrow.trail) ctx.lineTo(pt.x, pt.y);
         ctx.stroke();
       }
+      if (arrow.active) drawArrowShape(arrow.x, arrow.y, arrow.angle);
 
-      if (arrow.active) {
-        drawArrowShape(arrow.x, arrow.y, arrow.angle);
+      for (const ft of floatingTexts) {
+        const alpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.fillStyle = `rgba(153, 27, 27, ${alpha.toFixed(2)})`;
+        ctx.font = "800 22px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
       }
 
       ctx.restore();
-
-      if (state === "DICE") {
-        drawDiceOverlay();
-      }
+      if (state === "DICE") drawDiceOverlay();
     }
 
     function drawDiceOverlay() {
-      const w = viewW();
-      const h = viewH();
-      const box = 76;
-      const gap = 36;
-      const cy = h * 0.56;
-
+      const w = viewW(), h = viewH(), box = 76, gap = 36, cy = h * 0.56;
       function drawDie(cx, val, label) {
         ctx.fillStyle = "#111827";
-        ctx.beginPath();
-        ctx.roundRect(cx - box / 2, cy - box / 2, box, box, 16);
-        ctx.fill();
-
+        ctx.beginPath(); ctx.roundRect(cx - box / 2, cy - box / 2, box, box, 16); ctx.fill();
         ctx.fillStyle = "#f9fafb";
         ctx.font = "700 34px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(String(val), cx, cy);
-
         ctx.fillStyle = "#111827";
         ctx.font = "700 13px system-ui, sans-serif";
         ctx.fillText(label, cx, cy + box / 2 + 18);
       }
-
       drawDie(w / 2 - gap - box / 2, dice.pVal, "ТЫ");
       drawDie(w / 2 + gap + box / 2, dice.bVal, "БОТ");
     }
 
     function loop() {
-      if (state === "DICE") {
-        updateDice();
-      } else if (state === "AIMING") {
-        updateBot();
-      } else if (state === "FLIGHT") {
-        updateArrow();
-      } else if (state === "SWITCH") {
+      if (state === "DICE") updateDice();
+      else if (state === "AIMING") updateBot();
+      else if (state === "FLIGHT") updateArrow();
+      else if (state === "SWITCH") {
         stateTimer--;
         if (stateTimer <= 0) {
           if (player.hp <= 0 || bot.hp <= 0) {
@@ -735,8 +644,7 @@
           }
         }
       }
-
-      updateBlood();
+      updateBloodAndTexts();
       updateCamera();
       drawWorld();
       requestAnimationFrame(loop);
