@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v3</title>
+  <title>Anchor PVP — Bow Duel v4</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -99,7 +99,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div class="mode-label">Без ветра · v3</div>
+      <div class="mode-label">Без ветра · v4</div>
       <div id="ratingText" class="rating">Рейтинг: 1000</div>
     </div>
     <div class="card">
@@ -143,12 +143,23 @@
     const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
     let rating = Number(localStorage.getItem("anchor_rating") || 1000);
-    let state = "DICE"; // DICE | AIMING | FLIGHT | SWITCH | GAMEOVER
+    let state = "DICE"; // DICE | AIMING | FLIGHT | SWITCH | DEATH | GAMEOVER
     let currentTurn = "player";
     let stateTimer = 0;
+    let deadTarget = null;
 
-    const player = { id: "player", x: 240, y: GROUND_Y, hp: 100, facing: 1, aimAngle: -0.35, pullPower: 0 };
-    const bot    = { id: "bot", x: WORLD_WIDTH - 240, y: GROUND_Y, hp: 100, facing: -1, aimAngle: -0.35, pullPower: 0 };
+    const player = {
+      id: "player", x: 240, y: GROUND_Y, hp: 100, facing: 1,
+      aimAngle: -0.35, pullPower: 0,
+      drawProgress: 0, // 0 = лук за спиной, 1 = лук в руках готов
+      dead: false, fallAngle: 0
+    };
+    const bot = {
+      id: "bot", x: WORLD_WIDTH - 240, y: GROUND_Y, hp: 100, facing: -1,
+      aimAngle: -0.35, pullPower: 0,
+      drawProgress: 0,
+      dead: false, fallAngle: 0
+    };
 
     const cam = { x: WORLD_WIDTH / 2, y: GROUND_Y - 140, zoom: 0.45 };
     const targetCam = { x: WORLD_WIDTH / 2, y: GROUND_Y - 140, zoom: 0.45 };
@@ -201,10 +212,15 @@
       state = "DICE";
       dice.rolling = true;
       dice.ticks = 0;
+      deadTarget = null;
       arrow.active = false;
       stuckArrows.length = 0;
       bloodParticles.length = 0;
       floatingTexts.length = 0;
+
+      player.drawProgress = 0; player.dead = false; player.fallAngle = 0; player.pullPower = 0;
+      bot.drawProgress = 0; bot.dead = false; bot.fallAngle = 0; bot.pullPower = 0;
+
       bannerEl.textContent = "Бросаем кости...";
     }
 
@@ -213,11 +229,17 @@
       state = "AIMING";
       player.pullPower = 0;
       bot.pullPower = 0;
+
+      const shooter = turn === "player" ? player : bot;
+      const other = turn === "player" ? bot : player;
+      shooter.drawProgress = 0; // запускаем анимацию доставания лука из-за спины
+      other.drawProgress = 0;
+
       if (turn === "player") {
         bannerEl.textContent = "Твой ход: тяни от себя и отпусти";
       } else {
         bannerEl.textContent = "Ход бота...";
-        botThinkTimer = 45;
+        botThinkTimer = 55;
         botTargetAngle = -0.62 + (Math.random() * 0.34 - 0.17);
         botTargetPower = 0.72 + Math.random() * 0.24;
       }
@@ -355,6 +377,7 @@
 
     function updateBot() {
       if (state !== "AIMING" || currentTurn !== "bot") return;
+      if (bot.drawProgress < 1) return; // ждём, пока достанет лук из-за спины
       if (botThinkTimer > 0) {
         botThinkTimer--;
         bot.aimAngle += (botTargetAngle - bot.aimAngle) * 0.08;
@@ -452,11 +475,11 @@
         targetCam.x = Math.max(200, Math.min(WORLD_WIDTH - 200, arrow.x));
         targetCam.y = Math.min(arrow.y, GROUND_Y - 120);
         targetCam.zoom = 0.82;
-      } else if (state === "SWITCH") {
-        const target = arrow.owner === "player" ? bot : player;
+      } else if (state === "SWITCH" || state === "DEATH" || state === "GAMEOVER") {
+        const target = deadTarget || (arrow.owner === "player" ? bot : player);
         targetCam.x = target.x;
-        targetCam.y = target.y - 125;
-        targetCam.zoom = 1.05;
+        targetCam.y = target.y - 95;
+        targetCam.zoom = 1.08;
       }
       const speed = state === "FLIGHT" ? 0.14 : 0.08;
       cam.x += (targetCam.x - cam.x) * speed;
@@ -483,49 +506,150 @@
       ctx.restore();
     }
 
+    function drawNinjaEyes(dead) {
+      ctx.save();
+      ctx.translate(0, -112);
+      if (dead) {
+        // Крестики вместо глаз после поражения
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(2, -5); ctx.lineTo(8, 1);
+        ctx.moveTo(8, -5); ctx.lineTo(2, 1);
+        ctx.stroke();
+      } else {
+        // Белые узкие глаза ниндзя
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(1, -4);
+        ctx.lineTo(11, -7);
+        ctx.lineTo(9, -1);
+        ctx.lineTo(2, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-5, -3);
+        ctx.lineTo(0, -4.5);
+        ctx.lineTo(-1, -0.5);
+        ctx.lineTo(-5, -0.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     function drawArcher(p, isActiveShooter) {
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.scale(p.facing, 1);
+
+      // Если проиграл — тело заваливается на землю вокруг ног
+      if (p.fallAngle > 0) {
+        ctx.rotate(-p.fallAngle);
+      }
 
       ctx.strokeStyle = "#111111";
       ctx.fillStyle = "#111111";
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
+      // Ноги
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.moveTo(0, -45); ctx.lineTo(-16, 0);
       ctx.moveTo(0, -45); ctx.lineTo(16, 0);
       ctx.stroke();
 
+      // Тело
       ctx.beginPath();
       ctx.moveTo(0, -45); ctx.lineTo(0, -95);
       ctx.stroke();
 
+      // Голова + белые глаза ниндзя
       ctx.beginPath();
       ctx.arc(0, -112, 14, 0, Math.PI * 2);
       ctx.fill();
+      drawNinjaEyes(p.dead);
 
-      ctx.save();
-      ctx.translate(0, -88);
-      ctx.rotate(p.aimAngle);
-      ctx.lineWidth = 5;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(28, 0); ctx.stroke();
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(16, 0, 28, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
+      const d = isActiveShooter && !p.dead ? p.drawProgress : 0;
 
-      const pull = Math.min(p.pullPower * 24, 24);
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(23, -27); ctx.lineTo(18 - pull, 0); ctx.lineTo(23, 27);
-      ctx.stroke();
+      // Состояние: лук висит за спиной, пока игрок не достаёт его (d -> 1)
+      if (d < 0.99) {
+        ctx.save();
+        // Лук на спине с плавным переходом вперёд
+        const backX = -16 + d * 32;
+        const backY = -80 - Math.sin(d * Math.PI) * 26;
+        const backRot = -2.2 + d * (2.2 + p.aimAngle);
+        ctx.translate(backX, backY);
+        ctx.rotate(backRot);
 
-      if (isActiveShooter && state === "AIMING") {
-        ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(18 - pull, 0); ctx.lineTo(54 - pull * 0.35, 0); ctx.stroke();
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(12, 0, 26, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(18, -25); ctx.lineTo(14, 0); ctx.lineTo(18, 25); ctx.stroke();
+        ctx.restore();
+
+        // Две руки в движении: тянутся за спину за луком
+        const handX = -18 + d * 46;
+        const handY = -98 + d * 10;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        // Левая (передняя) рука тянет лук
+        ctx.moveTo(0, -88);
+        ctx.lineTo(handX, handY);
+        // Правая (задняя) рука в расслабленной позиции
+        ctx.moveTo(0, -88);
+        ctx.lineTo(-10 + d * 24, -68 - d * 18);
+        ctx.stroke();
+      } else {
+        // Боевая стойка: ДВЕ руки — одна держит лук, вторая натягивает тетиву
+        ctx.save();
+        ctx.translate(0, -88);
+        ctx.rotate(p.aimAngle);
+
+        const pull = Math.min(p.pullPower * 24, 24);
+
+        // Передняя рука (держит рукоять лука)
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(28, 0);
+        ctx.stroke();
+
+        // Дуга лука
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(16, 0, 28, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+
+        // Тетива
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(23, -27);
+        ctx.lineTo(18 - pull, 0);
+        ctx.lineTo(23, 27);
+        ctx.stroke();
+
+        // Задняя рука (локоть + кисть тянут тетиву назад)
+        ctx.lineWidth = 4.6;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-8 - pull * 0.3, 12);
+        ctx.lineTo(16 - pull, 0);
+        ctx.stroke();
+
+        // Стрела на тетиве
+        if (isActiveShooter && state === "AIMING") {
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(18 - pull, 0);
+          ctx.lineTo(54 - pull * 0.35, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
-      ctx.restore();
+
       ctx.restore();
     }
 
@@ -558,7 +682,7 @@
         ctx.fillText(`${m}m`, m, GROUND_Y + 34);
       }
 
-      if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.08) {
+      if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.08 && player.drawProgress >= 0.99) {
         const speed = 13 + player.pullPower * 18;
         let px = player.x + 36, py = player.y - 88;
         let vx = Math.cos(player.aimAngle) * speed, vy = Math.sin(player.aimAngle) * speed;
@@ -572,10 +696,31 @@
       drawArcher(player, state === "AIMING" && currentTurn === "player");
       drawArcher(bot, state === "AIMING" && currentTurn === "bot");
 
+      // Воткнутые стрелы (если цель упала, рисуем их на земле рядом/с ней)
       for (const sa of stuckArrows) {
-        if (sa.targetId === "player") drawArrowShape(player.x + sa.dx, player.y + sa.dy, sa.angle);
-        else if (sa.targetId === "bot") drawArrowShape(bot.x + sa.dx, bot.y + sa.dy, sa.angle);
-        else drawArrowShape(sa.dx, sa.dy, sa.angle);
+        if (sa.targetId === "player") {
+          if (player.fallAngle > 0) {
+            const cos = Math.cos(-player.fallAngle), sin = Math.sin(-player.fallAngle);
+            const lx = sa.dx * player.facing;
+            const rx = (lx * cos - sa.dy * sin) * player.facing;
+            const ry = lx * sin + sa.dy * cos;
+            drawArrowShape(player.x + rx, player.y + ry, sa.angle - player.fallAngle * player.facing);
+          } else {
+            drawArrowShape(player.x + sa.dx, player.y + sa.dy, sa.angle);
+          }
+        } else if (sa.targetId === "bot") {
+          if (bot.fallAngle > 0) {
+            const cos = Math.cos(-bot.fallAngle), sin = Math.sin(-bot.fallAngle);
+            const lx = sa.dx * bot.facing;
+            const rx = (lx * cos - sa.dy * sin) * bot.facing;
+            const ry = lx * sin + sa.dy * cos;
+            drawArrowShape(bot.x + rx, bot.y + ry, sa.angle - bot.fallAngle * bot.facing);
+          } else {
+            drawArrowShape(bot.x + sa.dx, bot.y + sa.dy, sa.angle);
+          }
+        } else {
+          drawArrowShape(sa.dx, sa.dy, sa.angle);
+        }
       }
 
       for (const bp of bloodParticles) {
@@ -624,26 +769,46 @@
     }
 
     function loop() {
-      if (state === "DICE") updateDice();
-      else if (state === "AIMING") updateBot();
-      else if (state === "FLIGHT") updateArrow();
-      else if (state === "SWITCH") {
+      if (state === "DICE") {
+        updateDice();
+      } else if (state === "AIMING") {
+        const shooter = currentTurn === "player" ? player : bot;
+        if (shooter.drawProgress < 1) {
+          shooter.drawProgress = Math.min(1, shooter.drawProgress + 0.045);
+        }
+        updateBot();
+      } else if (state === "FLIGHT") {
+        updateArrow();
+      } else if (state === "SWITCH") {
         stateTimer--;
         if (stateTimer <= 0) {
           if (player.hp <= 0 || bot.hp <= 0) {
-            state = "GAMEOVER";
-            const won = player.hp > 0;
-            rating = Math.max(0, rating + (won ? 25 : -15));
-            localStorage.setItem("anchor_rating", String(rating));
-            updateHud();
-            resultTitle.textContent = won ? "Победа!" : "Поражение";
-            resultSub.textContent = `Новый рейтинг: ${rating}`;
-            gameoverEl.classList.add("show");
+            deadTarget = player.hp <= 0 ? player : bot;
+            deadTarget.dead = true;
+            state = "DEATH";
+            stateTimer = 85;
+            bannerEl.textContent = player.hp <= 0 ? "Поражение..." : "Победа!";
           } else {
             beginAimTurn(currentTurn === "player" ? "bot" : "player");
           }
         }
+      } else if (state === "DEATH") {
+        if (deadTarget && deadTarget.fallAngle < Math.PI / 2) {
+          deadTarget.fallAngle = Math.min(Math.PI / 2, deadTarget.fallAngle + 0.065);
+        }
+        stateTimer--;
+        if (stateTimer <= 0) {
+          state = "GAMEOVER";
+          const won = player.hp > 0;
+          rating = Math.max(0, rating + (won ? 25 : -15));
+          localStorage.setItem("anchor_rating", String(rating));
+          updateHud();
+          resultTitle.textContent = won ? "Победа!" : "Поражение";
+          resultSub.textContent = `Новый рейтинг: ${rating}`;
+          gameoverEl.classList.add("show");
+        }
       }
+
       updateBloodAndTexts();
       updateCamera();
       drawWorld();
