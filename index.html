@@ -3,415 +3,616 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Stick Anchor Test</title>
+  <title>Anchor PVP — Bow Duel</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    body {
-      margin: 0;
-      padding: 0;
-      background: #14171f;
-      color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
       overflow: hidden;
+      background: #e8edf2;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       touch-action: none;
     }
-    canvas { display: block; width: 100vw; height: 100vh; }
-    #hud {
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
       position: fixed;
-      top: 12px; left: 12px; right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
       pointer-events: none;
-      font-size: 14px;
       z-index: 10;
     }
-    .panel {
-      background: rgba(20, 23, 31, 0.78);
-      border: 1px solid rgba(255,255,255,0.12);
-      padding: 8px 12px;
-      border-radius: 10px;
-      min-width: 110px;
+    .card {
+      background: rgba(17, 24, 39, 0.86);
+      color: #f9fafb;
+      border-radius: 12px;
+      padding: 8px 10px;
+      backdrop-filter: blur(6px);
     }
-    .hp-bar {
-      width: 100px; height: 8px;
-      background: #2c3140;
-      border-radius: 4px;
-      margin-top: 4px;
-      overflow: hidden;
-    }
-    .hp-fill { height: 100%; transition: width 0.2s; }
-    #msg {
+    .card.center { text-align: center; min-width: 112px; }
+    .name-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .hp-bar { height: 6px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
+    .hp-fill { height: 100%; width: 100%; transition: width 0.25s ease; }
+    .hp-player { background: #22c55e; }
+    .hp-bot { background: #ef4444; }
+    .wind { font-size: 13px; font-weight: 700; }
+    .rating { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .banner {
       position: fixed;
-      top: 76px; left: 50%;
+      top: 74px;
+      left: 50%;
       transform: translateX(-50%);
-      background: rgba(0,0,0,0.65);
-      padding: 6px 14px;
-      border-radius: 20px;
+      background: rgba(17, 24, 39, 0.88);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
       font-size: 13px;
+      font-weight: 600;
       pointer-events: none;
       z-index: 10;
+      white-space: nowrap;
     }
-    #overlay {
+    .gameover {
       position: fixed;
       inset: 0;
-      background: rgba(10, 12, 18, 0.85);
       display: none;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
+      background: rgba(15, 23, 42, 0.55);
       z-index: 20;
+      padding: 20px;
     }
-    #overlay h1 { margin: 0 0 12px; font-size: 28px; }
-    #overlay button {
-      background: #2ea6ff;
+    .gameover.show { display: flex; }
+    .modal {
+      background: #111827;
       color: #fff;
-      border: none;
-      padding: 12px 28px;
+      border-radius: 18px;
+      padding: 22px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+    }
+    .modal h2 { font-size: 22px; margin-bottom: 8px; }
+    .modal p { font-size: 14px; color: #cbd5e1; margin-bottom: 16px; }
+    .btn {
+      width: 100%;
+      border: 0;
       border-radius: 12px;
-      font-size: 16px;
-      font-weight: 600;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      background: #22c55e;
+      color: #052e16;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
-
-<div id="hud">
-  <div class="panel">
-    <div id="pName">Ты</div>
-    <div class="hp-bar"><div id="pHp" class="hp-fill" style="width:100%; background:#34d399;"></div></div>
+  <div class="hud">
+    <div class="card">
+      <div class="name-row"><span id="playerName">Игрок</span><span id="playerHpText">100</span></div>
+      <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
+    </div>
+    <div class="card center">
+      <div id="windText" class="wind">Ветер: 0</div>
+      <div id="ratingText" class="rating">Рейтинг: 1000</div>
+    </div>
+    <div class="card">
+      <div class="name-row"><span>Бот</span><span id="botHpText">100</span></div>
+      <div class="hp-bar"><div id="botHpBar" class="hp-fill hp-bot"></div></div>
+    </div>
   </div>
-  <div class="panel" style="text-align:center;">
-    <div id="windText">Ветер: 0</div>
-    <div style="font-size:12px; color:#9ca3af;" id="scoreText">Рейтинг: 1000</div>
+
+  <div id="banner" class="banner">Бросаем кости...</div>
+
+  <div id="gameover" class="gameover">
+    <div class="modal">
+      <h2 id="resultTitle">Победа!</h2>
+      <p id="resultSub">Рейтинг: 1025</p>
+      <button id="restartBtn" class="btn">Реванш</button>
+    </div>
   </div>
-  <div class="panel" style="text-align:right;">
-    <div>Бот</div>
-    <div class="hp-bar" style="margin-left:auto;"><div id="eHp" class="hp-fill" style="width:100%; background:#f87171;"></div></div>
-  </div>
-</div>
 
-<div id="msg">Твой ход: потяни от себя и отпусти</div>
+  <canvas id="game"></canvas>
 
-<div id="overlay">
-  <h1 id="resTitle">Победа!</h1>
-  <div id="resSub" style="margin-bottom:20px; color:#d1d5db;">+25 очков рейтинга</div>
-  <button onclick="resetGame()">Сыграть ещё</button>
-</div>
-
-<canvas id="game"></canvas>
-
-<script>
-  const tg = window.Telegram?.WebApp;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-    const user = tg.initDataUnsafe?.user;
-    if (user?.first_name) {
-      document.getElementById('pName').textContent = user.first_name;
-    }
-  }
-
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-
-  let W = canvas.width = window.innerWidth;
-  let H = canvas.height = window.innerHeight;
-  let groundY = H - 70;
-  let wind = 0;
-  let rating = 1000;
-
-  let player = { x: Math.max(70, W * 0.16), y: groundY, hp: 100, dir: 1 };
-  let enemy  = { x: Math.min(W - 70, W * 0.84), y: groundY, hp: 100, dir: -1 };
-
-  window.addEventListener('resize', () => {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
-    groundY = H - 70;
-    player.x = Math.max(70, W * 0.16);
-    player.y = groundY;
-    enemy.x = Math.min(W - 70, W * 0.84);
-    enemy.y = groundY;
-  });
-
-  const GRAVITY = 520;
-  let turn = 'player';
-  let isDragging = false;
-  let dragStart = null;
-  let dragCurr = null;
-  let projectile = null;
-  let lastTime = 0;
-  let floatingText = null;
-
-  function setMsg(t) { document.getElementById('msg').textContent = t; }
-  function updateHud() {
-    document.getElementById('pHp').style.width = Math.max(0, player.hp) + '%';
-    document.getElementById('eHp').style.width = Math.max(0, enemy.hp) + '%';
-    const wDir = wind > 0 ? '→' : wind < 0 ? '←' : '';
-    document.getElementById('windText').textContent = `Ветер: ${Math.abs(Math.round(wind / 10))} ${wDir}`;
-    document.getElementById('scoreText').textContent = `Рейтинг: ${rating}`;
-  }
-
-  function newWind() {
-    wind = (Math.random() - 0.5) * 140;
-    updateHud();
-  }
-
-  function resetGame() {
-    player.hp = 100;
-    enemy.hp = 100;
-    projectile = null;
-    floatingText = null;
-    turn = 'player';
-    document.getElementById('overlay').style.display = 'none';
-    newWind();
-    setMsg('Твой ход: потяни от себя и отпусти');
-  }
-
-  function endGame(win) {
-    turn = 'over';
-    rating += win ? 25 : -15;
-    updateHud();
-    document.getElementById('resTitle').textContent = win ? 'Победа! 🏆' : 'Поражение';
-    document.getElementById('resSub').textContent = win ? '+25 очков рейтинга' : '-15 очков рейтинга';
-    document.getElementById('overlay').style.display = 'flex';
-  }
-
-  function getAnchorOrigin(f) {
-    return { x: f.x + f.dir * 12, y: f.y - 52 };
-  }
-
-  function launch(owner, vx, vy) {
-    const start = getAnchorOrigin(owner === 'player' ? player : enemy);
-    projectile = {
-      owner,
-      x: start.x,
-      y: start.y,
-      vx,
-      vy,
-      angle: Math.atan2(vy, vx)
-    };
-    turn = 'flying';
-    setMsg(owner === 'player' ? 'Якорь летит...' : 'Ход бота...');
-  }
-
-  function enemyShoot() {
-    if (turn !== 'enemy') return;
-    setTimeout(() => {
-      if (turn !== 'enemy') return;
-      const dx = player.x - enemy.x;
-      const flightTime = 1.15 + Math.random() * 0.45;
-      const spread = (Math.random() - 0.5) * 110;
-      const vx = (dx - 0.5 * wind * flightTime * flightTime) / flightTime + spread;
-      const vy = (-0.5 * GRAVITY * flightTime * flightTime) / flightTime + (Math.random() - 0.5) * 80;
-      launch('enemy', vx, vy);
-    }, 800);
-  }
-
-  function getPos(e) {
-    if (e.touches && e.touches[0]) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    return { x: e.clientX, y: e.clientY };
-  }
-
-  canvas.addEventListener('pointerdown', (e) => {
-    if (turn !== 'player') return;
-    isDragging = true;
-    dragStart = getPos(e);
-    dragCurr = dragStart;
-  });
-
-  canvas.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
-    dragCurr = getPos(e);
-  });
-
-  canvas.addEventListener('pointerup', () => {
-    if (!isDragging || turn !== 'player') return;
-    isDragging = false;
-    const dx = dragStart.x - dragCurr.x;
-    const dy = dragStart.y - dragCurr.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist > 15) {
-      const power = Math.min(dist, 220) * 3.6;
-      const angle = Math.atan2(dy, dx);
-      launch('player', Math.cos(angle) * power, Math.sin(angle) * power);
-    }
-    dragStart = dragCurr = null;
-  });
-
-  function checkHit(target, px, py) {
-    const hx = target.x, hy = target.y - 72;
-    if (Math.hypot(px - hx, py - hy) <= 15) return 'head';
-    if (Math.abs(px - target.x) <= 16 && py >= target.y - 62 && py <= target.y - 6) return 'body';
-    return null;
-  }
-
-  function update(dt) {
-    if (projectile) {
-      projectile.vx += wind * dt;
-      projectile.vy += GRAVITY * dt;
-      projectile.x += projectile.vx * dt;
-      projectile.y += projectile.vy * dt;
-      projectile.angle = Math.atan2(projectile.vy, projectile.vx);
-
-      const target = projectile.owner === 'player' ? enemy : player;
-      const hit = checkHit(target, projectile.x, projectile.y);
-
-      if (hit) {
-        const dmg = hit === 'head' ? 100 : 40;
-        target.hp -= dmg;
-        if (tg?.HapticFeedback) {
-          tg.HapticFeedback.impactOccurred(hit === 'head' ? 'heavy' : 'medium');
-        }
-        floatingText = {
-          text: hit === 'head' ? 'HEADSHOT! -100' : `-${dmg}`,
-          x: target.x,
-          y: target.y - 95,
-          life: 1.0,
-          color: hit === 'head' ? '#fbbf24' : '#ffffff'
-        };
-        projectile = null;
-        updateHud();
-
-        if (target.hp <= 0) {
-          endGame(target === enemy);
-          return;
-        }
-        switchTurn(target === enemy ? 'enemy' : 'player');
-      } else if (projectile.y >= groundY || projectile.x < -60 || projectile.x > W + 60) {
-        const next = projectile.owner === 'player' ? 'enemy' : 'player';
-        projectile = null;
-        switchTurn(next);
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (typeof tg.disableVerticalSwipes === "function") tg.disableVerticalSwipes();
+      const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user && user.first_name) {
+        document.getElementById("playerName").textContent = user.first_name;
       }
     }
 
-    if (floatingText) {
-      floatingText.y -= 35 * dt;
-      floatingText.life -= dt;
-      if (floatingText.life <= 0) floatingText = null;
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const WORLD_WIDTH = 2200;
+    const GROUND_Y = 560;
+    const GRAVITY = 0.28;
+
+    let rating = Number(localStorage.getItem("anchor_rating") || 1000);
+    let state = "DICE"; // DICE | AIMING | FLIGHT | SWITCH | GAMEOVER
+    let currentTurn = "player";
+    let wind = 0;
+    let stateTimer = 0;
+
+    const player = { x: 240, y: GROUND_Y, hp: 100, facing: 1, aimAngle: -0.35, pullPower: 0 };
+    const bot    = { x: WORLD_WIDTH - 240, y: GROUND_Y, hp: 100, facing: -1, aimAngle: -0.35, pullPower: 0 };
+
+    const cam = { x: WORLD_WIDTH / 2, y: GROUND_Y - 140, zoom: 0.45 };
+    const targetCam = { x: WORLD_WIDTH / 2, y: GROUND_Y - 140, zoom: 0.45 };
+
+    const dice = { pVal: 1, bVal: 1, rolling: true, ticks: 0, winnerText: "" };
+    const arrow = { active: false, owner: null, x: 0, y: 0, vx: 0, vy: 0, angle: 0, trail: [] };
+
+    let drag = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
+    let botThinkTimer = 0;
+    let botTargetAngle = -0.45;
+    let botTargetPower = 0.75;
+
+    const bannerEl = document.getElementById("banner");
+    const windEl = document.getElementById("windText");
+    const ratingEl = document.getElementById("ratingText");
+    const playerHpBar = document.getElementById("playerHpBar");
+    const botHpBar = document.getElementById("botHpBar");
+    const playerHpText = document.getElementById("playerHpText");
+    const botHpText = document.getElementById("botHpText");
+    const gameoverEl = document.getElementById("gameover");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultSub = document.getElementById("resultSub");
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-  }
+    window.addEventListener("resize", resize);
+    resize();
 
-  function switchTurn(next) {
-    turn = next;
-    newWind();
-    if (next === 'player') {
-      setMsg('Твой ход: потяни от себя и отпусти');
-    } else {
-      setMsg('Бот целится...');
-      enemyShoot();
-    }
-  }
+    function viewW() { return window.innerWidth; }
+    function viewH() { return window.innerHeight; }
 
-  function drawStickman(f, color) {
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-
-    ctx.beginPath();
-    ctx.moveTo(f.x, f.y - 26);
-    ctx.lineTo(f.x - 10, f.y);
-    ctx.moveTo(f.x, f.y - 26);
-    ctx.lineTo(f.x + 10, f.y);
-    ctx.moveTo(f.x, f.y - 26);
-    ctx.lineTo(f.x, f.y - 58);
-    ctx.moveTo(f.x, f.y - 50);
-    ctx.lineTo(f.x + f.dir * 16, f.y - 54);
-    ctx.moveTo(f.x, f.y - 50);
-    ctx.lineTo(f.x - f.dir * 12, f.y - 40);
-    ctx.stroke();
-
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y - 72, 11, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawAnchor(x, y, angle) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.strokeStyle = '#93c5fd';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-14, 0);
-    ctx.lineTo(12, 0);
-    ctx.moveTo(6, -9);
-    ctx.quadraticCurveTo(15, 0, 6, 9);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawTrajectory() {
-    if (!isDragging || !dragStart || !dragCurr) return;
-    const dx = dragStart.x - dragCurr.x;
-    const dy = dragStart.y - dragCurr.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist < 15) return;
-
-    const power = Math.min(dist, 220) * 3.6;
-    const angle = Math.atan2(dy, dx);
-    let vx = Math.cos(angle) * power;
-    let vy = Math.sin(angle) * power;
-    const start = getAnchorOrigin(player);
-
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    for (let i = 1; i <= 14; i++) {
-      const t = i * 0.055;
-      const px = start.x + vx * t + 0.5 * wind * t * t;
-      const py = start.y + vy * t + 0.5 * GRAVITY * t * t;
-      if (py > groundY) break;
-      ctx.beginPath();
-      ctx.arc(px, py, 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-
-    ctx.fillStyle = '#1f2937';
-    ctx.fillRect(0, groundY, W, H - groundY);
-    ctx.strokeStyle = '#374151';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    ctx.lineTo(W, groundY);
-    ctx.stroke();
-
-    drawStickman(player, '#34d399');
-    drawStickman(enemy, '#f87171');
-    drawTrajectory();
-
-    if (projectile) {
-      drawAnchor(projectile.x, projectile.y, projectile.angle);
+    function setWind() {
+      wind = Math.round((Math.random() * 14 - 7) * 10) / 10;
+      const dir = wind > 0.2 ? " →" : wind < -0.2 ? " ←" : "";
+      windEl.textContent = `Ветер: ${Math.abs(wind).toFixed(1)}${dir}`;
     }
 
-    if (floatingText) {
+    function updateHud() {
+      player.hp = Math.max(0, player.hp);
+      bot.hp = Math.max(0, bot.hp);
+      playerHpBar.style.width = `${player.hp}%`;
+      botHpBar.style.width = `${bot.hp}%`;
+      playerHpText.textContent = `${Math.round(player.hp)}`;
+      botHpText.textContent = `${Math.round(bot.hp)}`;
+      ratingEl.textContent = `Рейтинг: ${rating}`;
+    }
+
+    function startDiceRoll() {
+      state = "DICE";
+      dice.rolling = true;
+      dice.ticks = 0;
+      dice.winnerText = "";
+      arrow.active = false;
+      bannerEl.textContent = "Бросаем кости — кто ходит первым...";
+    }
+
+    function beginAimTurn(turn) {
+      currentTurn = turn;
+      state = "AIMING";
+      setWind();
+      player.pullPower = 0;
+      bot.pullPower = 0;
+      if (turn === "player") {
+        bannerEl.textContent = "Твой ход: тяни от себя и отпусти";
+      } else {
+        bannerEl.textContent = "Ход бота...";
+        botThinkTimer = 55;
+        const baseAngle = -0.58 + (Math.random() * 0.24 - 0.12);
+        const windAdjust = -wind * 0.025;
+        botTargetAngle = Math.max(-1.25, Math.min(-0.15, baseAngle + windAdjust));
+        botTargetPower = 0.72 + Math.random() * 0.22;
+      }
+    }
+
+    function shootArrow(shooter) {
+      const power = Math.max(0.25, Math.min(1, shooter.pullPower));
+      const speed = 13 + power * 18;
+      const launchAngle = shooter.facing === 1 ? shooter.aimAngle : Math.PI - shooter.aimAngle;
+
+      arrow.active = true;
+      arrow.owner = shooter === player ? "player" : "bot";
+      arrow.x = shooter.x + shooter.facing * 36;
+      arrow.y = shooter.y - 88;
+      arrow.vx = Math.cos(launchAngle) * speed;
+      arrow.vy = Math.sin(launchAngle) * speed;
+      arrow.angle = launchAngle;
+      arrow.trail = [];
+
+      shooter.pullPower = 0;
+      state = "FLIGHT";
+      bannerEl.textContent = "Стрела в полёте...";
+    }
+
+    function pointerPos(e) {
+      const t = e.touches && e.touches[0] ? e.touches[0] : e;
+      return { x: t.clientX, y: t.clientY };
+    }
+
+    function onDown(e) {
+      if (state !== "AIMING" || currentTurn !== "player") return;
+      const p = pointerPos(e);
+      drag.active = true;
+      drag.startX = drag.curX = p.x;
+      drag.startY = drag.curY = p.y;
+    }
+
+    function onMove(e) {
+      if (!drag.active || state !== "AIMING" || currentTurn !== "player") return;
+      const p = pointerPos(e);
+      drag.curX = p.x;
+      drag.curY = p.y;
+
+      const dx = drag.startX - drag.curX;
+      const dy = drag.startY - drag.curY;
+      const dist = Math.hypot(dx, dy);
+      player.pullPower = Math.min(1, dist / 140);
+
+      // Тянем назад/вниз -> стреляем вверх/вперёд
+      let angle = Math.atan2(dy, dx);
+      if (angle > 0.35) angle = 0.35;
+      if (angle < -1.35) angle = -1.35;
+      player.aimAngle = angle;
+    }
+
+    function onUp() {
+      if (!drag.active) return;
+      drag.active = false;
+      if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.12) {
+        shootArrow(player);
+      } else {
+        player.pullPower = 0;
+      }
+    }
+
+    canvas.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      player.hp = 100;
+      bot.hp = 100;
+      gameoverEl.classList.remove("show");
+      updateHud();
+      startDiceRoll();
+    });
+
+    function updateDice() {
+      if (!dice.rolling) {
+        stateTimer--;
+        if (stateTimer <= 0) {
+          beginAimTurn(dice.pVal > dice.bVal ? "player" : "bot");
+        }
+        return;
+      }
+      dice.ticks++;
+      if (dice.ticks % 4 === 0) {
+        dice.pVal = 1 + Math.floor(Math.random() * 6);
+        dice.bVal = 1 + Math.floor(Math.random() * 6);
+      }
+      if (dice.ticks >= 44) {
+        if (dice.pVal === dice.bVal) {
+          dice.ticks = 22;
+          bannerEl.textContent = `Ничья (${dice.pVal}:${dice.bVal}) — переброс!`;
+          return;
+        }
+        dice.rolling = false;
+        stateTimer = 75;
+        dice.winnerText = dice.pVal > dice.bVal ? "Ты ходишь первым!" : "Бот ходит первым!";
+        bannerEl.textContent = dice.winnerText;
+      }
+    }
+
+    function updateBot() {
+      if (state !== "AIMING" || currentTurn !== "bot") return;
+      if (botThinkTimer > 0) {
+        botThinkTimer--;
+        bot.aimAngle += (botTargetAngle - bot.aimAngle) * 0.08;
+        bot.pullPower += (botTargetPower * 0.5 - bot.pullPower) * 0.08;
+        return;
+      }
+      bot.pullPower += (botTargetPower - bot.pullPower) * 0.16;
+      if (Math.abs(bot.pullPower - botTargetPower) < 0.04) {
+        shootArrow(bot);
+      }
+    }
+
+    function updateArrow() {
+      if (!arrow.active) return;
+
+      arrow.trail.push({ x: arrow.x, y: arrow.y });
+      if (arrow.trail.length > 18) arrow.trail.shift();
+
+      arrow.vx += wind * 0.012;
+      arrow.vy += GRAVITY;
+      arrow.x += arrow.vx;
+      arrow.y += arrow.vy;
+      arrow.angle = Math.atan2(arrow.vy, arrow.vx);
+
+      const target = arrow.owner === "player" ? bot : player;
+      const hitDist = Math.hypot(arrow.x - target.x, arrow.y - (target.y - 65));
+      if (hitDist < 42) {
+        const dmg = 24 + Math.round(Math.random() * 14);
+        target.hp -= dmg;
+        updateHud();
+        arrow.active = false;
+        bannerEl.textContent = `Попадание! -${dmg} HP`;
+        state = "SWITCH";
+        stateTimer = 75;
+        return;
+      }
+
+      if (arrow.y >= GROUND_Y || arrow.x < -200 || arrow.x > WORLD_WIDTH + 200) {
+        arrow.active = false;
+        bannerEl.textContent = "Мимо!";
+        state = "SWITCH";
+        stateTimer = 60;
+      }
+    }
+
+    function updateCamera() {
+      if (state === "DICE") {
+        targetCam.x = WORLD_WIDTH / 2;
+        targetCam.y = GROUND_Y - 120;
+        targetCam.zoom = Math.min(viewW() / WORLD_WIDTH * 0.94, 0.58);
+      } else if (state === "AIMING") {
+        const shooter = currentTurn === "player" ? player : bot;
+        targetCam.x = shooter.x + shooter.facing * (viewW() * 0.22);
+        targetCam.y = shooter.y - 125;
+        targetCam.zoom = 1.05;
+      } else if (state === "FLIGHT" && arrow.active) {
+        targetCam.x = Math.max(200, Math.min(WORLD_WIDTH - 200, arrow.x));
+        targetCam.y = Math.min(arrow.y, GROUND_Y - 120);
+        targetCam.zoom = 0.82;
+      } else if (state === "SWITCH") {
+        const target = arrow.owner === "player" ? bot : player;
+        targetCam.x = target.x;
+        targetCam.y = target.y - 125;
+        targetCam.zoom = 1.0;
+      }
+
+      const speed = state === "FLIGHT" ? 0.14 : 0.08;
+      cam.x += (targetCam.x - cam.x) * speed;
+      cam.y += (targetCam.y - cam.y) * speed;
+      cam.zoom += (targetCam.zoom - cam.zoom) * speed;
+    }
+
+    function drawArcher(p, isActiveShooter) {
       ctx.save();
-      ctx.globalAlpha = Math.max(0, floatingText.life);
-      ctx.fillStyle = floatingText.color;
-      ctx.font = 'bold 18px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(floatingText.text, floatingText.x, floatingText.y);
+      ctx.translate(p.x, p.y);
+      ctx.scale(p.facing, 1);
+
+      ctx.strokeStyle = "#111111";
+      ctx.fillStyle = "#111111";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Ноги
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(0, -45); ctx.lineTo(-16, 0);
+      ctx.moveTo(0, -45); ctx.lineTo(16, 0);
+      ctx.stroke();
+
+      // Тело
+      ctx.beginPath();
+      ctx.moveTo(0, -45); ctx.lineTo(0, -95);
+      ctx.stroke();
+
+      // Голова
+      ctx.beginPath();
+      ctx.arc(0, -112, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Лук и руки
+      ctx.save();
+      ctx.translate(0, -88);
+      ctx.rotate(p.aimAngle);
+
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(28, 0);
+      ctx.stroke();
+
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(16, 0, 28, -Math.PI * 0.42, Math.PI * 0.42);
+      ctx.stroke();
+
+      const pull = Math.min(p.pullPower * 24, 24);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(23, -27);
+      ctx.lineTo(18 - pull, 0);
+      ctx.lineTo(23, 27);
+      ctx.stroke();
+
+      if (isActiveShooter && state === "AIMING") {
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(18 - pull, 0);
+        ctx.lineTo(54 - pull * 0.35, 0);
+        ctx.stroke();
+      }
+
+      ctx.restore();
       ctx.restore();
     }
-  }
 
-  function loop(ts) {
-    const dt = Math.min((ts - lastTime) / 1000, 0.05);
-    lastTime = ts;
-    update(dt);
-    draw();
-    requestAnimationFrame(loop);
-  }
+    function drawWorld() {
+      const w = viewW();
+      const h = viewH();
 
-  newWind();
-  requestAnimationFrame(loop);
-</script>
+      // Светлое небо для контраста чёрных стикманов
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#dbe5ef");
+      grad.addColorStop(1, "#f4f6f8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-cam.x, -cam.y);
+
+      // Облака для ощущения расстояния
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      for (let x = 100; x < WORLD_WIDTH; x += 360) {
+        ctx.beginPath();
+        ctx.ellipse(x, GROUND_Y - 360, 75, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Земля и отметки дистанции
+      ctx.fillStyle = "#1f2937";
+      ctx.fillRect(-600, GROUND_Y, WORLD_WIDTH + 1200, 500);
+
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "600 18px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      for (let m = 200; m <= WORLD_WIDTH - 200; m += 200) {
+        ctx.fillRect(m - 1.5, GROUND_Y, 3, 14);
+        ctx.fillText(`${m}m`, m, GROUND_Y + 34);
+      }
+
+      // Пунктирная дуга прицела в свой ход
+      if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.08) {
+        const speed = 13 + player.pullPower * 18;
+        let px = player.x + 36;
+        let py = player.y - 88;
+        let vx = Math.cos(player.aimAngle) * speed;
+        let vy = Math.sin(player.aimAngle) * speed;
+        ctx.fillStyle = "rgba(17, 17, 17, 0.45)";
+        for (let i = 0; i < 18; i++) {
+          for (let s = 0; s < 3; s++) {
+            vx += wind * 0.012;
+            vy += GRAVITY;
+            px += vx;
+            py += vy;
+          }
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      drawArcher(player, state === "AIMING" && currentTurn === "player");
+      drawArcher(bot, state === "AIMING" && currentTurn === "bot");
+
+      // След и стрела
+      if (arrow.trail.length > 1) {
+        ctx.strokeStyle = "rgba(17, 17, 17, 0.25)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(arrow.trail[0].x, arrow.trail[0].y);
+        for (const pt of arrow.trail) ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+      }
+
+      if (arrow.active) {
+        ctx.save();
+        ctx.translate(arrow.x, arrow.y);
+        ctx.rotate(arrow.angle);
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-22, 0); ctx.lineTo(18, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      if (state === "DICE") {
+        drawDiceOverlay();
+      }
+    }
+
+    function drawDiceOverlay() {
+      const w = viewW();
+      const h = viewH();
+      const box = 76;
+      const gap = 36;
+      const cy = h * 0.56;
+
+      function drawDie(cx, val, label) {
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.roundRect(cx - box / 2, cy - box / 2, box, box, 16);
+        ctx.fill();
+
+        ctx.fillStyle = "#f9fafb";
+        ctx.font = "700 34px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(val), cx, cy);
+
+        ctx.fillStyle = "#111827";
+        ctx.font = "700 13px system-ui, sans-serif";
+        ctx.fillText(label, cx, cy + box / 2 + 18);
+      }
+
+      drawDie(w / 2 - gap - box / 2, dice.pVal, "ТЫ");
+      drawDie(w / 2 + gap + box / 2, dice.bVal, "БОТ");
+    }
+
+    function loop() {
+      if (state === "DICE") {
+        updateDice();
+      } else if (state === "AIMING") {
+        updateBot();
+      } else if (state === "FLIGHT") {
+        updateArrow();
+      } else if (state === "SWITCH") {
+        stateTimer--;
+        if (stateTimer <= 0) {
+          if (player.hp <= 0 || bot.hp <= 0) {
+            state = "GAMEOVER";
+            const won = player.hp > 0;
+            rating = Math.max(0, rating + (won ? 25 : -15));
+            localStorage.setItem("anchor_rating", String(rating));
+            updateHud();
+            resultTitle.textContent = won ? "Победа!" : "Поражение";
+            resultSub.textContent = `Новый рейтинг: ${rating}`;
+            gameoverEl.classList.add("show");
+          } else {
+            beginAimTurn(currentTurn === "player" ? "bot" : "player");
+          }
+        }
+      }
+
+      updateCamera();
+      drawWorld();
+      requestAnimationFrame(loop);
+    }
+
+    updateHud();
+    startDiceRoll();
+    loop();
+  </script>
 </body>
 </html>
