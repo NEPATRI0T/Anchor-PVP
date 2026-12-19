@@ -44,7 +44,7 @@
     .hp-fill { height: 100%; width: 100%; transition: width 0.25s ease; }
     .hp-player { background: #22c55e; }
     .hp-bot { background: #ef4444; }
-    .wind { font-size: 13px; font-weight: 700; }
+    .mode-label { font-size: 13px; font-weight: 700; }
     .rating { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
     .banner {
       position: fixed;
@@ -103,7 +103,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="windText" class="wind">Ветер: 0</div>
+      <div class="mode-label">Дуэль луков</div>
       <div id="ratingText" class="rating">Рейтинг: 1000</div>
     </div>
     <div class="card">
@@ -143,20 +143,34 @@
     const GROUND_Y = 560;
     const GRAVITY = 0.28;
 
+    const ZONE_DAMAGE = {
+      head: 30,
+      body: 20,
+      legs: 10
+    };
+
+    const ZONE_LABEL = {
+      head: "В голову!",
+      body: "В живот!",
+      legs: "В ногу!"
+    };
+
     let rating = Number(localStorage.getItem("anchor_rating") || 1000);
     let state = "DICE"; // DICE | AIMING | FLIGHT | SWITCH | GAMEOVER
     let currentTurn = "player";
-    let wind = 0;
     let stateTimer = 0;
 
-    const player = { x: 240, y: GROUND_Y, hp: 100, facing: 1, aimAngle: -0.35, pullPower: 0 };
-    const bot    = { x: WORLD_WIDTH - 240, y: GROUND_Y, hp: 100, facing: -1, aimAngle: -0.35, pullPower: 0 };
+    const player = { id: "player", x: 240, y: GROUND_Y, hp: 100, facing: 1, aimAngle: -0.35, pullPower: 0 };
+    const bot    = { id: "bot", x: WORLD_WIDTH - 240, y: GROUND_Y, hp: 100, facing: -1, aimAngle: -0.35, pullPower: 0 };
 
     const cam = { x: WORLD_WIDTH / 2, y: GROUND_Y - 140, zoom: 0.45 };
     const targetCam = { x: WORLD_WIDTH / 2, y: GROUND_Y - 140, zoom: 0.45 };
 
     const dice = { pVal: 1, bVal: 1, rolling: true, ticks: 0, winnerText: "" };
-    const arrow = { active: false, owner: null, x: 0, y: 0, vx: 0, vy: 0, angle: 0, trail: [] };
+    const arrow = { active: false, owner: null, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, angle: 0, trail: [] };
+
+    const stuckArrows = []; // { targetId, dx, dy, angle } (dx, dy относительно target.x, target.y)
+    const bloodParticles = []; // { x, y, vx, vy, r, life, maxLife }
 
     let drag = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
     let botThinkTimer = 0;
@@ -164,7 +178,6 @@
     let botTargetPower = 0.75;
 
     const bannerEl = document.getElementById("banner");
-    const windEl = document.getElementById("windText");
     const ratingEl = document.getElementById("ratingText");
     const playerHpBar = document.getElementById("playerHpBar");
     const botHpBar = document.getElementById("botHpBar");
@@ -186,12 +199,6 @@
     function viewW() { return window.innerWidth; }
     function viewH() { return window.innerHeight; }
 
-    function setWind() {
-      wind = Math.round((Math.random() * 14 - 7) * 10) / 10;
-      const dir = wind > 0.2 ? " →" : wind < -0.2 ? " ←" : "";
-      windEl.textContent = `Ветер: ${Math.abs(wind).toFixed(1)}${dir}`;
-    }
-
     function updateHud() {
       player.hp = Math.max(0, player.hp);
       bot.hp = Math.max(0, bot.hp);
@@ -208,13 +215,14 @@
       dice.ticks = 0;
       dice.winnerText = "";
       arrow.active = false;
+      stuckArrows.length = 0;
+      bloodParticles.length = 0;
       bannerEl.textContent = "Бросаем кости — кто ходит первым...";
     }
 
     function beginAimTurn(turn) {
       currentTurn = turn;
       state = "AIMING";
-      setWind();
       player.pullPower = 0;
       bot.pullPower = 0;
       if (turn === "player") {
@@ -222,10 +230,9 @@
       } else {
         bannerEl.textContent = "Ход бота...";
         botThinkTimer = 55;
-        const baseAngle = -0.58 + (Math.random() * 0.24 - 0.12);
-        const windAdjust = -wind * 0.025;
-        botTargetAngle = Math.max(-1.25, Math.min(-0.15, baseAngle + windAdjust));
-        botTargetPower = 0.72 + Math.random() * 0.22;
+        const baseAngle = -0.62 + (Math.random() * 0.34 - 0.17);
+        botTargetAngle = Math.max(-1.25, Math.min(-0.15, baseAngle));
+        botTargetPower = 0.72 + Math.random() * 0.24;
       }
     }
 
@@ -235,9 +242,11 @@
       const launchAngle = shooter.facing === 1 ? shooter.aimAngle : Math.PI - shooter.aimAngle;
 
       arrow.active = true;
-      arrow.owner = shooter === player ? "player" : "bot";
+      arrow.owner = shooter.id;
       arrow.x = shooter.x + shooter.facing * 36;
       arrow.y = shooter.y - 88;
+      arrow.prevX = arrow.x;
+      arrow.prevY = arrow.y;
       arrow.vx = Math.cos(launchAngle) * speed;
       arrow.vy = Math.sin(launchAngle) * speed;
       arrow.angle = launchAngle;
@@ -246,6 +255,54 @@
       shooter.pullPower = 0;
       state = "FLIGHT";
       bannerEl.textContent = "Стрела в полёте...";
+    }
+
+    function spawnBlood(x, y, dirX, dirY, zone) {
+      const count = zone === "head" ? 26 : zone === "body" ? 18 : 12;
+      const baseAngle = Math.atan2(dirY, dirX);
+      for (let i = 0; i < count; i++) {
+        const spread = (Math.random() - 0.5) * 1.4;
+        const spd = 2.2 + Math.random() * 6.5;
+        const ang = baseAngle + spread;
+        const life = 28 + Math.floor(Math.random() * 26);
+        bloodParticles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.4,
+          r: 2.2 + Math.random() * 3.8,
+          life,
+          maxLife: life
+        });
+      }
+    }
+
+    // Точная проверка попадания в голову, живот/тело и ноги (включая кончики ног)
+    function checkHitZone(target, x1, y1, x2, y2) {
+      const samples = 5;
+      for (let i = 0; i <= samples; i++) {
+        const t = i / samples;
+        const sx = x1 + (x2 - x1) * t;
+        const sy = y1 + (y2 - y1) * t;
+        const dx = sx - target.x;
+        const dy = sy - target.y; // 0 = земля, -126 = макушка
+
+        // Голова: круг с центром (0, -112), радиус 18
+        if (Math.hypot(dx, dy + 112) <= 18) {
+          return { zone: "head", hitX: sx, hitY: sy };
+        }
+
+        // Ноги (включая кончики стоп от -45 до +4)
+        if (dy >= -45 && dy <= 4 && Math.abs(dx) <= 28) {
+          return { zone: "legs", hitX: sx, hitY: sy };
+        }
+
+        // Тело / живот
+        if (dy >= -96 && dy < -45 && Math.abs(dx) <= 16) {
+          return { zone: "body", hitX: sx, hitY: sy };
+        }
+      }
+      return null;
     }
 
     function pointerPos(e) {
@@ -272,7 +329,6 @@
       const dist = Math.hypot(dx, dy);
       player.pullPower = Math.min(1, dist / 140);
 
-      // Тянем назад/вниз -> стреляем вверх/вперёд
       let angle = Math.atan2(dy, dx);
       if (angle > 0.35) angle = 0.35;
       if (angle < -1.35) angle = -1.35;
@@ -341,34 +397,78 @@
       }
     }
 
+    function updateBlood() {
+      for (let i = bloodParticles.length - 1; i >= 0; i--) {
+        const p = bloodParticles[i];
+        p.vx *= 0.98;
+        p.vy += GRAVITY * 0.85;
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y > GROUND_Y) {
+          p.y = GROUND_Y;
+          p.vy *= -0.25;
+          p.vx *= 0.5;
+        }
+        p.life--;
+        if (p.life <= 0) bloodParticles.splice(i, 1);
+      }
+    }
+
     function updateArrow() {
       if (!arrow.active) return;
 
       arrow.trail.push({ x: arrow.x, y: arrow.y });
       if (arrow.trail.length > 18) arrow.trail.shift();
 
-      arrow.vx += wind * 0.012;
+      arrow.prevX = arrow.x;
+      arrow.prevY = arrow.y;
+
       arrow.vy += GRAVITY;
       arrow.x += arrow.vx;
       arrow.y += arrow.vy;
       arrow.angle = Math.atan2(arrow.vy, arrow.vx);
 
       const target = arrow.owner === "player" ? bot : player;
-      const hitDist = Math.hypot(arrow.x - target.x, arrow.y - (target.y - 65));
-      if (hitDist < 42) {
-        const dmg = 24 + Math.round(Math.random() * 14);
+      const hit = checkHitZone(target, arrow.prevX, arrow.prevY, arrow.x, arrow.y);
+
+      if (hit) {
+        const dmg = ZONE_DAMAGE[hit.zone];
         target.hp -= dmg;
         updateHud();
+
+        stuckArrows.push({
+          targetId: target.id,
+          dx: hit.hitX - target.x,
+          dy: hit.hitY - target.y,
+          angle: arrow.angle
+        });
+        spawnBlood(hit.hitX, hit.hitY, arrow.vx, arrow.vy, hit.zone);
+
         arrow.active = false;
-        bannerEl.textContent = `Попадание! -${dmg} HP`;
+        bannerEl.textContent = `${ZONE_LABEL[hit.zone]} -${dmg} HP`;
         state = "SWITCH";
-        stateTimer = 75;
+        stateTimer = 85;
         return;
       }
 
-      if (arrow.y >= GROUND_Y || arrow.x < -200 || arrow.x > WORLD_WIDTH + 200) {
+      if (arrow.y >= GROUND_Y) {
+        arrow.y = GROUND_Y;
+        stuckArrows.push({
+          targetId: null,
+          dx: arrow.x,
+          dy: GROUND_Y,
+          angle: arrow.angle
+        });
         arrow.active = false;
         bannerEl.textContent = "Мимо!";
+        state = "SWITCH";
+        stateTimer = 65;
+        return;
+      }
+
+      if (arrow.x < -200 || arrow.x > WORLD_WIDTH + 200) {
+        arrow.active = false;
+        bannerEl.textContent = "Улетела за арену!";
         state = "SWITCH";
         stateTimer = 60;
       }
@@ -392,13 +492,34 @@
         const target = arrow.owner === "player" ? bot : player;
         targetCam.x = target.x;
         targetCam.y = target.y - 125;
-        targetCam.zoom = 1.0;
+        targetCam.zoom = 1.05;
       }
 
       const speed = state === "FLIGHT" ? 0.14 : 0.08;
       cam.x += (targetCam.x - cam.x) * speed;
       cam.y += (targetCam.y - cam.y) * speed;
       cam.zoom += (targetCam.zoom - cam.zoom) * speed;
+    }
+
+    function drawArrowShape(x, y, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.strokeStyle = "#111111";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-24, 0); ctx.lineTo(18, 0);
+      ctx.stroke();
+
+      // Наконечник
+      ctx.fillStyle = "#374151";
+      ctx.beginPath();
+      ctx.moveTo(23, 0);
+      ctx.lineTo(14, -4.5);
+      ctx.lineTo(14, 4.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
     function drawArcher(p, isActiveShooter) {
@@ -467,7 +588,6 @@
       const w = viewW();
       const h = viewH();
 
-      // Светлое небо для контраста чёрных стикманов
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, "#dbe5ef");
       grad.addColorStop(1, "#f4f6f8");
@@ -499,7 +619,7 @@
         ctx.fillText(`${m}m`, m, GROUND_Y + 34);
       }
 
-      // Пунктирная дуга прицела в свой ход
+      // Пунктирная дуга прицела без ветра
       if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.08) {
         const speed = 13 + player.pullPower * 18;
         let px = player.x + 36;
@@ -509,7 +629,6 @@
         ctx.fillStyle = "rgba(17, 17, 17, 0.45)";
         for (let i = 0; i < 18; i++) {
           for (let s = 0; s < 3; s++) {
-            vx += wind * 0.012;
             vy += GRAVITY;
             px += vx;
             py += vy;
@@ -523,7 +642,27 @@
       drawArcher(player, state === "AIMING" && currentTurn === "player");
       drawArcher(bot, state === "AIMING" && currentTurn === "bot");
 
-      // След и стрела
+      // Воткнутые стрелы (в целях и в земле)
+      for (const sa of stuckArrows) {
+        if (sa.targetId === "player") {
+          drawArrowShape(player.x + sa.dx, player.y + sa.dy, sa.angle);
+        } else if (sa.targetId === "bot") {
+          drawArrowShape(bot.x + sa.dx, bot.y + sa.dy, sa.angle);
+        } else {
+          drawArrowShape(sa.dx, sa.dy, sa.angle);
+        }
+      }
+
+      // Брызги крови
+      for (const bp of bloodParticles) {
+        const alpha = Math.max(0, bp.life / bp.maxLife);
+        ctx.fillStyle = `rgba(185, 28, 28, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // След и летящая стрела
       if (arrow.trail.length > 1) {
         ctx.strokeStyle = "rgba(17, 17, 17, 0.25)";
         ctx.lineWidth = 2;
@@ -534,15 +673,7 @@
       }
 
       if (arrow.active) {
-        ctx.save();
-        ctx.translate(arrow.x, arrow.y);
-        ctx.rotate(arrow.angle);
-        ctx.strokeStyle = "#111";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-22, 0); ctx.lineTo(18, 0);
-        ctx.stroke();
-        ctx.restore();
+        drawArrowShape(arrow.x, arrow.y, arrow.angle);
       }
 
       ctx.restore();
@@ -605,6 +736,7 @@
         }
       }
 
+      updateBlood();
       updateCamera();
       drawWorld();
       requestAnimationFrame(loop);
