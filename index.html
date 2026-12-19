@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v7</title>
+  <title>Anchor PVP — Bow Duel v8</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -99,7 +99,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div class="mode-label">Без ветра · v7</div>
+      <div class="mode-label">Без ветра · v8</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
@@ -142,7 +142,7 @@
     const DMG = { head: 30, body: 20, legs: 10 };
     const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
-    const savedRank = localStorage.getItem("anchor_rank_v7");
+    const savedRank = localStorage.getItem("anchor_rank_v8");
     let rating = savedRank === null ? 0 : Math.max(0, Number(savedRank) || 0);
 
     let state = "DICE"; // DICE | AIMING | FLIGHT | SWITCH | DEATH | GAMEOVER
@@ -156,7 +156,7 @@
     function createFighter(id, x, facing) {
       return {
         id, x, y: GROUND_Y, hp: 100, facing,
-        aimAngle: -0.35, pullPower: 0,
+        aimAngle: -0.32, pullPower: 0,
         drawProgress: 0,
         recoil: 0,
         dead: false,
@@ -219,7 +219,7 @@
     function solveTwoBoneIK(rx, ry, tx, ty, l1, l2, bendDir) {
       const dx = tx - rx;
       const dy = ty - ry;
-      const maxReach = (l1 + l2) * 0.99;
+      const maxReach = (l1 + l2) * 0.995;
       const minReach = Math.abs(l1 - l2) + 0.001;
       const d = Math.max(minReach, Math.min(maxReach, Math.hypot(dx, dy)));
       const baseAngle = Math.atan2(dy, dx);
@@ -275,7 +275,7 @@
       f.y = GROUND_Y;
       f.hp = 100;
       f.facing = facing;
-      f.aimAngle = -0.35;
+      f.aimAngle = -0.32;
       f.pullPower = 0;
       f.drawProgress = 0;
       f.recoil = 0;
@@ -369,9 +369,9 @@
     function classifyPoint(target, sx, sy) {
       const dx = sx - target.x;
       const dy = sy - target.y;
-      if (Math.hypot(dx, dy + 112) <= 22 && Math.abs(dx) <= 24) return "head";
-      if (dy >= -96 && dy < -45 && Math.abs(dx) <= 22) return "body";
-      if (dy >= -45 && dy <= 10 && Math.abs(dx) <= 34) return "legs";
+      if (Math.hypot(dx, dy + 118) <= 23 && Math.abs(dx) <= 25) return "head";
+      if (dy >= -98 && dy < -45 && Math.abs(dx) <= 22) return "body";
+      if (dy >= -45 && dy <= 10 && Math.abs(dx) <= 36) return "legs";
       return null;
     }
 
@@ -579,57 +579,86 @@
       cam.zoom += (targetCam.zoom - cam.zoom) * speed;
     }
 
-    function drawArrowShape(x, y, angle) {
+    function drawArrowShape(x, y, angle, greenTip = true) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
-      ctx.strokeStyle = "#111111";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#0b0d10";
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(-24, 0); ctx.lineTo(17, 0);
+      ctx.moveTo(-25, 0);
+      ctx.lineTo(16, 0);
       ctx.stroke();
-      ctx.fillStyle = "#dc2626";
+
+      // Наконечник с матовым зелёным оттенком ("росянистый" акцент без неона)
+      ctx.fillStyle = greenTip ? "#2f6f4e" : "#0b0d10";
       ctx.beginPath();
-      ctx.moveTo(22, 0);
-      ctx.lineTo(13, -4.5);
-      ctx.lineTo(13, 4.5);
+      ctx.moveTo(24, 0);
+      ctx.lineTo(14, -4.6);
+      ctx.lineTo(12, 0);
+      ctx.lineTo(14, 4.6);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
     }
 
-    function drawNinjaEyes(dead) {
-      ctx.save();
-      ctx.translate(0, -112);
+    function drawSingleEye(headX, headY, radius, dead) {
+      // Единственный крупный белый овал чуть выше центра головы, прищуренный
+      const ex = headX + radius * 0.34;
+      const ey = headY - radius * 0.22;
       if (dead) {
-        ctx.strokeStyle = "#ffffff";
+        ctx.strokeStyle = "#f8fafc";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(2, -5); ctx.lineTo(8, 1);
-        ctx.moveTo(8, -5); ctx.lineTo(2, 1);
+        ctx.moveTo(ex - 4.5, ey - 4.5); ctx.lineTo(ex + 4.5, ey + 4.5);
+        ctx.moveTo(ex + 4.5, ey - 4.5); ctx.lineTo(ex - 4.5, ey + 4.5);
         ctx.stroke();
-      } else {
-        ctx.fillStyle = "#ffffff";
+        return;
+      }
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate(-0.14);
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius * 0.44, radius * 0.23, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Лёгкий верхний прищур для сосредоточенности
+      ctx.fillStyle = "#0b0d10";
+      ctx.beginPath();
+      ctx.ellipse(0, -radius * 0.19, radius * 0.48, radius * 0.11, 0, 0, Math.PI);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawQuiver(hipX, hipY, shoulderX, shoulderY) {
+      // Колчан со стрелами за спиной (матовый чёрный + зелёные кончики)
+      ctx.save();
+      const angle = -0.45;
+      ctx.translate(shoulderX - 7, shoulderY + 6);
+      ctx.rotate(angle);
+      ctx.fillStyle = "#0b0d10";
+      ctx.beginPath();
+      ctx.roundRect(-6, -4, 12, 34, 4);
+      ctx.fill();
+
+      for (let i = -1; i <= 1; i++) {
+        const ax = i * 3.5;
+        ctx.strokeStyle = "#0b0d10";
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.moveTo(1, -3.5); ctx.lineTo(10.5, -6.2); ctx.lineTo(8.5, -0.8); ctx.lineTo(2, 0);
-        ctx.closePath();
+        ctx.moveTo(ax, -4);
+        ctx.lineTo(ax, -18);
+        ctx.stroke();
+        ctx.fillStyle = "#2f6f4e";
+        ctx.beginPath();
+        ctx.arc(ax, -19, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
     }
 
-    function drawLimbIK(rootX, rootY, jointX, jointY, endX, endY, width) {
-      ctx.strokeStyle = "#111111";
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      ctx.moveTo(rootX, rootY);
-      ctx.lineTo(jointX, jointY);
-      ctx.lineTo(endX, endY);
-      ctx.stroke();
-    }
-
     function drawArcher(p, isActiveShooter) {
-      const breath = p.dead ? 0 : Math.sin(timeSec * 3 + p.phase) * 1.8;
+      const breath = p.dead ? 0 : Math.sin(timeSec * 2.8 + p.phase) * 1.6;
       const recoilOffset = -p.recoil * 8;
       const buckleY = p.kneeBuckle * 18;
 
@@ -639,101 +668,142 @@
       if (p.fallAngle > 0) ctx.rotate(-p.fallAngle);
 
       ctx.lineCap = "round";
-      ctx.lineJoin = "round";
+      ctx.lineJoin = "miter";
 
-      const hipX = 0;
-      const hipY = -45 + buckleY * 0.65;
-      const shoulderX = -p.recoil * 3;
-      const shoulderY = -95 + breath + buckleY;
+      // Поза шага: корпус слегка подан вперёд, левая нога впереди, правая сзади
+      const forwardLean = p.dead ? 0 : 9;
+      const hipX = forwardLean * 0.55;
+      const hipY = -48 + buckleY * 0.65;
+      const shoulderX = forwardLean + 4 - p.recoil * 3;
+      const shoulderY = -102 + breath + buckleY;
 
-      // Две ноги с мягким коленным изгибом
-      const backLeg = solveTwoBoneIK(hipX - 2, hipY, -16, -2 + buckleY * 0.25, 25, 25, 1);
-      const frontLeg = solveTwoBoneIK(hipX + 2, hipY, 15, 0, 25, 25, 1);
-      drawLimbIK(hipX - 2, hipY, backLeg.jx, backLeg.jy, backLeg.ex, backLeg.ey, 6);
-      drawLimbIK(hipX + 2, hipY, frontLeg.jx, frontLeg.jy, frontLeg.ex, frontLeg.ey, 6.5);
+      // Колчан за спиной
+      drawQuiver(hipX, hipY, shoulderX, shoulderY);
 
-      // Торс
-      ctx.strokeStyle = "#111111";
-      ctx.lineWidth = 7;
+      // Задняя (правая) нога + маленькая стопа
+      const backLeg = solveTwoBoneIK(hipX - 2, hipY, -22, -2 + buckleY * 0.25, 29, 29, 1);
+      ctx.strokeStyle = "#0b0d10";
+      ctx.lineWidth = 4.6;
       ctx.beginPath();
-      ctx.moveTo(hipX, hipY);
-      ctx.lineTo(shoulderX, shoulderY);
+      ctx.moveTo(hipX - 2, hipY); ctx.lineTo(backLeg.jx, backLeg.jy); ctx.lineTo(backLeg.ex, backLeg.ey);
+      ctx.stroke();
+      ctx.fillStyle = "#0b0d10";
+      ctx.fillRect(backLeg.ex - 5, backLeg.ey - 2, 12, 4);
+
+      // Передняя (левая) нога + стопа
+      const frontLeg = solveTwoBoneIK(hipX + 2, hipY, 24, 0, 29, 29, 1);
+      ctx.strokeStyle = "#0b0d10";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(hipX + 2, hipY); ctx.lineTo(frontLeg.jx, frontLeg.jy); ctx.lineTo(frontLeg.ex, frontLeg.ey);
+      ctx.stroke();
+      ctx.fillStyle = "#0b0d10";
+      ctx.fillRect(frontLeg.ex - 4, frontLeg.ey - 2, 13, 4);
+
+      // Тонкая «проволочная» шея
+      const neckY = shoulderY - 8;
+      ctx.strokeStyle = "#0b0d10";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, shoulderY);
+      ctx.lineTo(shoulderX + 2, neckY);
       ctx.stroke();
 
-      // Короткий воротник без «палки»
-      ctx.fillStyle = "#111111";
+      // Гладкий вытянутый торс с лёгким сужением к талии
+      ctx.fillStyle = "#0b0d10";
       ctx.beginPath();
-      ctx.ellipse(shoulderX - 1, shoulderY + 2, 9, 4.5, -0.25, 0, Math.PI * 2);
+      ctx.moveTo(shoulderX - 7.5, shoulderY);
+      ctx.lineTo(shoulderX + 7.5, shoulderY);
+      ctx.lineTo(hipX + 4.5, hipY);
+      ctx.lineTo(hipX - 4.5, hipY);
+      ctx.closePath();
       ctx.fill();
 
-      // Голова + белые глаза ниндзя
-      const headY = shoulderY - 17;
-      ctx.fillStyle = "#111111";
+      // Крупная почти идеально круглая голова + один прищуренный белый глаз-овал
+      const headR = 17.5;
+      const headX = shoulderX + 3;
+      const headY = neckY - headR + 1;
+      ctx.fillStyle = "#0b0d10";
       ctx.beginPath();
-      ctx.arc(shoulderX, headY, 14, 0, Math.PI * 2);
+      ctx.arc(headX, headY, headR, 0, Math.PI * 2);
       ctx.fill();
+      drawSingleEye(headX, headY, headR, p.dead);
 
-      ctx.save();
-      ctx.translate(shoulderX, headY + 112);
-      drawNinjaEyes(p.dead);
-      ctx.restore();
-
+      // Руки: длинные, тонкие, с острым углом в локте
       const d = isActiveShooter && !p.dead ? p.drawProgress : 0;
+      const pivotX = shoulderX + 1;
+      const pivotY = shoulderY + 4;
 
       if (d < 0.99) {
-        // Достаём лук из-за спины плавной дугой
-        const bowX = -10 + d * 26;
-        const bowY = shoulderY + 6 - Math.sin(d * Math.PI) * 18;
-        const bowRot = -1.6 + d * (1.6 + p.aimAngle);
+        // Боевая готовность без напряжения: левая приподнята, правая опущена
+        const leftIK = solveTwoBoneIK(pivotX, pivotY, 26 + d * 12, pivotY - 12 - d * 6, 26, 24, -1);
+        const rightIK = solveTwoBoneIK(pivotX, pivotY, 10 + d * 8, pivotY + 24 - d * 12, 26, 24, 1);
 
-        ctx.save();
-        ctx.translate(bowX, bowY);
-        ctx.rotate(bowRot);
-        ctx.strokeStyle = "#111111";
+        ctx.strokeStyle = "#0b0d10";
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY); ctx.lineTo(rightIK.jx, rightIK.jy); ctx.lineTo(rightIK.ex, rightIK.ey);
+        ctx.stroke();
+        ctx.fillRect(rightIK.ex - 3, rightIK.ey - 3, 6, 6);
+
         ctx.lineWidth = 3.8;
-        ctx.beginPath(); ctx.arc(12, 0, 26, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
-        ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(18, -25); ctx.lineTo(14, 0); ctx.lineTo(18, 25); ctx.stroke();
-        ctx.restore();
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY); ctx.lineTo(leftIK.jx, leftIK.jy); ctx.lineTo(leftIK.ex, leftIK.ey);
+        ctx.stroke();
+        ctx.fillRect(leftIK.ex - 3, leftIK.ey - 3, 6, 6);
 
-        const ikFront = solveTwoBoneIK(shoulderX, shoulderY + 6, -4 + d * 34, shoulderY + 8 - d * 2, 23, 23, -1);
-        const ikBack = solveTwoBoneIK(shoulderX, shoulderY + 6, -12 + d * 18, shoulderY + 18 - d * 8, 22, 22, 1);
-        drawLimbIK(shoulderX, shoulderY + 6, ikFront.jx, ikFront.jy, ikFront.ex, ikFront.ey, 4.8);
-        drawLimbIK(shoulderX, shoulderY + 6, ikBack.jx, ikBack.jy, ikBack.ex, ikBack.ey, 4.6);
+        // Лук в левой руке
+        ctx.save();
+        ctx.translate(leftIK.ex, leftIK.ey);
+        ctx.rotate(-0.35 + d * (0.35 + p.aimAngle));
+        ctx.strokeStyle = "#0b0d10";
+        ctx.lineWidth = 3.4;
+        ctx.beginPath(); ctx.arc(10, 0, 28, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
+        ctx.restore();
       } else {
-        // Боевая стойка: две руки без излома (локоть тянущей руки вниз-назад)
-        const pivotX = shoulderX;
-        const pivotY = shoulderY + 6;
         const pull = Math.min(p.pullPower * 22, 22);
         const cosA = Math.cos(p.aimAngle);
         const sinA = Math.sin(p.aimAngle);
 
-        const gripX = pivotX + cosA * 29;
-        const gripY = pivotY + sinA * 29;
-        const ikFront = solveTwoBoneIK(pivotX, pivotY, gripX, gripY, 22, 22, -0.75);
-        drawLimbIK(pivotX, pivotY, ikFront.jx, ikFront.jy, ikFront.ex, ikFront.ey, 5);
+        // Левая рука держит лук
+        const gripX = pivotX + cosA * 33;
+        const gripY = pivotY + sinA * 33;
+        const leftIK = solveTwoBoneIK(pivotX, pivotY, gripX, gripY, 27, 25, -0.95);
 
-        const stringX = pivotX + cosA * (16 - pull);
-        const stringY = pivotY + sinA * (16 - pull);
-        const ikBack = solveTwoBoneIK(pivotX, pivotY, stringX, stringY, 22, 22, 0.9);
-        drawLimbIK(pivotX, pivotY, ikBack.jx, ikBack.jy, ikBack.ex, ikBack.ey, 4.6);
+        // Правая рука тянет тетиву с острым локтем
+        const stringX = pivotX + cosA * (14 - pull);
+        const stringY = pivotY + sinA * (14 - pull);
+        const rightIK = solveTwoBoneIK(pivotX, pivotY, stringX, stringY, 27, 25, 1.15);
 
+        ctx.strokeStyle = "#0b0d10";
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY); ctx.lineTo(rightIK.jx, rightIK.jy); ctx.lineTo(rightIK.ex, rightIK.ey);
+        ctx.stroke();
+        ctx.fillRect(rightIK.ex - 3, rightIK.ey - 3, 6, 6);
+
+        ctx.lineWidth = 3.8;
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY); ctx.lineTo(leftIK.jx, leftIK.jy); ctx.lineTo(leftIK.ex, leftIK.ey);
+        ctx.stroke();
+        ctx.fillRect(leftIK.ex - 3, leftIK.ey - 3, 6, 6);
+
+        // Лук, тетива и стрела с зелёным наконечником
         ctx.save();
         ctx.translate(pivotX, pivotY);
         ctx.rotate(p.aimAngle);
 
-        ctx.strokeStyle = "#111111";
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(16, 0, 28, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
+        ctx.strokeStyle = "#0b0d10";
+        ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.arc(18, 0, 30, -Math.PI * 0.42, Math.PI * 0.42); ctx.stroke();
 
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.moveTo(23, -27); ctx.lineTo(18 - pull, 0); ctx.lineTo(23, 27);
+        ctx.moveTo(25, -29); ctx.lineTo(18 - pull, 0); ctx.lineTo(25, 29);
         ctx.stroke();
 
         if (isActiveShooter && state === "AIMING") {
-          ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.moveTo(18 - pull, 0); ctx.lineTo(54 - pull * 0.35, 0); ctx.stroke();
+          drawArrowShape(36 - pull * 0.45, 0, 0, true);
         }
         ctx.restore();
       }
@@ -774,7 +844,6 @@
       drawArcher(player, state === "AIMING" && currentTurn === "player");
       drawArcher(bot, state === "AIMING" && currentTurn === "bot");
 
-      // Воткнутые стрелы без хвостов-траекторий
       for (const sa of stuckArrows) {
         if (sa.targetId === "player") {
           if (player.fallAngle > 0) {
@@ -782,9 +851,9 @@
             const lx = sa.dx * player.facing;
             const rx = (lx * cos - sa.dy * sin) * player.facing;
             const ry = lx * sin + sa.dy * cos;
-            drawArrowShape(player.x + rx, player.y + ry, sa.angle - player.fallAngle * player.facing);
+            drawArrowShape(player.x + rx, player.y + ry, sa.angle - player.fallAngle * player.facing, true);
           } else {
-            drawArrowShape(player.x + sa.dx, player.y + sa.dy, sa.angle);
+            drawArrowShape(player.x + sa.dx, player.y + sa.dy, sa.angle, true);
           }
         } else if (sa.targetId === "bot") {
           if (bot.fallAngle > 0) {
@@ -792,12 +861,12 @@
             const lx = sa.dx * bot.facing;
             const rx = (lx * cos - sa.dy * sin) * bot.facing;
             const ry = lx * sin + sa.dy * cos;
-            drawArrowShape(bot.x + rx, bot.y + ry, sa.angle - bot.fallAngle * bot.facing);
+            drawArrowShape(bot.x + rx, bot.y + ry, sa.angle - bot.fallAngle * bot.facing, true);
           } else {
-            drawArrowShape(bot.x + sa.dx, bot.y + sa.dy, sa.angle);
+            drawArrowShape(bot.x + sa.dx, bot.y + sa.dy, sa.angle, true);
           }
         } else {
-          drawArrowShape(sa.dx, sa.dy, sa.angle);
+          drawArrowShape(sa.dx, sa.dy, sa.angle, true);
         }
       }
 
@@ -807,7 +876,6 @@
         ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2); ctx.fill();
       }
 
-      // След только у активной летящей стрелы
       if (arrow.active && arrow.trail.length > 1) {
         ctx.strokeStyle = "rgba(17, 17, 17, 0.25)";
         ctx.lineWidth = 2;
@@ -816,7 +884,7 @@
         for (const pt of arrow.trail) ctx.lineTo(pt.x, pt.y);
         ctx.stroke();
       }
-      if (arrow.active) drawArrowShape(arrow.x, arrow.y, arrow.angle);
+      if (arrow.active) drawArrowShape(arrow.x, arrow.y, arrow.angle, true);
 
       for (const ft of floatingTexts) {
         const alpha = Math.max(0, ft.life / ft.maxLife);
@@ -889,7 +957,7 @@
           state = "GAMEOVER";
           const won = player.hp > 0;
           rating = Math.max(0, rating + (won ? 25 : -15));
-          localStorage.setItem("anchor_rank_v7", String(rating));
+          localStorage.setItem("anchor_rank_v8", String(rating));
           updateHud();
           resultTitle.textContent = won ? "Победа!" : "Поражение";
           resultSub.textContent = `Ранг: ${rating}`;
