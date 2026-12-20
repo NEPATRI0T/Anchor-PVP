@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v11</title>
+  <title>Anchor PVP — Bow Duel v12</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -263,7 +263,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div class="mode-label">Без ветра · v11</div>
+      <div class="mode-label">Без ветра · v12</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
@@ -278,7 +278,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v11</div>
+        <div class="menu-ver">v12</div>
       </div>
 
       <div class="profile-card">
@@ -362,23 +362,24 @@
     const DMG = { head: 30, body: 20, legs: 10 };
     const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
-    const savedRank = localStorage.getItem("anchor_rank_v11");
+    const savedRank = localStorage.getItem("anchor_rank_v12");
     let rating = savedRank === null ? 0 : Math.max(0, Number(savedRank) || 0);
-    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v11")) || 0);
-    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v11")) || 0);
-    let hits = Math.max(0, Number(localStorage.getItem("anchor_hits_v11")) || 0);
-    let accentColor = localStorage.getItem("anchor_accent_v11") || "#2f6f4e";
+    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v12")) || 0);
+    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v12")) || 0);
+    let hits = Math.max(0, Number(localStorage.getItem("anchor_hits_v12")) || 0);
+    let accentColor = localStorage.getItem("anchor_accent_v12") || "#2f6f4e";
 
-    const savedMusic = localStorage.getItem("anchor_music_v11");
+    const savedMusic = localStorage.getItem("anchor_music_v12");
     let musicEnabled = savedMusic === null ? true : savedMusic === "1";
 
-    // Лёгкий процедурный эмбиент на Web Audio API
+    // Тёмный пульсирующий саундтрек + SFX выстрела и попадания
     const audio = {
       ctx: null,
       master: null,
       timer: null,
       step: 0,
-      notes: [146.83, 174.61, 220.0, 196.0, 164.81, 130.81]
+      bass: [73.42, 73.42, 87.31, 65.41, 73.42, 98.0, 87.31, 65.41],
+      lead: [293.66, 0, 349.23, 329.63, 261.63, 0, 392.0, 349.23]
     };
 
     function syncMusicButton() {
@@ -388,13 +389,12 @@
     }
 
     function ensureAudio() {
-      if (!musicEnabled) return null;
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       if (!audio.ctx) {
         audio.ctx = new AudioCtx();
         audio.master = audio.ctx.createGain();
-        audio.master.gain.value = 0.045;
+        audio.master.gain.value = 0.24;
         audio.master.connect(audio.ctx.destination);
       }
       if (audio.ctx.state === "suspended") {
@@ -403,33 +403,79 @@
       return audio.ctx;
     }
 
-    function playAmbientStep() {
+    function playTrackStep() {
       if (!musicEnabled || !audio.ctx || audio.ctx.state !== "running") return;
       const now = audio.ctx.currentTime;
-      const freq = audio.notes[audio.step % audio.notes.length];
+      const idx = audio.step % audio.bass.length;
       audio.step++;
 
-      const osc = audio.ctx.createOscillator();
-      const gain = audio.ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now);
+      // Бас с фильтром
+      const bassFreq = audio.bass[idx];
+      const bassOsc = audio.ctx.createOscillator();
+      const bassFilter = audio.ctx.createBiquadFilter();
+      const bassGain = audio.ctx.createGain();
+      bassOsc.type = "sawtooth";
+      bassOsc.frequency.setValueAtTime(bassFreq, now);
+      bassFilter.type = "lowpass";
+      bassFilter.frequency.setValueAtTime(260, now);
+      bassGain.gain.setValueAtTime(0.001, now);
+      bassGain.gain.linearRampToValueAtTime(0.42, now + 0.04);
+      bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+      bassOsc.connect(bassFilter);
+      bassFilter.connect(bassGain);
+      bassGain.connect(audio.master);
+      bassOsc.start(now);
+      bassOsc.stop(now + 0.55);
 
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.35, now + 0.35);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.5);
+      // Мелодичный акцент
+      const leadFreq = audio.lead[idx];
+      if (leadFreq > 0) {
+        const leadOsc = audio.ctx.createOscillator();
+        const leadGain = audio.ctx.createGain();
+        leadOsc.type = "triangle";
+        leadOsc.frequency.setValueAtTime(leadFreq, now);
+        leadGain.gain.setValueAtTime(0.001, now);
+        leadGain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+        leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        leadOsc.connect(leadGain);
+        leadGain.connect(audio.master);
+        leadOsc.start(now);
+        leadOsc.stop(now + 0.48);
+      }
+    }
 
+    function playSfx(type) {
+      if (!musicEnabled) return;
+      const ctxA = ensureAudio();
+      if (!ctxA || ctxA.state !== "running") return;
+      const now = ctxA.currentTime;
+      const osc = ctxA.createOscillator();
+      const gain = ctxA.createGain();
+      if (type === "shoot") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.14);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      } else {
+        osc.type = "square";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      }
       osc.connect(gain);
       gain.connect(audio.master);
       osc.start(now);
-      osc.stop(now + 2.6);
+      osc.stop(now + 0.16);
     }
 
     function startMusicLoop() {
       if (!musicEnabled) return;
       ensureAudio();
       if (audio.timer) return;
-      playAmbientStep();
-      audio.timer = setInterval(playAmbientStep, 2200);
+      playTrackStep();
+      audio.timer = setInterval(playTrackStep, 560);
     }
 
     function stopMusicLoop() {
@@ -530,10 +576,10 @@
     }
 
     function saveProgress() {
-      localStorage.setItem("anchor_rank_v11", String(rating));
-      localStorage.setItem("anchor_wins_v11", String(wins));
-      localStorage.setItem("anchor_losses_v11", String(losses));
-      localStorage.setItem("anchor_hits_v11", String(hits));
+      localStorage.setItem("anchor_rank_v12", String(rating));
+      localStorage.setItem("anchor_wins_v12", String(wins));
+      localStorage.setItem("anchor_losses_v12", String(losses));
+      localStorage.setItem("anchor_hits_v12", String(hits));
     }
 
     function showMenu() {
@@ -683,6 +729,7 @@
       shooter.pullPower = 0;
       shooter.recoil = 1;
       screenShake = 5;
+      playSfx("shoot");
       state = "FLIGHT";
       bannerEl.textContent = "Стрела в полёте...";
     }
@@ -708,9 +755,9 @@
     function classifyPoint(target, sx, sy) {
       const dx = sx - target.x;
       const dy = sy - target.y;
-      if (Math.hypot(dx, dy + 118) <= 23 && Math.abs(dx) <= 25) return "head";
-      if (dy >= -98 && dy < -45 && Math.abs(dx) <= 22) return "body";
-      if (dy >= -45 && dy <= 10 && Math.abs(dx) <= 36) return "legs";
+      if (Math.hypot(dx, dy + 118) <= 22 && Math.abs(dx) <= 23) return "head";
+      if (dy >= -98 && dy < -45 && Math.abs(dx) <= 18) return "body";
+      if (dy >= -46 && dy <= 4 && Math.abs(dx) <= 19) return "legs";
       return null;
     }
 
@@ -772,7 +819,7 @@
 
     document.getElementById("musicBtn").addEventListener("click", () => {
       musicEnabled = !musicEnabled;
-      localStorage.setItem("anchor_music_v11", musicEnabled ? "1" : "0");
+      localStorage.setItem("anchor_music_v12", musicEnabled ? "1" : "0");
       syncMusicButton();
       if (musicEnabled) startMusicLoop();
       else stopMusicLoop();
@@ -791,7 +838,7 @@
     document.querySelectorAll(".swatch").forEach((btn) => {
       btn.addEventListener("click", () => {
         accentColor = btn.dataset.color;
-        localStorage.setItem("anchor_accent_v11", accentColor);
+        localStorage.setItem("anchor_accent_v12", accentColor);
         syncSwatches();
       });
     });
@@ -885,12 +932,19 @@
         }
         target.recoil = 1.25;
         screenShake = hit.zone === "head" ? 11 : 7;
+        playSfx("hit");
         updateHud();
+
+        // Слегка «утапливаем» наконечник в цель, чтобы не висел сбоку (особенно в ногах)
+        const embed = hit.zone === "legs" ? 9 : 5;
+        const hitX = hit.hitX + Math.cos(arrow.angle) * embed;
+        const hitY = hit.hitY + Math.sin(arrow.angle) * embed;
 
         stuckArrows.push({
           targetId: target.id,
-          dx: hit.hitX - target.x,
-          dy: hit.hitY - target.y,
+          zone: hit.zone,
+          dx: hitX - target.x,
+          dy: hitY - target.y,
           angle: arrow.angle,
           expiresRound: roundNumber + 2
         });
@@ -908,6 +962,7 @@
       if (arrow.y >= GROUND_Y) {
         stuckArrows.push({
           targetId: null,
+          zone: "ground",
           dx: arrow.x,
           dy: GROUND_Y,
           angle: arrow.angle,
@@ -961,7 +1016,6 @@
       ctx.translate(x, y);
       ctx.rotate(angle);
 
-      // Тонкое древко
       ctx.strokeStyle = "#0b0d10";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -969,14 +1023,12 @@
       ctx.lineTo(14, 0);
       ctx.stroke();
 
-      // Тонкое оперение сзади
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(-25, 0); ctx.lineTo(-29, -3.2);
       ctx.moveTo(-25, 0); ctx.lineTo(-29, 3.2);
       ctx.stroke();
 
-      // Изящный наконечник
       ctx.fillStyle = tipColor;
       ctx.beginPath();
       ctx.moveTo(22, 0);
@@ -1232,26 +1284,19 @@
       drawArcher(bot, state === "AIMING" && currentTurn === "bot");
 
       for (const sa of stuckArrows) {
-        if (sa.targetId === "player") {
-          if (player.fallAngle > 0) {
-            const cos = Math.cos(-player.fallAngle), sin = Math.sin(-player.fallAngle);
-            const lx = sa.dx * player.facing;
-            const rx = (lx * cos - sa.dy * sin) * player.facing;
-            const ry = lx * sin + sa.dy * cos;
-            drawArrowShape(player.x + rx, player.y + ry, sa.angle - player.fallAngle * player.facing);
-          } else {
-            drawArrowShape(player.x + sa.dx, player.y + sa.dy, sa.angle);
+        if (sa.targetId === "player" || sa.targetId === "bot") {
+          const target = sa.targetId === "player" ? player : bot;
+          let drawX = target.x + sa.dx;
+          let drawY = target.y + sa.dy;
+          let drawAng = sa.angle;
+          if (target.fallAngle > 0) {
+            const cos = Math.cos(-target.fallAngle), sin = Math.sin(-target.fallAngle);
+            const lx = sa.dx * target.facing;
+            drawX = target.x + (lx * cos - sa.dy * sin) * target.facing;
+            drawY = target.y + (lx * sin + sa.dy * cos);
+            drawAng = sa.angle - target.fallAngle * target.facing;
           }
-        } else if (sa.targetId === "bot") {
-          if (bot.fallAngle > 0) {
-            const cos = Math.cos(-bot.fallAngle), sin = Math.sin(-bot.fallAngle);
-            const lx = sa.dx * bot.facing;
-            const rx = (lx * cos - sa.dy * sin) * bot.facing;
-            const ry = lx * sin + sa.dy * cos;
-            drawArrowShape(bot.x + rx, bot.y + ry, sa.angle - bot.fallAngle * bot.facing);
-          } else {
-            drawArrowShape(bot.x + sa.dx, bot.y + sa.dy, sa.angle);
-          }
+          drawArrowShape(drawX, drawY, drawAng);
         } else {
           drawArrowShape(sa.dx, sa.dy, sa.angle);
         }
