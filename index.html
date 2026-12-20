@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v13</title>
+  <title>Anchor PVP — Bow Duel v15</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -61,6 +61,47 @@
       white-space: nowrap;
     }
     .banner.hidden { display: none; }
+
+    .power-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      width: min(260px, 72vw);
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .power-wrap.show { display: flex; }
+    .power-label { font-size: 11px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+    .power-track { flex: 1; height: 8px; background: rgba(255, 255, 255, 0.16); border-radius: 999px; overflow: hidden; }
+    .power-fill { height: 100%; width: 0%; background: #22c55e; transition: width 0.04s linear; }
+
+    .tutorial-tip {
+      position: fixed;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%);
+      background: rgba(17, 24, 39, 0.93);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 12px;
+      line-height: 1.4;
+      text-align: center;
+      max-width: min(340px, 88vw);
+      z-index: 12;
+      pointer-events: none;
+      display: none;
+    }
+    .tutorial-tip.show { display: block; }
 
     .menu-screen {
       position: fixed;
@@ -290,7 +331,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Утёсы · v13</div>
+      <div id="mapHudLabel" class="mode-label">Утёсы · v15</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
@@ -301,11 +342,22 @@
 
   <div id="banner" class="banner hidden">Бросаем кости...</div>
 
+  <div id="tutorialTip" class="tutorial-tip">
+    <strong>Как стрелять:</strong> тяни пальцем в любую сторону и отпусти.<br />
+    Голова — 30 · Корпус — 20 · Ноги — 10
+  </div>
+
+  <div id="powerWrap" class="power-wrap">
+    <span class="power-label">Сила</span>
+    <div class="power-track"><div id="powerFill" class="power-fill"></div></div>
+    <span id="powerPct" class="power-label">0%</span>
+  </div>
+
   <div id="menuScreen" class="menu-screen">
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v13</div>
+        <div class="menu-ver">v15</div>
       </div>
 
       <div class="profile-card">
@@ -385,8 +437,8 @@
 
   <script>
     // === ПРИВАТНЫЕ НАСТРОЙКИ СОЗДАТЕЛЯ ===
-    const ADMIN_TELEGRAM_ID = 0; // <-- вставь сюда свой числовой Telegram ID
-    const ADMIN_TELEMETRY_URL = ""; // <-- опционально: URL твоего бэкенда / FPS.ms endpoint
+    const ADMIN_TELEGRAM_ID = 5274203691;
+    const ADMIN_TELEMETRY_URL = ""; // опционально: URL приёмника на сервере / FPS.ms
 
     const tg = window.Telegram && window.Telegram.WebApp;
     let tgName = "Игрок";
@@ -458,7 +510,7 @@
       }
     };
 
-    let mapSelection = localStorage.getItem("anchor_map_v13") || "auto";
+    let mapSelection = localStorage.getItem("anchor_map_v15") || "auto";
     let activeMapKey = mapSelection === "auto" ? "cliffs" : mapSelection;
     let terrainSeed = Math.random() * 10;
 
@@ -470,18 +522,18 @@
     const DMG = { head: 30, body: 20, legs: 10 };
     const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
-    const savedRank = localStorage.getItem("anchor_rank_v13");
+    const savedRank = localStorage.getItem("anchor_rank_v15");
     let rating = savedRank === null ? 0 : Math.max(0, Number(savedRank) || 0);
-    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v13")) || 0);
-    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v13")) || 0);
-    let hits = Math.max(0, Number(localStorage.getItem("anchor_hits_v13")) || 0);
-    let accentColor = localStorage.getItem("anchor_accent_v13") || "#2f6f4e";
+    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v15")) || 0);
+    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v15")) || 0);
+    let hits = Math.max(0, Number(localStorage.getItem("anchor_hits_v15")) || 0);
+    let accentColor = localStorage.getItem("anchor_accent_v15") || "#2f6f4e";
 
-    const savedMusic = localStorage.getItem("anchor_music_v13");
+    const savedMusic = localStorage.getItem("anchor_music_v15");
     let musicEnabled = savedMusic === null ? true : savedMusic === "1";
+    let tutorialDismissed = localStorage.getItem("anchor_tip_done_v15") === "1";
 
-    // Приватный журнал событий (доступен в UI только создателю)
-    const telemetry = JSON.parse(localStorage.getItem("anchor_telemetry_v13") || '{"visits":0,"matches":0,"hits":0,"logs":[]}');
+    const telemetry = JSON.parse(localStorage.getItem("anchor_telemetry_v15") || '{"visits":0,"matches":0,"hits":0,"logs":[]}');
     let matchHitsSent = 0;
 
     function recordTelemetry(event, extra = {}) {
@@ -491,7 +543,7 @@
       const entry = `${new Date().toLocaleTimeString("ru-RU")} · ${tgName}(${tgUserId || "web"}) · ${event}`;
       telemetry.logs.unshift(entry);
       if (telemetry.logs.length > 40) telemetry.logs.length = 40;
-      localStorage.setItem("anchor_telemetry_v13", JSON.stringify(telemetry));
+      localStorage.setItem("anchor_telemetry_v15", JSON.stringify(telemetry));
       renderAdminBox();
 
       if (ADMIN_TELEMETRY_URL) {
@@ -512,7 +564,6 @@
       document.getElementById("adminLog").textContent = telemetry.logs.join("\n");
     }
 
-    // Саундтрек + SFX
     const audio = {
       ctx: null, master: null, timer: null, step: 0,
       bass: [73.42, 73.42, 87.31, 65.41, 73.42, 98.0, 87.31, 65.41],
@@ -544,11 +595,12 @@
       const idx = audio.step % audio.bass.length;
       audio.step++;
 
+      const bassFreq = audio.bass[idx];
       const bassOsc = audio.ctx.createOscillator();
       const bassFilter = audio.ctx.createBiquadFilter();
       const bassGain = audio.ctx.createGain();
       bassOsc.type = "sawtooth";
-      bassOsc.frequency.setValueAtTime(audio.bass[idx], now);
+      bassOsc.frequency.setValueAtTime(bassFreq, now);
       bassFilter.type = "lowpass";
       bassFilter.frequency.setValueAtTime(260, now);
       bassGain.gain.setValueAtTime(0.001, now);
@@ -637,13 +689,17 @@
     const bloodParticles = [];
     const floatingTexts = [];
 
-    let drag = { active: false, startX: 0, startY: 0 };
+    let drag = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
     let botThinkTimer = 0;
     let botTargetAngle = -0.68;
     let botTargetPower = 0.94;
 
     const hudEl = document.getElementById("hud");
     const bannerEl = document.getElementById("banner");
+    const powerWrapEl = document.getElementById("powerWrap");
+    const powerFillEl = document.getElementById("powerFill");
+    const powerPctEl = document.getElementById("powerPct");
+    const tutorialTipEl = document.getElementById("tutorialTip");
     const menuScreenEl = document.getElementById("menuScreen");
     const menuPlayerNameEl = document.getElementById("menuPlayerName");
     const menuStatsEl = document.getElementById("menuStats");
@@ -661,12 +717,22 @@
     document.getElementById("playerNameHud").textContent = tgName;
     menuPlayerNameEl.textContent = tgName;
 
+    function syncAimUI() {
+      const isPlayerAim = state === "AIMING" && currentTurn === "player";
+      const pct = Math.round(player.pullPower * 100);
+      powerWrapEl.classList.toggle("show", isPlayerAim && (drag.active || pct > 0));
+      powerFillEl.style.width = `${pct}%`;
+      powerPctEl.textContent = `${pct}%`;
+      powerFillEl.style.background = pct > 82 ? "#eab308" : "#22c55e";
+      tutorialTipEl.classList.toggle("show", isPlayerAim && !tutorialDismissed);
+    }
+
     function syncMaps() {
       document.querySelectorAll(".map-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.map === mapSelection);
       });
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v13`;
+      mapHudLabelEl.textContent = `${label} · v15`;
     }
 
     function pickMapForMatch() {
@@ -681,7 +747,6 @@
     }
 
     function repositionFightersForRound(resetHp = false) {
-      // Динамический разброс позиций по рельефу каждый раунд
       const pX = 180 + Math.floor(Math.random() * 340);
       const bX = WORLD_WIDTH - 180 - Math.floor(Math.random() * 340);
       player.x = pX;
@@ -689,19 +754,13 @@
       player.y = getGroundY(player.x);
       bot.y = getGroundY(bot.x);
       if (resetHp) {
-        player.hp = 100;
-        bot.hp = 100;
-        player.dead = false;
-        bot.dead = false;
-        player.kneeBuckle = 0;
-        bot.kneeBuckle = 0;
-        player.fallAngle = 0;
-        bot.fallAngle = 0;
+        player.hp = 100; bot.hp = 100;
+        player.dead = false; bot.dead = false;
+        player.kneeBuckle = 0; bot.kneeBuckle = 0;
+        player.fallAngle = 0; bot.fallAngle = 0;
       }
-      player.pullPower = 0;
-      bot.pullPower = 0;
-      player.drawProgress = 0;
-      bot.drawProgress = 0;
+      player.pullPower = 0; bot.pullPower = 0;
+      player.drawProgress = 0; bot.drawProgress = 0;
     }
 
     function syncSwatches() {
@@ -738,17 +797,20 @@
     }
 
     function saveProgress() {
-      localStorage.setItem("anchor_rank_v13", String(rating));
-      localStorage.setItem("anchor_wins_v13", String(wins));
-      localStorage.setItem("anchor_losses_v13", String(losses));
-      localStorage.setItem("anchor_hits_v13", String(hits));
+      localStorage.setItem("anchor_rank_v15", String(rating));
+      localStorage.setItem("anchor_wins_v15", String(wins));
+      localStorage.setItem("anchor_losses_v15", String(losses));
+      localStorage.setItem("anchor_hits_v15", String(hits));
     }
 
     function showMenu() {
       state = "MENU";
+      drag.active = false;
       gameoverEl.classList.remove("show");
       hudEl.classList.add("hidden");
       bannerEl.classList.add("hidden");
+      powerWrapEl.classList.remove("show");
+      tutorialTipEl.classList.remove("show");
       menuScreenEl.classList.remove("hidden");
       updateHud();
     }
@@ -902,12 +964,15 @@
       startMusicLoop();
       if (state !== "AIMING" || currentTurn !== "player") return;
       const p = pointerPos(e);
-      drag.active = true; drag.startX = p.x; drag.startY = p.y;
+      drag.active = true;
+      drag.startX = p.x; drag.startY = p.y;
+      drag.curX = p.x; drag.curY = p.y;
     }
 
     function onMove(e) {
       if (!drag.active || state !== "AIMING" || currentTurn !== "player") return;
       const p = pointerPos(e);
+      drag.curX = p.x; drag.curY = p.y;
       const dx = drag.startX - p.x, dy = drag.startY - p.y;
       player.pullPower = Math.min(1, Math.hypot(dx, dy) / 140);
       let angle = Math.atan2(dy, dx);
@@ -919,8 +984,13 @@
     function onUp() {
       if (!drag.active) return;
       drag.active = false;
-      if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.12) shootArrow(player);
-      else player.pullPower = 0;
+      if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.12) {
+        tutorialDismissed = true;
+        localStorage.setItem("anchor_tip_done_v15", "1");
+        shootArrow(player);
+      } else {
+        player.pullPower = 0;
+      }
     }
 
     canvas.addEventListener("pointerdown", onDown);
@@ -930,7 +1000,7 @@
     document.querySelectorAll(".map-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         mapSelection = btn.dataset.map;
-        localStorage.setItem("anchor_map_v13", mapSelection);
+        localStorage.setItem("anchor_map_v15", mapSelection);
         if (mapSelection !== "auto") activeMapKey = mapSelection;
         terrainSeed = Math.random() * 12;
         repositionFightersForRound(true);
@@ -948,7 +1018,7 @@
 
     document.getElementById("musicBtn").addEventListener("click", () => {
       musicEnabled = !musicEnabled;
-      localStorage.setItem("anchor_music_v13", musicEnabled ? "1" : "0");
+      localStorage.setItem("anchor_music_v15", musicEnabled ? "1" : "0");
       syncMusicButton();
       if (musicEnabled) startMusicLoop(); else stopMusicLoop();
     });
@@ -966,7 +1036,7 @@
     document.querySelectorAll(".swatch").forEach((btn) => {
       btn.addEventListener("click", () => {
         accentColor = btn.dataset.color;
-        localStorage.setItem("anchor_accent_v13", accentColor);
+        localStorage.setItem("anchor_accent_v15", accentColor);
         syncSwatches();
       });
     });
@@ -1223,6 +1293,37 @@
       ctx.restore();
     }
 
+    function drawJoystickOverlay() {
+      if (!drag.active || state !== "AIMING" || currentTurn !== "player") return;
+      const maxR = 70;
+      const dx = drag.startX - drag.curX;
+      const dy = drag.startY - drag.curY;
+      const dist = Math.min(maxR, Math.hypot(dx, dy));
+      const ang = Math.atan2(dy, dx);
+      const knobX = drag.startX - Math.cos(ang) * dist;
+      const knobY = drag.startY - Math.sin(ang) * dist;
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(drag.startX, drag.startY, maxR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(drag.startX, drag.startY);
+      ctx.lineTo(knobX, knobY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(knobX, knobY, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     function drawWorld() {
       const w = viewW(), h = viewH();
       const mapCfg = MAPS[activeMapKey] || MAPS.cliffs;
@@ -1239,7 +1340,6 @@
       ctx.scale(cam.zoom, cam.zoom);
       ctx.translate(-cam.x, -cam.y);
 
-      // Дальний силуэт карты
       ctx.fillStyle = mapCfg.farColor;
       ctx.beginPath();
       ctx.moveTo(-600, BASE_GROUND_Y + 400);
@@ -1250,7 +1350,6 @@
       ctx.lineTo(WORLD_WIDTH + 600, BASE_GROUND_Y + 400);
       ctx.closePath(); ctx.fill();
 
-      // Рельеф земли
       ctx.fillStyle = mapCfg.groundColor;
       ctx.beginPath();
       ctx.moveTo(-600, BASE_GROUND_Y + 500);
@@ -1314,6 +1413,7 @@
 
       ctx.restore();
       if (state === "DICE") drawDiceOverlay();
+      drawJoystickOverlay();
     }
 
     function drawDiceOverlay() {
@@ -1372,6 +1472,7 @@
         }
       }
 
+      syncAimUI();
       updateBloodAndTexts();
       updateCamera();
       drawWorld();
