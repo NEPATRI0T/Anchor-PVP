@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v16</title>
+  <title>Anchor PVP — Bow Duel v17</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -325,7 +325,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Утёсы · v16</div>
+      <div id="mapHudLabel" class="mode-label">Утёсы · v17</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
@@ -351,7 +351,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v16</div>
+        <div class="menu-ver">v17</div>
       </div>
 
       <div class="profile-card">
@@ -392,7 +392,7 @@
       <button id="adminToggleBtn" class="btn-admin" type="button">Создатель: телеметрия</button>
 
       <div id="adminBox" class="admin-box">
-        <div id="adminSummary">Игроков: 0 · Мачтей: 0</div>
+        <div id="adminSummary">Игроков: 0 · Матчей: 0</div>
         <div id="adminLog" class="admin-log"></div>
       </div>
 
@@ -461,8 +461,8 @@
         name: "Утёсы",
         skyStops: ["#231126", "#7c2d12", "#ea580c", "#fbbf24"],
         sunColor: "rgba(255, 224, 130, 0.72)",
-        farTree: "#3b1c2e",
-        midTree: "#241322",
+        barkColor: "#4a3525",
+        blossomColor: "#ffb7c5",
         groundTop: "#5c2b24",
         groundDeep: "#180d14",
         torchColor: "#ff9d2e",
@@ -481,8 +481,8 @@
         name: "Хребет",
         skyStops: ["#07131a", "#0f2d38", "#1f5f5b", "#6ee7b7"],
         sunColor: "rgba(209, 250, 229, 0.65)",
-        farTree: "#133638",
-        midTree: "#0c2226",
+        barkColor: "#3d2c20",
+        blossomColor: "#ffc9d6",
         groundTop: "#1f4d43",
         groundDeep: "#091516",
         torchColor: "#34d399",
@@ -499,8 +499,8 @@
         name: "Руины",
         skyStops: ["#150d29", "#3b1d5e", "#9d4edd", "#f59e0b"],
         sunColor: "rgba(253, 230, 138, 0.62)",
-        farTree: "#2d1d4a",
-        midTree: "#1b1230",
+        barkColor: "#4a3525",
+        blossomColor: "#ffb7c5",
         groundTop: "#4c3563",
         groundDeep: "#120c1c",
         torchColor: "#fbbf24",
@@ -514,7 +514,7 @@
       }
     };
 
-    let mapSelection = localStorage.getItem("anchor_map_v16") || "auto";
+    let mapSelection = localStorage.getItem("anchor_map_v17") || "auto";
     let activeMapKey = mapSelection === "auto" ? "cliffs" : mapSelection;
     let terrainSeed = Math.random() * 10;
 
@@ -523,22 +523,71 @@
       return m.heightAt(x, terrainSeed);
     }
 
+    // Детерминированный RNG для фрактальных деревьев (чтобы ветки не мерцали между кадрами)
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    let bakedTrees = [];
+    function rebuildTreesCache() {
+      const mapCfg = MAPS[activeMapKey] || MAPS.cliffs;
+      const baseSeed = Math.floor(terrainSeed * 100000) ^ (activeMapKey.charCodeAt(0) * 997);
+      const rng = mulberry32(baseSeed);
+      const segments = [];
+
+      function traceBranch(x, y, len, angleDeg, depth) {
+        if (len <= 5 || depth > 7) return;
+        const isTip = len < 15;
+        const color = isTip ? mapCfg.blossomColor : mapCfg.barkColor;
+        const width = isTip ? 2 : Math.max(1.5, len / 10);
+
+        const rad = (angleDeg * Math.PI) / 180;
+        const nx = x + Math.cos(rad) * len;
+        const ny = y - Math.sin(rad) * len; // в turtle вверх = +90°
+
+        segments.push({ x1: x, y1: y, x2: nx, y2: ny, color, width, isTip });
+
+        const angle = 18 + Math.floor(rng() * 11); // random.randint(18, 28)
+        const subLen = 0.68 + rng() * 0.1;       // random.uniform(0.68, 0.78)
+
+        traceBranch(nx, ny, len * subLen, angleDeg - angle, depth + 1); // right(angle)
+        traceBranch(nx, ny, len * subLen, angleDeg + angle, depth + 1); // left(angle * 2) -> angleDeg + angle
+      }
+
+      const trees = [];
+      for (let x = -220; x <= WORLD_WIDTH + 220; x += 260) {
+        segments.length = 0;
+        const tx = x + (rng() - 0.5) * 60;
+        const ty = getGroundY(tx) + 8;
+        const startLen = 58 + rng() * 34;
+        traceBranch(tx, ty, startLen, 90, 0);
+        trees.push({ x: tx, segments: segments.slice() });
+      }
+      bakedTrees = trees;
+    }
+
     const DMG = { head: 30, body: 20, legs: 10 };
     const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
-    const savedRank = localStorage.getItem("anchor_rank_v16");
+    const savedRank = localStorage.getItem("anchor_rank_v17");
     let rating = savedRank === null ? 0 : Math.max(0, Number(savedRank) || 0);
-    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v16")) || 0);
-    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v16")) || 0);
-    let accentColor = localStorage.getItem("anchor_accent_v16") || "#2f6f4e";
+    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v17")) || 0);
+    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v17")) || 0);
+    let accentColor = localStorage.getItem("anchor_accent_v17") || "#2f6f4e";
 
-    const savedMusic = localStorage.getItem("anchor_music_v16");
+    const savedMusic = localStorage.getItem("anchor_music_v17");
     let musicEnabled = savedMusic === null ? true : savedMusic === "1";
-    let tutorialDismissed = localStorage.getItem("anchor_tip_done_v16") === "1";
+    let tutorialDismissed = localStorage.getItem("anchor_tip_done_v17") === "1";
 
-    // Телеметрия создателя: только уникальные игроки и матчи (без хитов)
     const telemetry = JSON.parse(
-      localStorage.getItem("anchor_telemetry_v16") || '{"players":[],"matches":0,"logs":[]}'
+      localStorage.getItem("anchor_telemetry_v17") || '{"players":[],"matches":0,"logs":[]}'
     );
     const playerKey = tgUserId ? `tg_${tgUserId}` : "web_local";
 
@@ -550,7 +599,7 @@
       const entry = `${new Date().toLocaleTimeString("ru-RU")} · ${tgName}(${tgUserId || "web"}) · ${event}`;
       telemetry.logs.unshift(entry);
       if (telemetry.logs.length > 40) telemetry.logs.length = 40;
-      localStorage.setItem("anchor_telemetry_v16", JSON.stringify(telemetry));
+      localStorage.setItem("anchor_telemetry_v17", JSON.stringify(telemetry));
       renderAdminBox();
 
       if (ADMIN_TELEMETRY_URL) {
@@ -567,7 +616,7 @@
       btn.classList.toggle("visible", isCreator);
       if (!isCreator) return;
       document.getElementById("adminSummary").textContent =
-        `Игроков: ${telemetry.players.length} · Мачтей: ${telemetry.matches}`;
+        `Игроков: ${telemetry.players.length} · Матчей: ${telemetry.matches}`;
       document.getElementById("adminLog").textContent = telemetry.logs.join("\n");
     }
 
@@ -738,7 +787,7 @@
         btn.classList.toggle("active", btn.dataset.map === mapSelection);
       });
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v16`;
+      mapHudLabelEl.textContent = `${label} · v17`;
     }
 
     function pickMapForMatch() {
@@ -749,6 +798,7 @@
         activeMapKey = mapSelection;
       }
       terrainSeed = Math.random() * 12;
+      rebuildTreesCache();
       syncMaps();
     }
 
@@ -774,6 +824,7 @@
         btn.classList.toggle("active", btn.dataset.color === accentColor);
       });
     }
+    rebuildTreesCache();
     syncMaps();
     syncSwatches();
     renderAdminBox();
@@ -803,9 +854,9 @@
     }
 
     function saveProgress() {
-      localStorage.setItem("anchor_rank_v16", String(rating));
-      localStorage.setItem("anchor_wins_v16", String(wins));
-      localStorage.setItem("anchor_losses_v16", String(losses));
+      localStorage.setItem("anchor_rank_v17", String(rating));
+      localStorage.setItem("anchor_wins_v17", String(wins));
+      localStorage.setItem("anchor_losses_v17", String(losses));
     }
 
     function showMenu() {
@@ -990,7 +1041,7 @@
       drag.active = false;
       if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.12) {
         tutorialDismissed = true;
-        localStorage.setItem("anchor_tip_done_v16", "1");
+        localStorage.setItem("anchor_tip_done_v17", "1");
         shootArrow(player);
       } else {
         player.pullPower = 0;
@@ -1004,9 +1055,10 @@
     document.querySelectorAll(".map-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         mapSelection = btn.dataset.map;
-        localStorage.setItem("anchor_map_v16", mapSelection);
+        localStorage.setItem("anchor_map_v17", mapSelection);
         if (mapSelection !== "auto") activeMapKey = mapSelection;
         terrainSeed = Math.random() * 12;
+        rebuildTreesCache();
         repositionFightersForRound(true);
         syncMaps();
       });
@@ -1022,7 +1074,7 @@
 
     document.getElementById("musicBtn").addEventListener("click", () => {
       musicEnabled = !musicEnabled;
-      localStorage.setItem("anchor_music_v16", musicEnabled ? "1" : "0");
+      localStorage.setItem("anchor_music_v17", musicEnabled ? "1" : "0");
       syncMusicButton();
       if (musicEnabled) startMusicLoop(); else stopMusicLoop();
     });
@@ -1040,7 +1092,7 @@
     document.querySelectorAll(".swatch").forEach((btn) => {
       btn.addEventListener("click", () => {
         accentColor = btn.dataset.color;
-        localStorage.setItem("anchor_accent_v16", accentColor);
+        localStorage.setItem("anchor_accent_v17", accentColor);
         syncSwatches();
       });
     });
@@ -1167,24 +1219,6 @@
       cam.zoom += (targetCam.zoom - cam.zoom) * speed;
     }
 
-    function drawPineTree(x, baseY, height, color) {
-      ctx.fillStyle = color;
-      const tiers = 4;
-      for (let i = 0; i < tiers; i++) {
-        const t0 = i / tiers;
-        const t1 = (i + 1.35) / tiers;
-        const yTop = baseY - height * t1;
-        const yBot = baseY - height * t0;
-        const halfW = (1 - t0 * 0.62) * (height * 0.28);
-        ctx.beginPath();
-        ctx.moveTo(x, yTop);
-        ctx.lineTo(x - halfW, yBot);
-        ctx.lineTo(x + halfW, yBot);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-
     function drawMKBackdrop(mapCfg, w, h) {
       const sky = ctx.createLinearGradient(0, 0, 0, h);
       sky.addColorStop(0, mapCfg.skyStops[0]);
@@ -1194,7 +1228,6 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
-      // Солнце / луна в стиле MK
       const sunX = w * 0.72;
       const sunY = h * 0.26;
       const glow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, Math.max(w, h) * 0.35);
@@ -1206,24 +1239,31 @@
       ctx.fill();
     }
 
-    function drawTreesAndProps(mapCfg) {
-      // Дальний лес
-      for (let x = -400; x <= WORLD_WIDTH + 400; x += 130) {
-        const gy = getGroundY(x) - 32;
-        const h = 150 + ((Math.abs(Math.sin(x * 0.013 + terrainSeed)) * 110) | 0);
-        drawPineTree(x, gy, h, mapCfg.farTree);
-      }
-      // Средний слой деревьев и колонн
-      for (let x = -250; x <= WORLD_WIDTH + 250; x += 210) {
-        const gy = getGroundY(x) - 10;
-        const h = 120 + ((Math.abs(Math.cos(x * 0.019 + terrainSeed)) * 90) | 0);
-        drawPineTree(x + 45, gy, h, mapCfg.midTree);
-        if (mapCfg.id === "ruins" && (Math.abs(x / 210) % 2 === 0)) {
-          ctx.fillStyle = "#2d1d4a";
-          ctx.fillRect(x - 16, gy - 150, 32, 150);
-          ctx.fillRect(x - 24, gy - 160, 48, 14);
+    function drawSakuraTreesAndProps(mapCfg) {
+      ctx.save();
+      ctx.lineCap = "round";
+      for (const tree of bakedTrees) {
+        for (const seg of tree.segments) {
+          ctx.strokeStyle = seg.color;
+          ctx.lineWidth = seg.width;
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, seg.y1);
+          ctx.lineTo(seg.x2, seg.y2);
+          ctx.stroke();
         }
       }
+      ctx.restore();
+
+      // Колонны на карте Руины
+      if (mapCfg.id === "ruins") {
+        for (let x = 440; x <= WORLD_WIDTH - 360; x += 520) {
+          const gy = getGroundY(x);
+          ctx.fillStyle = "#2d1d4a";
+          ctx.fillRect(x - 16, gy - 140, 32, 140);
+          ctx.fillRect(x - 24, gy - 150, 48, 14);
+        }
+      }
+
       // Факелы на арене
       const torches = [360, 920, 1280, 1840];
       for (let i = 0; i < torches.length; i++) {
@@ -1406,9 +1446,8 @@
       ctx.scale(cam.zoom, cam.zoom);
       ctx.translate(-cam.x, -cam.y);
 
-      drawTreesAndProps(mapCfg);
+      drawSakuraTreesAndProps(mapCfg);
 
-      // Текстура земли с каменной кромкой
       const groundGrad = ctx.createLinearGradient(0, BASE_GROUND_Y - 140, 0, BASE_GROUND_Y + 460);
       groundGrad.addColorStop(0, mapCfg.groundTop);
       groundGrad.addColorStop(0.25, mapCfg.groundDeep);
@@ -1422,7 +1461,6 @@
       ctx.lineTo(WORLD_WIDTH + 600, BASE_GROUND_Y + 500);
       ctx.closePath(); ctx.fill();
 
-      // Лёгкий дым над рельефом
       ctx.fillStyle = mapCfg.fogColor;
       ctx.fillRect(-600, BASE_GROUND_Y - 130, WORLD_WIDTH + 1200, 130);
 
