@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v10</title>
+  <title>Anchor PVP — Bow Duel v11</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -180,7 +180,7 @@
     }
     .menu-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 8px;
     }
     .btn-ghost {
@@ -188,10 +188,14 @@
       background: rgba(255, 255, 255, 0.06);
       color: #e2e8f0;
       border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
+      padding: 10px 8px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+    }
+    .btn-ghost.muted {
+      opacity: 0.6;
+      border-color: rgba(255, 255, 255, 0.08);
     }
     .btn-reset {
       width: 100%;
@@ -259,7 +263,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div class="mode-label">Без ветра · v10</div>
+      <div class="mode-label">Без ветра · v11</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
@@ -274,7 +278,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v10</div>
+        <div class="menu-ver">v11</div>
       </div>
 
       <div class="profile-card">
@@ -291,7 +295,7 @@
           <span>Дуэль с костями</span>
         </button>
         <button id="modePvpBtn" class="mode-btn locked" type="button" disabled>
-          <strong>PvP / Друг</strong>
+          <strong>PvP</strong>
           <span>Скоро</span>
         </button>
       </div>
@@ -299,8 +303,9 @@
       <button id="playBtn" class="btn-primary" type="button">Бой</button>
 
       <div class="menu-actions">
-        <button id="toggleLoadoutBtn" class="btn-ghost" type="button">Лук и облик</button>
+        <button id="toggleLoadoutBtn" class="btn-ghost" type="button">Облик</button>
         <button id="toggleRulesBtn" class="btn-ghost" type="button">Правила</button>
+        <button id="musicBtn" class="btn-ghost" type="button">Музыка: ВКЛ</button>
       </div>
 
       <div id="loadoutDrawer" class="drawer">
@@ -357,14 +362,86 @@
     const DMG = { head: 30, body: 20, legs: 10 };
     const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
-    const savedRank = localStorage.getItem("anchor_rank_v10");
+    const savedRank = localStorage.getItem("anchor_rank_v11");
     let rating = savedRank === null ? 0 : Math.max(0, Number(savedRank) || 0);
-    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v10")) || 0);
-    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v10")) || 0);
-    let hits = Math.max(0, Number(localStorage.getItem("anchor_hits_v10")) || 0);
-    let accentColor = localStorage.getItem("anchor_accent_v10") || "#2f6f4e";
+    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v11")) || 0);
+    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v11")) || 0);
+    let hits = Math.max(0, Number(localStorage.getItem("anchor_hits_v11")) || 0);
+    let accentColor = localStorage.getItem("anchor_accent_v11") || "#2f6f4e";
 
-    let state = "MENU"; // MENU | DICE | AIMING | FLIGHT | SWITCH | DEATH | GAMEOVER
+    const savedMusic = localStorage.getItem("anchor_music_v11");
+    let musicEnabled = savedMusic === null ? true : savedMusic === "1";
+
+    // Лёгкий процедурный эмбиент на Web Audio API
+    const audio = {
+      ctx: null,
+      master: null,
+      timer: null,
+      step: 0,
+      notes: [146.83, 174.61, 220.0, 196.0, 164.81, 130.81]
+    };
+
+    function syncMusicButton() {
+      const btn = document.getElementById("musicBtn");
+      btn.textContent = musicEnabled ? "Музыка: ВКЛ" : "Музыка: ВЫКЛ";
+      btn.classList.toggle("muted", !musicEnabled);
+    }
+
+    function ensureAudio() {
+      if (!musicEnabled) return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audio.ctx) {
+        audio.ctx = new AudioCtx();
+        audio.master = audio.ctx.createGain();
+        audio.master.gain.value = 0.045;
+        audio.master.connect(audio.ctx.destination);
+      }
+      if (audio.ctx.state === "suspended") {
+        audio.ctx.resume().catch(() => {});
+      }
+      return audio.ctx;
+    }
+
+    function playAmbientStep() {
+      if (!musicEnabled || !audio.ctx || audio.ctx.state !== "running") return;
+      const now = audio.ctx.currentTime;
+      const freq = audio.notes[audio.step % audio.notes.length];
+      audio.step++;
+
+      const osc = audio.ctx.createOscillator();
+      const gain = audio.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.35, now + 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.5);
+
+      osc.connect(gain);
+      gain.connect(audio.master);
+      osc.start(now);
+      osc.stop(now + 2.6);
+    }
+
+    function startMusicLoop() {
+      if (!musicEnabled) return;
+      ensureAudio();
+      if (audio.timer) return;
+      playAmbientStep();
+      audio.timer = setInterval(playAmbientStep, 2200);
+    }
+
+    function stopMusicLoop() {
+      if (audio.timer) {
+        clearInterval(audio.timer);
+        audio.timer = null;
+      }
+    }
+
+    syncMusicButton();
+
+    let state = "MENU";
     let currentTurn = "player";
     let roundNumber = 1;
     let stateTimer = 0;
@@ -453,10 +530,10 @@
     }
 
     function saveProgress() {
-      localStorage.setItem("anchor_rank_v10", String(rating));
-      localStorage.setItem("anchor_wins_v10", String(wins));
-      localStorage.setItem("anchor_losses_v10", String(losses));
-      localStorage.setItem("anchor_hits_v10", String(hits));
+      localStorage.setItem("anchor_rank_v11", String(rating));
+      localStorage.setItem("anchor_wins_v11", String(wins));
+      localStorage.setItem("anchor_losses_v11", String(losses));
+      localStorage.setItem("anchor_hits_v11", String(hits));
     }
 
     function showMenu() {
@@ -469,6 +546,7 @@
     }
 
     function startMatch() {
+      startMusicLoop();
       menuScreenEl.classList.add("hidden");
       gameoverEl.classList.remove("show");
       hudEl.classList.remove("hidden");
@@ -654,6 +732,7 @@
     }
 
     function onDown(e) {
+      startMusicLoop();
       if (state !== "AIMING" || currentTurn !== "player") return;
       const p = pointerPos(e);
       drag.active = true;
@@ -691,6 +770,14 @@
     document.getElementById("restartBtn").addEventListener("click", startMatch);
     document.getElementById("toMenuBtn").addEventListener("click", showMenu);
 
+    document.getElementById("musicBtn").addEventListener("click", () => {
+      musicEnabled = !musicEnabled;
+      localStorage.setItem("anchor_music_v11", musicEnabled ? "1" : "0");
+      syncMusicButton();
+      if (musicEnabled) startMusicLoop();
+      else stopMusicLoop();
+    });
+
     document.getElementById("toggleLoadoutBtn").addEventListener("click", () => {
       document.getElementById("loadoutDrawer").classList.toggle("open");
       document.getElementById("rulesDrawer").classList.remove("open");
@@ -704,7 +791,7 @@
     document.querySelectorAll(".swatch").forEach((btn) => {
       btn.addEventListener("click", () => {
         accentColor = btn.dataset.color;
-        localStorage.setItem("anchor_accent_v10", accentColor);
+        localStorage.setItem("anchor_accent_v11", accentColor);
         syncSwatches();
       });
     });
@@ -873,19 +960,29 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
+
+      // Тонкое древко
       ctx.strokeStyle = "#0b0d10";
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(-25, 0);
-      ctx.lineTo(16, 0);
+      ctx.lineTo(14, 0);
       ctx.stroke();
 
+      // Тонкое оперение сзади
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-25, 0); ctx.lineTo(-29, -3.2);
+      ctx.moveTo(-25, 0); ctx.lineTo(-29, 3.2);
+      ctx.stroke();
+
+      // Изящный наконечник
       ctx.fillStyle = tipColor;
       ctx.beginPath();
-      ctx.moveTo(24, 0);
-      ctx.lineTo(14, -4.6);
+      ctx.moveTo(22, 0);
+      ctx.lineTo(13, -3.2);
       ctx.lineTo(12, 0);
-      ctx.lineTo(14, 4.6);
+      ctx.lineTo(13, 3.2);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -988,14 +1085,14 @@
       for (let i = -1; i <= 1; i++) {
         const ax = i * 3.2;
         ctx.strokeStyle = "#0b0d10";
-        ctx.lineWidth = 1.7;
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(ax, -3);
         ctx.lineTo(ax, -16);
         ctx.stroke();
         ctx.fillStyle = accentColor;
         ctx.beginPath();
-        ctx.arc(ax, -17, 1.7, 0, Math.PI * 2);
+        ctx.arc(ax, -17, 1.3, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -1168,7 +1265,7 @@
 
       if (arrow.active && arrow.trail.length > 1) {
         ctx.strokeStyle = "rgba(17, 17, 17, 0.25)";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(arrow.trail[0].x, arrow.trail[0].y);
         for (const pt of arrow.trail) ctx.lineTo(pt.x, pt.y);
