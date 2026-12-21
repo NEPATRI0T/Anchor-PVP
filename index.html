@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v20.1</title>
+  <title>Anchor PVP — Bow Duel v20.2</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -13,7 +13,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #070a0d;
+      background: #05070a;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       touch-action: none;
     }
@@ -21,43 +21,43 @@
 
     .hud {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 46px);
-      left: 10px;
-      right: 10px;
+      top: calc(env(safe-area-inset-top, 0px) + 56px);
+      left: 78px;
+      right: 78px;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
+      gap: 6px;
       pointer-events: none;
       z-index: 10;
     }
     .hud.hidden { display: none; }
     .card {
-      background: rgba(17, 24, 39, 0.9);
+      background: rgba(17, 24, 39, 0.92);
       color: #f9fafb;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 7px 9px;
+      border-radius: 10px;
+      padding: 5px 7px;
       min-width: 0;
     }
-    .card.center { text-align: center; min-width: 124px; }
-    .name-row { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 700; margin-bottom: 5px; }
+    .card.center { text-align: center; min-width: 96px; }
+    .name-row { display: flex; justify-content: space-between; gap: 4px; font-size: 10px; font-weight: 700; margin-bottom: 4px; }
     .name-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hp-bar { height: 6px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
+    .hp-bar { height: 5px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
     .hp-fill { height: 100%; width: 100%; transition: width 0.2s ease; }
     .hp-player { background: #22c55e; }
     .hp-bot { background: #ef4444; }
-    .mode-label { font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .rating { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .mode-label { font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .rating { font-size: 10px; color: #cbd5e1; margin-top: 1px; }
 
     .banner {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 106px);
+      top: calc(env(safe-area-inset-top, 0px) + 108px);
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(17, 24, 39, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: #fff;
-      padding: 6px 14px;
+      padding: 5px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
@@ -94,7 +94,7 @@
       left: 50%;
       bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
       transform: translateX(-50%);
-      width: min(230px, 62vw);
+      width: min(220px, 58vw);
       background: rgba(17, 24, 39, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 999px;
@@ -364,7 +364,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Равнины · v20.1</div>
+      <div id="mapHudLabel" class="mode-label">Равнины · v20.2</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
@@ -392,7 +392,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v20.1</div>
+        <div class="menu-ver">v20.2</div>
       </div>
 
       <div class="profile-card">
@@ -551,7 +551,7 @@
       const groundBody = Bodies.rectangle(x, groundY + 30, 620, 60, { isStatic: true });
       Composite.add(ragdollEngine.world, [composite, groundBody]);
 
-      Body.setVelocity(torso, { x: Math.max(-9, Math.min(9, hitVx * 0.25)), y: Math.max(-6, Math.min(4, hitVy * 0.15)) });
+      Body.setVelocity(torso, { x: Math.max(-10, Math.min(10, hitVx * 0.3)), y: Math.max(-7, Math.min(4, hitVy * 0.18)) });
       activeRagdoll = { targetId: fighter.id, composite, groundBody, parts: { head, torso, leftArm, rightArm, leftLeg, rightLeg } };
     }
 
@@ -567,7 +567,7 @@
         id: "plains", name: "Равнины", treeStyle: "fractal",
         skyStops: ["#1a1423", "#362745", "#6d4c5c", "#c98a6b"],
         sunColor: "rgba(253, 214, 160, 0.55)", barkColor: "#3e2d23", blossomColor: "#d8b4a0",
-        groundTop: "#2c3b2f", groundDeep: "#0d1210", torchColor: "#f59e0b",
+        groundTop: "#2c3b2f", groundDeep: "#090d0b", torchColor: "#f59e0b",
         treeSpots: [{ x: 420, len: 64, seed: 11 }, { x: 1100, len: 56, seed: 22 }, { x: 1780, len: 66, seed: 33 }],
         heightAt(x, seed) {
           return BASE_GROUND_Y + Math.sin(x * 0.0025 + seed) * 10 + Math.cos(x * 0.007 - seed) * 4;
@@ -577,7 +577,7 @@
         id: "cliffs", name: "Утёсы", treeStyle: "fractal",
         skyStops: ["#231126", "#7c2d12", "#ea580c", "#fbbf24"],
         sunColor: "rgba(255, 224, 130, 0.72)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
-        groundTop: "#5c2b24", groundDeep: "#140b0e", torchColor: "#ff9d2e",
+        groundTop: "#5c2b24", groundDeep: "#0e080a", torchColor: "#ff9d2e",
         treeSpots: [{ x: 340, len: 74, seed: 101 }, { x: 1120, len: 62, seed: 202 }, { x: 1860, len: 78, seed: 303 }],
         heightAt(x, seed) {
           const s = seed * 0.4;
@@ -591,7 +591,7 @@
         id: "ridge", name: "Хребет", treeStyle: "oak",
         skyStops: ["#07131a", "#0f2d38", "#1f5f5b", "#4b8b7c"],
         sunColor: "rgba(209, 250, 229, 0.55)", barkColor: "#3d2c20", blossomColor: "#ffc9d6",
-        groundTop: "#1f4d43", groundDeep: "#070f10", torchColor: "#34d399",
+        groundTop: "#1f4d43", groundDeep: "#050b0c", torchColor: "#34d399",
         treeSpots: [{ x: 420, scale: 0.9, seed: 404 }, { x: 1080, scale: 1.05, seed: 505 }, { x: 1790, scale: 0.92, seed: 606 }],
         heightAt(x, seed) {
           const crest = -52 * Math.exp(-Math.pow((x - 1080) / 420, 2));
@@ -602,7 +602,7 @@
         id: "ruins", name: "Руины", treeStyle: "fractal",
         skyStops: ["#150d29", "#3b1d5e", "#9d4edd", "#c084fc"],
         sunColor: "rgba(253, 230, 138, 0.55)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
-        groundTop: "#4c3563", groundDeep: "#0d0814", torchColor: "#fbbf24",
+        groundTop: "#4c3563", groundDeep: "#08050d", torchColor: "#fbbf24",
         treeSpots: [{ x: 390, len: 70, seed: 707 }, { x: 1100, len: 58, seed: 808 }, { x: 1810, len: 74, seed: 909 }],
         heightAt(x, seed) {
           const terraceL = x < 760 ? -38 : 16;
@@ -922,7 +922,7 @@
     function syncMaps() {
       document.querySelectorAll(".map-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.map === mapSelection));
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v20.1`;
+      mapHudLabelEl.textContent = `${label} · v20.2`;
     }
 
     function pickMapForMatch() {
@@ -936,11 +936,11 @@
     }
 
     function repositionFightersForRound(resetHp = false) {
-      let pX = 180 + Math.floor(Math.random() * 520);
-      let bX = WORLD_WIDTH - 180 - Math.floor(Math.random() * 520);
-      if (Math.abs(bX - pX) < 620) {
-        pX = 240;
-        bX = WORLD_WIDTH - 240;
+      let pX = 220 + Math.floor(Math.random() * 440);
+      let bX = WORLD_WIDTH - 220 - Math.floor(Math.random() * 440);
+      if (Math.abs(bX - pX) < 680) {
+        pX = 260;
+        bX = WORLD_WIDTH - 260;
       }
       player.x = pX;
       bot.x = bX;
@@ -1117,15 +1117,15 @@
 
     function classifyPoint(target, sx, sy) {
       const dx = sx - target.x, dy = sy - target.y;
-      if (Math.hypot(dx, dy + 118) <= 22 && Math.abs(dx) <= 23) return "head";
-      if (dy >= -98 && dy < -45 && Math.abs(dx) <= 18) return "body";
-      if (dy >= -46 && dy <= 4 && Math.abs(dx) <= 19) return "legs";
+      if (Math.hypot(dx, dy + 118) <= 23 && Math.abs(dx) <= 24) return "head";
+      if (dy >= -100 && dy < -44 && Math.abs(dx) <= 19) return "body";
+      if (dy >= -46 && dy <= 4 && Math.abs(dx) <= 20) return "legs";
       return null;
     }
 
     function checkHitSegment(target, x1, y1, x2, y2) {
-      for (let i = 0; i <= 12; i++) {
-        const t = i / 12;
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16;
         const sx = x1 + (x2 - x1) * t, sy = y1 + (y2 - y1) * t;
         const zone = classifyPoint(target, sx, sy);
         if (zone) return { zone, hitX: sx, hitY: sy };
@@ -1287,7 +1287,7 @@
       const hit = checkHitSegment(target, arrow.prevX, arrow.prevY, arrow.x, arrow.y);
       if (hit) {
         const dmg = DMG[hit.zone];
-        target.hp -= dmg;
+        target.hp = Math.max(0, target.hp - dmg);
         target.recoil = 1.25;
         lastHitTarget = target;
         const isHead = hit.zone === "head";
@@ -1305,6 +1305,7 @@
 
         if (target.hp <= 0) {
           target.dead = true;
+          deadTarget = target;
           spawnRagdollAt(target, arrow.vx, arrow.vy);
         }
 
@@ -1333,21 +1334,21 @@
     }
 
     function fitWholeMapZoom() {
-      const padX = Math.max(viewW() * 0.94, 1);
-      const padY = Math.max(viewH() * 0.42, 1);
-      return Math.max(0.18, Math.min(padX / WORLD_WIDTH, padY / 420, 0.54));
+      const padX = Math.max(viewW() * 0.95, 1);
+      const padY = Math.max(viewH() * 0.48, 1);
+      return Math.max(0.24, Math.min(padX / WORLD_WIDTH, padY / 390, 0.58));
     }
 
     function updateCamera() {
       if (state === "MENU" || state === "DICE" || state === "FLIGHT") {
         targetCam.x = WORLD_WIDTH / 2;
-        targetCam.y = BASE_GROUND_Y - 120;
+        targetCam.y = BASE_GROUND_Y - 110;
         targetCam.zoom = fitWholeMapZoom();
       } else if (state === "AIMING") {
         const shooter = currentTurn === "player" ? player : bot;
         if (currentTurn === "player" && scoutOverview) {
           targetCam.x = WORLD_WIDTH / 2;
-          targetCam.y = BASE_GROUND_Y - 120;
+          targetCam.y = BASE_GROUND_Y - 110;
           targetCam.zoom = fitWholeMapZoom();
         } else {
           targetCam.x = shooter.x + shooter.facing * (viewW() * 0.16);
@@ -1358,7 +1359,7 @@
         const target = deadTarget || lastHitTarget || (arrow.owner === "player" ? bot : player);
         targetCam.x = target.x;
         targetCam.y = target.y - 95;
-        targetCam.zoom = slowMoTimer > 0 ? 1.26 : 1.12;
+        targetCam.zoom = slowMoTimer > 0 ? 1.24 : 1.1;
       }
 
       const posSpeed = state === "SWITCH" ? 0.12 : 0.065;
@@ -1391,7 +1392,7 @@
       ctx.restore();
 
       if (mapCfg.id === "ruins") {
-        for (let x = 560; x <= WORLD_WIDTH - 560; x += 540) {
+        for (let x = 620; x <= WORLD_WIDTH - 620; x += 620) {
           const gy = getGroundY(x);
           ctx.fillStyle = "#2d1d4a"; ctx.fillRect(x - 16, gy - 140, 32, 140); ctx.fillRect(x - 24, gy - 150, 48, 14);
         }
@@ -1410,8 +1411,8 @@
 
     function drawBanners() {
       const specs = [
-        { x: player.x - player.facing * 54, color: accentColor, flip: player.facing },
-        { x: bot.x - bot.facing * 54, color: "#ef4444", flip: bot.facing }
+        { x: player.x - player.facing * 88, color: accentColor, flip: player.facing },
+        { x: bot.x - bot.facing * 88, color: "#ef4444", flip: bot.facing }
       ];
 
       for (const s of specs) {
@@ -1419,20 +1420,11 @@
         ctx.save();
         ctx.translate(s.x, gy);
 
-        ctx.strokeStyle = "#1f1916";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(0, 4);
-        ctx.lineTo(0, -112);
-        ctx.stroke();
+        ctx.strokeStyle = "#1f1916"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -112); ctx.stroke();
 
         ctx.fillStyle = "#cbd5e1";
-        ctx.beginPath();
-        ctx.moveTo(0, -122);
-        ctx.lineTo(-5, -111);
-        ctx.lineTo(5, -111);
-        ctx.closePath();
-        ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, -122); ctx.lineTo(-5, -111); ctx.lineTo(5, -111); ctx.closePath(); ctx.fill();
 
         const wave = Math.sin(timeSec * 4.5 + s.x * 0.01) * 4;
         ctx.fillStyle = s.color;
@@ -1442,8 +1434,7 @@
         ctx.lineTo(s.flip * 34, -82 + wave * 0.8);
         ctx.lineTo(s.flip * 42, -68 + wave * 0.7);
         ctx.quadraticCurveTo(s.flip * 20, -74, 0, -72);
-        ctx.closePath();
-        ctx.fill();
+        ctx.closePath(); ctx.fill();
         ctx.restore();
       }
     }
@@ -1564,7 +1555,10 @@
     }
 
     function drawArcher(p, isActiveShooter) {
-      if (p.dead && activeRagdoll && activeRagdoll.targetId === p.id) { drawRagdollStickman(activeRagdoll); return; }
+      if (p.dead) {
+        if (activeRagdoll && activeRagdoll.targetId === p.id) drawRagdollStickman(activeRagdoll);
+        return;
+      }
       const breath = Math.sin(timeSec * 2.8 + p.phase) * 1.5;
       const recoilOffset = -p.recoil * 7;
       ctx.save(); ctx.translate(p.x + recoilOffset * p.facing, p.y); ctx.scale(p.facing, 1);
@@ -1613,13 +1607,13 @@
 
     function drawJoystickOverlay() {
       if (!drag.active || state !== "AIMING" || currentTurn !== "player") return;
-      const maxR = 70, dx = drag.startX - drag.curX, dy = drag.startY - drag.curY;
+      const maxR = 54, dx = drag.startX - drag.curX, dy = drag.startY - drag.curY;
       const dist = Math.min(maxR, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx);
       const knobX = drag.startX - Math.cos(ang) * dist, knobY = drag.startY - Math.sin(ang) * dist;
       ctx.save();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(drag.startX, drag.startY, maxR, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = accentColor; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(drag.startX, drag.startY); ctx.lineTo(knobX, knobY); ctx.stroke();
-      ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(knobX, knobY, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.2)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(drag.startX, drag.startY, maxR, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = accentColor; ctx.globalAlpha = 0.65; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(drag.startX, drag.startY); ctx.lineTo(knobX, knobY); ctx.stroke();
+      ctx.fillStyle = "rgba(248, 250, 252, 0.72)"; ctx.beginPath(); ctx.arc(knobX, knobY, 10, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -1637,19 +1631,19 @@
 
       drawTreesAndProps(mapCfg);
 
-      const groundGrad = ctx.createLinearGradient(0, BASE_GROUND_Y - 120, 0, BASE_GROUND_Y + 1400);
+      const groundGrad = ctx.createLinearGradient(0, BASE_GROUND_Y - 120, 0, BASE_GROUND_Y + 2600);
       groundGrad.addColorStop(0, mapCfg.groundTop);
-      groundGrad.addColorStop(0.18, mapCfg.groundDeep);
-      groundGrad.addColorStop(1, "#050608");
+      groundGrad.addColorStop(0.14, mapCfg.groundDeep);
+      groundGrad.addColorStop(1, "#040507");
       ctx.fillStyle = groundGrad;
       ctx.beginPath();
-      ctx.moveTo(-1200, BASE_GROUND_Y + 1800);
-      for (let x = -1200; x <= WORLD_WIDTH + 1200; x += 24) ctx.lineTo(x, getGroundY(x));
-      ctx.lineTo(WORLD_WIDTH + 1200, BASE_GROUND_Y + 1800);
+      ctx.moveTo(-1600, BASE_GROUND_Y + 3200);
+      for (let x = -1600; x <= WORLD_WIDTH + 1600; x += 24) ctx.lineTo(x, getGroundY(x));
+      ctx.lineTo(WORLD_WIDTH + 1600, BASE_GROUND_Y + 3200);
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
       ctx.lineWidth = 3;
       ctx.beginPath();
       for (let x = -600; x <= WORLD_WIDTH + 600; x += 24) {
@@ -1668,7 +1662,7 @@
       for (const sa of stuckArrows) {
         if (sa.targetId === "player" || sa.targetId === "bot") {
           const target = sa.targetId === "player" ? player : bot;
-          if (target.dead && activeRagdoll && activeRagdoll.targetId === target.id) continue;
+          if (target.dead) continue;
           drawArrowShape(target.x + sa.dx, target.y + sa.dy, sa.angle);
         } else drawArrowShape(sa.dx, sa.dy, sa.angle);
       }
@@ -1705,6 +1699,11 @@
       }
 
       ctx.restore();
+
+      // Сплошная нижняя подложка, чтобы на узких экранах TG не просвечивал зелёный градиент
+      ctx.fillStyle = "#040507";
+      ctx.fillRect(0, h - 18, w, 24);
+
       if (state === "DICE") drawDiceOverlay();
       drawJoystickOverlay();
     }
