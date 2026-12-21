@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v20.6</title>
+  <title>Anchor PVP — Bow Duel v20.7</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -21,28 +21,28 @@
 
     .hud {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 56px);
-      left: 78px;
-      right: 78px;
+      top: calc(env(safe-area-inset-top, 0px) + 64px);
+      left: 16px;
+      right: 16px;
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 6px;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 8px;
       pointer-events: none;
       z-index: 10;
     }
     .hud.hidden { display: none; }
     .card {
-      background: rgba(15, 20, 32, 0.9);
+      background: rgba(15, 20, 32, 0.92);
       color: #f9fafb;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      padding: 5px 7px;
+      border-radius: 12px;
+      padding: 6px 9px;
       min-width: 0;
     }
-    .card.center { text-align: center; min-width: 104px; }
-    .name-row { display: flex; justify-content: space-between; gap: 4px; font-size: 10px; font-weight: 700; margin-bottom: 4px; }
+    .card.center { text-align: center; min-width: 108px; }
+    .name-row { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
     .name-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hp-bar { height: 5px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
+    .hp-bar { height: 6px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
     .hp-fill { height: 100%; width: 100%; transition: width 0.2s ease; }
     .hp-player { background: #22c55e; }
     .hp-bot { background: #ef4444; }
@@ -51,13 +51,13 @@
 
     .banner {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 108px);
+      top: calc(env(safe-area-inset-top, 0px) + 118px);
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 20, 32, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.15);
       color: #fff;
-      padding: 5px 13px;
+      padding: 5px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
@@ -364,7 +364,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Руины · v20.6</div>
+      <div id="mapHudLabel" class="mode-label">Руины · v20.7</div>
       <div id="ratingText" class="rating">Ранг: 0 · 20с</div>
     </div>
     <div class="card">
@@ -392,7 +392,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v20.6</div>
+        <div class="menu-ver">v20.7</div>
       </div>
 
       <div class="profile-card">
@@ -493,6 +493,12 @@
         if (user.first_name) tgName = user.first_name;
         if (user.id) tgUserId = Number(user.id) || 0;
       }
+    }
+
+    function triggerHaptic(style = "light") {
+      try {
+        tg?.HapticFeedback?.impactOccurred?.(style);
+      } catch (_) {}
     }
 
     const isCreator = ADMIN_TELEGRAM_ID !== 0 && tgUserId === ADMIN_TELEGRAM_ID;
@@ -760,16 +766,16 @@
       if (!musicEnabled || !audio.ctx || audio.ctx.state !== "running") return;
       const now = audio.ctx.currentTime, osc = audio.ctx.createOscillator(), gain = audio.ctx.createGain();
       if (type === "shoot") {
-        osc.type = "sine"; osc.frequency.setValueAtTime(420, now); osc.frequency.exponentialRampToValueAtTime(120, now + 0.14);
-        gain.gain.setValueAtTime(0.25, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.type = "sine"; osc.frequency.setValueAtTime(460, now); osc.frequency.exponentialRampToValueAtTime(110, now + 0.16);
+        gain.gain.setValueAtTime(0.28, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
       } else if (type === "headshot") {
-        osc.type = "sawtooth"; osc.frequency.setValueAtTime(240, now); osc.frequency.exponentialRampToValueAtTime(48, now + 0.32);
-        gain.gain.setValueAtTime(0.32, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        osc.type = "sawtooth"; osc.frequency.setValueAtTime(260, now); osc.frequency.exponentialRampToValueAtTime(44, now + 0.35);
+        gain.gain.setValueAtTime(0.35, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
       } else {
-        osc.type = "square"; osc.frequency.setValueAtTime(160, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
-        gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.type = "square"; osc.frequency.setValueAtTime(175, now); osc.frequency.exponentialRampToValueAtTime(52, now + 0.13);
+        gain.gain.setValueAtTime(0.24, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
       }
-      osc.connect(gain); gain.connect(audio.master); osc.start(now); osc.stop(now + 0.36);
+      osc.connect(gain); gain.connect(audio.master); osc.start(now); osc.stop(now + 0.38);
     }
 
     function startMusicLoop() {
@@ -798,16 +804,18 @@
     let roundNumber = 1;
     let stateTimer = 0;
     let turnTimeLeft = TURN_LIMIT_SEC;
-    let flightOverviewTimer = 0;
+    let flightLaunchBoost = 0;
     let flightPeakY = BASE_GROUND_Y;
     let deadTarget = null;
     let lastHitTarget = null;
     let timeSec = 0;
     let screenShake = 0;
-    let hitFlash = { active: false, x: 0, y: 0, life: 0, maxLife: 5 };
+    let hitstopFrames = 0;
+    let hitFlash = { active: false, x: 0, y: 0, life: 0, maxLife: 6 };
     let slowMoTimer = 0;
     let slowMoScale = 1;
     let scoutOverview = false;
+    let lastFrameMs = performance.now();
 
     function createFighter(id, x, facing) {
       return { id, x, y: getGroundY(x), hp: 100, facing, aimAngle: -0.32, pullPower: 0, drawProgress: 0, recoil: 0, dead: false, phase: Math.random() * Math.PI * 2 };
@@ -825,12 +833,14 @@
 
     const stuckArrows = [];
     const bloodParticles = [];
+    const sparkParticles = [];
     const floatingTexts = [];
 
     let drag = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
     let botThinkTimer = 0;
     let botTargetAngle = -0.68;
     let botTargetPower = 0.94;
+    let lastPeakHaptic = false;
 
     const hudEl = document.getElementById("hud");
     const bannerEl = document.getElementById("banner");
@@ -877,7 +887,7 @@
     function syncMaps() {
       document.querySelectorAll(".map-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.map === mapSelection));
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v20.6`;
+      mapHudLabelEl.textContent = `${label} · v20.7`;
     }
 
     function pickMapForMatch() {
@@ -951,7 +961,7 @@
     }
 
     function showMenu() {
-      state = "MENU"; drag.active = false; scoutOverview = false; slowMoTimer = 0; slowMoScale = 1; hitFlash.active = false;
+      state = "MENU"; drag.active = false; scoutOverview = false; slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; hitFlash.active = false;
       clearRagdoll();
       gameoverEl.classList.remove("show"); hudEl.classList.add("hidden"); bannerEl.classList.add("hidden");
       scoutBtnEl.classList.remove("show"); powerWrapEl.classList.remove("show"); tutorialTipEl.classList.remove("show");
@@ -1015,15 +1025,16 @@
 
     function startDiceRoll() {
       state = "DICE"; roundNumber = 1; dice.rolling = true; dice.ticks = 0; turnTimeLeft = TURN_LIMIT_SEC;
-      deadTarget = null; lastHitTarget = null; screenShake = 0; slowMoTimer = 0; slowMoScale = 1; scoutOverview = false; hitFlash.active = false;
-      arrow.active = false; arrow.trail = [];
-      stuckArrows.length = 0; bloodParticles.length = 0; floatingTexts.length = 0;
+      deadTarget = null; lastHitTarget = null; screenShake = 0; hitstopFrames = 0; slowMoTimer = 0; slowMoScale = 1; scoutOverview = false; hitFlash.active = false;
+      arrow.active = false; arrow.trail = []; lastPlayerShotTrail = [];
+      stuckArrows.length = 0; bloodParticles.length = 0; sparkParticles.length = 0; floatingTexts.length = 0;
       repositionFightersForRound(true);
       bannerEl.textContent = `Арена: ${MAPS[activeMapKey].name} · Кости...`;
     }
 
     function beginAimTurn(turn) {
-      currentTurn = turn; state = "AIMING"; scoutOverview = false; turnTimeLeft = TURN_LIMIT_SEC;
+      currentTurn = turn; state = "AIMING"; scoutOverview = false; turnTimeLeft = TURN_LIMIT_SEC; lastPeakHaptic = false;
+      lastPlayerShotTrail = [];
       pruneExpiredArrows();
       if (roundNumber > 1) repositionFightersForRound(false);
       const shooter = turn === "player" ? player : bot;
@@ -1035,6 +1046,23 @@
         bannerEl.textContent = `Раунд ${roundNumber}: ход ${cfg.label}...`;
         botThinkTimer = cfg.think;
         computeBotAim();
+      }
+    }
+
+    function spawnReleaseSparks(x, y, angle, power) {
+      const count = power >= 0.85 ? 12 : 5;
+      for (let i = 0; i < count; i++) {
+        const spread = (Math.random() - 0.5) * 0.9;
+        const spd = 1.8 + Math.random() * 4.2;
+        const life = 16 + Math.floor(Math.random() * 14);
+        sparkParticles.push({
+          x, y,
+          vx: Math.cos(angle + Math.PI + spread) * spd,
+          vy: Math.sin(angle + Math.PI + spread) * spd - 0.8,
+          r: 1.6 + Math.random() * 2.2,
+          life, maxLife: life,
+          color: power >= 0.85 ? "#fb923c" : "#e2e8f0"
+        });
       }
     }
 
@@ -1061,22 +1089,24 @@
       arrow.angle = launchAngle;
       arrow.trail = [{ x: arrow.x, y: arrow.y }];
       flightPeakY = arrow.y;
-      shooter.pullPower = 0; shooter.recoil = 1.25;
-      screenShake = 5.5;
+      flightLaunchBoost = 14;
+      shooter.pullPower = 0; shooter.recoil = power >= 0.85 ? 1.65 : 1.2;
+      screenShake = power >= 0.85 ? 8.5 : 5.2;
+      spawnReleaseSparks(arrow.x, arrow.y, launchAngle, power);
       playSfx("shoot");
-      flightOverviewTimer = power >= 0.85 ? 48 : 28;
+      if (shooter.id === "player") triggerHaptic(power >= 0.85 ? "heavy" : "medium");
       state = "FLIGHT";
-      bannerEl.textContent = isAuto ? "Автовыстрел (20% точности)..." : "Обзор карты...";
+      bannerEl.textContent = isAuto ? "Автовыстрел (20% точности)..." : power >= 0.85 ? "Мощный выстрел!" : "Полёт стрелы...";
     }
 
     function spawnBlood(x, y, vx, vy, zone) {
-      const count = zone === "head" ? 34 : zone === "body" ? 20 : 14;
+      const count = zone === "head" ? 38 : zone === "body" ? 22 : 15;
       const baseAngle = Math.atan2(vy, vx);
       for (let i = 0; i < count; i++) {
-        const ang = baseAngle + (Math.random() - 0.5) * 1.5;
-        const spd = 2.5 + Math.random() * 6.5;
+        const ang = baseAngle + (Math.random() - 0.5) * 1.55;
+        const spd = 2.8 + Math.random() * 7.2;
         const life = 48 + Math.floor(Math.random() * 35);
-        bloodParticles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5, r: 2.5 + Math.random() * 3.8, life, maxLife: life });
+        bloodParticles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.6, r: 2.2 + Math.random() * 4.2, life, maxLife: life });
       }
     }
 
@@ -1109,6 +1139,7 @@
       scoutOverview = false;
       const p = pointerPos(e);
       drag.active = true; drag.startX = p.x; drag.startY = p.y; drag.curX = p.x; drag.curY = p.y;
+      triggerHaptic("light");
     }
 
     function onMove(e) {
@@ -1117,6 +1148,12 @@
       drag.curX = p.x; drag.curY = p.y;
       const dx = drag.startX - p.x, dy = drag.startY - p.y;
       player.pullPower = Math.min(1, Math.hypot(dx, dy) / 140);
+      if (player.pullPower >= 0.85 && !lastPeakHaptic) {
+        lastPeakHaptic = true;
+        triggerHaptic("medium");
+      } else if (player.pullPower < 0.75) {
+        lastPeakHaptic = false;
+      }
       let angle = Math.atan2(dy, dx);
       if (angle > 0.35) angle = 0.35;
       if (angle < -1.35) angle = -1.35;
@@ -1204,9 +1241,9 @@
       }
     }
 
-    function updatePlayerTimer() {
+    function updatePlayerTimer(dtSec) {
       if (state !== "AIMING" || currentTurn !== "player") return;
-      turnTimeLeft = Math.max(0, turnTimeLeft - 1 / 60);
+      turnTimeLeft = Math.max(0, turnTimeLeft - dtSec);
       const sec = Math.ceil(turnTimeLeft);
       bannerEl.textContent = sec <= 5 && sec > 0
         ? `Раунд ${roundNumber}: автовыстрел через ${sec}с!`
@@ -1234,9 +1271,14 @@
         if (p.y > gy) { p.y = gy; p.vy *= -0.25; p.vx *= 0.5; }
         if (--p.life <= 0) bloodParticles.splice(i, 1);
       }
+      for (let i = sparkParticles.length - 1; i >= 0; i--) {
+        const s = sparkParticles[i];
+        s.vx *= 0.94; s.vy += GRAVITY * 0.28; s.x += s.vx; s.y += s.vy;
+        if (--s.life <= 0) sparkParticles.splice(i, 1);
+      }
       for (let i = floatingTexts.length - 1; i >= 0; i--) {
         const ft = floatingTexts[i];
-        ft.y -= 0.7 * slowMoScale;
+        ft.y -= 0.72 * slowMoScale;
         if (--ft.life <= 0) floatingTexts.splice(i, 1);
       }
     }
@@ -1245,19 +1287,26 @@
       if (arrow.owner === "player" && trailSnapshot.length > 1) lastPlayerShotTrail = trailSnapshot.slice();
       arrow.active = false;
       arrow.trail = [];
+      flightLaunchBoost = 0;
     }
 
     function updateArrow() {
       if (!arrow.active) return;
-      if (flightOverviewTimer > 0) {
-        flightOverviewTimer--;
-        if (flightOverviewTimer === 0) bannerEl.textContent = "Полёт стрелы...";
-        return;
-      }
-      const dt = slowMoScale;
+      if (flightLaunchBoost > 0) flightLaunchBoost--;
+      const launchFactor = flightLaunchBoost > 0 ? 0.68 : 1;
+      const dt = slowMoScale * launchFactor;
+
       arrow.trail.push({ x: arrow.x, y: arrow.y });
-      if (arrow.trail.length > 56) arrow.trail.shift();
+      if (arrow.trail.length > 64) arrow.trail.shift();
       if (arrow.y < flightPeakY) flightPeakY = arrow.y;
+
+      if (arrow.power >= 0.85 && Math.random() < 0.65) {
+        sparkParticles.push({
+          x: arrow.x, y: arrow.y,
+          vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.4,
+          r: 1.5 + Math.random() * 1.8, life: 12, maxLife: 12, color: "#fdba74"
+        });
+      }
 
       arrow.prevX = arrow.x; arrow.prevY = arrow.y;
       arrow.vy += GRAVITY * dt;
@@ -1269,12 +1318,14 @@
       if (hit) {
         const dmg = DMG[hit.zone];
         target.hp = Math.max(0, target.hp - dmg);
-        target.recoil = 1.25;
+        target.recoil = 1.35;
         lastHitTarget = target;
         const isHead = hit.zone === "head";
-        screenShake = isHead ? 13 : 7;
-        hitFlash = { active: true, x: hit.hitX, y: hit.hitY, life: 5, maxLife: 5 };
+        hitstopFrames = isHead ? 5 : 2;
+        screenShake = isHead ? 14 : 7.5;
+        hitFlash = { active: true, x: hit.hitX, y: hit.hitY, life: 6, maxLife: 6 };
         playSfx(isHead ? "headshot" : "hit");
+        if (arrow.owner === "player") triggerHaptic(isHead ? "heavy" : "medium");
         updateHud();
 
         const embed = hit.zone === "legs" ? 9 : 5;
@@ -1282,7 +1333,7 @@
         const hitY = hit.hitY + Math.sin(arrow.angle) * embed;
         stuckArrows.push({ targetId: target.id, dx: hitX - target.x, dy: hitY - target.y, angle: arrow.angle, expiresRound: roundNumber + 2 });
         spawnBlood(hit.hitX, hit.hitY, arrow.vx, arrow.vy, hit.zone);
-        floatingTexts.push({ x: hit.hitX, y: hit.hitY - 18, text: ZONE_TEXT[hit.zone], life: 75, maxLife: 75 });
+        floatingTexts.push({ x: hit.hitX, y: hit.hitY - 18, text: ZONE_TEXT[hit.zone], life: 78, maxLife: 78 });
 
         if (target.hp <= 0) {
           target.dead = true;
@@ -1308,6 +1359,7 @@
       }
       if (!inAbyss && arrow.y >= gy) {
         stuckArrows.push({ targetId: null, dx: arrow.x, dy: gy, angle: arrow.angle, expiresRound: roundNumber + 2 });
+        spawnReleaseSparks(arrow.x, gy, -arrow.angle, 0.35);
         finishArrowFlight(arrow.trail);
         bannerEl.textContent = "Мимо!";
         state = "SWITCH"; stateTimer = 65;
@@ -1328,25 +1380,25 @@
     }
 
     function updateCamera() {
-      if (state === "MENU" || state === "DICE" || (state === "FLIGHT" && flightOverviewTimer > 0)) {
+      if (state === "MENU" || state === "DICE") {
         targetCam.x = WORLD_WIDTH / 2;
         targetCam.y = BASE_GROUND_Y - 110;
         targetCam.zoom = fitWholeMapZoom();
       } else if (state === "FLIGHT") {
         const target = arrow.owner === "player" ? bot : player;
         const distToTarget = Math.hypot(target.x - arrow.x, (target.y - 88) - arrow.y);
-        const nearTarget = distToTarget < 270;
-        const apexBlend = arrow.vy < 0 ? 0.52 : 0.72;
+        const nearTarget = distToTarget < 280;
+        const apexBlend = flightLaunchBoost > 0 ? 0.28 : (arrow.vy < 0 ? 0.56 : 0.74);
         targetCam.x = nearTarget
-          ? arrow.x * 0.35 + target.x * 0.65
+          ? arrow.x * 0.32 + target.x * 0.68
           : WORLD_WIDTH / 2 * (1 - apexBlend) + arrow.x * apexBlend;
         targetCam.y = nearTarget
           ? target.y - 102
           : Math.min(BASE_GROUND_Y - 125, flightPeakY + 85);
         const baseZoom = fitWholeMapZoom();
         targetCam.zoom = nearTarget
-          ? Math.max(0.68, baseZoom * 1.48)
-          : Math.max(0.38, baseZoom * 1.08);
+          ? Math.max(0.72, baseZoom * 1.52)
+          : Math.max(0.38, baseZoom * 1.1);
       } else if (state === "AIMING") {
         const shooter = currentTurn === "player" ? player : bot;
         if (currentTurn === "player" && scoutOverview) {
@@ -1365,8 +1417,8 @@
         targetCam.zoom = slowMoTimer > 0 ? 1.24 : 1.1;
       }
 
-      const posSpeed = state === "SWITCH" ? 0.11 : 0.058;
-      const zoomSpeed = state === "SWITCH" ? 0.075 : 0.038;
+      const posSpeed = state === "SWITCH" ? 0.12 : state === "FLIGHT" ? 0.095 : 0.062;
+      const zoomSpeed = state === "SWITCH" ? 0.08 : 0.045;
       cam.x += (targetCam.x - cam.x) * posSpeed;
       cam.y += (targetCam.y - cam.y) * posSpeed;
       cam.zoom += (targetCam.zoom - cam.zoom) * zoomSpeed;
@@ -1382,7 +1434,6 @@
       glow.addColorStop(0, mapCfg.sunColor); glow.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(w * 0.72, h * 0.24, Math.max(w, h) * 0.35, 0, Math.PI * 2); ctx.fill();
 
-      // Дальний силуэт гор и дымка для глубины кадра
       const horizonY = h * 0.68;
       ctx.save();
       ctx.fillStyle = mapCfg.id === "ruins" ? "rgba(28, 15, 46, 0.55)" : "rgba(12, 24, 42, 0.55)";
@@ -1454,7 +1505,6 @@
     function drawTreesAndProps(mapCfg) {
       ctx.save(); ctx.lineCap = "round";
       for (const tree of bakedTrees) {
-        if (tree.kind === "oak") { ctx.drawImage(tree.oak.canvas, tree.x - tree.oak.anchorX, tree.y - tree.oak.anchorY); continue; }
         for (const seg of tree.segments) {
           ctx.strokeStyle = seg.color; ctx.lineWidth = seg.width;
           ctx.beginPath(); ctx.moveTo(seg.x1, seg.y1); ctx.lineTo(seg.x2, seg.y2); ctx.stroke();
@@ -1558,7 +1608,7 @@
 
       ctx.save();
       ctx.strokeStyle = isPeak ? "#f97316" : accentColor;
-      ctx.globalAlpha = isPeak ? 0.85 : 0.45 + player.pullPower * 0.35;
+      ctx.globalAlpha = isPeak ? 0.88 : 0.45 + player.pullPower * 0.35;
       ctx.lineWidth = isPeak ? 3.2 : 2.4;
       ctx.beginPath();
       ctx.moveTo(startX, startY);
@@ -1570,7 +1620,7 @@
       const steps = 20;
       for (let i = 0; i < steps; i++) {
         for (let s = 0; s < 3; s++) { vy += GRAVITY; px += vx; py += vy; }
-        const alpha = (1 - i / steps) * 0.75;
+        const alpha = (1 - i / steps) * 0.78;
         ctx.fillStyle = isPeak ? `rgba(253, 186, 116, ${alpha.toFixed(2)})` : `rgba(248, 250, 252, ${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(px, py, Math.max(1.6, 4.2 * (1 - i / (steps * 1.3))), 0, Math.PI * 2);
@@ -1583,16 +1633,16 @@
       if (lastPlayerShotTrail.length < 2) return;
       ctx.save();
       ctx.setLineDash([10, 10]);
-      ctx.strokeStyle = "rgba(253, 224, 71, 0.5)";
-      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.42)";
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(lastPlayerShotTrail[0].x, lastPlayerShotTrail[0].y);
       for (let i = 1; i < lastPlayerShotTrail.length; i++) ctx.lineTo(lastPlayerShotTrail[i].x, lastPlayerShotTrail[i].y);
       ctx.stroke();
       ctx.setLineDash([]);
       const end = lastPlayerShotTrail[lastPlayerShotTrail.length - 1];
-      ctx.fillStyle = "rgba(253, 224, 71, 0.75)";
-      ctx.beginPath(); ctx.arc(end.x, end.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(253, 224, 71, 0.7)";
+      ctx.beginPath(); ctx.arc(end.x, end.y, 4.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -1669,7 +1719,8 @@
         return;
       }
       const breath = Math.sin(timeSec * 2.8 + p.phase) * 1.5;
-      const recoilOffset = -p.recoil * 7;
+      const peakJitter = (isActiveShooter && state === "AIMING" && p.pullPower >= 0.85) ? (Math.random() - 0.5) * 2.4 : 0;
+      const recoilOffset = -p.recoil * 7.5 + peakJitter;
       ctx.save(); ctx.translate(p.x + recoilOffset * p.facing, p.y); ctx.scale(p.facing, 1);
 
       const hipX = 0, hipY = -48, shoulderX = 1 - p.recoil * 2.5, shoulderY = -101 + breath;
@@ -1793,12 +1844,20 @@
         ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2); ctx.fill();
       }
 
+      for (const sp of sparkParticles) {
+        const alpha = Math.max(0, sp.life / sp.maxLife);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
       if (hitFlash.active) {
         const t = hitFlash.life / hitFlash.maxLife;
         ctx.save();
-        ctx.fillStyle = `rgba(255, 250, 220, ${(t * 0.85).toFixed(2)})`;
+        ctx.fillStyle = `rgba(255, 250, 220, ${(t * 0.88).toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(hitFlash.x, hitFlash.y, (1 - t * 0.5) * 34, 0, Math.PI * 2);
+        ctx.arc(hitFlash.x, hitFlash.y, (1 - t * 0.5) * 38, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -1809,9 +1868,9 @@
           arrow.x, arrow.y
         );
         grad.addColorStop(0, "rgba(255, 255, 255, 0.04)");
-        grad.addColorStop(1, arrow.power >= 0.85 ? "rgba(251, 146, 60, 0.85)" : "rgba(255, 255, 255, 0.62)");
+        grad.addColorStop(1, arrow.power >= 0.85 ? "rgba(251, 146, 60, 0.9)" : "rgba(255, 255, 255, 0.65)");
         ctx.strokeStyle = grad;
-        ctx.lineWidth = arrow.power >= 0.85 ? 3.2 : 2.1;
+        ctx.lineWidth = arrow.power >= 0.85 ? 3.4 : 2.2;
         ctx.beginPath(); ctx.moveTo(arrow.trail[0].x, arrow.trail[0].y);
         for (const pt of arrow.trail) ctx.lineTo(pt.x, pt.y);
         ctx.stroke();
@@ -1846,10 +1905,20 @@
       drawDie(w / 2 + gap + box / 2, dice.bVal, "БОТ");
     }
 
-    function loop() {
+    function loop(nowMs = performance.now()) {
+      const dtSec = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) / 1000));
+      lastFrameMs = nowMs;
+
+      if (hitstopFrames > 0) {
+        hitstopFrames--;
+        drawWorld();
+        requestAnimationFrame(loop);
+        return;
+      }
+
       if (slowMoTimer > 0) { slowMoTimer--; slowMoScale = 0.25; } else slowMoScale = 1;
-      timeSec += (1 / 60) * slowMoScale;
-      screenShake = Math.max(0, screenShake - 0.55);
+      timeSec += dtSec * slowMoScale;
+      screenShake = Math.max(0, screenShake - 0.58);
       if (hitFlash.active && --hitFlash.life <= 0) hitFlash.active = false;
       player.recoil = Math.max(0, player.recoil - 0.09);
       bot.recoil = Math.max(0, bot.recoil - 0.09);
@@ -1863,7 +1932,7 @@
       else if (state === "AIMING") {
         const shooter = currentTurn === "player" ? player : bot;
         if (shooter.drawProgress < 1) shooter.drawProgress = Math.min(1, shooter.drawProgress + 0.05);
-        updatePlayerTimer();
+        updatePlayerTimer(dtSec);
         updateBot();
         updateHud();
       } else if (state === "FLIGHT") updateArrow();
@@ -1903,7 +1972,7 @@
 
     recordTelemetry("visit");
     updateHud();
-    loop();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
