@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v20.3</title>
+  <title>Anchor PVP — Bow Duel v20.4</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -32,14 +32,14 @@
     }
     .hud.hidden { display: none; }
     .card {
-      background: rgba(17, 24, 39, 0.92);
+      background: rgba(15, 20, 32, 0.9);
       color: #f9fafb;
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 10px;
       padding: 5px 7px;
       min-width: 0;
     }
-    .card.center { text-align: center; min-width: 102px; }
+    .card.center { text-align: center; min-width: 104px; }
     .name-row { display: flex; justify-content: space-between; gap: 4px; font-size: 10px; font-weight: 700; margin-bottom: 4px; }
     .name-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hp-bar { height: 5px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
@@ -54,8 +54,8 @@
       top: calc(env(safe-area-inset-top, 0px) + 108px);
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 20, 32, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       color: #fff;
       padding: 5px 13px;
       border-radius: 999px;
@@ -74,7 +74,7 @@
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      background: rgba(17, 24, 39, 0.92);
+      background: rgba(15, 20, 32, 0.92);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.22);
       font-size: 18px;
@@ -95,7 +95,7 @@
       bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
       transform: translateX(-50%);
       width: min(220px, 58vw);
-      background: rgba(17, 24, 39, 0.92);
+      background: rgba(15, 20, 32, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 999px;
       padding: 6px 10px;
@@ -115,11 +115,11 @@
       left: 50%;
       bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
       transform: translateX(-50%);
-      background: rgba(17, 24, 39, 0.94);
+      background: rgba(15, 20, 32, 0.92);
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 14px;
-      padding: 9px 14px;
+      padding: 8px 13px;
       font-size: 12px;
       line-height: 1.4;
       text-align: center;
@@ -364,7 +364,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Равнины · v20.3</div>
+      <div id="mapHudLabel" class="mode-label">Равнины · v20.4</div>
       <div id="ratingText" class="rating">Ранг: 0 · 20с</div>
     </div>
     <div class="card">
@@ -376,7 +376,7 @@
   <div id="banner" class="banner hidden">Бросаем кости...</div>
 
   <div id="tutorialTip" class="tutorial-tip">
-    <strong>Как стрелять:</strong> нажми лупу для обзора, тяни пальцем и отпусти (лимит 20 сек).<br />
+    <strong>Прицел:</strong> тяни и отпусти (лимит 20с). Лупа — обзор арены.<br />
     Голова — 30 · Корпус — 20 · Ноги — 10
   </div>
 
@@ -392,7 +392,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v20.3</div>
+        <div class="menu-ver">v20.4</div>
       </div>
 
       <div class="profile-card">
@@ -457,9 +457,9 @@
 
       <div id="rulesDrawer" class="drawer">
         <div class="rules-text">
-          На ход даётся 20 секунд — иначе автовыстрел с низкой точностью.<br />
-          Перед полётом камера показывает всю карту, а 100% удар идёт плавнее.<br />
-          По центру арены — разлом «Ад». Рейтинг и телеметрия сохраняются между патчами.
+          Лимит хода — 20 секунд (далее автовыстрел с ~20% точности).<br />
+          Перед полётом камера показывает всю карту, 100% удар плавнее.<br />
+          В центре арены — разлом «Ад». Рейтинг и телеметрия сохраняются между версиями.
         </div>
       </div>
     </div>
@@ -531,7 +531,7 @@
       const x = fighter.x;
       const y = fighter.y - 68;
       const group = Body.nextGroup(true);
-      const partOpts = { collisionFilter: { group }, frictionAir: 0.015, restitution: 0.12 };
+      const partOpts = { collisionFilter: { group }, frictionAir: 0.014, restitution: 0.12 };
 
       const head = Bodies.circle(x, y - 55, 16, { ...partOpts, density: 0.0014 });
       const torso = Bodies.rectangle(x, y - 15, 14, 52, partOpts);
@@ -572,13 +572,12 @@
       activeRagdoll = null;
     }
 
-    // Центральное дерево убрано — там разлом «Ад»
     const MAPS = {
       plains: {
         id: "plains", name: "Равнины", treeStyle: "fractal",
-        skyStops: ["#1a1423", "#362745", "#6d4c5c", "#c98a6b"],
-        sunColor: "rgba(253, 214, 160, 0.55)", barkColor: "#3e2d23", blossomColor: "#d8b4a0",
-        groundTop: "#2c3b2f", groundDeep: "#090d0b", torchColor: "#f59e0b",
+        skyStops: ["#121622", "#262b40", "#4b4b63", "#8d7c86"],
+        sunColor: "rgba(253, 214, 160, 0.42)", barkColor: "#3e2d23", blossomColor: "#d8b4a0",
+        groundTop: "#243028", groundDeep: "#07090b", torchColor: "#f59e0b",
         treeSpots: [{ x: 420, len: 64, seed: 11 }, { x: 1780, len: 66, seed: 33 }],
         heightAt(x, seed) {
           return BASE_GROUND_Y + Math.sin(x * 0.0025 + seed) * 10 + Math.cos(x * 0.007 - seed) * 4;
@@ -586,9 +585,9 @@
       },
       cliffs: {
         id: "cliffs", name: "Утёсы", treeStyle: "fractal",
-        skyStops: ["#231126", "#7c2d12", "#ea580c", "#fbbf24"],
-        sunColor: "rgba(255, 224, 130, 0.72)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
-        groundTop: "#5c2b24", groundDeep: "#0e080a", torchColor: "#ff9d2e",
+        skyStops: ["#190e1f", "#522216", "#9a3b18", "#d49a3a"],
+        sunColor: "rgba(255, 224, 130, 0.55)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
+        groundTop: "#42211d", groundDeep: "#0a0608", torchColor: "#ff9d2e",
         treeSpots: [{ x: 340, len: 74, seed: 101 }, { x: 1860, len: 78, seed: 303 }],
         heightAt(x, seed) {
           const s = seed * 0.4;
@@ -601,8 +600,8 @@
       ridge: {
         id: "ridge", name: "Хребет", treeStyle: "oak",
         skyStops: ["#07131a", "#0f2d38", "#1f5f5b", "#4b8b7c"],
-        sunColor: "rgba(209, 250, 229, 0.55)", barkColor: "#3d2c20", blossomColor: "#ffc9d6",
-        groundTop: "#1f4d43", groundDeep: "#050b0c", torchColor: "#34d399",
+        sunColor: "rgba(209, 250, 229, 0.45)", barkColor: "#3d2c20", blossomColor: "#ffc9d6",
+        groundTop: "#1a3f38", groundDeep: "#05090a", torchColor: "#34d399",
         treeSpots: [{ x: 420, scale: 0.9, seed: 404 }, { x: 1790, scale: 0.92, seed: 606 }],
         heightAt(x, seed) {
           const crest = -52 * Math.exp(-Math.pow((x - 1080) / 420, 2));
@@ -611,9 +610,9 @@
       },
       ruins: {
         id: "ruins", name: "Руины", treeStyle: "fractal",
-        skyStops: ["#150d29", "#3b1d5e", "#9d4edd", "#c084fc"],
-        sunColor: "rgba(253, 230, 138, 0.55)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
-        groundTop: "#4c3563", groundDeep: "#08050d", torchColor: "#fbbf24",
+        skyStops: ["#120c22", "#2e184b", "#6f3aa8", "#9c70c9"],
+        sunColor: "rgba(253, 230, 138, 0.42)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
+        groundTop: "#38274a", groundDeep: "#07050a", torchColor: "#fbbf24",
         treeSpots: [{ x: 390, len: 70, seed: 707 }, { x: 1810, len: 74, seed: 909 }],
         heightAt(x, seed) {
           const terraceL = x < 760 ? -38 : 16;
@@ -728,7 +727,6 @@
       bakedTrees = trees;
     }
 
-    // Несбрасываемый рейтинг и телеметрия (миграция из прошлых патчей)
     function loadPersistentRank() {
       const keys = ["anchor_rank_v20", "anchor_rank_v19", "anchor_rank_v18"];
       for (const k of keys) {
@@ -964,7 +962,7 @@
     function syncMaps() {
       document.querySelectorAll(".map-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.map === mapSelection));
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v20.3`;
+      mapHudLabelEl.textContent = `${label} · v20.4`;
     }
 
     function pickMapForMatch() {
@@ -1086,7 +1084,7 @@
       const candidates = [0.82, cfg.powerBias, 1.0];
       let bestAngle = -0.68, bestPower = cfg.powerBias, bestErr = Infinity;
       for (const pwr of candidates) {
-        const speed = 12 + pwr * 15.5;
+        const speed = 11.8 + pwr * 14.8;
         const v2 = speed * speed;
         const disc = v2 * v2 - GRAVITY * (GRAVITY * dx * dx + 2 * dy * v2);
         if (disc < 0) continue;
@@ -1133,12 +1131,10 @@
       let power = Math.max(0.25, Math.min(1, shooter.pullPower || 0.55));
       let aimAngle = shooter.aimAngle;
       if (isAuto) {
-        // Автовыстрел с точностью ~20%: сильный разброс угла и силы
         aimAngle = -0.35 + (Math.random() - 0.5) * 1.35;
         power = 0.25 + Math.random() * 0.75;
       }
-      // 100% удар чуть медленнее для читаемости дуги
-      const speed = 12 + power * 15.5;
+      const speed = 11.8 + power * 14.8;
       const launchAngle = shooter.facing === 1 ? aimAngle : Math.PI - aimAngle;
       arrow.active = true;
       arrow.owner = shooter.id;
@@ -1153,8 +1149,7 @@
       shooter.pullPower = 0; shooter.recoil = 1;
       screenShake = 5;
       playSfx("shoot");
-      // Сначала камера показывает всю карту, затем следит за полётом
-      flightOverviewTimer = power >= 0.85 ? 42 : 26;
+      flightOverviewTimer = power >= 0.85 ? 46 : 28;
       state = "FLIGHT";
       bannerEl.textContent = isAuto ? "Автовыстрел (20% точности)..." : "Обзор карты...";
     }
@@ -1298,14 +1293,10 @@
       if (state !== "AIMING" || currentTurn !== "player") return;
       turnTimeLeft = Math.max(0, turnTimeLeft - 1 / 60);
       const sec = Math.ceil(turnTimeLeft);
-      if (sec <= 5 && sec > 0) {
-        bannerEl.textContent = `Раунд ${roundNumber}: автовыстрел через ${sec}с!`;
-      } else {
-        bannerEl.textContent = `Раунд ${roundNumber}: твой ход · ${sec}с`;
-      }
-      if (turnTimeLeft <= 0) {
-        shootArrow(player, { autoLowAccuracy: true });
-      }
+      bannerEl.textContent = sec <= 5 && sec > 0
+        ? `Раунд ${roundNumber}: автовыстрел через ${sec}с!`
+        : `Раунд ${roundNumber}: твой ход · ${sec}с`;
+      if (turnTimeLeft <= 0) shootArrow(player, { autoLowAccuracy: true });
     }
 
     function updateBot() {
@@ -1566,7 +1557,7 @@
     function drawAimArc() {
       if (state !== "AIMING" || currentTurn !== "player" || player.pullPower <= 0.08 || player.drawProgress < 0.99) return;
 
-      const speed = 12 + player.pullPower * 15.5;
+      const speed = 11.8 + player.pullPower * 14.8;
       const launchAngle = player.facing === 1 ? player.aimAngle : Math.PI - player.aimAngle;
       const startX = player.x + player.facing * 36;
       const startY = player.y - 88;
@@ -1731,13 +1722,13 @@
 
     function drawJoystickOverlay() {
       if (!drag.active || state !== "AIMING" || currentTurn !== "player") return;
-      const maxR = 54, dx = drag.startX - drag.curX, dy = drag.startY - drag.curY;
+      const maxR = 46, dx = drag.startX - drag.curX, dy = drag.startY - drag.curY;
       const dist = Math.min(maxR, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx);
       const knobX = drag.startX - Math.cos(ang) * dist, knobY = drag.startY - Math.sin(ang) * dist;
       ctx.save();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.2)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(drag.startX, drag.startY, maxR, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = accentColor; ctx.globalAlpha = 0.65; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(drag.startX, drag.startY); ctx.lineTo(knobX, knobY); ctx.stroke();
-      ctx.fillStyle = "rgba(248, 250, 252, 0.72)"; ctx.beginPath(); ctx.arc(knobX, knobY, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(drag.startX, drag.startY, maxR, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = accentColor; ctx.globalAlpha = 0.6; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(drag.startX, drag.startY); ctx.lineTo(knobX, knobY); ctx.stroke();
+      ctx.fillStyle = "rgba(248, 250, 252, 0.72)"; ctx.beginPath(); ctx.arc(knobX, knobY, 9, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
