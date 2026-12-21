@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v18</title>
+  <title>Anchor PVP — Bow Duel v19</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -326,7 +326,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Утёсы · v18</div>
+      <div id="mapHudLabel" class="mode-label">Утёсы · v19</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
@@ -352,7 +352,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v18</div>
+        <div class="menu-ver">v19</div>
       </div>
 
       <div class="profile-card">
@@ -459,7 +459,7 @@
     // === MATTER.JS РЭГДОЛЛ-СТИКМЕН ДЛЯ ПАДЕНИЯ ПРИ СМЕРТИ ===
     const { Engine, World, Bodies, Composite, Constraint, Body } = window.Matter;
     const ragdollEngine = Engine.create();
-    ragdollEngine.timing.timeScale = 0.7; // чуть замедленная физика падения
+    ragdollEngine.timing.timeScale = 0.7;
     let activeRagdoll = null;
 
     function spawnRagdollAt(fighter, hitVx = 0, hitVy = 0) {
@@ -505,7 +505,6 @@
 
       Composite.add(ragdollEngine.world, [composite, groundBody]);
 
-      // Лёгкий импульс от стрелы
       const pushX = Math.max(-9, Math.min(9, hitVx * 0.25));
       const pushY = Math.max(-6, Math.min(4, hitVy * 0.15));
       Body.setVelocity(torso, { x: pushX, y: pushY });
@@ -526,11 +525,12 @@
       activeRagdoll = null;
     }
 
-    // === КАРТЫ В СТИЛЕ MORTAL KOMBAT + 3 ДЕРЕВА НА КАРТУ ===
+    // === КАРТЫ В СТИЛЕ MORTAL KOMBAT (ДУБ ТОЛЬКО НА «ХРЕБТЕ») ===
     const MAPS = {
       cliffs: {
         id: "cliffs",
         name: "Утёсы",
+        treeStyle: "fractal",
         skyStops: ["#231126", "#7c2d12", "#ea580c", "#fbbf24"],
         sunColor: "rgba(255, 224, 130, 0.72)",
         barkColor: "#4a3525",
@@ -556,6 +556,7 @@
       ridge: {
         id: "ridge",
         name: "Хребет",
+        treeStyle: "oak",
         skyStops: ["#07131a", "#0f2d38", "#1f5f5b", "#6ee7b7"],
         sunColor: "rgba(209, 250, 229, 0.65)",
         barkColor: "#3d2c20",
@@ -565,9 +566,9 @@
         torchColor: "#34d399",
         fogColor: "rgba(110, 231, 183, 0.13)",
         treeSpots: [
-          { x: 420, len: 66, seed: 404 },
-          { x: 1080, len: 82, seed: 505 },
-          { x: 1790, len: 68, seed: 606 }
+          { x: 420, scale: 0.95, seed: 404 },
+          { x: 1080, scale: 1.15, seed: 505 },
+          { x: 1790, scale: 0.98, seed: 606 }
         ],
         heightAt(x, seed) {
           const crest = -110 * Math.exp(-Math.pow((x - 1080) / 360, 2));
@@ -579,6 +580,7 @@
       ruins: {
         id: "ruins",
         name: "Руины",
+        treeStyle: "fractal",
         skyStops: ["#150d29", "#3b1d5e", "#9d4edd", "#f59e0b"],
         sunColor: "rgba(253, 230, 138, 0.62)",
         barkColor: "#4a3525",
@@ -601,7 +603,7 @@
       }
     };
 
-    let mapSelection = localStorage.getItem("anchor_map_v18") || "auto";
+    let mapSelection = localStorage.getItem("anchor_map_v19") || "auto";
     let activeMapKey = mapSelection === "auto" ? "cliffs" : mapSelection;
     let terrainSeed = Math.random() * 10;
 
@@ -621,10 +623,134 @@
       };
     }
 
+    // Запечённый раскидистый дуб (используется ТОЛЬКО на карте «Хребет»)
+    function createRealisticOakCanvas(scale = 1, seed = 42, palette = null) {
+      const rng = mulberry32(seed);
+      const colors = palette || {
+        barkDark: "#241d19",
+        barkLight: "#4d3f35",
+        leafShadow: "#112b26",
+        leafMid: "#1e5246",
+        leafLight: "#4a9e82"
+      };
+
+      const w = Math.ceil(420 * scale);
+      const h = Math.ceil(360 * scale);
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext("2d");
+
+      const startX = w / 2;
+      const startY = h - 18 * scale;
+      const leafClusters = [];
+
+      octx.fillStyle = colors.barkDark;
+      octx.beginPath();
+      octx.moveTo(startX - 24 * scale, startY);
+      octx.quadraticCurveTo(startX - 11 * scale, startY - 30 * scale, startX - 10 * scale, startY - 68 * scale);
+      octx.lineTo(startX + 10 * scale, startY - 68 * scale);
+      octx.quadraticCurveTo(startX + 11 * scale, startY - 30 * scale, startX + 24 * scale, startY);
+      octx.closePath();
+      octx.fill();
+
+      octx.fillStyle = colors.barkLight;
+      octx.globalAlpha = 0.45;
+      octx.beginPath();
+      octx.moveTo(startX - 4 * scale, startY);
+      octx.quadraticCurveTo(startX - 2 * scale, startY - 35 * scale, startX - 3 * scale, startY - 68 * scale);
+      octx.lineTo(startX + 6 * scale, startY - 68 * scale);
+      octx.quadraticCurveTo(startX + 6 * scale, startY - 35 * scale, startX + 10 * scale, startY);
+      octx.closePath();
+      octx.fill();
+      octx.globalAlpha = 1;
+
+      function drawBranch(x, y, len, angleDeg, thickness, depth) {
+        if (depth > 5 || len < 10 * scale) {
+          leafClusters.push({ x, y, r: (22 + rng() * 16) * scale });
+          return;
+        }
+        const rad = (angleDeg * Math.PI) / 180;
+        const midX = x + Math.cos(rad) * (len * 0.5) + (rng() - 0.5) * 14 * scale;
+        const midY = y - Math.sin(rad) * (len * 0.5) + (rng() - 0.5) * 10 * scale;
+        const endX = x + Math.cos(rad) * len;
+        const endY = y - Math.sin(rad) * len;
+
+        octx.strokeStyle = depth <= 2 ? colors.barkDark : colors.barkLight;
+        octx.lineWidth = thickness;
+        octx.lineCap = "round";
+        octx.beginPath();
+        octx.moveTo(x, y);
+        octx.quadraticCurveTo(midX, midY, endX, endY);
+        octx.stroke();
+
+        if (depth >= 3) {
+          leafClusters.push({ x: endX, y: endY, r: (18 + rng() * 14) * scale });
+        }
+
+        const spread = depth === 0 ? 36 + rng() * 14 : 24 + rng() * 18;
+        const subLen = len * (0.68 + rng() * 0.14);
+        const nextThick = Math.max(1.5 * scale, thickness * 0.68);
+
+        drawBranch(endX, endY, subLen, angleDeg + spread, nextThick, depth + 1);
+        drawBranch(endX, endY, subLen, angleDeg - spread, nextThick, depth + 1);
+        if (depth <= 2 && rng() > 0.35) {
+          drawBranch(endX, endY, subLen * 0.88, angleDeg + (rng() - 0.5) * 16, nextThick * 0.85, depth + 1);
+        }
+      }
+
+      drawBranch(startX, startY - 62 * scale, 68 * scale, 90, 14 * scale, 0);
+      drawBranch(startX - 4 * scale, startY - 56 * scale, 64 * scale, 146, 9 * scale, 1);
+      drawBranch(startX + 4 * scale, startY - 56 * scale, 64 * scale, 34, 9 * scale, 1);
+
+      const layers = [
+        { color: colors.leafShadow, offsetY: 5 * scale, count: 14, rScale: 0.95 },
+        { color: colors.leafMid,    offsetY: 0,           count: 14, rScale: 0.78 },
+        { color: colors.leafLight,  offsetY: -6 * scale,  count: 10, rScale: 0.55 }
+      ];
+
+      for (const layer of layers) {
+        octx.fillStyle = layer.color;
+        for (const c of leafClusters) {
+          for (let i = 0; i < layer.count; i++) {
+            const ang = rng() * Math.PI * 2;
+            const dist = rng() * c.r;
+            const lx = c.x + Math.cos(ang) * dist;
+            const ly = c.y + Math.sin(ang) * dist * 0.8 + layer.offsetY;
+            const rx = (3.5 + rng() * 4.5) * scale * layer.rScale;
+            const ry = (2.5 + rng() * 3.5) * scale * layer.rScale;
+            octx.beginPath();
+            octx.ellipse(lx, ly, rx, ry, rng() * Math.PI, 0, Math.PI * 2);
+            octx.fill();
+          }
+        }
+      }
+
+      return { canvas: off, anchorX: startX, anchorY: startY };
+    }
+
     let bakedTrees = [];
     function rebuildTreesCache() {
       const mapCfg = MAPS[activeMapKey] || MAPS.cliffs;
       const trees = [];
+
+      if (mapCfg.treeStyle === "oak") {
+        const ridgePalette = {
+          barkDark: "#201c1a",
+          barkLight: "#473c33",
+          leafShadow: "#112b26",
+          leafMid: "#1e5246",
+          leafLight: "#4a9e82"
+        };
+        for (const spot of mapCfg.treeSpots) {
+          const tx = spot.x;
+          const ty = getGroundY(tx) + 6;
+          const oak = createRealisticOakCanvas(spot.scale || 1, spot.seed + Math.floor(terrainSeed * 100), ridgePalette);
+          trees.push({ kind: "oak", x: tx, y: ty, oak });
+        }
+        bakedTrees = trees;
+        return;
+      }
 
       for (const spot of mapCfg.treeSpots) {
         const rng = mulberry32(spot.seed + Math.floor(terrainSeed * 1000));
@@ -652,7 +778,7 @@
         }
 
         traceBranch(tx, ty, spot.len, 90, 0);
-        trees.push({ x: tx, segments });
+        trees.push({ kind: "fractal", x: tx, segments });
       }
       bakedTrees = trees;
     }
@@ -660,19 +786,18 @@
     const DMG = { head: 30, body: 20, legs: 10 };
     const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
-    const savedRank = localStorage.getItem("anchor_rank_v18");
+    const savedRank = localStorage.getItem("anchor_rank_v19");
     let rating = savedRank === null ? 0 : Math.max(0, Number(savedRank) || 0);
-    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v18")) || 0);
-    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v18")) || 0);
-    let accentColor = localStorage.getItem("anchor_accent_v18") || "#2f6f4e";
+    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v19")) || 0);
+    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v19")) || 0);
+    let accentColor = localStorage.getItem("anchor_accent_v19") || "#2f6f4e";
 
-    const savedMusic = localStorage.getItem("anchor_music_v18");
+    const savedMusic = localStorage.getItem("anchor_music_v19");
     let musicEnabled = savedMusic === null ? true : savedMusic === "1";
-    let tutorialDismissed = localStorage.getItem("anchor_tip_done_v18") === "1";
+    let tutorialDismissed = localStorage.getItem("anchor_tip_done_v19") === "1";
 
-    // Телеметрия создателя: только уникальные игроки и матчи (без хитов)
     const telemetry = JSON.parse(
-      localStorage.getItem("anchor_telemetry_v18") || '{"players":[],"matches":0,"logs":[]}'
+      localStorage.getItem("anchor_telemetry_v19") || '{"players":[],"matches":0,"logs":[]}'
     );
     const playerKey = tgUserId ? `tg_${tgUserId}` : "web_local";
 
@@ -684,7 +809,7 @@
       const entry = `${new Date().toLocaleTimeString("ru-RU")} · ${tgName}(${tgUserId || "web"}) · ${event}`;
       telemetry.logs.unshift(entry);
       if (telemetry.logs.length > 40) telemetry.logs.length = 40;
-      localStorage.setItem("anchor_telemetry_v18", JSON.stringify(telemetry));
+      localStorage.setItem("anchor_telemetry_v19", JSON.stringify(telemetry));
       renderAdminBox();
 
       if (ADMIN_TELEMETRY_URL) {
@@ -872,7 +997,7 @@
         btn.classList.toggle("active", btn.dataset.map === mapSelection);
       });
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v18`;
+      mapHudLabelEl.textContent = `${label} · v19`;
     }
 
     function pickMapForMatch() {
@@ -938,9 +1063,9 @@
     }
 
     function saveProgress() {
-      localStorage.setItem("anchor_rank_v18", String(rating));
-      localStorage.setItem("anchor_wins_v18", String(wins));
-      localStorage.setItem("anchor_losses_v18", String(losses));
+      localStorage.setItem("anchor_rank_v19", String(rating));
+      localStorage.setItem("anchor_wins_v19", String(wins));
+      localStorage.setItem("anchor_losses_v19", String(losses));
     }
 
     function showMenu() {
@@ -1126,7 +1251,7 @@
       drag.active = false;
       if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.12) {
         tutorialDismissed = true;
-        localStorage.setItem("anchor_tip_done_v18", "1");
+        localStorage.setItem("anchor_tip_done_v19", "1");
         shootArrow(player);
       } else {
         player.pullPower = 0;
@@ -1140,7 +1265,7 @@
     document.querySelectorAll(".map-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         mapSelection = btn.dataset.map;
-        localStorage.setItem("anchor_map_v18", mapSelection);
+        localStorage.setItem("anchor_map_v19", mapSelection);
         if (mapSelection !== "auto") activeMapKey = mapSelection;
         terrainSeed = Math.random() * 12;
         rebuildTreesCache();
@@ -1159,7 +1284,7 @@
 
     document.getElementById("musicBtn").addEventListener("click", () => {
       musicEnabled = !musicEnabled;
-      localStorage.setItem("anchor_music_v18", musicEnabled ? "1" : "0");
+      localStorage.setItem("anchor_music_v19", musicEnabled ? "1" : "0");
       syncMusicButton();
       if (musicEnabled) startMusicLoop(); else stopMusicLoop();
     });
@@ -1177,7 +1302,7 @@
     document.querySelectorAll(".swatch").forEach((btn) => {
       btn.addEventListener("click", () => {
         accentColor = btn.dataset.color;
-        localStorage.setItem("anchor_accent_v18", accentColor);
+        localStorage.setItem("anchor_accent_v19", accentColor);
         syncSwatches();
       });
     });
@@ -1304,7 +1429,6 @@
         targetCam.x = target.x; targetCam.y = target.y - 95; targetCam.zoom = 1.06;
       }
 
-      // Плавный, медленный зум и проводка камеры
       const posSpeed = state === "FLIGHT" ? 0.09 : 0.045;
       const zoomSpeed = 0.025;
       cam.x += (targetCam.x - cam.x) * posSpeed;
@@ -1332,10 +1456,18 @@
       ctx.fill();
     }
 
-    function drawSakuraTreesAndProps(mapCfg) {
+    function drawTreesAndProps(mapCfg) {
       ctx.save();
       ctx.lineCap = "round";
       for (const tree of bakedTrees) {
+        if (tree.kind === "oak") {
+          ctx.drawImage(
+            tree.oak.canvas,
+            tree.x - tree.oak.anchorX,
+            tree.y - tree.oak.anchorY
+          );
+          continue;
+        }
         for (const seg of tree.segments) {
           ctx.strokeStyle = seg.color;
           ctx.lineWidth = seg.width;
@@ -1400,7 +1532,6 @@
       ctx.arc(head.position.x, head.position.y, 16, 0, Math.PI * 2);
       ctx.fill();
 
-      // Крестик вместо глаза у павшего стикмена
       ctx.strokeStyle = "#f8fafc";
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -1579,7 +1710,7 @@
       ctx.scale(cam.zoom, cam.zoom);
       ctx.translate(-cam.x, -cam.y);
 
-      drawSakuraTreesAndProps(mapCfg);
+      drawTreesAndProps(mapCfg);
 
       const groundGrad = ctx.createLinearGradient(0, BASE_GROUND_Y - 140, 0, BASE_GROUND_Y + 460);
       groundGrad.addColorStop(0, mapCfg.groundTop);
