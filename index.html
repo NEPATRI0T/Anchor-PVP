@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v19</title>
+  <title>Anchor PVP — Bow Duel v20</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -38,7 +38,7 @@
       border-radius: 12px;
       padding: 8px 10px;
     }
-    .card.center { text-align: center; min-width: 138px; }
+    .card.center { text-align: center; min-width: 146px; }
     .name-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
     .hp-bar { height: 6px; background: rgba(255,255,255,0.18); border-radius: 999px; overflow: hidden; }
     .hp-fill { height: 100%; width: 100%; transition: width 0.2s ease; }
@@ -170,6 +170,20 @@
       text-align: center;
     }
     .map-btn.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+
+    .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .diff-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #f9fafb;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .diff-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
 
     .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .mode-btn {
@@ -326,11 +340,11 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Утёсы · v19</div>
+      <div id="mapHudLabel" class="mode-label">Утёсы · v20</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
-      <div class="name-row"><span>Бот</span><span id="botHpText">100</span></div>
+      <div class="name-row"><span id="botNameHud">Бот</span><span id="botHpText">100</span></div>
       <div class="hp-bar"><div id="botHpBar" class="hp-fill hp-bot"></div></div>
     </div>
   </div>
@@ -352,7 +366,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v19</div>
+        <div class="menu-ver">v20</div>
       </div>
 
       <div class="profile-card">
@@ -361,6 +375,13 @@
           <div id="menuStats" class="profile-sub">Побед: 0 · Поражений: 0</div>
         </div>
         <div id="menuRankPill" class="rank-pill">Ранг: 0</div>
+      </div>
+
+      <div class="section-label">Сложность бота</div>
+      <div class="diff-grid">
+        <button class="diff-btn" data-diff="low" type="button">Low</button>
+        <button class="diff-btn active" data-diff="medium" type="button">Medium</button>
+        <button class="diff-btn" data-diff="hard" type="button">Hard</button>
       </div>
 
       <div class="section-label">Арена (рельеф меняется каждый раунд)</div>
@@ -409,9 +430,9 @@
 
       <div id="rulesDrawer" class="drawer">
         <div class="rules-text">
-          Арены: Утёсы, Хребет, Руины — точки старта сдвигаются каждый раунд.<br />
-          Урон: голова 30, корпус 20, ноги 10. Стрелы держатся 2 раунда.<br />
-          Ранг с 0: победа +25, поражение −15.
+          Сложность бота: Low, Medium, Hard.<br />
+          Прошлая стрельба рисуется пунктиром для ориентира.<br />
+          Урон: голова 30 (в slow-mo), корпус 20, ноги 10.
         </div>
       </div>
     </div>
@@ -432,6 +453,8 @@
     // === ПРИВАТНЫЕ НАСТРОЙКИ СОЗДАТЕЛЯ ===
     const ADMIN_TELEGRAM_ID = 5274203691;
     const ADMIN_TELEMETRY_URL = "";
+    // Если захочешь подложить свой аудиофайл темы — укажи ссылку сюда:
+    const CUSTOM_MUSIC_URL = "";
 
     const tg = window.Telegram && window.Telegram.WebApp;
     let tgName = "Игрок";
@@ -456,7 +479,15 @@
     const BASE_GROUND_Y = 560;
     const GRAVITY = 0.28;
 
-    // === MATTER.JS РЭГДОЛЛ-СТИКМЕН ДЛЯ ПАДЕНИЯ ПРИ СМЕРТИ ===
+    // === СЛОЖНОСТЬ БОТА ===
+    const BOT_DIFFS = {
+      low:    { label: "Бот (Low)",    think: 62, angleJitter: 0.22, powerJitter: 0.16, powerBias: 0.72 },
+      medium: { label: "Бот (Medium)", think: 42, angleJitter: 0.08, powerJitter: 0.06, powerBias: 0.90 },
+      hard:   { label: "Бот (Hard)",   think: 24, angleJitter: 0.025, powerJitter: 0.02, powerBias: 0.95 }
+    };
+    let botDifficulty = localStorage.getItem("anchor_diff_v20") || "medium";
+
+    // === MATTER.JS РЭГДОЛЛ-СТИКМЕН ===
     const { Engine, World, Bodies, Composite, Constraint, Body } = window.Matter;
     const ragdollEngine = Engine.create();
     ragdollEngine.timing.timeScale = 0.7;
@@ -470,11 +501,7 @@
       const x = fighter.x;
       const y = fighter.y - 65;
       const group = Body.nextGroup(true);
-      const partOpts = {
-        collisionFilter: { group },
-        frictionAir: 0.02,
-        restitution: 0.15
-      };
+      const partOpts = { collisionFilter: { group }, frictionAir: 0.02, restitution: 0.15 };
 
       const head = Bodies.circle(x, y - 55, 16, { ...partOpts, density: 0.0012 });
       const torso = Bodies.rectangle(x, y - 15, 14, 52, partOpts);
@@ -484,9 +511,7 @@
       const rightLeg = Bodies.rectangle(x + 9, y + 30, 11, 42, partOpts);
 
       const joint = (bodyA, bodyB, pointA, pointB) => Constraint.create({
-        bodyA, bodyB, pointA, pointB,
-        stiffness: 0.9,
-        damping: 0.08
+        bodyA, bodyB, pointA, pointB, stiffness: 0.9, damping: 0.08
       });
 
       const composite = Composite.create({
@@ -502,7 +527,6 @@
 
       const groundY = getGroundY(x);
       const groundBody = Bodies.rectangle(x, groundY + 30, 620, 60, { isStatic: true });
-
       Composite.add(ragdollEngine.world, [composite, groundBody]);
 
       const pushX = Math.max(-9, Math.min(9, hitVx * 0.25));
@@ -511,9 +535,7 @@
       Body.setVelocity(head, { x: pushX * 1.1, y: pushY - 1.5 });
 
       activeRagdoll = {
-        targetId: fighter.id,
-        composite,
-        groundBody,
+        targetId: fighter.id, composite, groundBody,
         parts: { head, torso, leftArm, rightArm, leftLeg, rightLeg }
       };
     }
@@ -525,85 +547,48 @@
       activeRagdoll = null;
     }
 
-    // === КАРТЫ В СТИЛЕ MORTAL KOMBAT (ДУБ ТОЛЬКО НА «ХРЕБТЕ») ===
+    // === КАРТЫ (БЕЗ ИЗМЕНЕНИЙ) ===
     const MAPS = {
       cliffs: {
-        id: "cliffs",
-        name: "Утёсы",
-        treeStyle: "fractal",
+        id: "cliffs", name: "Утёсы", treeStyle: "fractal",
         skyStops: ["#231126", "#7c2d12", "#ea580c", "#fbbf24"],
-        sunColor: "rgba(255, 224, 130, 0.72)",
-        barkColor: "#4a3525",
-        blossomColor: "#ffb7c5",
-        groundTop: "#5c2b24",
-        groundDeep: "#180d14",
-        torchColor: "#ff9d2e",
-        fogColor: "rgba(251, 146, 60, 0.14)",
-        treeSpots: [
-          { x: 340, len: 74, seed: 101 },
-          { x: 1120, len: 62, seed: 202 },
-          { x: 1860, len: 78, seed: 303 }
-        ],
+        sunColor: "rgba(255, 224, 130, 0.72)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
+        groundTop: "#5c2b24", groundDeep: "#180d14", torchColor: "#ff9d2e", fogColor: "rgba(251, 146, 60, 0.14)",
+        treeSpots: [{ x: 340, len: 74, seed: 101 }, { x: 1120, len: 62, seed: 202 }, { x: 1860, len: 78, seed: 303 }],
         heightAt(x, seed) {
           const s = seed * 0.4;
           const leftCliff = x < 680 ? -85 * Math.cos(((x - 240) / 520) * Math.PI * 0.5) : 0;
           const centerDip = Math.exp(-Math.pow((x - 1100) / 340, 2)) * 75;
           const rightPeak = x > 1420 ? -95 * Math.sin(((x - 1420) / 780) * Math.PI) : 0;
-          const wave = Math.sin(x * 0.006 + s) * 14;
-          return BASE_GROUND_Y + leftCliff + centerDip + rightPeak + wave;
+          return BASE_GROUND_Y + leftCliff + centerDip + rightPeak + Math.sin(x * 0.006 + s) * 14;
         }
       },
       ridge: {
-        id: "ridge",
-        name: "Хребет",
-        treeStyle: "oak",
+        id: "ridge", name: "Хребет", treeStyle: "oak",
         skyStops: ["#07131a", "#0f2d38", "#1f5f5b", "#6ee7b7"],
-        sunColor: "rgba(209, 250, 229, 0.65)",
-        barkColor: "#3d2c20",
-        blossomColor: "#ffc9d6",
-        groundTop: "#1f4d43",
-        groundDeep: "#091516",
-        torchColor: "#34d399",
-        fogColor: "rgba(110, 231, 183, 0.13)",
-        treeSpots: [
-          { x: 420, scale: 0.95, seed: 404 },
-          { x: 1080, scale: 1.15, seed: 505 },
-          { x: 1790, scale: 0.98, seed: 606 }
-        ],
+        sunColor: "rgba(209, 250, 229, 0.65)", barkColor: "#3d2c20", blossomColor: "#ffc9d6",
+        groundTop: "#1f4d43", groundDeep: "#091516", torchColor: "#34d399", fogColor: "rgba(110, 231, 183, 0.13)",
+        treeSpots: [{ x: 420, scale: 0.95, seed: 404 }, { x: 1080, scale: 1.15, seed: 505 }, { x: 1790, scale: 0.98, seed: 606 }],
         heightAt(x, seed) {
           const crest = -110 * Math.exp(-Math.pow((x - 1080) / 360, 2));
-          const asym = Math.sin(x * 0.0042 + seed) * 48;
-          const step = Math.cos(x * 0.009 - seed * 0.5) * 16;
-          return BASE_GROUND_Y + crest + asym + step;
+          return BASE_GROUND_Y + crest + Math.sin(x * 0.0042 + seed) * 48 + Math.cos(x * 0.009 - seed * 0.5) * 16;
         }
       },
       ruins: {
-        id: "ruins",
-        name: "Руины",
-        treeStyle: "fractal",
+        id: "ruins", name: "Руины", treeStyle: "fractal",
         skyStops: ["#150d29", "#3b1d5e", "#9d4edd", "#f59e0b"],
-        sunColor: "rgba(253, 230, 138, 0.62)",
-        barkColor: "#4a3525",
-        blossomColor: "#ffb7c5",
-        groundTop: "#4c3563",
-        groundDeep: "#120c1c",
-        torchColor: "#fbbf24",
-        fogColor: "rgba(192, 132, 252, 0.14)",
-        treeSpots: [
-          { x: 390, len: 70, seed: 707 },
-          { x: 1100, len: 58, seed: 808 },
-          { x: 1810, len: 74, seed: 909 }
-        ],
+        sunColor: "rgba(253, 230, 138, 0.62)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
+        groundTop: "#4c3563", groundDeep: "#120c1c", torchColor: "#fbbf24", fogColor: "rgba(192, 132, 252, 0.14)",
+        treeSpots: [{ x: 390, len: 70, seed: 707 }, { x: 1100, len: 58, seed: 808 }, { x: 1810, len: 74, seed: 909 }],
         heightAt(x, seed) {
           const terraceL = x < 760 ? -65 : 25;
           const terraceR = x > 1460 ? -78 : 0;
-          const blend = Math.sin(x * 0.005 + seed) * 24;
-          return BASE_GROUND_Y + (x < 1100 ? terraceL : terraceR) + blend;
+          return BASE_GROUND_Y + (x < 1100 ? terraceL : terraceR) + Math.sin(x * 0.005 + seed) * 24;
         }
       }
     };
 
-    let mapSelection = localStorage.getItem("anchor_map_v19") || "auto";
+    let mapSelection = localStorage.getItem("anchor_map_v20") || "auto";
     let activeMapKey = mapSelection === "auto" ? "cliffs" : mapSelection;
     let terrainSeed = Math.random() * 10;
 
@@ -615,34 +600,21 @@
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
-        a |= 0;
-        a = (a + 0x6d2b79f5) | 0;
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
         let t = Math.imul(a ^ (a >>> 15), 1 | a);
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     }
 
-    // Запечённый раскидистый дуб (используется ТОЛЬКО на карте «Хребет»)
     function createRealisticOakCanvas(scale = 1, seed = 42, palette = null) {
       const rng = mulberry32(seed);
-      const colors = palette || {
-        barkDark: "#241d19",
-        barkLight: "#4d3f35",
-        leafShadow: "#112b26",
-        leafMid: "#1e5246",
-        leafLight: "#4a9e82"
-      };
-
-      const w = Math.ceil(420 * scale);
-      const h = Math.ceil(360 * scale);
+      const colors = palette || { barkDark: "#241d19", barkLight: "#4d3f35", leafShadow: "#112b26", leafMid: "#1e5246", leafLight: "#4a9e82" };
+      const w = Math.ceil(420 * scale), h = Math.ceil(360 * scale);
       const off = document.createElement("canvas");
-      off.width = w;
-      off.height = h;
+      off.width = w; off.height = h;
       const octx = off.getContext("2d");
-
-      const startX = w / 2;
-      const startY = h - 18 * scale;
+      const startX = w / 2, startY = h - 18 * scale;
       const leafClusters = [];
 
       octx.fillStyle = colors.barkDark;
@@ -651,52 +623,23 @@
       octx.quadraticCurveTo(startX - 11 * scale, startY - 30 * scale, startX - 10 * scale, startY - 68 * scale);
       octx.lineTo(startX + 10 * scale, startY - 68 * scale);
       octx.quadraticCurveTo(startX + 11 * scale, startY - 30 * scale, startX + 24 * scale, startY);
-      octx.closePath();
-      octx.fill();
-
-      octx.fillStyle = colors.barkLight;
-      octx.globalAlpha = 0.45;
-      octx.beginPath();
-      octx.moveTo(startX - 4 * scale, startY);
-      octx.quadraticCurveTo(startX - 2 * scale, startY - 35 * scale, startX - 3 * scale, startY - 68 * scale);
-      octx.lineTo(startX + 6 * scale, startY - 68 * scale);
-      octx.quadraticCurveTo(startX + 6 * scale, startY - 35 * scale, startX + 10 * scale, startY);
-      octx.closePath();
-      octx.fill();
-      octx.globalAlpha = 1;
+      octx.closePath(); octx.fill();
 
       function drawBranch(x, y, len, angleDeg, thickness, depth) {
-        if (depth > 5 || len < 10 * scale) {
-          leafClusters.push({ x, y, r: (22 + rng() * 16) * scale });
-          return;
-        }
+        if (depth > 5 || len < 10 * scale) { leafClusters.push({ x, y, r: (22 + rng() * 16) * scale }); return; }
         const rad = (angleDeg * Math.PI) / 180;
         const midX = x + Math.cos(rad) * (len * 0.5) + (rng() - 0.5) * 14 * scale;
         const midY = y - Math.sin(rad) * (len * 0.5) + (rng() - 0.5) * 10 * scale;
-        const endX = x + Math.cos(rad) * len;
-        const endY = y - Math.sin(rad) * len;
-
+        const endX = x + Math.cos(rad) * len, endY = y - Math.sin(rad) * len;
         octx.strokeStyle = depth <= 2 ? colors.barkDark : colors.barkLight;
-        octx.lineWidth = thickness;
-        octx.lineCap = "round";
-        octx.beginPath();
-        octx.moveTo(x, y);
-        octx.quadraticCurveTo(midX, midY, endX, endY);
-        octx.stroke();
-
-        if (depth >= 3) {
-          leafClusters.push({ x: endX, y: endY, r: (18 + rng() * 14) * scale });
-        }
-
+        octx.lineWidth = thickness; octx.lineCap = "round";
+        octx.beginPath(); octx.moveTo(x, y); octx.quadraticCurveTo(midX, midY, endX, endY); octx.stroke();
+        if (depth >= 3) leafClusters.push({ x: endX, y: endY, r: (18 + rng() * 14) * scale });
         const spread = depth === 0 ? 36 + rng() * 14 : 24 + rng() * 18;
         const subLen = len * (0.68 + rng() * 0.14);
         const nextThick = Math.max(1.5 * scale, thickness * 0.68);
-
         drawBranch(endX, endY, subLen, angleDeg + spread, nextThick, depth + 1);
         drawBranch(endX, endY, subLen, angleDeg - spread, nextThick, depth + 1);
-        if (depth <= 2 && rng() > 0.35) {
-          drawBranch(endX, endY, subLen * 0.88, angleDeg + (rng() - 0.5) * 16, nextThick * 0.85, depth + 1);
-        }
       }
 
       drawBranch(startX, startY - 62 * scale, 68 * scale, 90, 14 * scale, 0);
@@ -708,24 +651,18 @@
         { color: colors.leafMid,    offsetY: 0,           count: 14, rScale: 0.78 },
         { color: colors.leafLight,  offsetY: -6 * scale,  count: 10, rScale: 0.55 }
       ];
-
       for (const layer of layers) {
         octx.fillStyle = layer.color;
         for (const c of leafClusters) {
           for (let i = 0; i < layer.count; i++) {
-            const ang = rng() * Math.PI * 2;
-            const dist = rng() * c.r;
-            const lx = c.x + Math.cos(ang) * dist;
-            const ly = c.y + Math.sin(ang) * dist * 0.8 + layer.offsetY;
-            const rx = (3.5 + rng() * 4.5) * scale * layer.rScale;
-            const ry = (2.5 + rng() * 3.5) * scale * layer.rScale;
+            const ang = rng() * Math.PI * 2, dist = rng() * c.r;
             octx.beginPath();
-            octx.ellipse(lx, ly, rx, ry, rng() * Math.PI, 0, Math.PI * 2);
+            octx.ellipse(c.x + Math.cos(ang) * dist, c.y + Math.sin(ang) * dist * 0.8 + layer.offsetY,
+              (3.5 + rng() * 4.5) * scale * layer.rScale, (2.5 + rng() * 3.5) * scale * layer.rScale, rng() * Math.PI, 0, Math.PI * 2);
             octx.fill();
           }
         }
       }
-
       return { canvas: off, anchorX: startX, anchorY: startY };
     }
 
@@ -733,50 +670,28 @@
     function rebuildTreesCache() {
       const mapCfg = MAPS[activeMapKey] || MAPS.cliffs;
       const trees = [];
-
       if (mapCfg.treeStyle === "oak") {
-        const ridgePalette = {
-          barkDark: "#201c1a",
-          barkLight: "#473c33",
-          leafShadow: "#112b26",
-          leafMid: "#1e5246",
-          leafLight: "#4a9e82"
-        };
+        const ridgePalette = { barkDark: "#201c1a", barkLight: "#473c33", leafShadow: "#112b26", leafMid: "#1e5246", leafLight: "#4a9e82" };
         for (const spot of mapCfg.treeSpots) {
-          const tx = spot.x;
-          const ty = getGroundY(tx) + 6;
-          const oak = createRealisticOakCanvas(spot.scale || 1, spot.seed + Math.floor(terrainSeed * 100), ridgePalette);
-          trees.push({ kind: "oak", x: tx, y: ty, oak });
+          const tx = spot.x, ty = getGroundY(tx) + 6;
+          trees.push({ kind: "oak", x: tx, y: ty, oak: createRealisticOakCanvas(spot.scale || 1, spot.seed + Math.floor(terrainSeed * 100), ridgePalette) });
         }
         bakedTrees = trees;
         return;
       }
-
       for (const spot of mapCfg.treeSpots) {
         const rng = mulberry32(spot.seed + Math.floor(terrainSeed * 1000));
-        const segments = [];
-        const tx = spot.x;
-        const ty = getGroundY(tx) + 6;
-
+        const segments = [], tx = spot.x, ty = getGroundY(tx) + 6;
         function traceBranch(x, y, len, angleDeg, depth) {
           if (len <= 5 || depth > 7) return;
           const isTip = len < 15;
-          const color = isTip ? mapCfg.blossomColor : mapCfg.barkColor;
-          const width = isTip ? 2 : Math.max(1.5, len / 10);
-
           const rad = (angleDeg * Math.PI) / 180;
-          const nx = x + Math.cos(rad) * len;
-          const ny = y - Math.sin(rad) * len;
-
-          segments.push({ x1: x, y1: y, x2: nx, y2: ny, color, width });
-
-          const angle = 18 + Math.floor(rng() * 11);
-          const subLen = 0.68 + rng() * 0.1;
-
+          const nx = x + Math.cos(rad) * len, ny = y - Math.sin(rad) * len;
+          segments.push({ x1: x, y1: y, x2: nx, y2: ny, color: isTip ? mapCfg.blossomColor : mapCfg.barkColor, width: isTip ? 2 : Math.max(1.5, len / 10) });
+          const angle = 18 + Math.floor(rng() * 11), subLen = 0.68 + rng() * 0.1;
           traceBranch(nx, ny, len * subLen, angleDeg - angle, depth + 1);
           traceBranch(nx, ny, len * subLen, angleDeg + angle, depth + 1);
         }
-
         traceBranch(tx, ty, spot.len, 90, 0);
         trees.push({ kind: "fractal", x: tx, segments });
       }
@@ -786,54 +701,47 @@
     const DMG = { head: 30, body: 20, legs: 10 };
     const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
-    const savedRank = localStorage.getItem("anchor_rank_v19");
+    const savedRank = localStorage.getItem("anchor_rank_v20");
     let rating = savedRank === null ? 0 : Math.max(0, Number(savedRank) || 0);
-    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v19")) || 0);
-    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v19")) || 0);
-    let accentColor = localStorage.getItem("anchor_accent_v19") || "#2f6f4e";
+    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v20")) || 0);
+    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v20")) || 0);
+    let accentColor = localStorage.getItem("anchor_accent_v20") || "#2f6f4e";
 
-    const savedMusic = localStorage.getItem("anchor_music_v19");
+    const savedMusic = localStorage.getItem("anchor_music_v20");
     let musicEnabled = savedMusic === null ? true : savedMusic === "1";
-    let tutorialDismissed = localStorage.getItem("anchor_tip_done_v19") === "1";
+    let tutorialDismissed = localStorage.getItem("anchor_tip_done_v20") === "1";
 
-    const telemetry = JSON.parse(
-      localStorage.getItem("anchor_telemetry_v19") || '{"players":[],"matches":0,"logs":[]}'
-    );
+    const telemetry = JSON.parse(localStorage.getItem("anchor_telemetry_v20") || '{"players":[],"matches":0,"logs":[]}');
     const playerKey = tgUserId ? `tg_${tgUserId}` : "web_local";
 
     function recordTelemetry(event, extra = {}) {
-      if (event === "visit") {
-        if (!telemetry.players.includes(playerKey)) telemetry.players.push(playerKey);
-      }
+      if (event === "visit" && !telemetry.players.includes(playerKey)) telemetry.players.push(playerKey);
       if (event === "match_start") telemetry.matches++;
       const entry = `${new Date().toLocaleTimeString("ru-RU")} · ${tgName}(${tgUserId || "web"}) · ${event}`;
       telemetry.logs.unshift(entry);
       if (telemetry.logs.length > 40) telemetry.logs.length = 40;
-      localStorage.setItem("anchor_telemetry_v19", JSON.stringify(telemetry));
+      localStorage.setItem("anchor_telemetry_v20", JSON.stringify(telemetry));
       renderAdminBox();
-
-      if (ADMIN_TELEMETRY_URL) {
-        fetch(ADMIN_TELEMETRY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ event, userId: tgUserId, name: tgName, ts: Date.now(), ...extra })
-        }).catch(() => {});
-      }
     }
 
     function renderAdminBox() {
       const btn = document.getElementById("adminToggleBtn");
       btn.classList.toggle("visible", isCreator);
       if (!isCreator) return;
-      document.getElementById("adminSummary").textContent =
-        `Игроков: ${telemetry.players.length} · Матчей: ${telemetry.matches}`;
+      document.getElementById("adminSummary").textContent = `Игроков: ${telemetry.players.length} · Матчей: ${telemetry.matches}`;
       document.getElementById("adminLog").textContent = telemetry.logs.join("\n");
     }
 
+    // === МУЗЫКА В ДУХЕ «ИГРЫ ПРЕСТОЛОВ» (3/4 ВАЛЬС + ОПЦИОНАЛЬНЫЙ CUSTOM_MUSIC_URL) ===
     const audio = {
-      ctx: null, master: null, timer: null, step: 0,
-      bass: [73.42, 73.42, 87.31, 65.41, 73.42, 98.0, 87.31, 65.41],
-      lead: [293.66, 0, 349.23, 329.63, 261.63, 0, 392.0, 349.23]
+      ctx: null, master: null, timer: null, step: 0, customEl: null,
+      // Ре-минорный мотив в размере 3/4 (вдохновлён средневековыми темами)
+      melody: [
+        293.66, 440.00, 523.25, 493.88, 440.00, 523.25,
+        293.66, 440.00, 466.16, 440.00, 392.00, 440.00,
+        261.63, 392.00, 440.00, 392.00, 349.23, 392.00
+      ],
+      drone: [73.42, 73.42, 73.42, 65.41, 65.41, 65.41]
     };
 
     function syncMusicButton() {
@@ -843,53 +751,63 @@
     }
 
     function ensureAudio() {
+      if (CUSTOM_MUSIC_URL) {
+        if (!audio.customEl) {
+          audio.customEl = new Audio(CUSTOM_MUSIC_URL);
+          audio.customEl.loop = true;
+          audio.customEl.volume = 0.35;
+        }
+        return null;
+      }
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       if (!audio.ctx) {
         audio.ctx = new AudioCtx();
         audio.master = audio.ctx.createGain();
-        audio.master.gain.value = 0.24;
+        audio.master.gain.value = 0.22;
         audio.master.connect(audio.ctx.destination);
       }
       if (audio.ctx.state === "suspended") audio.ctx.resume().catch(() => {});
       return audio.ctx;
     }
 
-    function playTrackStep() {
+    function playGotThemeStep() {
       if (!musicEnabled || !audio.ctx || audio.ctx.state !== "running") return;
       const now = audio.ctx.currentTime;
-      const idx = audio.step % audio.bass.length;
+      const idx = audio.step % audio.melody.length;
+      const dIdx = Math.floor(audio.step / 3) % audio.drone.length;
       audio.step++;
 
-      const bassOsc = audio.ctx.createOscillator();
-      const bassFilter = audio.ctx.createBiquadFilter();
-      const bassGain = audio.ctx.createGain();
-      bassOsc.type = "sawtooth";
-      bassOsc.frequency.setValueAtTime(audio.bass[idx], now);
-      bassFilter.type = "lowpass";
-      bassFilter.frequency.setValueAtTime(260, now);
-      bassGain.gain.setValueAtTime(0.001, now);
-      bassGain.gain.linearRampToValueAtTime(0.42, now + 0.04);
-      bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
-      bassOsc.connect(bassFilter); bassFilter.connect(bassGain); bassGain.connect(audio.master);
-      bassOsc.start(now); bassOsc.stop(now + 0.55);
-
-      const leadFreq = audio.lead[idx];
-      if (leadFreq > 0) {
-        const leadOsc = audio.ctx.createOscillator();
-        const leadGain = audio.ctx.createGain();
-        leadOsc.type = "triangle";
-        leadOsc.frequency.setValueAtTime(leadFreq, now);
-        leadGain.gain.setValueAtTime(0.001, now);
-        leadGain.gain.linearRampToValueAtTime(0.22, now + 0.02);
-        leadGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-        leadOsc.connect(leadGain); leadGain.connect(audio.master);
-        leadOsc.start(now); leadOsc.stop(now + 0.48);
+      // Виолончельный/низкий дрон на сильную долю
+      if (audio.step % 3 === 1) {
+        const dOsc = audio.ctx.createOscillator();
+        const dFilter = audio.ctx.createBiquadFilter();
+        const dGain = audio.ctx.createGain();
+        dOsc.type = "sawtooth";
+        dOsc.frequency.setValueAtTime(audio.drone[dIdx], now);
+        dFilter.type = "lowpass";
+        dFilter.frequency.setValueAtTime(210, now);
+        dGain.gain.setValueAtTime(0.001, now);
+        dGain.gain.linearRampToValueAtTime(0.32, now + 0.08);
+        dGain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+        dOsc.connect(dFilter); dFilter.connect(dGain); dGain.connect(audio.master);
+        dOsc.start(now); dOsc.stop(now + 1.1);
       }
+
+      // Мелодия
+      const mOsc = audio.ctx.createOscillator();
+      const mGain = audio.ctx.createGain();
+      mOsc.type = "triangle";
+      mOsc.frequency.setValueAtTime(audio.melody[idx], now);
+      mGain.gain.setValueAtTime(0.001, now);
+      mGain.gain.linearRampToValueAtTime(0.24, now + 0.03);
+      mGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      mOsc.connect(mGain); mGain.connect(audio.master);
+      mOsc.start(now); mOsc.stop(now + 0.38);
     }
 
     function playSfx(type) {
-      if (!musicEnabled) return;
+      if (!musicEnabled || CUSTOM_MUSIC_URL) return;
       const ctxA = ensureAudio();
       if (!ctxA || ctxA.state !== "running") return;
       const now = ctxA.currentTime;
@@ -901,6 +819,12 @@
         osc.frequency.exponentialRampToValueAtTime(120, now + 0.14);
         gain.gain.setValueAtTime(0.25, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      } else if (type === "headshot") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.32);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
       } else {
         osc.type = "square";
         osc.frequency.setValueAtTime(160, now);
@@ -909,19 +833,24 @@
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
       }
       osc.connect(gain); gain.connect(audio.master);
-      osc.start(now); osc.stop(now + 0.16);
+      osc.start(now); osc.stop(now + 0.36);
     }
 
     function startMusicLoop() {
       if (!musicEnabled) return;
       ensureAudio();
+      if (CUSTOM_MUSIC_URL && audio.customEl) {
+        audio.customEl.play().catch(() => {});
+        return;
+      }
       if (audio.timer) return;
-      playTrackStep();
-      audio.timer = setInterval(playTrackStep, 560);
+      playGotThemeStep();
+      audio.timer = setInterval(playGotThemeStep, 390);
     }
 
     function stopMusicLoop() {
       if (audio.timer) { clearInterval(audio.timer); audio.timer = null; }
+      if (audio.customEl) audio.customEl.pause();
     }
     syncMusicButton();
 
@@ -932,13 +861,11 @@
     let deadTarget = null;
     let timeSec = 0;
     let screenShake = 0;
+    let slowMoTimer = 0;
+    let slowMoScale = 1;
 
     function createFighter(id, x, facing) {
-      return {
-        id, x, y: getGroundY(x), hp: 100, facing,
-        aimAngle: -0.32, pullPower: 0, drawProgress: 0, recoil: 0,
-        dead: false, phase: Math.random() * Math.PI * 2
-      };
+      return { id, x, y: getGroundY(x), hp: 100, facing, aimAngle: -0.32, pullPower: 0, drawProgress: 0, recoil: 0, dead: false, phase: Math.random() * Math.PI * 2 };
     }
 
     const player = createFighter("player", 240, 1);
@@ -948,7 +875,10 @@
     const targetCam = { x: WORLD_WIDTH / 2, y: BASE_GROUND_Y - 140, zoom: 0.45 };
 
     const dice = { pVal: 1, bVal: 1, rolling: true, ticks: 0 };
-    const arrow = { active: false, owner: null, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, angle: 0, trail: [] };
+    const arrow = { active: false, owner: null, power: 0, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, angle: 0, trail: [] };
+
+    // Прошлая стрельба игрока (пунктир-ориентир)
+    let lastPlayerShotTrail = [];
 
     const stuckArrows = [];
     const bloodParticles = [];
@@ -971,6 +901,7 @@
     const menuRankPillEl = document.getElementById("menuRankPill");
     const ratingEl = document.getElementById("ratingText");
     const mapHudLabelEl = document.getElementById("mapHudLabel");
+    const botNameHudEl = document.getElementById("botNameHud");
     const playerHpBar = document.getElementById("playerHpBar");
     const botHpBar = document.getElementById("botHpBar");
     const playerHpText = document.getElementById("playerHpText");
@@ -981,6 +912,13 @@
 
     document.getElementById("playerNameHud").textContent = tgName;
     menuPlayerNameEl.textContent = tgName;
+
+    function syncDiffButtons() {
+      document.querySelectorAll(".diff-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.diff === botDifficulty);
+      });
+      botNameHudEl.textContent = BOT_DIFFS[botDifficulty].label;
+    }
 
     function syncAimUI() {
       const isPlayerAim = state === "AIMING" && currentTurn === "player";
@@ -993,20 +931,16 @@
     }
 
     function syncMaps() {
-      document.querySelectorAll(".map-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.map === mapSelection);
-      });
+      document.querySelectorAll(".map-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.map === mapSelection));
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v19`;
+      mapHudLabelEl.textContent = `${label} · v20`;
     }
 
     function pickMapForMatch() {
       if (mapSelection === "auto") {
         const keys = Object.keys(MAPS);
         activeMapKey = keys[Math.floor(Math.random() * keys.length)];
-      } else {
-        activeMapKey = mapSelection;
-      }
+      } else activeMapKey = mapSelection;
       terrainSeed = Math.random() * 12;
       rebuildTreesCache();
       syncMaps();
@@ -1015,24 +949,23 @@
     function repositionFightersForRound(resetHp = false) {
       const pX = 180 + Math.floor(Math.random() * 340);
       const bX = WORLD_WIDTH - 180 - Math.floor(Math.random() * 340);
-      player.x = pX;
-      bot.x = bX;
-      player.y = getGroundY(player.x);
-      bot.y = getGroundY(bot.x);
+      player.x = pX; bot.x = bX;
+      player.y = getGroundY(player.x); bot.y = getGroundY(bot.x);
       if (resetHp) {
         clearRagdoll();
         player.hp = 100; bot.hp = 100;
         player.dead = false; bot.dead = false;
+        lastPlayerShotTrail = [];
       }
       player.pullPower = 0; bot.pullPower = 0;
       player.drawProgress = 0; bot.drawProgress = 0;
     }
 
     function syncSwatches() {
-      document.querySelectorAll(".swatch").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.color === accentColor);
-      });
+      document.querySelectorAll(".swatch").forEach((btn) => btn.classList.toggle("active", btn.dataset.color === accentColor));
     }
+
+    syncDiffButtons();
     rebuildTreesCache();
     syncMaps();
     syncSwatches();
@@ -1051,32 +984,24 @@
     function viewH() { return window.innerHeight; }
 
     function updateHud() {
-      player.hp = Math.max(0, player.hp);
-      bot.hp = Math.max(0, bot.hp);
-      playerHpBar.style.width = `${player.hp}%`;
-      botHpBar.style.width = `${bot.hp}%`;
-      playerHpText.textContent = `${Math.round(player.hp)}`;
-      botHpText.textContent = `${Math.round(bot.hp)}`;
-      ratingEl.textContent = `Ранг: ${rating}`;
-      menuRankPillEl.textContent = `Ранг: ${rating}`;
+      player.hp = Math.max(0, player.hp); bot.hp = Math.max(0, bot.hp);
+      playerHpBar.style.width = `${player.hp}%`; botHpBar.style.width = `${bot.hp}%`;
+      playerHpText.textContent = `${Math.round(player.hp)}`; botHpText.textContent = `${Math.round(bot.hp)}`;
+      ratingEl.textContent = `Ранг: ${rating}`; menuRankPillEl.textContent = `Ранг: ${rating}`;
       menuStatsEl.textContent = `Побед: ${wins} · Поражений: ${losses}`;
     }
 
     function saveProgress() {
-      localStorage.setItem("anchor_rank_v19", String(rating));
-      localStorage.setItem("anchor_wins_v19", String(wins));
-      localStorage.setItem("anchor_losses_v19", String(losses));
+      localStorage.setItem("anchor_rank_v20", String(rating));
+      localStorage.setItem("anchor_wins_v20", String(wins));
+      localStorage.setItem("anchor_losses_v20", String(losses));
     }
 
     function showMenu() {
-      state = "MENU";
-      drag.active = false;
+      state = "MENU"; drag.active = false; slowMoTimer = 0; slowMoScale = 1;
       clearRagdoll();
-      gameoverEl.classList.remove("show");
-      hudEl.classList.add("hidden");
-      bannerEl.classList.add("hidden");
-      powerWrapEl.classList.remove("show");
-      tutorialTipEl.classList.remove("show");
+      gameoverEl.classList.remove("show"); hudEl.classList.add("hidden"); bannerEl.classList.add("hidden");
+      powerWrapEl.classList.remove("show"); tutorialTipEl.classList.remove("show");
       menuScreenEl.classList.remove("hidden");
       updateHud();
     }
@@ -1084,11 +1009,9 @@
     function startMatch() {
       startMusicLoop();
       pickMapForMatch();
-      recordTelemetry("match_start", { map: activeMapKey });
-      menuScreenEl.classList.add("hidden");
-      gameoverEl.classList.remove("show");
-      hudEl.classList.remove("hidden");
-      bannerEl.classList.remove("hidden");
+      recordTelemetry("match_start", { map: activeMapKey, diff: botDifficulty });
+      menuScreenEl.classList.add("hidden"); gameoverEl.classList.remove("show");
+      hudEl.classList.remove("hidden"); bannerEl.classList.remove("hidden");
       updateHud();
       startDiceRoll();
     }
@@ -1100,10 +1023,7 @@
       const baseAngle = Math.atan2(dy, dx);
       const cosA = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
       const jointAngle = baseAngle + bendDir * Math.acos(cosA);
-      return {
-        jx: rx + Math.cos(jointAngle) * l1, jy: ry + Math.sin(jointAngle) * l1,
-        ex: rx + Math.cos(baseAngle) * d, ey: ry + Math.sin(baseAngle) * d
-      };
+      return { jx: rx + Math.cos(jointAngle) * l1, jy: ry + Math.sin(jointAngle) * l1, ex: rx + Math.cos(baseAngle) * d, ey: ry + Math.sin(baseAngle) * d };
     }
 
     function pruneExpiredArrows() {
@@ -1113,10 +1033,11 @@
     }
 
     function computeBotAim() {
+      const cfg = BOT_DIFFS[botDifficulty] || BOT_DIFFS.medium;
       const dx = Math.abs(bot.x - player.x) - 72;
       const dy = (player.y - 88) - (bot.y - 88);
-      const candidates = [0.86, 0.93, 1.0];
-      let bestAngle = -0.68, bestPower = 0.94, bestErr = Infinity;
+      const candidates = [0.82, cfg.powerBias, 1.0];
+      let bestAngle = -0.68, bestPower = cfg.powerBias, bestErr = Infinity;
       for (const pwr of candidates) {
         const speed = 13 + pwr * 18;
         const v2 = speed * speed;
@@ -1125,44 +1046,36 @@
         const tanLow = (v2 - Math.sqrt(disc)) / (GRAVITY * dx);
         const angle = -Math.atan(Math.max(0.25, tanLow));
         if (angle >= -1.3 && angle <= -0.2) {
-          const err = Math.abs(pwr - 0.93);
+          const err = Math.abs(pwr - cfg.powerBias);
           if (err < bestErr) { bestErr = err; bestAngle = angle; bestPower = pwr; }
         }
       }
-      botTargetAngle = Math.max(-1.3, Math.min(-0.2, bestAngle + (Math.random() - 0.5) * 0.05));
-      botTargetPower = Math.max(0.75, Math.min(1, bestPower + (Math.random() - 0.5) * 0.03));
+      botTargetAngle = Math.max(-1.3, Math.min(-0.2, bestAngle + (Math.random() - 0.5) * cfg.angleJitter));
+      botTargetPower = Math.max(0.45, Math.min(1, bestPower + (Math.random() - 0.5) * cfg.powerJitter));
     }
 
     function startDiceRoll() {
-      state = "DICE";
-      roundNumber = 1;
-      dice.rolling = true;
-      dice.ticks = 0;
-      deadTarget = null;
-      screenShake = 0;
-      arrow.active = false;
-      arrow.trail = [];
-      stuckArrows.length = 0;
-      bloodParticles.length = 0;
-      floatingTexts.length = 0;
+      state = "DICE"; roundNumber = 1; dice.rolling = true; dice.ticks = 0;
+      deadTarget = null; screenShake = 0; slowMoTimer = 0; slowMoScale = 1;
+      arrow.active = false; arrow.trail = [];
+      stuckArrows.length = 0; bloodParticles.length = 0; floatingTexts.length = 0;
       repositionFightersForRound(true);
       bannerEl.textContent = `Арена: ${MAPS[activeMapKey].name} · Кости...`;
     }
 
     function beginAimTurn(turn) {
-      currentTurn = turn;
-      state = "AIMING";
+      currentTurn = turn; state = "AIMING";
       pruneExpiredArrows();
       if (roundNumber > 1) repositionFightersForRound(false);
       const shooter = turn === "player" ? player : bot;
       const other = turn === "player" ? bot : player;
-      shooter.drawProgress = 0;
-      other.drawProgress = 0;
+      shooter.drawProgress = 0; other.drawProgress = 0;
       if (turn === "player") {
         bannerEl.textContent = `Раунд ${roundNumber}: твой ход`;
       } else {
-        bannerEl.textContent = `Раунд ${roundNumber}: ход бота...`;
-        botThinkTimer = 42;
+        const cfg = BOT_DIFFS[botDifficulty] || BOT_DIFFS.medium;
+        bannerEl.textContent = `Раунд ${roundNumber}: ход ${cfg.label}...`;
+        botThinkTimer = cfg.think;
         computeBotAim();
       }
     }
@@ -1173,36 +1086,34 @@
       const launchAngle = shooter.facing === 1 ? shooter.aimAngle : Math.PI - shooter.aimAngle;
       arrow.active = true;
       arrow.owner = shooter.id;
+      arrow.power = power;
       arrow.x = shooter.x + shooter.facing * 36;
       arrow.y = shooter.y - 88;
-      arrow.prevX = arrow.x;
-      arrow.prevY = arrow.y;
+      arrow.prevX = arrow.x; arrow.prevY = arrow.y;
       arrow.vx = Math.cos(launchAngle) * speed;
       arrow.vy = Math.sin(launchAngle) * speed;
       arrow.angle = launchAngle;
-      arrow.trail = [];
-      shooter.pullPower = 0;
-      shooter.recoil = 1;
-      screenShake = 5;
+      arrow.trail = [{ x: arrow.x, y: arrow.y }];
+      shooter.pullPower = 0; shooter.recoil = 1;
+      screenShake = power >= 0.92 ? 8 : 5;
       playSfx("shoot");
       state = "FLIGHT";
-      bannerEl.textContent = "Стрела в полёте...";
+      bannerEl.textContent = power >= 0.92 ? "МАКС СИЛА — камера догоняет!" : "Стрела в полёте...";
     }
 
     function spawnBlood(x, y, vx, vy, zone) {
-      const count = zone === "head" ? 30 : zone === "body" ? 20 : 14;
+      const count = zone === "head" ? 34 : zone === "body" ? 20 : 14;
       const baseAngle = Math.atan2(vy, vx);
       for (let i = 0; i < count; i++) {
         const ang = baseAngle + (Math.random() - 0.5) * 1.5;
         const spd = 2.5 + Math.random() * 6.5;
-        const life = 42 + Math.floor(Math.random() * 35);
+        const life = 48 + Math.floor(Math.random() * 35);
         bloodParticles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5, r: 2.5 + Math.random() * 3.8, life, maxLife: life });
       }
     }
 
     function classifyPoint(target, sx, sy) {
-      const dx = sx - target.x;
-      const dy = sy - target.y;
+      const dx = sx - target.x, dy = sy - target.y;
       if (Math.hypot(dx, dy + 118) <= 22 && Math.abs(dx) <= 23) return "head";
       if (dy >= -98 && dy < -45 && Math.abs(dx) <= 18) return "body";
       if (dy >= -46 && dy <= 4 && Math.abs(dx) <= 19) return "legs";
@@ -1212,8 +1123,7 @@
     function checkHitSegment(target, x1, y1, x2, y2) {
       for (let i = 0; i <= 12; i++) {
         const t = i / 12;
-        const sx = x1 + (x2 - x1) * t;
-        const sy = y1 + (y2 - y1) * t;
+        const sx = x1 + (x2 - x1) * t, sy = y1 + (y2 - y1) * t;
         const zone = classifyPoint(target, sx, sy);
         if (zone) return { zone, hitX: sx, hitY: sy };
       }
@@ -1229,9 +1139,7 @@
       startMusicLoop();
       if (state !== "AIMING" || currentTurn !== "player") return;
       const p = pointerPos(e);
-      drag.active = true;
-      drag.startX = p.x; drag.startY = p.y;
-      drag.curX = p.x; drag.curY = p.y;
+      drag.active = true; drag.startX = p.x; drag.startY = p.y; drag.curX = p.x; drag.curY = p.y;
     }
 
     function onMove(e) {
@@ -1251,21 +1159,27 @@
       drag.active = false;
       if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.12) {
         tutorialDismissed = true;
-        localStorage.setItem("anchor_tip_done_v19", "1");
+        localStorage.setItem("anchor_tip_done_v20", "1");
         shootArrow(player);
-      } else {
-        player.pullPower = 0;
-      }
+      } else player.pullPower = 0;
     }
 
     canvas.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
 
+    document.querySelectorAll(".diff-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        botDifficulty = btn.dataset.diff;
+        localStorage.setItem("anchor_diff_v20", botDifficulty);
+        syncDiffButtons();
+      });
+    });
+
     document.querySelectorAll(".map-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         mapSelection = btn.dataset.map;
-        localStorage.setItem("anchor_map_v19", mapSelection);
+        localStorage.setItem("anchor_map_v20", mapSelection);
         if (mapSelection !== "auto") activeMapKey = mapSelection;
         terrainSeed = Math.random() * 12;
         rebuildTreesCache();
@@ -1284,7 +1198,7 @@
 
     document.getElementById("musicBtn").addEventListener("click", () => {
       musicEnabled = !musicEnabled;
-      localStorage.setItem("anchor_music_v19", musicEnabled ? "1" : "0");
+      localStorage.setItem("anchor_music_v20", musicEnabled ? "1" : "0");
       syncMusicButton();
       if (musicEnabled) startMusicLoop(); else stopMusicLoop();
     });
@@ -1302,30 +1216,21 @@
     document.querySelectorAll(".swatch").forEach((btn) => {
       btn.addEventListener("click", () => {
         accentColor = btn.dataset.color;
-        localStorage.setItem("anchor_accent_v19", accentColor);
+        localStorage.setItem("anchor_accent_v20", accentColor);
         syncSwatches();
       });
     });
 
     function updateDice() {
       if (!dice.rolling) {
-        stateTimer--;
-        if (stateTimer <= 0) beginAimTurn(dice.pVal > dice.bVal ? "player" : "bot");
+        if (--stateTimer <= 0) beginAimTurn(dice.pVal > dice.bVal ? "player" : "bot");
         return;
       }
       dice.ticks++;
-      if (dice.ticks % 4 === 0) {
-        dice.pVal = 1 + Math.floor(Math.random() * 6);
-        dice.bVal = 1 + Math.floor(Math.random() * 6);
-      }
+      if (dice.ticks % 4 === 0) { dice.pVal = 1 + Math.floor(Math.random() * 6); dice.bVal = 1 + Math.floor(Math.random() * 6); }
       if (dice.ticks >= 44) {
-        if (dice.pVal === dice.bVal) {
-          dice.ticks = 22;
-          bannerEl.textContent = `Ничья (${dice.pVal}:${dice.bVal}) — переброс`;
-          return;
-        }
-        dice.rolling = false;
-        stateTimer = 70;
+        if (dice.pVal === dice.bVal) { dice.ticks = 22; bannerEl.textContent = `Ничья (${dice.pVal}:${dice.bVal}) — переброс`; return; }
+        dice.rolling = false; stateTimer = 70;
         bannerEl.textContent = dice.pVal > dice.bVal ? "Ты ходишь первым!" : "Бот ходит первым!";
       }
     }
@@ -1345,26 +1250,35 @@
     function updateBloodAndTexts() {
       for (let i = bloodParticles.length - 1; i >= 0; i--) {
         const p = bloodParticles[i];
-        p.vx *= 0.98; p.vy += GRAVITY * 0.85; p.x += p.vx; p.y += p.vy;
+        p.vx *= 0.98; p.vy += GRAVITY * 0.85 * slowMoScale; p.x += p.vx * slowMoScale; p.y += p.vy * slowMoScale;
         const gy = getGroundY(p.x);
         if (p.y > gy) { p.y = gy; p.vy *= -0.25; p.vx *= 0.5; }
         if (--p.life <= 0) bloodParticles.splice(i, 1);
       }
       for (let i = floatingTexts.length - 1; i >= 0; i--) {
         const ft = floatingTexts[i];
-        ft.y -= 0.7;
+        ft.y -= 0.7 * slowMoScale;
         if (--ft.life <= 0) floatingTexts.splice(i, 1);
       }
     }
 
+    function finishArrowFlight(trailSnapshot) {
+      if (arrow.owner === "player" && trailSnapshot.length > 1) {
+        lastPlayerShotTrail = trailSnapshot.slice();
+      }
+      arrow.active = false;
+      arrow.trail = [];
+    }
+
     function updateArrow() {
       if (!arrow.active) return;
+      const dt = slowMoScale;
       arrow.trail.push({ x: arrow.x, y: arrow.y });
-      if (arrow.trail.length > 14) arrow.trail.shift();
+      if (arrow.trail.length > 36) arrow.trail.shift();
 
       arrow.prevX = arrow.x; arrow.prevY = arrow.y;
-      arrow.vy += GRAVITY;
-      arrow.x += arrow.vx; arrow.y += arrow.vy;
+      arrow.vy += GRAVITY * dt;
+      arrow.x += arrow.vx * dt; arrow.y += arrow.vy * dt;
       arrow.angle = Math.atan2(arrow.vy, arrow.vx);
 
       const target = arrow.owner === "player" ? bot : player;
@@ -1373,8 +1287,9 @@
         const dmg = DMG[hit.zone];
         target.hp -= dmg;
         target.recoil = 1.25;
-        screenShake = hit.zone === "head" ? 11 : 7;
-        playSfx("hit");
+        const isHead = hit.zone === "head";
+        screenShake = isHead ? 13 : 7;
+        playSfx(isHead ? "headshot" : "hit");
         updateHud();
 
         const embed = hit.zone === "legs" ? 9 : 5;
@@ -1382,30 +1297,35 @@
         const hitY = hit.hitY + Math.sin(arrow.angle) * embed;
         stuckArrows.push({ targetId: target.id, dx: hitX - target.x, dy: hitY - target.y, angle: arrow.angle, expiresRound: roundNumber + 2 });
         spawnBlood(hit.hitX, hit.hitY, arrow.vx, arrow.vy, hit.zone);
-        floatingTexts.push({ x: hit.hitX, y: hit.hitY - 18, text: ZONE_TEXT[hit.zone], life: 65, maxLife: 65 });
+        floatingTexts.push({ x: hit.hitX, y: hit.hitY - 18, text: ZONE_TEXT[hit.zone], life: 75, maxLife: 75 });
 
         if (target.hp <= 0) {
           target.dead = true;
           spawnRagdollAt(target, arrow.vx, arrow.vy);
         }
 
-        arrow.active = false; arrow.trail = [];
-        bannerEl.textContent = ZONE_TEXT[hit.zone];
-        state = "SWITCH"; stateTimer = 90;
+        const snapshot = arrow.trail.slice();
+        finishArrowFlight(snapshot);
+        bannerEl.textContent = isHead ? "SLOW-MO · ГОЛОВА -30!" : ZONE_TEXT[hit.zone];
+        if (isHead) {
+          slowMoTimer = 85;
+          slowMoScale = 0.25;
+        }
+        state = "SWITCH"; stateTimer = isHead ? 125 : 85;
         return;
       }
 
       const gy = getGroundY(arrow.x);
       if (arrow.y >= gy) {
         stuckArrows.push({ targetId: null, dx: arrow.x, dy: gy, angle: arrow.angle, expiresRound: roundNumber + 2 });
-        arrow.active = false; arrow.trail = [];
+        finishArrowFlight(arrow.trail);
         bannerEl.textContent = "Мимо!";
         state = "SWITCH"; stateTimer = 65;
         return;
       }
 
       if (arrow.x < -300 || arrow.x > WORLD_WIDTH + 300) {
-        arrow.active = false; arrow.trail = [];
+        finishArrowFlight(arrow.trail);
         bannerEl.textContent = "Улетела за арену!";
         state = "SWITCH"; stateTimer = 55;
       }
@@ -1421,16 +1341,21 @@
         targetCam.y = shooter.y - 125;
         targetCam.zoom = 1.02;
       } else if (state === "FLIGHT" && arrow.active) {
-        targetCam.x = Math.max(200, Math.min(WORLD_WIDTH - 200, arrow.x));
-        targetCam.y = Math.min(arrow.y, BASE_GROUND_Y - 140);
-        targetCam.zoom = 0.78;
+        // Опережение камеры на 100% силе, чтобы стрела не улетала за кадр
+        const leadX = arrow.vx * 14;
+        const leadY = arrow.vy * 6;
+        targetCam.x = Math.max(200, Math.min(WORLD_WIDTH - 200, arrow.x + leadX));
+        targetCam.y = Math.min(arrow.y + leadY, BASE_GROUND_Y - 140);
+        targetCam.zoom = arrow.power >= 0.9 ? 0.62 : 0.78;
       } else if (state === "SWITCH" || state === "DEATH" || state === "GAMEOVER") {
         const target = deadTarget || (arrow.owner === "player" ? bot : player);
-        targetCam.x = target.x; targetCam.y = target.y - 95; targetCam.zoom = 1.06;
+        targetCam.x = target.x; targetCam.y = target.y - 105;
+        targetCam.zoom = slowMoTimer > 0 ? 1.24 : 1.06;
       }
 
-      const posSpeed = state === "FLIGHT" ? 0.09 : 0.045;
-      const zoomSpeed = 0.025;
+      const isFullPowerFlight = state === "FLIGHT" && arrow.active && arrow.power >= 0.9;
+      const posSpeed = isFullPowerFlight ? 0.22 : (state === "FLIGHT" ? 0.12 : 0.05);
+      const zoomSpeed = isFullPowerFlight ? 0.08 : 0.03;
       cam.x += (targetCam.x - cam.x) * posSpeed;
       cam.y += (targetCam.y - cam.y) * posSpeed;
       cam.zoom += (targetCam.zoom - cam.zoom) * zoomSpeed;
@@ -1438,43 +1363,22 @@
 
     function drawMKBackdrop(mapCfg, w, h) {
       const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, mapCfg.skyStops[0]);
-      sky.addColorStop(0.45, mapCfg.skyStops[1]);
-      sky.addColorStop(0.8, mapCfg.skyStops[2]);
-      sky.addColorStop(1, mapCfg.skyStops[3]);
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, w, h);
+      sky.addColorStop(0, mapCfg.skyStops[0]); sky.addColorStop(0.45, mapCfg.skyStops[1]);
+      sky.addColorStop(0.8, mapCfg.skyStops[2]); sky.addColorStop(1, mapCfg.skyStops[3]);
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
 
-      const sunX = w * 0.72;
-      const sunY = h * 0.26;
-      const glow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, Math.max(w, h) * 0.35);
-      glow.addColorStop(0, mapCfg.sunColor);
-      glow.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(sunX, sunY, Math.max(w, h) * 0.35, 0, Math.PI * 2);
-      ctx.fill();
+      const glow = ctx.createRadialGradient(w * 0.72, h * 0.26, 12, w * 0.72, h * 0.26, Math.max(w, h) * 0.35);
+      glow.addColorStop(0, mapCfg.sunColor); glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(w * 0.72, h * 0.26, Math.max(w, h) * 0.35, 0, Math.PI * 2); ctx.fill();
     }
 
     function drawTreesAndProps(mapCfg) {
-      ctx.save();
-      ctx.lineCap = "round";
+      ctx.save(); ctx.lineCap = "round";
       for (const tree of bakedTrees) {
-        if (tree.kind === "oak") {
-          ctx.drawImage(
-            tree.oak.canvas,
-            tree.x - tree.oak.anchorX,
-            tree.y - tree.oak.anchorY
-          );
-          continue;
-        }
+        if (tree.kind === "oak") { ctx.drawImage(tree.oak.canvas, tree.x - tree.oak.anchorX, tree.y - tree.oak.anchorY); continue; }
         for (const seg of tree.segments) {
-          ctx.strokeStyle = seg.color;
-          ctx.lineWidth = seg.width;
-          ctx.beginPath();
-          ctx.moveTo(seg.x1, seg.y1);
-          ctx.lineTo(seg.x2, seg.y2);
-          ctx.stroke();
+          ctx.strokeStyle = seg.color; ctx.lineWidth = seg.width;
+          ctx.beginPath(); ctx.moveTo(seg.x1, seg.y1); ctx.lineTo(seg.x2, seg.y2); ctx.stroke();
         }
       }
       ctx.restore();
@@ -1482,65 +1386,56 @@
       if (mapCfg.id === "ruins") {
         for (let x = 560; x <= WORLD_WIDTH - 560; x += 540) {
           const gy = getGroundY(x);
-          ctx.fillStyle = "#2d1d4a";
-          ctx.fillRect(x - 16, gy - 140, 32, 140);
-          ctx.fillRect(x - 24, gy - 150, 48, 14);
+          ctx.fillStyle = "#2d1d4a"; ctx.fillRect(x - 16, gy - 140, 32, 140); ctx.fillRect(x - 24, gy - 150, 48, 14);
         }
       }
 
       const torches = [360, 920, 1280, 1840];
       for (let i = 0; i < torches.length; i++) {
-        const tx = torches[i];
-        const ty = getGroundY(tx);
-        ctx.fillStyle = "#2b1d1a";
-        ctx.fillRect(tx - 4, ty - 68, 8, 68);
+        const tx = torches[i], ty = getGroundY(tx);
+        ctx.fillStyle = "#2b1d1a"; ctx.fillRect(tx - 4, ty - 68, 8, 68);
         const flicker = 0.8 + Math.sin(timeSec * 12 + i * 2) * 0.2;
         const rg = ctx.createRadialGradient(tx, ty - 74, 2, tx, ty - 74, 48 * flicker);
-        rg.addColorStop(0, mapCfg.torchColor);
-        rg.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = rg;
-        ctx.beginPath();
-        ctx.arc(tx, ty - 74, 48 * flicker, 0, Math.PI * 2);
-        ctx.fill();
+        rg.addColorStop(0, mapCfg.torchColor); rg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(tx, ty - 74, 48 * flicker, 0, Math.PI * 2); ctx.fill();
       }
+    }
+
+    function drawLastShotGhost() {
+      if (lastPlayerShotTrail.length < 2) return;
+      ctx.save();
+      ctx.setLineDash([10, 10]);
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.45)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(lastPlayerShotTrail[0].x, lastPlayerShotTrail[0].y);
+      for (let i = 1; i < lastPlayerShotTrail.length; i++) {
+        ctx.lineTo(lastPlayerShotTrail[i].x, lastPlayerShotTrail[i].y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const end = lastPlayerShotTrail[lastPlayerShotTrail.length - 1];
+      ctx.fillStyle = "rgba(253, 224, 71, 0.65)";
+      ctx.beginPath();
+      ctx.arc(end.x, end.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
     function drawRagdollStickman(rd) {
       const { head, torso, leftArm, rightArm, leftLeg, rightLeg } = rd.parts;
-      ctx.save();
-      ctx.strokeStyle = "#0b0d10";
-      ctx.fillStyle = "#0b0d10";
-      ctx.lineCap = "round";
-
+      ctx.save(); ctx.strokeStyle = "#0b0d10"; ctx.fillStyle = "#0b0d10"; ctx.lineCap = "round";
       const drawLimb = (body, w, h) => {
-        ctx.save();
-        ctx.translate(body.position.x, body.position.y);
-        ctx.rotate(body.angle);
-        ctx.beginPath();
-        ctx.roundRect(-w / 2, -h / 2, w, h, 5);
-        ctx.fill();
-        ctx.restore();
+        ctx.save(); ctx.translate(body.position.x, body.position.y); ctx.rotate(body.angle);
+        ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 5); ctx.fill(); ctx.restore();
       };
-
-      drawLimb(leftArm, 9, 36);
-      drawLimb(rightArm, 9, 36);
-      drawLimb(leftLeg, 11, 42);
-      drawLimb(rightLeg, 11, 42);
-      drawLimb(torso, 14, 52);
-
+      drawLimb(leftArm, 9, 36); drawLimb(rightArm, 9, 36); drawLimb(leftLeg, 11, 42); drawLimb(rightLeg, 11, 42); drawLimb(torso, 14, 52);
+      ctx.beginPath(); ctx.arc(head.position.x, head.position.y, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.arc(head.position.x, head.position.y, 16, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = "#f8fafc";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(head.position.x - 4, head.position.y - 4);
-      ctx.lineTo(head.position.x + 4, head.position.y + 4);
-      ctx.moveTo(head.position.x + 4, head.position.y - 4);
-      ctx.lineTo(head.position.x - 4, head.position.y + 4);
-      ctx.stroke();
-      ctx.restore();
+      ctx.moveTo(head.position.x - 4, head.position.y - 4); ctx.lineTo(head.position.x + 4, head.position.y + 4);
+      ctx.moveTo(head.position.x + 4, head.position.y - 4); ctx.lineTo(head.position.x - 4, head.position.y + 4);
+      ctx.stroke(); ctx.restore();
     }
 
     function drawArrowShape(x, y, angle, tipColor = accentColor) {
@@ -1555,28 +1450,17 @@
     }
 
     function drawCapsuleLimb(x0, y0, x1, y1, x2, y2, rStart, rMid, rEnd) {
-      ctx.fillStyle = "#0b0d10"; ctx.strokeStyle = "#0b0d10";
-      ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.lineWidth = (rStart + rMid) * 0.92;
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      ctx.lineWidth = (rMid + rEnd) * 0.92;
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(x0, y0, rStart * 0.55, 0, Math.PI * 2);
-      ctx.arc(x1, y1, rMid * 0.52, 0, Math.PI * 2);
-      ctx.arc(x2, y2, rEnd * 0.52, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = "#0b0d10"; ctx.strokeStyle = "#0b0d10"; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.lineWidth = (rStart + rMid) * 0.92; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.lineWidth = (rMid + rEnd) * 0.92; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x0, y0, rStart * 0.55, 0, Math.PI * 2); ctx.arc(x1, y1, rMid * 0.52, 0, Math.PI * 2); ctx.arc(x2, y2, rEnd * 0.52, 0, Math.PI * 2); ctx.fill();
     }
 
     function drawBowWithString(pullAmount, showArrow) {
       const pull = Math.max(0, Math.min(22, pullAmount));
       const limbR = 30, centerX = 16, startAng = -Math.PI * 0.42, endAng = Math.PI * 0.42;
       ctx.strokeStyle = accentColor; ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(centerX + Math.cos(startAng) * limbR, Math.sin(startAng) * limbR);
-      ctx.lineTo(18 - pull, 0);
-      ctx.lineTo(centerX + Math.cos(endAng) * limbR, Math.sin(endAng) * limbR);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(centerX + Math.cos(startAng) * limbR, Math.sin(startAng) * limbR); ctx.lineTo(18 - pull, 0); ctx.lineTo(centerX + Math.cos(endAng) * limbR, Math.sin(endAng) * limbR); ctx.stroke();
       ctx.strokeStyle = "#0b0d10"; ctx.lineWidth = 4; ctx.lineCap = "round";
       ctx.beginPath(); ctx.arc(centerX, 0, limbR, startAng, endAng); ctx.stroke();
       if (showArrow) drawArrowShape(36 - pull * 0.45, 0, 0, accentColor);
@@ -1589,20 +1473,16 @@
         ctx.beginPath(); ctx.moveTo(ex - 4.5, ey - 4.5); ctx.lineTo(ex + 4.5, ey + 4.5); ctx.moveTo(ex + 4.5, ey - 4.5); ctx.lineTo(ex - 4.5, ey + 4.5); ctx.stroke();
         return;
       }
-      ctx.save(); ctx.translate(ex, ey); ctx.rotate(-0.12);
-      ctx.fillStyle = "#f8fafc";
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(-0.12); ctx.fillStyle = "#f8fafc";
       ctx.beginPath(); ctx.ellipse(0, 0, radius * 0.42, radius * 0.22, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#0b0d10";
-      ctx.beginPath(); ctx.ellipse(0, -radius * 0.18, radius * 0.46, radius * 0.1, 0, 0, Math.PI); ctx.fill();
-      ctx.restore();
+      ctx.fillStyle = "#0b0d10"; ctx.beginPath(); ctx.ellipse(0, -radius * 0.18, radius * 0.46, radius * 0.1, 0, 0, Math.PI); ctx.fill(); ctx.restore();
     }
 
     function drawQuiver(shoulderX, shoulderY) {
-      ctx.save(); ctx.translate(shoulderX - 8, shoulderY + 7); ctx.rotate(-0.42);
-      ctx.fillStyle = "#0b0d10"; ctx.beginPath(); ctx.roundRect(-5.5, -3, 11, 32, 4); ctx.fill();
+      ctx.save(); ctx.translate(shoulderX - 8, shoulderY + 7); ctx.rotate(-0.42); ctx.fillStyle = "#0b0d10";
+      ctx.beginPath(); ctx.roundRect(-5.5, -3, 11, 32, 4); ctx.fill();
       for (let i = -1; i <= 1; i++) {
-        const ax = i * 3.2;
-        ctx.strokeStyle = "#0b0d10"; ctx.lineWidth = 1.2;
+        const ax = i * 3.2; ctx.strokeStyle = "#0b0d10"; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(ax, -3); ctx.lineTo(ax, -16); ctx.stroke();
         ctx.fillStyle = accentColor; ctx.beginPath(); ctx.arc(ax, -17, 1.3, 0, Math.PI * 2); ctx.fill();
       }
@@ -1610,19 +1490,12 @@
     }
 
     function drawArcher(p, isActiveShooter) {
-      if (p.dead && activeRagdoll && activeRagdoll.targetId === p.id) {
-        drawRagdollStickman(activeRagdoll);
-        return;
-      }
-
+      if (p.dead && activeRagdoll && activeRagdoll.targetId === p.id) { drawRagdollStickman(activeRagdoll); return; }
       const breath = Math.sin(timeSec * 2.8 + p.phase) * 1.5;
       const recoilOffset = -p.recoil * 7;
-      ctx.save();
-      ctx.translate(p.x + recoilOffset * p.facing, p.y);
-      ctx.scale(p.facing, 1);
+      ctx.save(); ctx.translate(p.x + recoilOffset * p.facing, p.y); ctx.scale(p.facing, 1);
 
-      const hipX = 0, hipY = -48;
-      const shoulderX = 1 - p.recoil * 2.5, shoulderY = -101 + breath;
+      const hipX = 0, hipY = -48, shoulderX = 1 - p.recoil * 2.5, shoulderY = -101 + breath;
       drawQuiver(shoulderX, shoulderY);
 
       const backLeg = solveTwoBoneIK(hipX - 3, hipY, -13, 0, 26, 26, 1);
@@ -1630,8 +1503,7 @@
       const frontLeg = solveTwoBoneIK(hipX + 3, hipY, 13, 0, 26, 26, 1);
       drawCapsuleLimb(hipX + 3, hipY, frontLeg.jx, frontLeg.jy, frontLeg.ex, frontLeg.ey, 8.8, 6.6, 4.6);
 
-      ctx.fillStyle = "#0b0d10";
-      ctx.beginPath();
+      ctx.fillStyle = "#0b0d10"; ctx.beginPath();
       ctx.moveTo(shoulderX - 10, shoulderY); ctx.quadraticCurveTo(shoulderX, shoulderY - 5, shoulderX + 10, shoulderY);
       ctx.bezierCurveTo(shoulderX + 9, (shoulderY + hipY) * 0.52, hipX + 7.5, hipY - 8, hipX + 6.5, hipY);
       ctx.lineTo(hipX - 6.5, hipY);
@@ -1655,8 +1527,7 @@
         drawCapsuleLimb(pivotX + 5, pivotY, leftHand.jx, leftHand.jy, leftHand.ex, leftHand.ey, 6.6, 4.8, 3.8);
         ctx.save(); ctx.translate(leftHand.ex - 4, leftHand.ey - 2); ctx.rotate(1.15); drawBowWithString(0, false); ctx.restore();
       } else {
-        const pull = Math.min(p.pullPower * 22, 22);
-        const cosA = Math.cos(p.aimAngle), sinA = Math.sin(p.aimAngle);
+        const pull = Math.min(p.pullPower * 22, 22), cosA = Math.cos(p.aimAngle), sinA = Math.sin(p.aimAngle);
         const leftIK = solveTwoBoneIK(pivotX + 4, pivotY, pivotX + cosA * 32, pivotY + sinA * 32, 24, 22, -0.75);
         const rightIK = solveTwoBoneIK(pivotX - 3, pivotY, pivotX + cosA * (16 - pull), pivotY + sinA * (16 - pull), 24, 22, 0.9);
         drawCapsuleLimb(pivotX - 3, pivotY, rightIK.jx, rightIK.jy, rightIK.ex, rightIK.ey, 6.2, 4.6, 3.6);
@@ -1668,38 +1539,18 @@
 
     function drawJoystickOverlay() {
       if (!drag.active || state !== "AIMING" || currentTurn !== "player") return;
-      const maxR = 70;
-      const dx = drag.startX - drag.curX;
-      const dy = drag.startY - drag.curY;
-      const dist = Math.min(maxR, Math.hypot(dx, dy));
-      const ang = Math.atan2(dy, dx);
-      const knobX = drag.startX - Math.cos(ang) * dist;
-      const knobY = drag.startY - Math.sin(ang) * dist;
-
+      const maxR = 70, dx = drag.startX - drag.curX, dy = drag.startY - drag.curY;
+      const dist = Math.min(maxR, Math.hypot(dx, dy)), ang = Math.atan2(dy, dx);
+      const knobX = drag.startX - Math.cos(ang) * dist, knobY = drag.startY - Math.sin(ang) * dist;
       ctx.save();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(drag.startX, drag.startY, maxR, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = accentColor;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(drag.startX, drag.startY);
-      ctx.lineTo(knobX, knobY);
-      ctx.stroke();
-
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.arc(knobX, knobY, 15, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(drag.startX, drag.startY, maxR, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = accentColor; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(drag.startX, drag.startY); ctx.lineTo(knobX, knobY); ctx.stroke();
+      ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(knobX, knobY, 15, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
     function drawWorld() {
-      const w = viewW(), h = viewH();
-      const mapCfg = MAPS[activeMapKey] || MAPS.cliffs;
+      const w = viewW(), h = viewH(), mapCfg = MAPS[activeMapKey] || MAPS.cliffs;
       drawMKBackdrop(mapCfg, w, h);
 
       const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
@@ -1713,25 +1564,18 @@
       drawTreesAndProps(mapCfg);
 
       const groundGrad = ctx.createLinearGradient(0, BASE_GROUND_Y - 140, 0, BASE_GROUND_Y + 460);
-      groundGrad.addColorStop(0, mapCfg.groundTop);
-      groundGrad.addColorStop(0.25, mapCfg.groundDeep);
-      groundGrad.addColorStop(1, "#07060a");
-      ctx.fillStyle = groundGrad;
-      ctx.beginPath();
-      ctx.moveTo(-600, BASE_GROUND_Y + 500);
-      for (let x = -600; x <= WORLD_WIDTH + 600; x += 24) {
-        ctx.lineTo(x, getGroundY(x));
-      }
-      ctx.lineTo(WORLD_WIDTH + 600, BASE_GROUND_Y + 500);
-      ctx.closePath(); ctx.fill();
+      groundGrad.addColorStop(0, mapCfg.groundTop); groundGrad.addColorStop(0.25, mapCfg.groundDeep); groundGrad.addColorStop(1, "#07060a");
+      ctx.fillStyle = groundGrad; ctx.beginPath(); ctx.moveTo(-600, BASE_GROUND_Y + 500);
+      for (let x = -600; x <= WORLD_WIDTH + 600; x += 24) ctx.lineTo(x, getGroundY(x));
+      ctx.lineTo(WORLD_WIDTH + 600, BASE_GROUND_Y + 500); ctx.closePath(); ctx.fill();
 
-      ctx.fillStyle = mapCfg.fogColor;
-      ctx.fillRect(-600, BASE_GROUND_Y - 130, WORLD_WIDTH + 1200, 130);
+      ctx.fillStyle = mapCfg.fogColor; ctx.fillRect(-600, BASE_GROUND_Y - 130, WORLD_WIDTH + 1200, 130);
+
+      drawLastShotGhost();
 
       if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.08 && player.drawProgress >= 0.99) {
         const speed = 13 + player.pullPower * 18;
-        let px = player.x + 36, py = player.y - 88;
-        let vx = Math.cos(player.aimAngle) * speed, vy = Math.sin(player.aimAngle) * speed;
+        let px = player.x + 36, py = player.y - 88, vx = Math.cos(player.aimAngle) * speed, vy = Math.sin(player.aimAngle) * speed;
         ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
         for (let i = 0; i < 18; i++) {
           for (let s = 0; s < 3; s++) { vy += GRAVITY; px += vx; py += vy; }
@@ -1747,9 +1591,7 @@
           const target = sa.targetId === "player" ? player : bot;
           if (target.dead && activeRagdoll && activeRagdoll.targetId === target.id) continue;
           drawArrowShape(target.x + sa.dx, target.y + sa.dy, sa.angle);
-        } else {
-          drawArrowShape(sa.dx, sa.dy, sa.angle);
-        }
+        } else drawArrowShape(sa.dx, sa.dy, sa.angle);
       }
 
       for (const bp of bloodParticles) {
@@ -1791,12 +1633,20 @@
     }
 
     function loop() {
-      timeSec += 1 / 60;
+      if (slowMoTimer > 0) {
+        slowMoTimer--;
+        slowMoScale = 0.25;
+      } else {
+        slowMoScale = 1;
+      }
+
+      timeSec += (1 / 60) * slowMoScale;
       screenShake = Math.max(0, screenShake - 0.55);
       player.recoil = Math.max(0, player.recoil - 0.09);
       bot.recoil = Math.max(0, bot.recoil - 0.09);
 
       if (activeRagdoll) {
+        ragdollEngine.timing.timeScale = slowMoTimer > 0 ? 0.22 : 0.7;
         Engine.update(ragdollEngine, 1000 / 60);
       }
 
@@ -1826,7 +1676,7 @@
           if (won) wins++; else losses++;
           rating = Math.max(0, rating + (won ? 25 : -15));
           saveProgress(); updateHud();
-          recordTelemetry("match_end", { won, rating, map: activeMapKey });
+          recordTelemetry("match_end", { won, rating, map: activeMapKey, diff: botDifficulty });
           resultTitle.textContent = won ? "Победа!" : "Поражение";
           resultSub.textContent = `Ранг: ${rating}`;
           gameoverEl.classList.add("show");
