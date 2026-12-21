@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v17</title>
+  <title>Anchor PVP — Bow Duel v18</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -16,7 +17,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       touch-action: none;
     }
-    canvas { display: block; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
     .hud {
       position: fixed;
@@ -325,7 +326,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Утёсы · v17</div>
+      <div id="mapHudLabel" class="mode-label">Утёсы · v18</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
@@ -351,7 +352,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v17</div>
+        <div class="menu-ver">v18</div>
       </div>
 
       <div class="profile-card">
@@ -455,6 +456,77 @@
     const BASE_GROUND_Y = 560;
     const GRAVITY = 0.28;
 
+    // === MATTER.JS РЭГДОЛЛ-СТИКМЕН ДЛЯ ПАДЕНИЯ ПРИ СМЕРТИ ===
+    const { Engine, World, Bodies, Composite, Constraint, Body } = window.Matter;
+    const ragdollEngine = Engine.create();
+    ragdollEngine.timing.timeScale = 0.7; // чуть замедленная физика падения
+    let activeRagdoll = null;
+
+    function spawnRagdollAt(fighter, hitVx = 0, hitVy = 0) {
+      if (activeRagdoll) {
+        Composite.remove(ragdollEngine.world, activeRagdoll.composite);
+        activeRagdoll = null;
+      }
+      const x = fighter.x;
+      const y = fighter.y - 65;
+      const group = Body.nextGroup(true);
+      const partOpts = {
+        collisionFilter: { group },
+        frictionAir: 0.02,
+        restitution: 0.15
+      };
+
+      const head = Bodies.circle(x, y - 55, 16, { ...partOpts, density: 0.0012 });
+      const torso = Bodies.rectangle(x, y - 15, 14, 52, partOpts);
+      const leftArm = Bodies.rectangle(x - 16, y - 24, 9, 36, partOpts);
+      const rightArm = Bodies.rectangle(x + 16, y - 24, 9, 36, partOpts);
+      const leftLeg = Bodies.rectangle(x - 9, y + 30, 11, 42, partOpts);
+      const rightLeg = Bodies.rectangle(x + 9, y + 30, 11, 42, partOpts);
+
+      const joint = (bodyA, bodyB, pointA, pointB) => Constraint.create({
+        bodyA, bodyB, pointA, pointB,
+        stiffness: 0.9,
+        damping: 0.08
+      });
+
+      const composite = Composite.create({
+        bodies: [head, torso, leftArm, rightArm, leftLeg, rightLeg],
+        constraints: [
+          joint(head, torso, { x: 0, y: 16 }, { x: 0, y: -26 }),
+          joint(torso, leftArm, { x: -7, y: -20 }, { x: 0, y: -15 }),
+          joint(torso, rightArm, { x: 7, y: -20 }, { x: 0, y: -15 }),
+          joint(torso, leftLeg, { x: -5, y: 26 }, { x: 0, y: -18 }),
+          joint(torso, rightLeg, { x: 5, y: 26 }, { x: 0, y: -18 })
+        ]
+      });
+
+      const groundY = getGroundY(x);
+      const groundBody = Bodies.rectangle(x, groundY + 30, 620, 60, { isStatic: true });
+
+      Composite.add(ragdollEngine.world, [composite, groundBody]);
+
+      // Лёгкий импульс от стрелы
+      const pushX = Math.max(-9, Math.min(9, hitVx * 0.25));
+      const pushY = Math.max(-6, Math.min(4, hitVy * 0.15));
+      Body.setVelocity(torso, { x: pushX, y: pushY });
+      Body.setVelocity(head, { x: pushX * 1.1, y: pushY - 1.5 });
+
+      activeRagdoll = {
+        targetId: fighter.id,
+        composite,
+        groundBody,
+        parts: { head, torso, leftArm, rightArm, leftLeg, rightLeg }
+      };
+    }
+
+    function clearRagdoll() {
+      if (!activeRagdoll) return;
+      World.remove(ragdollEngine.world, activeRagdoll.composite);
+      World.remove(ragdollEngine.world, activeRagdoll.groundBody);
+      activeRagdoll = null;
+    }
+
+    // === КАРТЫ В СТИЛЕ MORTAL KOMBAT + 3 ДЕРЕВА НА КАРТУ ===
     const MAPS = {
       cliffs: {
         id: "cliffs",
@@ -467,6 +539,11 @@
         groundDeep: "#180d14",
         torchColor: "#ff9d2e",
         fogColor: "rgba(251, 146, 60, 0.14)",
+        treeSpots: [
+          { x: 340, len: 74, seed: 101 },
+          { x: 1120, len: 62, seed: 202 },
+          { x: 1860, len: 78, seed: 303 }
+        ],
         heightAt(x, seed) {
           const s = seed * 0.4;
           const leftCliff = x < 680 ? -85 * Math.cos(((x - 240) / 520) * Math.PI * 0.5) : 0;
@@ -487,6 +564,11 @@
         groundDeep: "#091516",
         torchColor: "#34d399",
         fogColor: "rgba(110, 231, 183, 0.13)",
+        treeSpots: [
+          { x: 420, len: 66, seed: 404 },
+          { x: 1080, len: 82, seed: 505 },
+          { x: 1790, len: 68, seed: 606 }
+        ],
         heightAt(x, seed) {
           const crest = -110 * Math.exp(-Math.pow((x - 1080) / 360, 2));
           const asym = Math.sin(x * 0.0042 + seed) * 48;
@@ -505,6 +587,11 @@
         groundDeep: "#120c1c",
         torchColor: "#fbbf24",
         fogColor: "rgba(192, 132, 252, 0.14)",
+        treeSpots: [
+          { x: 390, len: 70, seed: 707 },
+          { x: 1100, len: 58, seed: 808 },
+          { x: 1810, len: 74, seed: 909 }
+        ],
         heightAt(x, seed) {
           const terraceL = x < 760 ? -65 : 25;
           const terraceR = x > 1460 ? -78 : 0;
@@ -514,7 +601,7 @@
       }
     };
 
-    let mapSelection = localStorage.getItem("anchor_map_v17") || "auto";
+    let mapSelection = localStorage.getItem("anchor_map_v18") || "auto";
     let activeMapKey = mapSelection === "auto" ? "cliffs" : mapSelection;
     let terrainSeed = Math.random() * 10;
 
@@ -523,7 +610,6 @@
       return m.heightAt(x, terrainSeed);
     }
 
-    // Детерминированный RNG для фрактальных деревьев (чтобы ветки не мерцали между кадрами)
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
@@ -538,37 +624,35 @@
     let bakedTrees = [];
     function rebuildTreesCache() {
       const mapCfg = MAPS[activeMapKey] || MAPS.cliffs;
-      const baseSeed = Math.floor(terrainSeed * 100000) ^ (activeMapKey.charCodeAt(0) * 997);
-      const rng = mulberry32(baseSeed);
-      const segments = [];
-
-      function traceBranch(x, y, len, angleDeg, depth) {
-        if (len <= 5 || depth > 7) return;
-        const isTip = len < 15;
-        const color = isTip ? mapCfg.blossomColor : mapCfg.barkColor;
-        const width = isTip ? 2 : Math.max(1.5, len / 10);
-
-        const rad = (angleDeg * Math.PI) / 180;
-        const nx = x + Math.cos(rad) * len;
-        const ny = y - Math.sin(rad) * len; // в turtle вверх = +90°
-
-        segments.push({ x1: x, y1: y, x2: nx, y2: ny, color, width, isTip });
-
-        const angle = 18 + Math.floor(rng() * 11); // random.randint(18, 28)
-        const subLen = 0.68 + rng() * 0.1;       // random.uniform(0.68, 0.78)
-
-        traceBranch(nx, ny, len * subLen, angleDeg - angle, depth + 1); // right(angle)
-        traceBranch(nx, ny, len * subLen, angleDeg + angle, depth + 1); // left(angle * 2) -> angleDeg + angle
-      }
-
       const trees = [];
-      for (let x = -220; x <= WORLD_WIDTH + 220; x += 260) {
-        segments.length = 0;
-        const tx = x + (rng() - 0.5) * 60;
-        const ty = getGroundY(tx) + 8;
-        const startLen = 58 + rng() * 34;
-        traceBranch(tx, ty, startLen, 90, 0);
-        trees.push({ x: tx, segments: segments.slice() });
+
+      for (const spot of mapCfg.treeSpots) {
+        const rng = mulberry32(spot.seed + Math.floor(terrainSeed * 1000));
+        const segments = [];
+        const tx = spot.x;
+        const ty = getGroundY(tx) + 6;
+
+        function traceBranch(x, y, len, angleDeg, depth) {
+          if (len <= 5 || depth > 7) return;
+          const isTip = len < 15;
+          const color = isTip ? mapCfg.blossomColor : mapCfg.barkColor;
+          const width = isTip ? 2 : Math.max(1.5, len / 10);
+
+          const rad = (angleDeg * Math.PI) / 180;
+          const nx = x + Math.cos(rad) * len;
+          const ny = y - Math.sin(rad) * len;
+
+          segments.push({ x1: x, y1: y, x2: nx, y2: ny, color, width });
+
+          const angle = 18 + Math.floor(rng() * 11);
+          const subLen = 0.68 + rng() * 0.1;
+
+          traceBranch(nx, ny, len * subLen, angleDeg - angle, depth + 1);
+          traceBranch(nx, ny, len * subLen, angleDeg + angle, depth + 1);
+        }
+
+        traceBranch(tx, ty, spot.len, 90, 0);
+        trees.push({ x: tx, segments });
       }
       bakedTrees = trees;
     }
@@ -576,18 +660,19 @@
     const DMG = { head: 30, body: 20, legs: 10 };
     const ZONE_TEXT = { head: "ГОЛОВА -30", body: "ЖИВОТ -20", legs: "НОГА -10" };
 
-    const savedRank = localStorage.getItem("anchor_rank_v17");
+    const savedRank = localStorage.getItem("anchor_rank_v18");
     let rating = savedRank === null ? 0 : Math.max(0, Number(savedRank) || 0);
-    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v17")) || 0);
-    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v17")) || 0);
-    let accentColor = localStorage.getItem("anchor_accent_v17") || "#2f6f4e";
+    let wins = Math.max(0, Number(localStorage.getItem("anchor_wins_v18")) || 0);
+    let losses = Math.max(0, Number(localStorage.getItem("anchor_losses_v18")) || 0);
+    let accentColor = localStorage.getItem("anchor_accent_v18") || "#2f6f4e";
 
-    const savedMusic = localStorage.getItem("anchor_music_v17");
+    const savedMusic = localStorage.getItem("anchor_music_v18");
     let musicEnabled = savedMusic === null ? true : savedMusic === "1";
-    let tutorialDismissed = localStorage.getItem("anchor_tip_done_v17") === "1";
+    let tutorialDismissed = localStorage.getItem("anchor_tip_done_v18") === "1";
 
+    // Телеметрия создателя: только уникальные игроки и матчи (без хитов)
     const telemetry = JSON.parse(
-      localStorage.getItem("anchor_telemetry_v17") || '{"players":[],"matches":0,"logs":[]}'
+      localStorage.getItem("anchor_telemetry_v18") || '{"players":[],"matches":0,"logs":[]}'
     );
     const playerKey = tgUserId ? `tg_${tgUserId}` : "web_local";
 
@@ -599,7 +684,7 @@
       const entry = `${new Date().toLocaleTimeString("ru-RU")} · ${tgName}(${tgUserId || "web"}) · ${event}`;
       telemetry.logs.unshift(entry);
       if (telemetry.logs.length > 40) telemetry.logs.length = 40;
-      localStorage.setItem("anchor_telemetry_v17", JSON.stringify(telemetry));
+      localStorage.setItem("anchor_telemetry_v18", JSON.stringify(telemetry));
       renderAdminBox();
 
       if (ADMIN_TELEMETRY_URL) {
@@ -727,7 +812,7 @@
       return {
         id, x, y: getGroundY(x), hp: 100, facing,
         aimAngle: -0.32, pullPower: 0, drawProgress: 0, recoil: 0,
-        dead: false, kneeBuckle: 0, fallAngle: 0, phase: Math.random() * Math.PI * 2
+        dead: false, phase: Math.random() * Math.PI * 2
       };
     }
 
@@ -787,7 +872,7 @@
         btn.classList.toggle("active", btn.dataset.map === mapSelection);
       });
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v17`;
+      mapHudLabelEl.textContent = `${label} · v18`;
     }
 
     function pickMapForMatch() {
@@ -810,10 +895,9 @@
       player.y = getGroundY(player.x);
       bot.y = getGroundY(bot.x);
       if (resetHp) {
+        clearRagdoll();
         player.hp = 100; bot.hp = 100;
         player.dead = false; bot.dead = false;
-        player.kneeBuckle = 0; bot.kneeBuckle = 0;
-        player.fallAngle = 0; bot.fallAngle = 0;
       }
       player.pullPower = 0; bot.pullPower = 0;
       player.drawProgress = 0; bot.drawProgress = 0;
@@ -854,14 +938,15 @@
     }
 
     function saveProgress() {
-      localStorage.setItem("anchor_rank_v17", String(rating));
-      localStorage.setItem("anchor_wins_v17", String(wins));
-      localStorage.setItem("anchor_losses_v17", String(losses));
+      localStorage.setItem("anchor_rank_v18", String(rating));
+      localStorage.setItem("anchor_wins_v18", String(wins));
+      localStorage.setItem("anchor_losses_v18", String(losses));
     }
 
     function showMenu() {
       state = "MENU";
       drag.active = false;
+      clearRagdoll();
       gameoverEl.classList.remove("show");
       hudEl.classList.add("hidden");
       bannerEl.classList.add("hidden");
@@ -1041,7 +1126,7 @@
       drag.active = false;
       if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.12) {
         tutorialDismissed = true;
-        localStorage.setItem("anchor_tip_done_v17", "1");
+        localStorage.setItem("anchor_tip_done_v18", "1");
         shootArrow(player);
       } else {
         player.pullPower = 0;
@@ -1055,7 +1140,7 @@
     document.querySelectorAll(".map-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         mapSelection = btn.dataset.map;
-        localStorage.setItem("anchor_map_v17", mapSelection);
+        localStorage.setItem("anchor_map_v18", mapSelection);
         if (mapSelection !== "auto") activeMapKey = mapSelection;
         terrainSeed = Math.random() * 12;
         rebuildTreesCache();
@@ -1074,7 +1159,7 @@
 
     document.getElementById("musicBtn").addEventListener("click", () => {
       musicEnabled = !musicEnabled;
-      localStorage.setItem("anchor_music_v17", musicEnabled ? "1" : "0");
+      localStorage.setItem("anchor_music_v18", musicEnabled ? "1" : "0");
       syncMusicButton();
       if (musicEnabled) startMusicLoop(); else stopMusicLoop();
     });
@@ -1092,7 +1177,7 @@
     document.querySelectorAll(".swatch").forEach((btn) => {
       btn.addEventListener("click", () => {
         accentColor = btn.dataset.color;
-        localStorage.setItem("anchor_accent_v17", accentColor);
+        localStorage.setItem("anchor_accent_v18", accentColor);
         syncSwatches();
       });
     });
@@ -1174,6 +1259,11 @@
         spawnBlood(hit.hitX, hit.hitY, arrow.vx, arrow.vy, hit.zone);
         floatingTexts.push({ x: hit.hitX, y: hit.hitY - 18, text: ZONE_TEXT[hit.zone], life: 65, maxLife: 65 });
 
+        if (target.hp <= 0) {
+          target.dead = true;
+          spawnRagdollAt(target, arrow.vx, arrow.vy);
+        }
+
         arrow.active = false; arrow.trail = [];
         bannerEl.textContent = ZONE_TEXT[hit.zone];
         state = "SWITCH"; stateTimer = 90;
@@ -1213,10 +1303,13 @@
         const target = deadTarget || (arrow.owner === "player" ? bot : player);
         targetCam.x = target.x; targetCam.y = target.y - 95; targetCam.zoom = 1.06;
       }
-      const speed = state === "FLIGHT" ? 0.14 : 0.08;
-      cam.x += (targetCam.x - cam.x) * speed;
-      cam.y += (targetCam.y - cam.y) * speed;
-      cam.zoom += (targetCam.zoom - cam.zoom) * speed;
+
+      // Плавный, медленный зум и проводка камеры
+      const posSpeed = state === "FLIGHT" ? 0.09 : 0.045;
+      const zoomSpeed = 0.025;
+      cam.x += (targetCam.x - cam.x) * posSpeed;
+      cam.y += (targetCam.y - cam.y) * posSpeed;
+      cam.zoom += (targetCam.zoom - cam.zoom) * zoomSpeed;
     }
 
     function drawMKBackdrop(mapCfg, w, h) {
@@ -1254,9 +1347,8 @@
       }
       ctx.restore();
 
-      // Колонны на карте Руины
       if (mapCfg.id === "ruins") {
-        for (let x = 440; x <= WORLD_WIDTH - 360; x += 520) {
+        for (let x = 560; x <= WORLD_WIDTH - 560; x += 540) {
           const gy = getGroundY(x);
           ctx.fillStyle = "#2d1d4a";
           ctx.fillRect(x - 16, gy - 140, 32, 140);
@@ -1264,7 +1356,6 @@
         }
       }
 
-      // Факелы на арене
       const torches = [360, 920, 1280, 1840];
       for (let i = 0; i < torches.length; i++) {
         const tx = torches[i];
@@ -1280,6 +1371,45 @@
         ctx.arc(tx, ty - 74, 48 * flicker, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    function drawRagdollStickman(rd) {
+      const { head, torso, leftArm, rightArm, leftLeg, rightLeg } = rd.parts;
+      ctx.save();
+      ctx.strokeStyle = "#0b0d10";
+      ctx.fillStyle = "#0b0d10";
+      ctx.lineCap = "round";
+
+      const drawLimb = (body, w, h) => {
+        ctx.save();
+        ctx.translate(body.position.x, body.position.y);
+        ctx.rotate(body.angle);
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -h / 2, w, h, 5);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      drawLimb(leftArm, 9, 36);
+      drawLimb(rightArm, 9, 36);
+      drawLimb(leftLeg, 11, 42);
+      drawLimb(rightLeg, 11, 42);
+      drawLimb(torso, 14, 52);
+
+      ctx.beginPath();
+      ctx.arc(head.position.x, head.position.y, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Крестик вместо глаза у павшего стикмена
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(head.position.x - 4, head.position.y - 4);
+      ctx.lineTo(head.position.x + 4, head.position.y + 4);
+      ctx.moveTo(head.position.x + 4, head.position.y - 4);
+      ctx.lineTo(head.position.x - 4, head.position.y + 4);
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawArrowShape(x, y, angle, tipColor = accentColor) {
@@ -1349,16 +1479,19 @@
     }
 
     function drawArcher(p, isActiveShooter) {
-      const breath = p.dead ? 0 : Math.sin(timeSec * 2.8 + p.phase) * 1.5;
+      if (p.dead && activeRagdoll && activeRagdoll.targetId === p.id) {
+        drawRagdollStickman(activeRagdoll);
+        return;
+      }
+
+      const breath = Math.sin(timeSec * 2.8 + p.phase) * 1.5;
       const recoilOffset = -p.recoil * 7;
-      const buckleY = p.kneeBuckle * 18;
       ctx.save();
       ctx.translate(p.x + recoilOffset * p.facing, p.y);
       ctx.scale(p.facing, 1);
-      if (p.fallAngle > 0) ctx.rotate(-p.fallAngle);
 
-      const hipX = 0, hipY = -48 + buckleY * 0.65;
-      const shoulderX = 1 - p.recoil * 2.5, shoulderY = -101 + breath + buckleY;
+      const hipX = 0, hipY = -48;
+      const shoulderX = 1 - p.recoil * 2.5, shoulderY = -101 + breath;
       drawQuiver(shoulderX, shoulderY);
 
       const backLeg = solveTwoBoneIK(hipX - 3, hipY, -13, 0, 26, 26, 1);
@@ -1481,15 +1614,8 @@
       for (const sa of stuckArrows) {
         if (sa.targetId === "player" || sa.targetId === "bot") {
           const target = sa.targetId === "player" ? player : bot;
-          let drawX = target.x + sa.dx, drawY = target.y + sa.dy, drawAng = sa.angle;
-          if (target.fallAngle > 0) {
-            const cos = Math.cos(-target.fallAngle), sin = Math.sin(-target.fallAngle);
-            const lx = sa.dx * target.facing;
-            drawX = target.x + (lx * cos - sa.dy * sin) * target.facing;
-            drawY = target.y + (lx * sin + sa.dy * cos);
-            drawAng = sa.angle - target.fallAngle * target.facing;
-          }
-          drawArrowShape(drawX, drawY, drawAng);
+          if (target.dead && activeRagdoll && activeRagdoll.targetId === target.id) continue;
+          drawArrowShape(target.x + sa.dx, target.y + sa.dy, sa.angle);
         } else {
           drawArrowShape(sa.dx, sa.dy, sa.angle);
         }
@@ -1539,6 +1665,10 @@
       player.recoil = Math.max(0, player.recoil - 0.09);
       bot.recoil = Math.max(0, bot.recoil - 0.09);
 
+      if (activeRagdoll) {
+        Engine.update(ragdollEngine, 1000 / 60);
+      }
+
       if (state === "DICE") updateDice();
       else if (state === "AIMING") {
         const shooter = currentTurn === "player" ? player : bot;
@@ -1550,7 +1680,8 @@
           if (player.hp <= 0 || bot.hp <= 0) {
             deadTarget = player.hp <= 0 ? player : bot;
             deadTarget.dead = true;
-            state = "DEATH"; stateTimer = 95;
+            if (!activeRagdoll) spawnRagdollAt(deadTarget, 0, 0);
+            state = "DEATH"; stateTimer = 115;
             bannerEl.textContent = player.hp <= 0 ? "Поражение..." : "Победа!";
           } else {
             roundNumber++;
@@ -1558,12 +1689,6 @@
           }
         }
       } else if (state === "DEATH") {
-        if (deadTarget) {
-          deadTarget.kneeBuckle = Math.min(1, deadTarget.kneeBuckle + 0.09);
-          if (deadTarget.kneeBuckle > 0.45 && deadTarget.fallAngle < Math.PI / 2) {
-            deadTarget.fallAngle = Math.min(Math.PI / 2, deadTarget.fallAngle + 0.06);
-          }
-        }
         if (--stateTimer <= 0) {
           state = "GAMEOVER";
           const won = player.hp > 0;
