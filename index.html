@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v20.7</title>
+  <title>Anchor PVP — Bow Duel v20.8</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -364,7 +364,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Руины · v20.7</div>
+      <div id="mapHudLabel" class="mode-label">Руины · v20.8</div>
       <div id="ratingText" class="rating">Ранг: 0 · 20с</div>
     </div>
     <div class="card">
@@ -392,7 +392,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v20.7</div>
+        <div class="menu-ver">v20.8</div>
       </div>
 
       <div class="profile-card">
@@ -580,9 +580,10 @@
     const MAPS = {
       ruins: {
         id: "ruins", name: "Руины", treeStyle: "fractal",
-        skyStops: ["#120c22", "#2e184b", "#6f3aa8", "#9c70c9"],
-        sunColor: "rgba(253, 230, 138, 0.42)", barkColor: "#2d2138", blossomColor: "#b896d6",
-        groundTop: "#2b1d3a", groundDeep: "#07050a", torchColor: "#fbbf24", smokeColor: "rgba(63, 35, 78, 0.4)",
+        skyStops: ["#120c22", "#2d1a4b", "#6b3e9c", "#a47fd1"],
+        sunColor: "rgba(253, 230, 138, 0.42)", barkColor: "#2d2138", blossomColor: "#c29de0",
+        groundTop: "#2c2238", groundDeep: "#07050a", torchColor: "#fbbf24", smokeColor: "rgba(63, 35, 78, 0.42)",
+        mossColor: "rgba(101, 163, 13, 0.42)",
         treeSpots: [{ x: 390, len: 68, seed: 707 }, { x: 1810, len: 70, seed: 909 }],
         heightAt(x, seed) {
           const terraceL = x < 760 ? -38 : 16;
@@ -592,9 +593,10 @@
       },
       cliffs: {
         id: "cliffs", name: "Утёс", treeStyle: "none",
-        skyStops: ["#0b1324", "#162642", "#29466e", "#52789c"],
-        sunColor: "rgba(186, 230, 253, 0.35)", barkColor: "#1e293b", blossomColor: "#64748b",
-        groundTop: "#1b2838", groundDeep: "#05070c", torchColor: "#38bdf8", smokeColor: "rgba(30, 41, 59, 0.42)",
+        skyStops: ["#0b1324", "#182b4a", "#2e527a", "#6796bd"],
+        sunColor: "rgba(186, 230, 253, 0.38)", barkColor: "#1e293b", blossomColor: "#64748b",
+        groundTop: "#1f3245", groundDeep: "#05070c", torchColor: "#38bdf8", smokeColor: "rgba(30, 41, 59, 0.45)",
+        mossColor: "rgba(56, 189, 248, 0.25)",
         treeSpots: [],
         heightAt(x, seed) {
           const shelfL = x < 640 ? -68 : -10;
@@ -887,7 +889,7 @@
     function syncMaps() {
       document.querySelectorAll(".map-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.map === mapSelection));
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v20.7`;
+      mapHudLabelEl.textContent = `${label} · v20.8`;
     }
 
     function pickMapForMatch() {
@@ -1434,23 +1436,41 @@
       glow.addColorStop(0, mapCfg.sunColor); glow.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(w * 0.72, h * 0.24, Math.max(w, h) * 0.35, 0, Math.PI * 2); ctx.fill();
 
-      const horizonY = h * 0.68;
+      // Дальний параллакс-слой (скалы и силуэт водопада)
+      const parallaxX = ((cam.x - WORLD_WIDTH / 2) / WORLD_WIDTH) * -90;
+      const horizonY = h * 0.64;
       ctx.save();
-      ctx.fillStyle = mapCfg.id === "ruins" ? "rgba(28, 15, 46, 0.55)" : "rgba(12, 24, 42, 0.55)";
+      ctx.fillStyle = mapCfg.id === "ruins" ? "rgba(38, 22, 62, 0.62)" : "rgba(18, 36, 61, 0.62)";
       ctx.beginPath();
-      ctx.moveTo(0, h);
-      for (let sx = 0; sx <= w; sx += 48) {
-        const ridge = Math.sin(sx * 0.008 + 1.2) * 38 + Math.cos(sx * 0.019) * 18;
+      ctx.moveTo(-120, h);
+      for (let sx = -120; sx <= w + 120; sx += 56) {
+        const px = sx + parallaxX;
+        const ridge = Math.sin(px * 0.0065 + 0.9) * 58 + Math.cos(px * 0.017) * 26;
         ctx.lineTo(sx, horizonY - ridge);
       }
-      ctx.lineTo(w, h);
+      ctx.lineTo(w + 120, h);
       ctx.closePath();
       ctx.fill();
+
+      if (mapCfg.id === "cliffs") {
+        const wfX = w * 0.42 + parallaxX * 0.85;
+        const wfGrad = ctx.createLinearGradient(0, horizonY - 160, 0, h);
+        wfGrad.addColorStop(0, "rgba(186, 230, 253, 0.08)");
+        wfGrad.addColorStop(0.5, "rgba(125, 211, 252, 0.26)");
+        wfGrad.addColorStop(1, "rgba(56, 189, 248, 0.05)");
+        ctx.fillStyle = wfGrad;
+        ctx.fillRect(wfX - 42, horizonY - 150, 84, h - horizonY + 160);
+        for (let i = 0; i < 10; i++) {
+          const sy = horizonY - 120 + ((timeSec * 140 + i * 38) % (h - horizonY + 130));
+          ctx.fillStyle = "rgba(240, 249, 255, 0.35)";
+          ctx.fillRect(wfX - 32 + (i % 5) * 14, sy, 4, 18);
+        }
+      }
 
       const mist = ctx.createLinearGradient(0, horizonY - 40, 0, h);
       mist.addColorStop(0, "rgba(255, 255, 255, 0)");
       mist.addColorStop(0.55, mapCfg.smokeColor);
-      mist.addColorStop(1, "rgba(5, 7, 10, 0.85)");
+      mist.addColorStop(1, "rgba(5, 7, 10, 0.72)");
       ctx.fillStyle = mist;
       ctx.fillRect(0, horizonY - 40, w, h - horizonY + 40);
       ctx.restore();
@@ -1469,8 +1489,8 @@
 
       const depthGlow = ctx.createRadialGradient(ABYSS_CENTER, gy + 50, 18, ABYSS_CENTER, gy + 30, ABYSS_HALF_W * 2.35);
       depthGlow.addColorStop(0, mapCfg.id === "ruins"
-        ? `rgba(245, 158, 11, ${(0.34 * pulse).toFixed(2)})`
-        : `rgba(56, 189, 248, ${(0.28 * pulse).toFixed(2)})`);
+        ? `rgba(245, 158, 11, ${(0.36 * pulse).toFixed(2)})`
+        : `rgba(56, 189, 248, ${(0.32 * pulse).toFixed(2)})`);
       depthGlow.addColorStop(0.6, "rgba(15, 23, 42, 0.14)");
       depthGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = depthGlow;
@@ -1478,22 +1498,22 @@
       ctx.arc(ABYSS_CENTER, gy + 20, ABYSS_HALF_W * 2.35, 0, Math.PI * 2);
       ctx.fill();
 
-      const pitGrad = ctx.createLinearGradient(0, gy - 8, 0, gy + 640);
+      const pitGrad = ctx.createLinearGradient(0, gy - 8, 0, gy + 1600);
       pitGrad.addColorStop(0, "rgba(7, 9, 15, 0.96)");
-      pitGrad.addColorStop(0.45, "rgba(10, 14, 24, 0.72)");
-      pitGrad.addColorStop(1, "rgba(5, 7, 10, 0)");
+      pitGrad.addColorStop(0.35, "rgba(10, 14, 24, 0.85)");
+      pitGrad.addColorStop(1, "rgba(4, 5, 7, 0.98)");
       ctx.fillStyle = pitGrad;
       ctx.beginPath();
       ctx.moveTo(ABYSS_CENTER - ABYSS_HALF_W, gy - 8);
       ctx.quadraticCurveTo(ABYSS_CENTER, gy + 95, ABYSS_CENTER + ABYSS_HALF_W, gy - 8);
-      ctx.lineTo(ABYSS_CENTER + ABYSS_HALF_W * 0.85, gy + 640);
-      ctx.lineTo(ABYSS_CENTER - ABYSS_HALF_W * 0.85, gy + 640);
+      ctx.lineTo(ABYSS_CENTER + ABYSS_HALF_W * 0.88, gy + 1600);
+      ctx.lineTo(ABYSS_CENTER - ABYSS_HALF_W * 0.88, gy + 1600);
       ctx.closePath();
       ctx.fill();
 
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 8; i++) {
         const sx = ABYSS_CENTER + Math.sin(timeSec * 1.9 + i * 1.8) * (ABYSS_HALF_W * 0.62);
-        const sy = gy + 210 - ((timeSec * 65 + i * 42) % 250);
+        const sy = gy + 240 - ((timeSec * 65 + i * 44) % 280);
         ctx.fillStyle = mapCfg.id === "ruins" ? "rgba(253, 224, 71, 0.45)" : "rgba(186, 230, 253, 0.42)";
         ctx.beginPath();
         ctx.arc(sx, sy, 1.8 + (i % 2), 0, Math.PI * 2);
@@ -1525,6 +1545,8 @@
           ctx.fillRect(p.x - p.w / 2, gy - p.h, p.w, p.h + 12);
           ctx.fillStyle = "#362052";
           ctx.fillRect(p.x - p.w / 2 - 5, gy - p.h, p.w + 10, 10);
+          ctx.fillStyle = mapCfg.mossColor;
+          ctx.fillRect(p.x - p.w / 2 - 2, gy - p.h + 8, p.w + 4, 8);
           if (p.broken) {
             ctx.fillStyle = "#120c22";
             ctx.beginPath();
@@ -1553,6 +1575,12 @@
           ctx.lineTo(c.x + c.w * 0.58, gy + 12);
           ctx.closePath();
           ctx.fill();
+          ctx.strokeStyle = "rgba(186, 230, 253, 0.16)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(c.x - c.w * 0.52, gy + 6);
+          ctx.lineTo(c.x - c.w * 0.22, gy - c.h);
+          ctx.stroke();
         }
       }
 
@@ -1791,25 +1819,40 @@
 
       drawTreesAndProps(mapCfg);
 
-      const groundGrad = ctx.createLinearGradient(0, BASE_GROUND_Y - 120, 0, BASE_GROUND_Y + 2600);
+      const groundGrad = ctx.createLinearGradient(0, BASE_GROUND_Y - 120, 0, BASE_GROUND_Y + 3400);
       groundGrad.addColorStop(0, mapCfg.groundTop);
-      groundGrad.addColorStop(0.14, mapCfg.groundDeep);
+      groundGrad.addColorStop(0.12, mapCfg.groundDeep);
       groundGrad.addColorStop(1, "#040507");
       ctx.fillStyle = groundGrad;
       ctx.beginPath();
-      ctx.moveTo(-1600, BASE_GROUND_Y + 3200);
-      for (let x = -1600; x <= ABYSS_CENTER - ABYSS_HALF_W; x += 24) ctx.lineTo(x, getGroundY(x));
-      ctx.lineTo(ABYSS_CENTER - ABYSS_HALF_W, BASE_GROUND_Y + 3200);
-      ctx.moveTo(ABYSS_CENTER + ABYSS_HALF_W, BASE_GROUND_Y + 3200);
-      for (let x = ABYSS_CENTER + ABYSS_HALF_W; x <= WORLD_WIDTH + 1600; x += 24) ctx.lineTo(x, getGroundY(x));
-      ctx.lineTo(WORLD_WIDTH + 1600, BASE_GROUND_Y + 3200);
+      ctx.moveTo(-1800, BASE_GROUND_Y + 3800);
+      for (let x = -1800; x <= ABYSS_CENTER - ABYSS_HALF_W; x += 24) ctx.lineTo(x, getGroundY(x));
+      ctx.lineTo(ABYSS_CENTER - ABYSS_HALF_W, BASE_GROUND_Y + 3800);
+      ctx.moveTo(ABYSS_CENTER + ABYSS_HALF_W, BASE_GROUND_Y + 3800);
+      for (let x = ABYSS_CENTER + ABYSS_HALF_W; x <= WORLD_WIDTH + 1800; x += 24) ctx.lineTo(x, getGroundY(x));
+      ctx.lineTo(WORLD_WIDTH + 1800, BASE_GROUND_Y + 3800);
       ctx.closePath();
       ctx.fill();
 
       drawCanyonAbyss(mapCfg);
 
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = mapCfg.mossColor;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      for (let x = -600; x <= ABYSS_CENTER - ABYSS_HALF_W; x += 24) {
+        const gy = getGroundY(x) + 2;
+        if (x === -600) ctx.moveTo(x, gy); else ctx.lineTo(x, gy);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      for (let x = ABYSS_CENTER + ABYSS_HALF_W; x <= WORLD_WIDTH + 600; x += 24) {
+        const gy = getGroundY(x) + 2;
+        if (x === ABYSS_CENTER + ABYSS_HALF_W) ctx.moveTo(x, gy); else ctx.lineTo(x, gy);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       for (let x = -600; x <= ABYSS_CENTER - ABYSS_HALF_W; x += 24) {
         const gy = getGroundY(x);
@@ -1885,9 +1928,6 @@
       }
 
       ctx.restore();
-
-      ctx.fillStyle = "#040507";
-      ctx.fillRect(0, h - 18, w, 24);
 
       if (state === "DICE") drawDiceOverlay();
       drawJoystickOverlay();
