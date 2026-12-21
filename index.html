@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v20.5</title>
+  <title>Anchor PVP — Bow Duel v20.6</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -181,14 +181,14 @@
       white-space: nowrap;
     }
     .section-label { font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
-    .map-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .map-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .map-btn {
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.04);
       color: #f9fafb;
       border-radius: 10px;
-      padding: 8px 4px;
-      font-size: 10px;
+      padding: 9px 6px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -364,7 +364,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Равнины · v20.5</div>
+      <div id="mapHudLabel" class="mode-label">Руины · v20.6</div>
       <div id="ratingText" class="rating">Ранг: 0 · 20с</div>
     </div>
     <div class="card">
@@ -392,7 +392,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v20.5</div>
+        <div class="menu-ver">v20.6</div>
       </div>
 
       <div class="profile-card">
@@ -410,13 +410,11 @@
         <button class="diff-btn" data-diff="hard" type="button">Hard</button>
       </div>
 
-      <div class="section-label">Арена (позиции меняются после выстрела)</div>
+      <div class="section-label">Арена (2 карты в фокусе)</div>
       <div class="map-grid">
         <button class="map-btn active" data-map="auto" type="button">Авто</button>
-        <button class="map-btn" data-map="plains" type="button">Равнины</button>
-        <button class="map-btn" data-map="cliffs" type="button">Утёсы</button>
-        <button class="map-btn" data-map="ridge" type="button">Хребет</button>
         <button class="map-btn" data-map="ruins" type="button">Руины</button>
+        <button class="map-btn" data-map="cliffs" type="button">Утёс</button>
       </div>
 
       <div class="mode-grid">
@@ -458,8 +456,8 @@
       <div id="rulesDrawer" class="drawer">
         <div class="rules-text">
           Лимит хода — 20 секунд (далее автовыстрел с ~20% точности).<br />
-          Перед полётом камера показывает всю карту, затем ведёт дугу и доворачивает к цели.<br />
-          В центре арены — разлом «Ад» со скальными краями и дымкой.
+          Две арены в фокусе: «Руины» и «Утёс».<br />
+          В центре — каньон с дымкой и подсветкой без плоской шахты.
         </div>
       </div>
     </div>
@@ -519,7 +517,7 @@
     let activeRagdoll = null;
 
     function getGroundY(x) {
-      const m = MAPS[activeMapKey] || MAPS.plains;
+      const m = MAPS[activeMapKey] || MAPS.ruins;
       return m.heightAt(x, terrainSeed);
     }
 
@@ -574,57 +572,36 @@
     }
 
     const MAPS = {
-      plains: {
-        id: "plains", name: "Равнины", treeStyle: "fractal",
-        skyStops: ["#121622", "#262b40", "#4b4b63", "#8d7c86"],
-        sunColor: "rgba(253, 214, 160, 0.42)", barkColor: "#3e2d23", blossomColor: "#d8b4a0",
-        groundTop: "#243028", groundDeep: "#07090b", torchColor: "#f59e0b", smokeColor: "rgba(55, 42, 38, 0.38)",
-        treeSpots: [{ x: 420, len: 64, seed: 11 }, { x: 1780, len: 66, seed: 33 }],
-        heightAt(x, seed) {
-          return BASE_GROUND_Y + Math.sin(x * 0.0025 + seed) * 10 + Math.cos(x * 0.007 - seed) * 4;
-        }
-      },
-      cliffs: {
-        id: "cliffs", name: "Утёсы", treeStyle: "fractal",
-        skyStops: ["#190e1f", "#522216", "#9a3b18", "#d49a3a"],
-        sunColor: "rgba(255, 224, 130, 0.55)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
-        groundTop: "#42211d", groundDeep: "#0a0608", torchColor: "#ff9d2e", smokeColor: "rgba(74, 29, 18, 0.44)",
-        treeSpots: [{ x: 340, len: 74, seed: 101 }, { x: 1860, len: 78, seed: 303 }],
-        heightAt(x, seed) {
-          const s = seed * 0.4;
-          const leftCliff = x < 680 ? -55 * Math.cos(((x - 240) / 520) * Math.PI * 0.5) : 0;
-          const centerDip = Math.exp(-Math.pow((x - 1100) / 340, 2)) * 45;
-          const rightPeak = x > 1420 ? -60 * Math.sin(((x - 1420) / 780) * Math.PI) : 0;
-          return BASE_GROUND_Y + leftCliff + centerDip + rightPeak + Math.sin(x * 0.006 + s) * 10;
-        }
-      },
-      ridge: {
-        id: "ridge", name: "Хребет", treeStyle: "oak",
-        skyStops: ["#07131a", "#0f2d38", "#1f5f5b", "#4b8b7c"],
-        sunColor: "rgba(209, 250, 229, 0.45)", barkColor: "#3d2c20", blossomColor: "#ffc9d6",
-        groundTop: "#1a3f38", groundDeep: "#05090a", torchColor: "#34d399", smokeColor: "rgba(38, 52, 48, 0.36)",
-        treeSpots: [{ x: 420, scale: 0.9, seed: 404 }, { x: 1790, scale: 0.92, seed: 606 }],
-        heightAt(x, seed) {
-          const crest = -52 * Math.exp(-Math.pow((x - 1080) / 420, 2));
-          return BASE_GROUND_Y + crest + Math.sin(x * 0.0038 + seed) * 24;
-        }
-      },
       ruins: {
         id: "ruins", name: "Руины", treeStyle: "fractal",
         skyStops: ["#120c22", "#2e184b", "#6f3aa8", "#9c70c9"],
-        sunColor: "rgba(253, 230, 138, 0.42)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
-        groundTop: "#38274a", groundDeep: "#07050a", torchColor: "#fbbf24", smokeColor: "rgba(63, 35, 78, 0.4)",
-        treeSpots: [{ x: 390, len: 70, seed: 707 }, { x: 1810, len: 74, seed: 909 }],
+        sunColor: "rgba(253, 230, 138, 0.42)", barkColor: "#2d2138", blossomColor: "#b896d6",
+        groundTop: "#2b1d3a", groundDeep: "#07050a", torchColor: "#fbbf24", smokeColor: "rgba(63, 35, 78, 0.4)",
+        treeSpots: [{ x: 390, len: 68, seed: 707 }, { x: 1810, len: 70, seed: 909 }],
         heightAt(x, seed) {
           const terraceL = x < 760 ? -38 : 16;
           const terraceR = x > 1460 ? -42 : 0;
           return BASE_GROUND_Y + (x < 1100 ? terraceL : terraceR) + Math.sin(x * 0.005 + seed) * 14;
         }
+      },
+      cliffs: {
+        id: "cliffs", name: "Утёс", treeStyle: "none",
+        skyStops: ["#0b1324", "#162642", "#29466e", "#52789c"],
+        sunColor: "rgba(186, 230, 253, 0.35)", barkColor: "#1e293b", blossomColor: "#64748b",
+        groundTop: "#1b2838", groundDeep: "#05070c", torchColor: "#38bdf8", smokeColor: "rgba(30, 41, 59, 0.42)",
+        treeSpots: [],
+        heightAt(x, seed) {
+          const shelfL = x < 640 ? -68 : -10;
+          const shelfR = x > 1560 ? -74 : 18;
+          return BASE_GROUND_Y + (x < 1100 ? shelfL : shelfR) + Math.cos(x * 0.0042 + seed) * 18;
+        }
       }
     };
 
-    let mapSelection = localStorage.getItem("anchor_map_v20") || "auto";
-    let activeMapKey = mapSelection === "auto" ? "plains" : mapSelection;
+    const VALID_MAP_KEYS = Object.keys(MAPS);
+    const savedMap = localStorage.getItem("anchor_map_v20") || "auto";
+    let mapSelection = (savedMap === "auto" || VALID_MAP_KEYS.includes(savedMap)) ? savedMap : "auto";
+    let activeMapKey = mapSelection === "auto" ? "ruins" : mapSelection;
     let terrainSeed = Math.random() * 10;
 
     function mulberry32(seed) {
@@ -637,76 +614,12 @@
       };
     }
 
-    function createRealisticOakCanvas(scale = 1, seed = 42, palette = null) {
-      const rng = mulberry32(seed);
-      const colors = palette || { barkDark: "#241d19", barkLight: "#4d3f35", leafShadow: "#112b26", leafMid: "#1e5246", leafLight: "#4a9e82" };
-      const w = Math.ceil(420 * scale), h = Math.ceil(360 * scale);
-      const off = document.createElement("canvas");
-      off.width = w; off.height = h;
-      const octx = off.getContext("2d");
-      const startX = w / 2, startY = h - 18 * scale;
-      const leafClusters = [];
-
-      octx.fillStyle = colors.barkDark;
-      octx.beginPath();
-      octx.moveTo(startX - 24 * scale, startY);
-      octx.quadraticCurveTo(startX - 11 * scale, startY - 30 * scale, startX - 10 * scale, startY - 68 * scale);
-      octx.lineTo(startX + 10 * scale, startY - 68 * scale);
-      octx.quadraticCurveTo(startX + 11 * scale, startY - 30 * scale, startX + 24 * scale, startY);
-      octx.closePath(); octx.fill();
-
-      function drawBranch(x, y, len, angleDeg, thickness, depth) {
-        if (depth > 5 || len < 10 * scale) { leafClusters.push({ x, y, r: (22 + rng() * 16) * scale }); return; }
-        const rad = (angleDeg * Math.PI) / 180;
-        const midX = x + Math.cos(rad) * (len * 0.5) + (rng() - 0.5) * 14 * scale;
-        const midY = y - Math.sin(rad) * (len * 0.5) + (rng() - 0.5) * 10 * scale;
-        const endX = x + Math.cos(rad) * len, endY = y - Math.sin(rad) * len;
-        octx.strokeStyle = depth <= 2 ? colors.barkDark : colors.barkLight;
-        octx.lineWidth = thickness; octx.lineCap = "round";
-        octx.beginPath(); octx.moveTo(x, y); octx.quadraticCurveTo(midX, midY, endX, endY); octx.stroke();
-        if (depth >= 3) leafClusters.push({ x: endX, y: endY, r: (18 + rng() * 14) * scale });
-        const spread = depth === 0 ? 36 + rng() * 14 : 24 + rng() * 18;
-        const subLen = len * (0.68 + rng() * 0.14);
-        const nextThick = Math.max(1.5 * scale, thickness * 0.68);
-        drawBranch(endX, endY, subLen, angleDeg + spread, nextThick, depth + 1);
-        drawBranch(endX, endY, subLen, angleDeg - spread, nextThick, depth + 1);
-      }
-
-      drawBranch(startX, startY - 62 * scale, 68 * scale, 90, 14 * scale, 0);
-      drawBranch(startX - 4 * scale, startY - 56 * scale, 64 * scale, 146, 9 * scale, 1);
-      drawBranch(startX + 4 * scale, startY - 56 * scale, 64 * scale, 34, 9 * scale, 1);
-
-      const layers = [
-        { color: colors.leafShadow, offsetY: 5 * scale, count: 14, rScale: 0.95 },
-        { color: colors.leafMid,    offsetY: 0,           count: 14, rScale: 0.78 },
-        { color: colors.leafLight,  offsetY: -6 * scale,  count: 10, rScale: 0.55 }
-      ];
-      for (const layer of layers) {
-        octx.fillStyle = layer.color;
-        for (const c of leafClusters) {
-          for (let i = 0; i < layer.count; i++) {
-            const ang = rng() * Math.PI * 2, dist = rng() * c.r;
-            octx.beginPath();
-            octx.ellipse(c.x + Math.cos(ang) * dist, c.y + Math.sin(ang) * dist * 0.8 + layer.offsetY,
-              (3.5 + rng() * 4.5) * scale * layer.rScale, (2.5 + rng() * 3.5) * scale * layer.rScale, rng() * Math.PI, 0, Math.PI * 2);
-            octx.fill();
-          }
-        }
-      }
-      return { canvas: off, anchorX: startX, anchorY: startY };
-    }
-
     let bakedTrees = [];
     function rebuildTreesCache() {
-      const mapCfg = MAPS[activeMapKey] || MAPS.plains;
+      const mapCfg = MAPS[activeMapKey] || MAPS.ruins;
       const trees = [];
-      if (mapCfg.treeStyle === "oak") {
-        const ridgePalette = { barkDark: "#201c1a", barkLight: "#473c33", leafShadow: "#112b26", leafMid: "#1e5246", leafLight: "#4a9e82" };
-        for (const spot of mapCfg.treeSpots) {
-          const tx = spot.x, ty = getGroundY(tx) + 6;
-          trees.push({ kind: "oak", x: tx, y: ty, oak: createRealisticOakCanvas(spot.scale || 1, spot.seed + Math.floor(terrainSeed * 100), ridgePalette) });
-        }
-        bakedTrees = trees;
+      if (mapCfg.treeStyle === "none") {
+        bakedTrees = [];
         return;
       }
       for (const spot of mapCfg.treeSpots) {
@@ -964,13 +877,12 @@
     function syncMaps() {
       document.querySelectorAll(".map-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.map === mapSelection));
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v20.5`;
+      mapHudLabelEl.textContent = `${label} · v20.6`;
     }
 
     function pickMapForMatch() {
       if (mapSelection === "auto") {
-        const keys = Object.keys(MAPS);
-        activeMapKey = keys[Math.floor(Math.random() * keys.length)];
+        activeMapKey = VALID_MAP_KEYS[Math.floor(Math.random() * VALID_MAP_KEYS.length)];
       } else activeMapKey = mapSelection;
       terrainSeed = Math.random() * 12;
       rebuildTreesCache();
@@ -1390,7 +1302,7 @@
       const inAbyss = Math.abs(arrow.x - ABYSS_CENTER) < ABYSS_HALF_W;
       if (inAbyss && arrow.y >= gy + 18) {
         finishArrowFlight(arrow.trail);
-        bannerEl.textContent = "Стрела сгорела в бездне!";
+        bannerEl.textContent = "Стрела ушла в каньон!";
         state = "SWITCH"; stateTimer = 65;
         return;
       }
@@ -1469,65 +1381,71 @@
       const glow = ctx.createRadialGradient(w * 0.72, h * 0.24, 12, w * 0.72, h * 0.24, Math.max(w, h) * 0.35);
       glow.addColorStop(0, mapCfg.sunColor); glow.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(w * 0.72, h * 0.24, Math.max(w, h) * 0.35, 0, Math.PI * 2); ctx.fill();
-    }
 
-    function drawHellAbyss(mapCfg) {
-      const gy = getGroundY(ABYSS_CENTER);
-      const pulse = 0.78 + Math.sin(timeSec * 5.2) * 0.22;
-
+      // Дальний силуэт гор и дымка для глубины кадра
+      const horizonY = h * 0.68;
       ctx.save();
-      const smokeGrad = ctx.createLinearGradient(0, gy - 140, 0, gy + 12);
-      smokeGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
-      smokeGrad.addColorStop(1, mapCfg.smokeColor);
-      ctx.fillStyle = smokeGrad;
-      ctx.fillRect(ABYSS_CENTER - ABYSS_HALF_W * 1.45, gy - 140, ABYSS_HALF_W * 2.9, 152);
-
-      const lavaGlow = ctx.createRadialGradient(ABYSS_CENTER, gy + 45, 16, ABYSS_CENTER, gy + 20, ABYSS_HALF_W * 2.1);
-      lavaGlow.addColorStop(0, `rgba(255, 72, 0, ${(0.52 * pulse).toFixed(2)})`);
-      lavaGlow.addColorStop(0.55, `rgba(185, 28, 28, ${(0.22 * pulse).toFixed(2)})`);
-      lavaGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = lavaGlow;
+      ctx.fillStyle = mapCfg.id === "ruins" ? "rgba(28, 15, 46, 0.55)" : "rgba(12, 24, 42, 0.55)";
       ctx.beginPath();
-      ctx.arc(ABYSS_CENTER, gy + 15, ABYSS_HALF_W * 2.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      const pitGrad = ctx.createLinearGradient(0, gy - 6, 0, gy + 560);
-      pitGrad.addColorStop(0, "#120202");
-      pitGrad.addColorStop(0.35, "#3b0704");
-      pitGrad.addColorStop(0.75, "#991b1b");
-      pitGrad.addColorStop(1, "#f97316");
-      ctx.fillStyle = pitGrad;
-      ctx.beginPath();
-      ctx.moveTo(ABYSS_CENTER - ABYSS_HALF_W, gy - 6);
-      ctx.lineTo(ABYSS_CENTER - ABYSS_HALF_W * 0.74, gy + 560);
-      ctx.lineTo(ABYSS_CENTER + ABYSS_HALF_W * 0.74, gy + 560);
-      ctx.lineTo(ABYSS_CENTER + ABYSS_HALF_W, gy - 6);
+      ctx.moveTo(0, h);
+      for (let sx = 0; sx <= w; sx += 48) {
+        const ridge = Math.sin(sx * 0.008 + 1.2) * 38 + Math.cos(sx * 0.019) * 18;
+        ctx.lineTo(sx, horizonY - ridge);
+      }
+      ctx.lineTo(w, h);
       ctx.closePath();
       ctx.fill();
 
-      // Рваные скальные выступы по краям разлома
-      ctx.fillStyle = mapCfg.groundDeep;
-      const ledges = [-1, 1];
-      for (const side of ledges) {
-        const edgeX = ABYSS_CENTER + side * ABYSS_HALF_W;
-        for (let k = 0; k < 5; k++) {
-          const ly = gy + 24 + k * 54;
-          const tooth = (14 + ((k * 7) % 15)) * -side;
-          ctx.beginPath();
-          ctx.moveTo(edgeX, ly - 16);
-          ctx.lineTo(edgeX + tooth, ly);
-          ctx.lineTo(edgeX, ly + 22);
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
+      const mist = ctx.createLinearGradient(0, horizonY - 40, 0, h);
+      mist.addColorStop(0, "rgba(255, 255, 255, 0)");
+      mist.addColorStop(0.55, mapCfg.smokeColor);
+      mist.addColorStop(1, "rgba(5, 7, 10, 0.85)");
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, horizonY - 40, w, h - horizonY + 40);
+      ctx.restore();
+    }
 
-      for (let i = 0; i < 9; i++) {
-        const sx = ABYSS_CENTER + Math.sin(timeSec * 2.3 + i * 1.7) * (ABYSS_HALF_W * 0.52);
-        const sy = gy + 240 - ((timeSec * 90 + i * 38) % 270);
-        ctx.fillStyle = i % 2 === 0 ? "rgba(251, 146, 60, 0.85)" : "rgba(254, 240, 138, 0.75)";
+    function drawCanyonAbyss(mapCfg) {
+      const gy = getGroundY(ABYSS_CENTER);
+      const pulse = 0.78 + Math.sin(timeSec * 4.5) * 0.22;
+
+      ctx.save();
+      const smokeGrad = ctx.createLinearGradient(0, gy - 170, 0, gy + 24);
+      smokeGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+      smokeGrad.addColorStop(1, mapCfg.smokeColor);
+      ctx.fillStyle = smokeGrad;
+      ctx.fillRect(ABYSS_CENTER - ABYSS_HALF_W * 1.65, gy - 170, ABYSS_HALF_W * 3.3, 194);
+
+      const depthGlow = ctx.createRadialGradient(ABYSS_CENTER, gy + 50, 18, ABYSS_CENTER, gy + 30, ABYSS_HALF_W * 2.35);
+      depthGlow.addColorStop(0, mapCfg.id === "ruins"
+        ? `rgba(245, 158, 11, ${(0.34 * pulse).toFixed(2)})`
+        : `rgba(56, 189, 248, ${(0.28 * pulse).toFixed(2)})`);
+      depthGlow.addColorStop(0.6, "rgba(15, 23, 42, 0.14)");
+      depthGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = depthGlow;
+      ctx.beginPath();
+      ctx.arc(ABYSS_CENTER, gy + 20, ABYSS_HALF_W * 2.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      const pitGrad = ctx.createLinearGradient(0, gy - 8, 0, gy + 640);
+      pitGrad.addColorStop(0, "rgba(7, 9, 15, 0.96)");
+      pitGrad.addColorStop(0.45, "rgba(10, 14, 24, 0.72)");
+      pitGrad.addColorStop(1, "rgba(5, 7, 10, 0)");
+      ctx.fillStyle = pitGrad;
+      ctx.beginPath();
+      ctx.moveTo(ABYSS_CENTER - ABYSS_HALF_W, gy - 8);
+      ctx.quadraticCurveTo(ABYSS_CENTER, gy + 95, ABYSS_CENTER + ABYSS_HALF_W, gy - 8);
+      ctx.lineTo(ABYSS_CENTER + ABYSS_HALF_W * 0.85, gy + 640);
+      ctx.lineTo(ABYSS_CENTER - ABYSS_HALF_W * 0.85, gy + 640);
+      ctx.closePath();
+      ctx.fill();
+
+      for (let i = 0; i < 7; i++) {
+        const sx = ABYSS_CENTER + Math.sin(timeSec * 1.9 + i * 1.8) * (ABYSS_HALF_W * 0.62);
+        const sy = gy + 210 - ((timeSec * 65 + i * 42) % 250);
+        ctx.fillStyle = mapCfg.id === "ruins" ? "rgba(253, 224, 71, 0.45)" : "rgba(186, 230, 253, 0.42)";
         ctx.beginPath();
-        ctx.arc(sx, sy, 2.2 + (i % 2), 0, Math.PI * 2);
+        ctx.arc(sx, sy, 1.8 + (i % 2), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -1545,9 +1463,46 @@
       ctx.restore();
 
       if (mapCfg.id === "ruins") {
-        for (const x of [620, 1580]) {
-          const gy = getGroundY(x);
-          ctx.fillStyle = "#2d1d4a"; ctx.fillRect(x - 16, gy - 140, 32, 140); ctx.fillRect(x - 24, gy - 150, 48, 14);
+        const pillars = [
+          { x: 520, h: 175, w: 34, broken: true },
+          { x: 740, h: 120, w: 28, broken: true },
+          { x: 1460, h: 130, w: 28, broken: true },
+          { x: 1690, h: 185, w: 36, broken: false }
+        ];
+        for (const p of pillars) {
+          const gy = getGroundY(p.x);
+          ctx.fillStyle = "#1f1230";
+          ctx.fillRect(p.x - p.w / 2, gy - p.h, p.w, p.h + 12);
+          ctx.fillStyle = "#362052";
+          ctx.fillRect(p.x - p.w / 2 - 5, gy - p.h, p.w + 10, 10);
+          if (p.broken) {
+            ctx.fillStyle = "#120c22";
+            ctx.beginPath();
+            ctx.moveTo(p.x - p.w / 2, gy - p.h);
+            ctx.lineTo(p.x - 4, gy - p.h + 18);
+            ctx.lineTo(p.x + p.w / 2, gy - p.h + 6);
+            ctx.lineTo(p.x + p.w / 2, gy - p.h - 4);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      } else if (mapCfg.id === "cliffs") {
+        const crags = [
+          { x: 310, w: 104, h: 205 },
+          { x: 560, w: 72, h: 140 },
+          { x: 1640, w: 78, h: 150 },
+          { x: 1890, w: 114, h: 220 }
+        ];
+        for (const c of crags) {
+          const gy = getGroundY(c.x);
+          ctx.fillStyle = "#0e1726";
+          ctx.beginPath();
+          ctx.moveTo(c.x - c.w * 0.58, gy + 12);
+          ctx.lineTo(c.x - c.w * 0.22, gy - c.h);
+          ctx.lineTo(c.x + c.w * 0.24, gy - c.h * 0.85);
+          ctx.lineTo(c.x + c.w * 0.58, gy + 12);
+          ctx.closePath();
+          ctx.fill();
         }
       }
 
@@ -1772,7 +1727,7 @@
     }
 
     function drawWorld() {
-      const w = viewW(), h = viewH(), mapCfg = MAPS[activeMapKey] || MAPS.plains;
+      const w = viewW(), h = viewH(), mapCfg = MAPS[activeMapKey] || MAPS.ruins;
       drawMKBackdrop(mapCfg, w, h);
 
       const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
@@ -1800,9 +1755,9 @@
       ctx.closePath();
       ctx.fill();
 
-      drawHellAbyss(mapCfg);
+      drawCanyonAbyss(mapCfg);
 
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
       ctx.lineWidth = 3;
       ctx.beginPath();
       for (let x = -600; x <= ABYSS_CENTER - ABYSS_HALF_W; x += 24) {
