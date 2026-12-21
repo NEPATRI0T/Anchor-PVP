@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Cliffs v23.0</title>
+  <title>Anchor PVP — Cliffs v23.1</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -241,7 +241,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">УТЁС · v23.0</div>
+      <div class="mode-label" id="hudArenaLabel">УТЁС · v23.1</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card">
@@ -383,7 +383,6 @@
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
-    // Укажи URL своего бэкенда (GET /leaderboard, POST /match-result) для глобального рейтинга всех игроков
     const LEADERBOARD_API_URL = "";
     const TURN_LIMIT_SEC = 20;
     const ABYSS_CENTER = 1100;
@@ -394,7 +393,7 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Пылающий утёс", hudArena: "УТЁС · v23.0", heroKicker: "Дуэль над горящим каньоном", heroHeadline: "ПЕПЕЛ УТЁСА",
+        arenaSub: "Арена · Пылающий утёс", hudArena: "УТЁС · v23.1", heroKicker: "Дуэль над горящим каньоном", heroHeadline: "ПЕПЕЛ УТЁСА",
         lbTitle: "Рейтинг очков", ptsCol: "Очки", points: "Очки", fight: "Бой", soon: "Скоро",
         skin: "Облик", rules: "Правила", musicOn: "Музыка: ВКЛ", musicOff: "Музыка: ВЫКЛ", back: "Назад",
         slotCape: "Плащ", slotTip: "Наконечник", slotFlag: "Флаг", power: "Сила",
@@ -410,7 +409,7 @@
         `
       },
       en: {
-        arenaSub: "Arena · Burning Cliffs", hudArena: "CLIFFS · v23.0", heroKicker: "Duel over the burning canyon", heroHeadline: "ASH CLIFFS",
+        arenaSub: "Arena · Burning Cliffs", hudArena: "CLIFFS · v23.1", heroKicker: "Duel over the burning canyon", heroHeadline: "ASH CLIFFS",
         lbTitle: "Points Leaderboard", ptsCol: "Pts", points: "Points", fight: "Fight", soon: "Soon",
         skin: "Skin", rules: "Rules", musicOn: "Music: ON", musicOff: "Music: OFF", back: "Back",
         slotCape: "Cape", slotTip: "Tip", slotFlag: "Flag", power: "Power",
@@ -438,7 +437,7 @@
     }
     const isCreator = ADMIN_TELEGRAM_ID !== 0 && tgUserId === ADMIN_TELEGRAM_ID;
     const profileKey = tgUserId ? `tg_${tgUserId}` : "web_guest";
-    const pKey = (name) => `anchor_v230_${profileKey}_${name}`;
+    const pKey = (name) => `anchor_v231_${profileKey}_${name}`;
 
     let lang = localStorage.getItem(pKey("lang")) || "ru";
     const t = () => I18N[lang] || I18N.ru;
@@ -526,7 +525,7 @@
       };
     }
 
-    let terrainCanvas = null, bakedStars = [], cityBuildings = [], embers = [];
+    let terrainCanvas = null, bakedStars = [], castleStructures = [], embers = [];
     const groundDecals = [];
 
     function bakeCliffsBuffer() {
@@ -537,7 +536,7 @@
       const toX = (wx) => wx + padX, toY = (wy) => wy - topY;
 
       const grad = octx.createLinearGradient(0, toY(BASE_GROUND_Y - 120), 0, height);
-      grad.addColorStop(0, "#241b1a"); grad.addColorStop(0.18, "#0c0b0e"); grad.addColorStop(1, "#030406");
+      grad.addColorStop(0, "#1d3247"); grad.addColorStop(0.18, "#09111d"); grad.addColorStop(1, "#030508");
       octx.fillStyle = grad;
       octx.beginPath();
       octx.moveTo(toX(-padX), height);
@@ -554,7 +553,7 @@
         const cx = -240 + rngC() * (WORLD_WIDTH + 480);
         if (Math.abs(cx - ABYSS_CENTER) < ABYSS_HALF_W + 32) continue;
         const cy = getGroundY(cx) + 12 + rngC() * 240, len = 28 + rngC() * 72, ang = 0.35 + rngC() * 1.05;
-        octx.strokeStyle = "rgba(0, 0, 0, 0.58)"; octx.lineWidth = 2.2;
+        octx.strokeStyle = "rgba(0, 0, 0, 0.56)"; octx.lineWidth = 2.2;
         octx.beginPath(); octx.moveTo(toX(cx), toY(cy)); octx.lineTo(toX(cx + Math.cos(ang) * len), toY(cy + Math.sin(ang) * len)); octx.stroke();
       }
 
@@ -566,10 +565,10 @@
         }
         octx.stroke();
       };
-      drawEdge(-padX, ABYSS_CENTER - ABYSS_HALF_W, 3, "rgba(249, 115, 22, 0.25)", 6);
-      drawEdge(ABYSS_CENTER + ABYSS_HALF_W, WORLD_WIDTH + padX, 3, "rgba(249, 115, 22, 0.25)", 6);
-      drawEdge(-padX, ABYSS_CENTER - ABYSS_HALF_W, 0, "rgba(254, 215, 170, 0.42)", 2.3);
-      drawEdge(ABYSS_CENTER + ABYSS_HALF_W, WORLD_WIDTH + padX, 0, "rgba(254, 215, 170, 0.42)", 2.3);
+      drawEdge(-padX, ABYSS_CENTER - ABYSS_HALF_W, 3, "rgba(56, 189, 248, 0.25)", 6);
+      drawEdge(ABYSS_CENTER + ABYSS_HALF_W, WORLD_WIDTH + padX, 3, "rgba(56, 189, 248, 0.25)", 6);
+      drawEdge(-padX, ABYSS_CENTER - ABYSS_HALF_W, 0, "rgba(224, 242, 254, 0.4)", 2.4);
+      drawEdge(ABYSS_CENTER + ABYSS_HALF_W, WORLD_WIDTH + padX, 0, "rgba(224, 242, 254, 0.4)", 2.4);
 
       terrainCanvas = { canvas: off, padX, topY };
     }
@@ -578,12 +577,14 @@
       const rngSt = mulberry32(9911);
       bakedStars = Array.from({ length: 58 }, () => ({ x: rngSt(), y: rngSt() * 0.48, r: 0.7 + rngSt() * 1.3, phase: rngSt() * Math.PI * 2 }));
       const rngCity = mulberry32(4422 + Math.floor(terrainSeed * 100));
-      cityBuildings = Array.from({ length: 24 }, (_, i) => ({
-        xNorm: i / 23,
-        w: 22 + rngCity() * 34,
-        h: 52 + rngCity() * 128,
-        broken: rngCity() > 0.35,
-        fire: rngCity() > 0.55,
+      castleStructures = Array.from({ length: 18 }, (_, i) => ({
+        xNorm: i / 17,
+        w: 28 + rngCity() * 32,
+        h: 64 + rngCity() * 124,
+        kind: rngCity() < 0.42 ? "keep" : (rngCity() < 0.78 ? "wall" : "arch"),
+        hasSpire: rngCity() > 0.45,
+        broken: rngCity() > 0.4,
+        fire: rngCity() > 0.5,
         phase: rngCity() * Math.PI * 2
       }));
       const rngE = mulberry32(5511 + Math.floor(terrainSeed * 100));
@@ -613,14 +614,14 @@
 
     function loadDeviceRegistry() {
       try {
-        const parsed = JSON.parse(localStorage.getItem("anchor_profiles_registry_v230") || "{}");
+        const parsed = JSON.parse(localStorage.getItem("anchor_profiles_registry_v231") || "{}");
         return parsed && typeof parsed === "object" ? parsed : {};
       } catch (_) { return {}; }
     }
 
     function loadPendingQueue() {
       try {
-        const parsed = JSON.parse(localStorage.getItem("anchor_pending_matches_v230") || "[]");
+        const parsed = JSON.parse(localStorage.getItem("anchor_pending_matches_v231") || "[]");
         return Array.isArray(parsed) ? parsed : [];
       } catch (_) { return []; }
     }
@@ -635,16 +636,16 @@
         id: profileKey, name: tgName, points, wins, losses,
         cape: skin.cape, updatedAt: Date.now()
       };
-      localStorage.setItem("anchor_profiles_registry_v230", JSON.stringify(deviceRegistry));
+      localStorage.setItem("anchor_profiles_registry_v231", JSON.stringify(deviceRegistry));
     }
 
     function savePendingQueue() {
-      localStorage.setItem("anchor_pending_matches_v230", JSON.stringify(pendingMatches.slice(-30)));
+      localStorage.setItem("anchor_pending_matches_v231", JSON.stringify(pendingMatches.slice(-30)));
     }
 
     function loadTelemetry() {
       try {
-        const parsed = JSON.parse(localStorage.getItem("anchor_telemetry_v230") || "null");
+        const parsed = JSON.parse(localStorage.getItem("anchor_telemetry_v231") || "null");
         if (parsed && typeof parsed === "object") {
           return {
             players: Array.isArray(parsed.players) ? parsed.players : [],
@@ -668,7 +669,7 @@
       if (event === "match_start") telemetry.matches++;
       telemetry.logs.unshift(`${new Date().toLocaleTimeString("ru-RU")} · ${tgName}(${profileKey}) · ${event}`);
       if (telemetry.logs.length > 60) telemetry.logs.length = 60;
-      localStorage.setItem("anchor_telemetry_v230", JSON.stringify(telemetry));
+      localStorage.setItem("anchor_telemetry_v231", JSON.stringify(telemetry));
       renderAdminPage();
     }
 
@@ -855,7 +856,6 @@
     const targetCam = { x: WORLD_WIDTH / 2, y: BASE_GROUND_Y - 120, zoom: 0.45 };
     const dice = { pVal: 1, bVal: 1, rolling: true, ticks: 0 };
     const arrow = { active: false, owner: null, power: 0, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, angle: 0, trail: [] };
-    // След прошлого прицела игрока (вектор + точка прилёта/промаха)
     let lastAimTrace = null;
     const stuckArrows = [], bloodParticles = [], sparkParticles = [], floatingTexts = [];
     let drag = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
@@ -917,14 +917,12 @@
       const pctx = pc.getContext("2d");
       pctx.clearRect(0, 0, pc.width, pc.height);
 
-      // Вымпел-штандарт на перекладине
       const fx = 62, fy = 196;
       pctx.strokeStyle = "#94a3b8"; pctx.lineWidth = 3.5;
       pctx.beginPath(); pctx.moveTo(fx, fy); pctx.lineTo(fx, fy - 122); pctx.moveTo(fx - 16, fy - 114); pctx.lineTo(fx + 36, fy - 114); pctx.stroke();
       pctx.fillStyle = skin.flag;
       pctx.beginPath(); pctx.moveTo(fx - 12, fy - 112); pctx.lineTo(fx + 32, fy - 112); pctx.lineTo(fx + 22, fy - 76); pctx.lineTo(fx + 10, fy - 88); pctx.lineTo(fx - 2, fy - 76); pctx.closePath(); pctx.fill();
 
-      // Стикман с колчаном и плащом
       const sx = 198, sy = 196;
       pctx.fillStyle = skin.cape; pctx.globalAlpha = 0.72;
       pctx.beginPath(); pctx.moveTo(sx - 6, sy - 98); pctx.quadraticCurveTo(sx - 44, sy - 86, sx - 64, sy - 28); pctx.lineTo(sx - 34, sy - 34); pctx.closePath(); pctx.fill();
@@ -1252,24 +1250,44 @@
 
       const parallaxX = ((cam.x - WORLD_WIDTH / 2) / WORLD_WIDTH) * -140, horizonY = h * 0.66;
 
-      // Зарево горящего города в глубине
       const glow = ctx.createRadialGradient(w * 0.5 + parallaxX * 0.4, horizonY - 24, 18, w * 0.5 + parallaxX * 0.4, horizonY, w * 0.55);
-      glow.addColorStop(0, "rgba(251, 146, 60, 0.52)");
-      glow.addColorStop(0.55, "rgba(185, 28, 28, 0.24)");
+      glow.addColorStop(0, "rgba(251, 146, 60, 0.5)");
+      glow.addColorStop(0.55, "rgba(185, 28, 28, 0.22)");
       glow.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
 
-      // Разрушенный город (башни, арки, очаги пламени)
-      for (const b of cityBuildings) {
+      // Средневековый город: башни с зубцами, шпили, крепостные стены и арки
+      for (const b of castleStructures) {
         const bx = b.xNorm * (w + 260) - 130 + parallaxX * 0.65;
         const top = horizonY - b.h;
         ctx.fillStyle = "#160d10";
         ctx.fillRect(bx, top, b.w, h - top);
-        if (b.broken) {
-          ctx.clearRect(bx + b.w * 0.55, top, b.w * 0.45, b.h * 0.26);
-          ctx.fillStyle = "#160d10";
-          ctx.fillRect(bx + b.w * 0.55, top + b.h * 0.26, b.w * 0.2, b.h * 0.14);
+
+        if (b.kind === "keep" || b.kind === "wall") {
+          const teeth = 3;
+          const step = b.w / teeth;
+          for (let tIdx = 0; tIdx < teeth; tIdx++) {
+            if (b.broken && tIdx === teeth - 1) continue;
+            ctx.fillRect(bx + tIdx * step, top - 8, step * 0.58, 8);
+          }
+          if (b.kind === "keep" && b.hasSpire) {
+            ctx.beginPath();
+            ctx.moveTo(bx - 3, top - 7);
+            ctx.lineTo(bx + b.w * 0.5, top - 44);
+            ctx.lineTo(bx + b.w + 3, top - 7);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else if (b.kind === "arch") {
+          ctx.fillStyle = "rgba(124, 34, 20, 0.45)";
+          ctx.beginPath();
+          ctx.arc(bx + b.w * 0.5, top + b.h * 0.52, b.w * 0.28, Math.PI, 0);
+          ctx.lineTo(bx + b.w * 0.78, horizonY);
+          ctx.lineTo(bx + b.w * 0.22, horizonY);
+          ctx.closePath();
+          ctx.fill();
         }
+
         if (b.fire) {
           const flick = 0.75 + 0.25 * Math.sin(timeSec * 9.5 + b.phase);
           const fg = ctx.createRadialGradient(bx + b.w * 0.5, top + 6, 2, bx + b.w * 0.5, top + 6, 36 * flick);
@@ -1281,7 +1299,6 @@
         }
       }
 
-      // Поднимающиеся искры и пепел
       for (const em of embers) {
         const ex = (((em.x * w + timeSec * 18 * em.drift * 45 + parallaxX * 0.5) % w) + w) % w;
         const ey = (((em.y * h - timeSec * 52 * em.speedY) % h) + h) % h;
@@ -1404,7 +1421,6 @@
       const tipColor = p.id === "player" ? skin.tip : "#f87171";
       const rimColor = p.id === "player" ? "rgba(251, 146, 60, 0.35)" : "rgba(248, 113, 113, 0.35)";
 
-      // Слой 1: плащ с плавным затуханием
       ctx.save();
       const capeGrad = ctx.createLinearGradient(p.x, p.y - 98, p.capeNodes[4].x, p.capeNodes[4].y);
       capeGrad.addColorStop(0, capeColor);
@@ -1416,7 +1432,6 @@
       const breath = Math.sin(timeSec * 2.8 + p.phase) * 1.5;
       ctx.save(); ctx.translate(p.x - p.recoil * 7.5 * p.facing, p.y); ctx.scale(p.facing, 1);
 
-      // Слой 2: колчан за спиной
       ctx.save(); ctx.translate(-6, -74 + breath); ctx.rotate(-0.34);
       ctx.fillStyle = "#1c1917"; ctx.beginPath(); ctx.roundRect(-5, -24, 10, 34, 3); ctx.fill();
       ctx.strokeStyle = tipColor; ctx.lineWidth = 1.6;
@@ -1429,17 +1444,14 @@
       drawCapsuleLimb(hipX - 4, hipY, backLeg.jx, backLeg.jy, backLeg.ex, backLeg.ey, 7.6, 5.8, 4.2);
       drawCapsuleLimb(hipX + 4, hipY, frontLeg.jx, frontLeg.jy, frontLeg.ex, frontLeg.ey, 8.2, 6.2, 4.5);
 
-      // Слой 3: торс и контровой блик
       ctx.fillStyle = "#080c12"; ctx.strokeStyle = rimColor; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.roundRect(shoulderX - 9.5, shoulderY, 19, 55, 7); ctx.fill(); ctx.stroke();
 
-      // Слой 4: голова с прищуром и бровью
       const headX = shoulderX + 2, headY = shoulderY - 22;
       ctx.fillStyle = "#080c12"; ctx.beginPath(); ctx.arc(headX, headY, 16.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.ellipse(headX + 6.5, headY - 2.5, 6.6, 3.0, -0.18, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#080c12"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(headX + 0.5, headY - 7.5); ctx.lineTo(headX + 13.5, headY - 4.5); ctx.stroke();
 
-      // Слой 5: руки, лук и тетива
       const pivotX = shoulderX + 1, pivotY = shoulderY + 4;
       if (!(isActiveShooter && state === "AIMING")) {
         const lh = solveTwoBoneIK(pivotX + 5, pivotY, 18, pivotY + 26, 21, 18, -0.55);
