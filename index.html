@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v20</title>
+  <title>Anchor PVP — Bow Duel v20.1</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -70,20 +70,23 @@
     .scout-btn {
       position: fixed;
       right: 14px;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
-      background: rgba(17, 24, 39, 0.94);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(17, 24, 39, 0.92);
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
-      padding: 10px 14px;
-      font-size: 12px;
-      font-weight: 800;
+      font-size: 18px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       z-index: 14;
-      display: none;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
-    .scout-btn.show { display: block; }
+    .scout-btn.show { display: flex; }
     .scout-btn.active { border-color: #38bdf8; background: rgba(14, 165, 233, 0.28); color: #bae6fd; }
 
     .power-wrap {
@@ -361,7 +364,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Равнины · v20</div>
+      <div id="mapHudLabel" class="mode-label">Равнины · v20.1</div>
       <div id="ratingText" class="rating">Ранг: 0</div>
     </div>
     <div class="card">
@@ -373,7 +376,7 @@
   <div id="banner" class="banner hidden">Бросаем кости...</div>
 
   <div id="tutorialTip" class="tutorial-tip">
-    <strong>Как стрелять:</strong> нажми «Карта» для обзора, тяни пальцем и отпусти.<br />
+    <strong>Как стрелять:</strong> нажми лупу для обзора, тяни пальцем и отпусти.<br />
     Голова — 30 · Корпус — 20 · Ноги — 10
   </div>
 
@@ -383,13 +386,13 @@
     <span id="powerPct" class="power-label">0%</span>
   </div>
 
-  <button id="scoutBtn" class="scout-btn" type="button">🔍 Карта</button>
+  <button id="scoutBtn" class="scout-btn" type="button" aria-label="Обзор карты">🔍</button>
 
   <div id="menuScreen" class="menu-screen">
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v20</div>
+        <div class="menu-ver">v20.1</div>
       </div>
 
       <div class="profile-card">
@@ -443,7 +446,7 @@
       </div>
 
       <div id="loadoutDrawer" class="drawer">
-        <div class="rules-text">Цвет наконечника и тетивы:</div>
+        <div class="rules-text">Цвет наконечника, тетивы и штандарта:</div>
         <div class="swatches">
           <button class="swatch active" data-color="#2f6f4e" style="background:#2f6f4e" type="button">Лес</button>
           <button class="swatch" data-color="#dc2626" style="background:#dc2626" type="button">Кровь</button>
@@ -454,7 +457,7 @@
 
       <div id="rulesDrawer" class="drawer">
         <div class="rules-text">
-          Лупа «Карта» показывает всю арену до начала натяжения.<br />
+          Лупа в нижнем углу показывает всю арену до начала натяжения.<br />
           Полёт стрелы идёт на общем плане, попадание — зум на цель.<br />
           Равнины, Утёсы, Хребет, Руины — позиции сдвигаются после выстрела.
         </div>
@@ -475,7 +478,6 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const ADMIN_TELEMETRY_URL = "";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
 
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -565,7 +567,7 @@
         id: "plains", name: "Равнины", treeStyle: "fractal",
         skyStops: ["#1a1423", "#362745", "#6d4c5c", "#c98a6b"],
         sunColor: "rgba(253, 214, 160, 0.55)", barkColor: "#3e2d23", blossomColor: "#d8b4a0",
-        groundTop: "#2c3b2f", groundDeep: "#0d1210", torchColor: "#f59e0b", fogColor: "rgba(201, 138, 107, 0.08)",
+        groundTop: "#2c3b2f", groundDeep: "#0d1210", torchColor: "#f59e0b",
         treeSpots: [{ x: 420, len: 64, seed: 11 }, { x: 1100, len: 56, seed: 22 }, { x: 1780, len: 66, seed: 33 }],
         heightAt(x, seed) {
           return BASE_GROUND_Y + Math.sin(x * 0.0025 + seed) * 10 + Math.cos(x * 0.007 - seed) * 4;
@@ -575,7 +577,7 @@
         id: "cliffs", name: "Утёсы", treeStyle: "fractal",
         skyStops: ["#231126", "#7c2d12", "#ea580c", "#fbbf24"],
         sunColor: "rgba(255, 224, 130, 0.72)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
-        groundTop: "#5c2b24", groundDeep: "#140b0e", torchColor: "#ff9d2e", fogColor: "rgba(251, 146, 60, 0.1)",
+        groundTop: "#5c2b24", groundDeep: "#140b0e", torchColor: "#ff9d2e",
         treeSpots: [{ x: 340, len: 74, seed: 101 }, { x: 1120, len: 62, seed: 202 }, { x: 1860, len: 78, seed: 303 }],
         heightAt(x, seed) {
           const s = seed * 0.4;
@@ -589,7 +591,7 @@
         id: "ridge", name: "Хребет", treeStyle: "oak",
         skyStops: ["#07131a", "#0f2d38", "#1f5f5b", "#4b8b7c"],
         sunColor: "rgba(209, 250, 229, 0.55)", barkColor: "#3d2c20", blossomColor: "#ffc9d6",
-        groundTop: "#1f4d43", groundDeep: "#070f10", torchColor: "#34d399", fogColor: "rgba(110, 231, 183, 0.08)",
+        groundTop: "#1f4d43", groundDeep: "#070f10", torchColor: "#34d399",
         treeSpots: [{ x: 420, scale: 0.9, seed: 404 }, { x: 1080, scale: 1.05, seed: 505 }, { x: 1790, scale: 0.92, seed: 606 }],
         heightAt(x, seed) {
           const crest = -52 * Math.exp(-Math.pow((x - 1080) / 420, 2));
@@ -600,7 +602,7 @@
         id: "ruins", name: "Руины", treeStyle: "fractal",
         skyStops: ["#150d29", "#3b1d5e", "#9d4edd", "#c084fc"],
         sunColor: "rgba(253, 230, 138, 0.55)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
-        groundTop: "#4c3563", groundDeep: "#0d0814", torchColor: "#fbbf24", fogColor: "rgba(192, 132, 252, 0.1)",
+        groundTop: "#4c3563", groundDeep: "#0d0814", torchColor: "#fbbf24",
         treeSpots: [{ x: 390, len: 70, seed: 707 }, { x: 1100, len: 58, seed: 808 }, { x: 1810, len: 74, seed: 909 }],
         heightAt(x, seed) {
           const terraceL = x < 760 ? -38 : 16;
@@ -847,6 +849,7 @@
     let lastHitTarget = null;
     let timeSec = 0;
     let screenShake = 0;
+    let hitFlash = { active: false, x: 0, y: 0, life: 0, maxLife: 5 };
     let slowMoTimer = 0;
     let slowMoScale = 1;
     let scoutOverview = false;
@@ -919,7 +922,7 @@
     function syncMaps() {
       document.querySelectorAll(".map-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.map === mapSelection));
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v20`;
+      mapHudLabelEl.textContent = `${label} · v20.1`;
     }
 
     function pickMapForMatch() {
@@ -992,7 +995,7 @@
     }
 
     function showMenu() {
-      state = "MENU"; drag.active = false; scoutOverview = false; slowMoTimer = 0; slowMoScale = 1;
+      state = "MENU"; drag.active = false; scoutOverview = false; slowMoTimer = 0; slowMoScale = 1; hitFlash.active = false;
       clearRagdoll();
       gameoverEl.classList.remove("show"); hudEl.classList.add("hidden"); bannerEl.classList.add("hidden");
       scoutBtnEl.classList.remove("show"); powerWrapEl.classList.remove("show"); tutorialTipEl.classList.remove("show");
@@ -1056,7 +1059,7 @@
 
     function startDiceRoll() {
       state = "DICE"; roundNumber = 1; dice.rolling = true; dice.ticks = 0;
-      deadTarget = null; lastHitTarget = null; screenShake = 0; slowMoTimer = 0; slowMoScale = 1; scoutOverview = false;
+      deadTarget = null; lastHitTarget = null; screenShake = 0; slowMoTimer = 0; slowMoScale = 1; scoutOverview = false; hitFlash.active = false;
       arrow.active = false; arrow.trail = [];
       stuckArrows.length = 0; bloodParticles.length = 0; floatingTexts.length = 0;
       repositionFightersForRound(true);
@@ -1068,8 +1071,7 @@
       pruneExpiredArrows();
       if (roundNumber > 1) repositionFightersForRound(false);
       const shooter = turn === "player" ? player : bot;
-      const other = turn === "player" ? bot : player;
-      shooter.drawProgress = 0; other.drawProgress = 0;
+      shooter.drawProgress = 0;
       if (turn === "player") {
         bannerEl.textContent = `Раунд ${roundNumber}: твой ход`;
       } else {
@@ -1290,6 +1292,7 @@
         lastHitTarget = target;
         const isHead = hit.zone === "head";
         screenShake = isHead ? 13 : 7;
+        hitFlash = { active: true, x: hit.hitX, y: hit.hitY, life: 5, maxLife: 5 };
         playSfx(isHead ? "headshot" : "hit");
         updateHud();
 
@@ -1403,6 +1406,77 @@
         rg.addColorStop(0, mapCfg.torchColor); rg.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(tx, ty - 74, 48 * flicker, 0, Math.PI * 2); ctx.fill();
       }
+    }
+
+    function drawBanners() {
+      const specs = [
+        { x: player.x - player.facing * 54, color: accentColor, flip: player.facing },
+        { x: bot.x - bot.facing * 54, color: "#ef4444", flip: bot.facing }
+      ];
+
+      for (const s of specs) {
+        const gy = getGroundY(s.x);
+        ctx.save();
+        ctx.translate(s.x, gy);
+
+        ctx.strokeStyle = "#1f1916";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 4);
+        ctx.lineTo(0, -112);
+        ctx.stroke();
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.moveTo(0, -122);
+        ctx.lineTo(-5, -111);
+        ctx.lineTo(5, -111);
+        ctx.closePath();
+        ctx.fill();
+
+        const wave = Math.sin(timeSec * 4.5 + s.x * 0.01) * 4;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -108);
+        ctx.quadraticCurveTo(s.flip * 22, -108 + wave, s.flip * 42, -96 + wave);
+        ctx.lineTo(s.flip * 34, -82 + wave * 0.8);
+        ctx.lineTo(s.flip * 42, -68 + wave * 0.7);
+        ctx.quadraticCurveTo(s.flip * 20, -74, 0, -72);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawAimArc() {
+      if (state !== "AIMING" || currentTurn !== "player" || player.pullPower <= 0.08 || player.drawProgress < 0.99) return;
+
+      const speed = 13 + player.pullPower * 18;
+      const launchAngle = player.facing === 1 ? player.aimAngle : Math.PI - player.aimAngle;
+      const startX = player.x + player.facing * 36;
+      const startY = player.y - 88;
+
+      ctx.save();
+      ctx.strokeStyle = accentColor;
+      ctx.globalAlpha = 0.45 + player.pullPower * 0.4;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(startX + Math.cos(launchAngle) * (45 + player.pullPower * 85), startY + Math.sin(launchAngle) * (45 + player.pullPower * 85));
+      ctx.stroke();
+
+      let px = startX, py = startY;
+      let vx = Math.cos(launchAngle) * speed, vy = Math.sin(launchAngle) * speed;
+      const steps = 20;
+      for (let i = 0; i < steps; i++) {
+        for (let s = 0; s < 3; s++) { vy += GRAVITY; px += vx; py += vy; }
+        const alpha = (1 - i / steps) * 0.75;
+        ctx.fillStyle = `rgba(248, 250, 252, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(1.6, 4.2 * (1 - i / (steps * 1.3))), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     function drawLastShotGhost() {
@@ -1563,7 +1637,6 @@
 
       drawTreesAndProps(mapCfg);
 
-      // Плотный массив земли вниз без «зелёного провала»
       const groundGrad = ctx.createLinearGradient(0, BASE_GROUND_Y - 120, 0, BASE_GROUND_Y + 1400);
       groundGrad.addColorStop(0, mapCfg.groundTop);
       groundGrad.addColorStop(0.18, mapCfg.groundDeep);
@@ -1576,19 +1649,18 @@
       ctx.closePath();
       ctx.fill();
 
-      drawLastShotGhost();
-
-      if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.08 && player.drawProgress >= 0.99) {
-        const speed = 13 + player.pullPower * 18;
-        let px = player.x + player.facing * 36, py = player.y - 88;
-        const launchAngle = player.facing === 1 ? player.aimAngle : Math.PI - player.aimAngle;
-        let vx = Math.cos(launchAngle) * speed, vy = Math.sin(launchAngle) * speed;
-        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-        for (let i = 0; i < 18; i++) {
-          for (let s = 0; s < 3; s++) { vy += GRAVITY; px += vx; py += vy; }
-          ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
-        }
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let x = -600; x <= WORLD_WIDTH + 600; x += 24) {
+        const gy = getGroundY(x);
+        if (x === -600) ctx.moveTo(x, gy); else ctx.lineTo(x, gy);
       }
+      ctx.stroke();
+
+      drawBanners();
+      drawLastShotGhost();
+      drawAimArc();
 
       drawArcher(player, state === "AIMING" && currentTurn === "player");
       drawArcher(bot, state === "AIMING" && currentTurn === "bot");
@@ -1605,6 +1677,16 @@
         const alpha = Math.max(0, bp.life / bp.maxLife);
         ctx.fillStyle = `rgba(220, 38, 38, ${alpha.toFixed(2)})`;
         ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      if (hitFlash.active) {
+        const t = hitFlash.life / hitFlash.maxLife;
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 250, 220, ${(t * 0.85).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(hitFlash.x, hitFlash.y, (1 - t * 0.5) * 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       if (arrow.active && arrow.trail.length > 1) {
@@ -1643,6 +1725,7 @@
       if (slowMoTimer > 0) { slowMoTimer--; slowMoScale = 0.25; } else slowMoScale = 1;
       timeSec += (1 / 60) * slowMoScale;
       screenShake = Math.max(0, screenShake - 0.55);
+      if (hitFlash.active && --hitFlash.life <= 0) hitFlash.active = false;
       player.recoil = Math.max(0, player.recoil - 0.09);
       bot.recoil = Math.max(0, bot.recoil - 0.09);
 
