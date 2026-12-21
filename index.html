@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Bow Duel v20.4</title>
+  <title>Anchor PVP — Bow Duel v20.5</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -364,7 +364,7 @@
       <div class="hp-bar"><div id="playerHpBar" class="hp-fill hp-player"></div></div>
     </div>
     <div class="card center">
-      <div id="mapHudLabel" class="mode-label">Равнины · v20.4</div>
+      <div id="mapHudLabel" class="mode-label">Равнины · v20.5</div>
       <div id="ratingText" class="rating">Ранг: 0 · 20с</div>
     </div>
     <div class="card">
@@ -392,7 +392,7 @@
     <div class="menu-panel">
       <div class="menu-top">
         <div class="menu-title">Anchor PVP</div>
-        <div class="menu-ver">v20.4</div>
+        <div class="menu-ver">v20.5</div>
       </div>
 
       <div class="profile-card">
@@ -458,8 +458,8 @@
       <div id="rulesDrawer" class="drawer">
         <div class="rules-text">
           Лимит хода — 20 секунд (далее автовыстрел с ~20% точности).<br />
-          Перед полётом камера показывает всю карту, 100% удар плавнее.<br />
-          В центре арены — разлом «Ад». Рейтинг и телеметрия сохраняются между версиями.
+          Перед полётом камера показывает всю карту, затем ведёт дугу и доворачивает к цели.<br />
+          В центре арены — разлом «Ад» со скальными краями и дымкой.
         </div>
       </div>
     </div>
@@ -526,12 +526,13 @@
     function spawnRagdollAt(fighter, hitVx = 0, hitVy = 0) {
       if (activeRagdoll) {
         Composite.remove(ragdollEngine.world, activeRagdoll.composite);
+        Composite.remove(ragdollEngine.world, activeRagdoll.groundBody);
         activeRagdoll = null;
       }
       const x = fighter.x;
       const y = fighter.y - 68;
       const group = Body.nextGroup(true);
-      const partOpts = { collisionFilter: { group }, frictionAir: 0.014, restitution: 0.12 };
+      const partOpts = { collisionFilter: { group }, frictionAir: 0.014, restitution: 0.1 };
 
       const head = Bodies.circle(x, y - 55, 16, { ...partOpts, density: 0.0014 });
       const torso = Bodies.rectangle(x, y - 15, 14, 52, partOpts);
@@ -556,12 +557,12 @@
       });
 
       const groundY = getGroundY(x);
-      const groundBody = Bodies.rectangle(x, groundY + 34, 540, 60, { isStatic: true });
+      const groundBody = Bodies.rectangle(x, groundY + 32, 640, 64, { isStatic: true, friction: 0.9 });
       Composite.add(ragdollEngine.world, [composite, groundBody]);
 
       const dir = hitVx >= 0 ? 1 : -1;
-      Body.setVelocity(torso, { x: dir * 6.5, y: -5.5 });
-      Body.setAngularVelocity(torso, dir * 0.28);
+      Body.setVelocity(torso, { x: dir * 7.2, y: -6.2 });
+      Body.setAngularVelocity(torso, dir * 0.34);
       activeRagdoll = { targetId: fighter.id, composite, groundBody, parts: { head, torso, leftArm, rightArm, leftLeg, rightLeg } };
     }
 
@@ -577,7 +578,7 @@
         id: "plains", name: "Равнины", treeStyle: "fractal",
         skyStops: ["#121622", "#262b40", "#4b4b63", "#8d7c86"],
         sunColor: "rgba(253, 214, 160, 0.42)", barkColor: "#3e2d23", blossomColor: "#d8b4a0",
-        groundTop: "#243028", groundDeep: "#07090b", torchColor: "#f59e0b",
+        groundTop: "#243028", groundDeep: "#07090b", torchColor: "#f59e0b", smokeColor: "rgba(55, 42, 38, 0.38)",
         treeSpots: [{ x: 420, len: 64, seed: 11 }, { x: 1780, len: 66, seed: 33 }],
         heightAt(x, seed) {
           return BASE_GROUND_Y + Math.sin(x * 0.0025 + seed) * 10 + Math.cos(x * 0.007 - seed) * 4;
@@ -587,7 +588,7 @@
         id: "cliffs", name: "Утёсы", treeStyle: "fractal",
         skyStops: ["#190e1f", "#522216", "#9a3b18", "#d49a3a"],
         sunColor: "rgba(255, 224, 130, 0.55)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
-        groundTop: "#42211d", groundDeep: "#0a0608", torchColor: "#ff9d2e",
+        groundTop: "#42211d", groundDeep: "#0a0608", torchColor: "#ff9d2e", smokeColor: "rgba(74, 29, 18, 0.44)",
         treeSpots: [{ x: 340, len: 74, seed: 101 }, { x: 1860, len: 78, seed: 303 }],
         heightAt(x, seed) {
           const s = seed * 0.4;
@@ -601,7 +602,7 @@
         id: "ridge", name: "Хребет", treeStyle: "oak",
         skyStops: ["#07131a", "#0f2d38", "#1f5f5b", "#4b8b7c"],
         sunColor: "rgba(209, 250, 229, 0.45)", barkColor: "#3d2c20", blossomColor: "#ffc9d6",
-        groundTop: "#1a3f38", groundDeep: "#05090a", torchColor: "#34d399",
+        groundTop: "#1a3f38", groundDeep: "#05090a", torchColor: "#34d399", smokeColor: "rgba(38, 52, 48, 0.36)",
         treeSpots: [{ x: 420, scale: 0.9, seed: 404 }, { x: 1790, scale: 0.92, seed: 606 }],
         heightAt(x, seed) {
           const crest = -52 * Math.exp(-Math.pow((x - 1080) / 420, 2));
@@ -612,7 +613,7 @@
         id: "ruins", name: "Руины", treeStyle: "fractal",
         skyStops: ["#120c22", "#2e184b", "#6f3aa8", "#9c70c9"],
         sunColor: "rgba(253, 230, 138, 0.42)", barkColor: "#4a3525", blossomColor: "#ffb7c5",
-        groundTop: "#38274a", groundDeep: "#07050a", torchColor: "#fbbf24",
+        groundTop: "#38274a", groundDeep: "#07050a", torchColor: "#fbbf24", smokeColor: "rgba(63, 35, 78, 0.4)",
         treeSpots: [{ x: 390, len: 70, seed: 707 }, { x: 1810, len: 74, seed: 909 }],
         heightAt(x, seed) {
           const terraceL = x < 760 ? -38 : 16;
@@ -885,6 +886,7 @@
     let stateTimer = 0;
     let turnTimeLeft = TURN_LIMIT_SEC;
     let flightOverviewTimer = 0;
+    let flightPeakY = BASE_GROUND_Y;
     let deadTarget = null;
     let lastHitTarget = null;
     let timeSec = 0;
@@ -955,14 +957,14 @@
       powerWrapEl.classList.toggle("show", isPlayerAim && (drag.active || pct > 0));
       powerFillEl.style.width = `${pct}%`;
       powerPctEl.textContent = `${pct}%`;
-      powerFillEl.style.background = pct > 82 ? "#eab308" : "#22c55e";
+      powerFillEl.style.background = pct >= 85 ? "#f97316" : pct > 60 ? "#eab308" : "#22c55e";
       tutorialTipEl.classList.toggle("show", isPlayerAim && !tutorialDismissed);
     }
 
     function syncMaps() {
       document.querySelectorAll(".map-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.map === mapSelection));
       const label = mapSelection === "auto" ? `Авто (${MAPS[activeMapKey].name})` : MAPS[activeMapKey].name;
-      mapHudLabelEl.textContent = `${label} · v20.4`;
+      mapHudLabelEl.textContent = `${label} · v20.5`;
     }
 
     function pickMapForMatch() {
@@ -1146,10 +1148,11 @@
       arrow.vy = Math.sin(launchAngle) * speed;
       arrow.angle = launchAngle;
       arrow.trail = [{ x: arrow.x, y: arrow.y }];
-      shooter.pullPower = 0; shooter.recoil = 1;
-      screenShake = 5;
+      flightPeakY = arrow.y;
+      shooter.pullPower = 0; shooter.recoil = 1.25;
+      screenShake = 5.5;
       playSfx("shoot");
-      flightOverviewTimer = power >= 0.85 ? 46 : 28;
+      flightOverviewTimer = power >= 0.85 ? 48 : 28;
       state = "FLIGHT";
       bannerEl.textContent = isAuto ? "Автовыстрел (20% точности)..." : "Обзор карты...";
     }
@@ -1341,7 +1344,8 @@
       }
       const dt = slowMoScale;
       arrow.trail.push({ x: arrow.x, y: arrow.y });
-      if (arrow.trail.length > 48) arrow.trail.shift();
+      if (arrow.trail.length > 56) arrow.trail.shift();
+      if (arrow.y < flightPeakY) flightPeakY = arrow.y;
 
       arrow.prevX = arrow.x; arrow.prevY = arrow.y;
       arrow.vy += GRAVITY * dt;
@@ -1417,9 +1421,20 @@
         targetCam.y = BASE_GROUND_Y - 110;
         targetCam.zoom = fitWholeMapZoom();
       } else if (state === "FLIGHT") {
-        targetCam.x = WORLD_WIDTH / 2 * 0.35 + arrow.x * 0.65;
-        targetCam.y = BASE_GROUND_Y - 125;
-        targetCam.zoom = Math.max(0.42, fitWholeMapZoom() * 1.18);
+        const target = arrow.owner === "player" ? bot : player;
+        const distToTarget = Math.hypot(target.x - arrow.x, (target.y - 88) - arrow.y);
+        const nearTarget = distToTarget < 270;
+        const apexBlend = arrow.vy < 0 ? 0.52 : 0.72;
+        targetCam.x = nearTarget
+          ? arrow.x * 0.35 + target.x * 0.65
+          : WORLD_WIDTH / 2 * (1 - apexBlend) + arrow.x * apexBlend;
+        targetCam.y = nearTarget
+          ? target.y - 102
+          : Math.min(BASE_GROUND_Y - 125, flightPeakY + 85);
+        const baseZoom = fitWholeMapZoom();
+        targetCam.zoom = nearTarget
+          ? Math.max(0.68, baseZoom * 1.48)
+          : Math.max(0.38, baseZoom * 1.08);
       } else if (state === "AIMING") {
         const shooter = currentTurn === "player" ? player : bot;
         if (currentTurn === "player" && scoutOverview) {
@@ -1438,8 +1453,8 @@
         targetCam.zoom = slowMoTimer > 0 ? 1.24 : 1.1;
       }
 
-      const posSpeed = state === "SWITCH" ? 0.12 : 0.065;
-      const zoomSpeed = state === "SWITCH" ? 0.08 : 0.045;
+      const posSpeed = state === "SWITCH" ? 0.11 : 0.058;
+      const zoomSpeed = state === "SWITCH" ? 0.075 : 0.038;
       cam.x += (targetCam.x - cam.x) * posSpeed;
       cam.y += (targetCam.y - cam.y) * posSpeed;
       cam.zoom += (targetCam.zoom - cam.zoom) * zoomSpeed;
@@ -1456,11 +1471,17 @@
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(w * 0.72, h * 0.24, Math.max(w, h) * 0.35, 0, Math.PI * 2); ctx.fill();
     }
 
-    function drawHellAbyss() {
+    function drawHellAbyss(mapCfg) {
       const gy = getGroundY(ABYSS_CENTER);
       const pulse = 0.78 + Math.sin(timeSec * 5.2) * 0.22;
 
       ctx.save();
+      const smokeGrad = ctx.createLinearGradient(0, gy - 140, 0, gy + 12);
+      smokeGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
+      smokeGrad.addColorStop(1, mapCfg.smokeColor);
+      ctx.fillStyle = smokeGrad;
+      ctx.fillRect(ABYSS_CENTER - ABYSS_HALF_W * 1.45, gy - 140, ABYSS_HALF_W * 2.9, 152);
+
       const lavaGlow = ctx.createRadialGradient(ABYSS_CENTER, gy + 45, 16, ABYSS_CENTER, gy + 20, ABYSS_HALF_W * 2.1);
       lavaGlow.addColorStop(0, `rgba(255, 72, 0, ${(0.52 * pulse).toFixed(2)})`);
       lavaGlow.addColorStop(0.55, `rgba(185, 28, 28, ${(0.22 * pulse).toFixed(2)})`);
@@ -1483,6 +1504,23 @@
       ctx.lineTo(ABYSS_CENTER + ABYSS_HALF_W, gy - 6);
       ctx.closePath();
       ctx.fill();
+
+      // Рваные скальные выступы по краям разлома
+      ctx.fillStyle = mapCfg.groundDeep;
+      const ledges = [-1, 1];
+      for (const side of ledges) {
+        const edgeX = ABYSS_CENTER + side * ABYSS_HALF_W;
+        for (let k = 0; k < 5; k++) {
+          const ly = gy + 24 + k * 54;
+          const tooth = (14 + ((k * 7) % 15)) * -side;
+          ctx.beginPath();
+          ctx.moveTo(edgeX, ly - 16);
+          ctx.lineTo(edgeX + tooth, ly);
+          ctx.lineTo(edgeX, ly + 22);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
 
       for (let i = 0; i < 9; i++) {
         const sx = ABYSS_CENTER + Math.sin(timeSec * 2.3 + i * 1.7) * (ABYSS_HALF_W * 0.52);
@@ -1561,11 +1599,12 @@
       const launchAngle = player.facing === 1 ? player.aimAngle : Math.PI - player.aimAngle;
       const startX = player.x + player.facing * 36;
       const startY = player.y - 88;
+      const isPeak = player.pullPower >= 0.85;
 
       ctx.save();
-      ctx.strokeStyle = accentColor;
-      ctx.globalAlpha = 0.45 + player.pullPower * 0.4;
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = isPeak ? "#f97316" : accentColor;
+      ctx.globalAlpha = isPeak ? 0.85 : 0.45 + player.pullPower * 0.35;
+      ctx.lineWidth = isPeak ? 3.2 : 2.4;
       ctx.beginPath();
       ctx.moveTo(startX, startY);
       ctx.lineTo(startX + Math.cos(launchAngle) * (45 + player.pullPower * 85), startY + Math.sin(launchAngle) * (45 + player.pullPower * 85));
@@ -1577,7 +1616,7 @@
       for (let i = 0; i < steps; i++) {
         for (let s = 0; s < 3; s++) { vy += GRAVITY; px += vx; py += vy; }
         const alpha = (1 - i / steps) * 0.75;
-        ctx.fillStyle = `rgba(248, 250, 252, ${alpha.toFixed(2)})`;
+        ctx.fillStyle = isPeak ? `rgba(253, 186, 116, ${alpha.toFixed(2)})` : `rgba(248, 250, 252, ${alpha.toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(px, py, Math.max(1.6, 4.2 * (1 - i / (steps * 1.3))), 0, Math.PI * 2);
         ctx.fill();
@@ -1761,7 +1800,7 @@
       ctx.closePath();
       ctx.fill();
 
-      drawHellAbyss();
+      drawHellAbyss(mapCfg);
 
       ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
       ctx.lineWidth = 3;
@@ -1810,7 +1849,14 @@
       }
 
       if (arrow.active && arrow.trail.length > 1) {
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.42)"; ctx.lineWidth = 1.8;
+        const grad = ctx.createLinearGradient(
+          arrow.trail[0].x, arrow.trail[0].y,
+          arrow.x, arrow.y
+        );
+        grad.addColorStop(0, "rgba(255, 255, 255, 0.04)");
+        grad.addColorStop(1, arrow.power >= 0.85 ? "rgba(251, 146, 60, 0.85)" : "rgba(255, 255, 255, 0.62)");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = arrow.power >= 0.85 ? 3.2 : 2.1;
         ctx.beginPath(); ctx.moveTo(arrow.trail[0].x, arrow.trail[0].y);
         for (const pt of arrow.trail) ctx.lineTo(pt.x, pt.y);
         ctx.stroke();
