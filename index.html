@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Ash Cliffs v24.0</title>
+  <title>Anchor PVP — Ash Cliffs v24.1</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
   <style>
@@ -432,7 +433,7 @@
       </div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">УТЁС · v24.0</div>
+      <div class="mode-label" id="hudArenaLabel">УТЁС · v24.1</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -600,12 +601,14 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Пылающий утёс", hudArena: "УТЁС · v24.0", heroKicker: "Дуэль над горящим каньоном", heroHeadline: "ПЕПЕЛ УТЁСА",
+        arenaSub: "Арена · Пылающий утёс", hudArena: "УТЁС · v24.1", heroKicker: "Дуэль над горящим каньоном", heroHeadline: "ПЕПЕЛ УТЁСА",
         lbTitle: "Рейтинг очков", ptsCol: "Очки", points: "Очки", fight: "Бой", soon: "Скоро",
         skin: "Облик", rules: "Правила", musicOn: "Музыка: ВКЛ", musicOff: "Музыка: ВЫКЛ", back: "Назад",
         slotCape: "Плащ", slotTip: "Наконечник", slotFlag: "Флаг", power: "Сила",
         tipTitle: "Прицел:", tipBody: "тяни и отпусти (20с). Голова 30 · Тело 20 · Ноги 10",
         win: "Победа!", lose: "Поражение", rematch: "Реванш", toMenu: "В меню",
+        botTurn: "Ход бота", roundShort: "Раунд", diceShort: "Жребий", cancel: "Отмена",
+        secUnit: "с",
         zones: { head: "ГОЛОВА", body: "ЖИВОТ", legs: "НОГА" },
         rulesHtml: `
           <div>• <strong>Лимит хода:</strong> 20 секунд (далее автовыстрел ~20%).</div>
@@ -617,12 +620,14 @@
         `
       },
       en: {
-        arenaSub: "Arena · Burning Cliffs", hudArena: "CLIFFS · v24.0", heroKicker: "Duel over the burning canyon", heroHeadline: "ASH CLIFFS",
+        arenaSub: "Arena · Burning Cliffs", hudArena: "CLIFFS · v24.1", heroKicker: "Duel over the burning canyon", heroHeadline: "ASH CLIFFS",
         lbTitle: "Points Leaderboard", ptsCol: "Pts", points: "Points", fight: "Fight", soon: "Soon",
         skin: "Skin", rules: "Rules", musicOn: "Music: ON", musicOff: "Music: OFF", back: "Back",
         slotCape: "Cape", slotTip: "Tip", slotFlag: "Flag", power: "Power",
         tipTitle: "Aim:", tipBody: "drag & release (20s). Head 30 · Body 20 · Legs 10",
         win: "Victory!", lose: "Defeat", rematch: "Rematch", toMenu: "Menu",
+        botTurn: "Bot turn", roundShort: "Round", diceShort: "Roll", cancel: "Cancel",
+        secUnit: "s",
         zones: { head: "HEAD", body: "BODY", legs: "LEGS" },
         rulesHtml: `
           <div>• <strong>Turn limit:</strong> 20 seconds (then auto-shot ~20%).</div>
@@ -686,6 +691,21 @@
 
     function triggerHaptic(style = "light") {
       try { tg?.HapticFeedback?.impactOccurred?.(style); } catch (_) {}
+    }
+    function triggerNotificationHaptic(type = "success") {
+      try { tg?.HapticFeedback?.notificationOccurred?.(type); } catch (_) {}
+    }
+    function syncTelegramBackButton() {
+      if (!tg || !tg.BackButton) return;
+      const openPage = document.querySelector(".full-page.open");
+      if (openPage) tg.BackButton.show();
+      else tg.BackButton.hide();
+    }
+    if (tg && tg.BackButton && typeof tg.BackButton.onClick === "function") {
+      tg.BackButton.onClick(() => {
+        const openPage = document.querySelector(".full-page.open");
+        if (openPage) { openPage.classList.remove("open"); syncTelegramBackButton(); }
+      });
     }
 
     const canvas = document.getElementById("game");
@@ -812,23 +832,23 @@
         Composite.remove(ragdollEngine.world, activeRagdoll.groundBody);
         activeRagdoll = null;
       }
-      const x = fighter.x, y = fighter.y - 68, group = Body.nextGroup(true);
-      const partOpts = { collisionFilter: { group }, frictionAir: 0.014, restitution: 0.1 };
-      const head = Bodies.circle(x, y - 55, 16, { ...partOpts, density: 0.0014 });
-      const torso = Bodies.rectangle(x, y - 15, 14, 52, partOpts);
-      const leftArm = Bodies.rectangle(x - 16, y - 24, 9, 36, partOpts);
-      const rightArm = Bodies.rectangle(x + 16, y - 24, 9, 36, partOpts);
-      const leftLeg = Bodies.rectangle(x - 9, y + 30, 11, 42, partOpts);
-      const rightLeg = Bodies.rectangle(x + 9, y + 30, 11, 42, partOpts);
+      const x = fighter.x, y = fighter.y - 64, group = Body.nextGroup(true);
+      const partOpts = { collisionFilter: { group }, frictionAir: 0.015, restitution: 0.1 };
+      const head = Bodies.circle(x, y - 50, 17.5, { ...partOpts, density: 0.0014 });
+      const torso = Bodies.rectangle(x, y - 10, 9.5, 46, partOpts);
+      const leftArm = Bodies.rectangle(x - 12, y - 18, 6.2, 34, partOpts);
+      const rightArm = Bodies.rectangle(x + 12, y - 18, 6.2, 34, partOpts);
+      const leftLeg = Bodies.rectangle(x - 7, y + 32, 6.8, 42, partOpts);
+      const rightLeg = Bodies.rectangle(x + 7, y + 32, 6.8, 42, partOpts);
       const joint = (a, b, pa, pb) => Constraint.create({ bodyA: a, bodyB: b, pointA: pa, pointB: pb, stiffness: 0.88, damping: 0.06 });
       const composite = Composite.create({
         bodies: [head, torso, leftArm, rightArm, leftLeg, rightLeg],
         constraints: [
-          joint(head, torso, { x: 0, y: 16 }, { x: 0, y: -26 }),
-          joint(torso, leftArm, { x: -7, y: -20 }, { x: 0, y: -15 }),
-          joint(torso, rightArm, { x: 7, y: -20 }, { x: 0, y: -15 }),
-          joint(torso, leftLeg, { x: -5, y: 26 }, { x: 0, y: -18 }),
-          joint(torso, rightLeg, { x: 5, y: 26 }, { x: 0, y: -18 })
+          joint(head, torso, { x: 0, y: 17 }, { x: 0, y: -23 }),
+          joint(torso, leftArm, { x: -4.5, y: -18 }, { x: 0, y: -14 }),
+          joint(torso, rightArm, { x: 4.5, y: -18 }, { x: 0, y: -14 }),
+          joint(torso, leftLeg, { x: -3.5, y: 23 }, { x: 0, y: -18 }),
+          joint(torso, rightLeg, { x: 3.5, y: 23 }, { x: 0, y: -18 })
         ]
       });
       const slope = getGroundSlope(x);
@@ -1559,6 +1579,22 @@
       }
     }
 
+    function safeHexColor(val, fallback = "#38bdf8") {
+      return typeof val === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(val.trim()) ? val.trim() : fallback;
+    }
+
+    function generateMatchId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+      return `${profileKey}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    let lastScoreDelta = 0;
+    function formatResultSub(pts, delta) {
+      if (!delta) return `${t().points}: ${pts}`;
+      const sign = delta > 0 ? `+${delta}` : `${delta}`;
+      return `${t().points}: ${pts} (${sign})`;
+    }
+
     function applyRemoteEntries(entries) {
       if (!Array.isArray(entries)) return;
       remoteLeaderboard = entries;
@@ -1567,6 +1603,7 @@
       if (mine && typeof mine.score === "number") {
         points = Math.max(0, Number(mine.score) || 0);
         if (typeof mine.wins === "number") wins = Math.max(0, Number(mine.wins) || 0);
+        if (typeof mine.losses === "number") losses = Math.max(0, Number(mine.losses) || 0);
         saveProgress();
         updateHud();
       }
@@ -1591,17 +1628,25 @@
       }
     }
 
-    function buildMatchPayload(won, scoreDelta) {
+    function buildMatchPayload(won, scoreDelta, matchId) {
       return {
+        matchId: matchId || generateMatchId(),
         playerId: profileKey,
         name: tgName,
         scoreDelta: Number(scoreDelta),
         win: Boolean(won),
         initData: tgInitData,
         difficulty: botDifficulty,
-        skin: { cape: skin.cape, tip: skin.tip, flag: skin.flag },
+        skin: { cape: safeHexColor(skin.cape, "#0ea5e9"), tip: safeHexColor(skin.tip, "#38bdf8"), flag: safeHexColor(skin.flag, "#0ea5e9") },
         clientTs: Date.now()
       };
+    }
+
+    function queuePendingMatch(payload) {
+      if (!payload?.matchId) return;
+      if (pendingMatches.some((item) => item && item.matchId === payload.matchId)) return;
+      pendingMatches.push(payload);
+      savePendingQueue();
     }
 
     async function flushPendingMatches() {
@@ -1611,6 +1656,7 @@
       for (const rawPayload of pendingMatches) {
         const payload = {
           ...rawPayload,
+          matchId: rawPayload.matchId || `${rawPayload.playerId || profileKey}_${rawPayload.clientTs || Date.now()}`,
           playerId: rawPayload.playerId || rawPayload.playerKey || profileKey,
           scoreDelta: Number(rawPayload.scoreDelta ?? (rawPayload.won ? 25 : -15)),
           win: Boolean(rawPayload.win ?? rawPayload.won)
@@ -1627,8 +1673,8 @@
           else if (Array.isArray(data?.leaderboard)) applyRemoteEntries(data.leaderboard);
           if (typeof data?.points === "number") {
             points = Math.max(0, data.points);
-            wins = Math.max(0, Number(data.wins) || wins);
-            losses = Math.max(0, Number(data.losses) || losses);
+            if (typeof data?.wins === "number") wins = Math.max(0, data.wins);
+            if (typeof data?.losses === "number") losses = Math.max(0, data.losses);
             saveProgress();
             updateHud();
           }
@@ -1642,8 +1688,8 @@
       renderLeaderboard();
     }
 
-    async function submitMatchToServer(won, scoreDelta) {
-      const payload = buildMatchPayload(won, scoreDelta);
+    async function submitMatchToServer(won, scoreDelta, matchId) {
+      const payload = buildMatchPayload(won, scoreDelta, matchId);
       if (!LEADERBOARD_API_URL) return;
       try {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
@@ -1652,7 +1698,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) { pendingMatches.push(payload); savePendingQueue(); return; }
+        if (!res.ok) { queuePendingMatch(payload); return; }
         const data = await res.json();
         if (Array.isArray(data?.entries)) applyRemoteEntries(data.entries);
         else if (Array.isArray(data?.leaderboard)) applyRemoteEntries(data.leaderboard);
@@ -1663,13 +1709,12 @@
           saveProgress();
           updateHud();
         }
-        document.getElementById("resultSub").textContent = `${t().points}: ${points}`;
+        document.getElementById("resultSub").textContent = formatResultSub(points, lastScoreDelta);
         await flushPendingMatches();
         syncLeaderboardBadge();
         renderLeaderboard();
       } catch (_) {
-        pendingMatches.push(payload);
-        savePendingQueue();
+        queuePendingMatch(payload);
         isOnlineGlobal = false;
         syncLeaderboardBadge();
       }
@@ -1683,66 +1728,439 @@
 
       let rows = source
         .map((r) => {
-          const id = String(r.id || r.playerId || r.playerKey || r.name);
+          const id = String(r.id || r.playerId || r.playerKey || r.name || "");
           return {
             id,
-            name: String(r.name || r.username || "Player"),
+            name: String(r.name || r.username || "Player").slice(0, 28),
             pts: Math.max(0, Number(r.score ?? r.points ?? r.pts) || 0),
-            cape: r.skin?.cape || r.cape || "#38bdf8",
+            cape: safeHexColor(r.skin?.cape || r.cape, "#38bdf8"),
             me: id === profileKey
           };
         })
         .sort((a, b) => b.pts - a.pts)
         .slice(0, 5);
 
-      if (!rows.length) rows = [{ id: profileKey, name: tgName, pts: points, cape: skin.cape, me: true }];
+      if (!rows.length) rows = [{ id: profileKey, name: tgName, pts: points, cape: safeHexColor(skin.cape, "#38bdf8"), me: true }];
 
-      document.getElementById("leaderboardList").innerHTML = rows.map((r, i) => `
-        <div class="lb-row ${r.me ? "me" : ""}">
-          <div class="lb-player">
-            <span class="lb-dot" style="background:${r.cape};color:${r.cape}"></span>
-            <span class="lb-name">#${i + 1} ${r.name}</span>
-          </div>
-          <span>${r.pts}</span>
-        </div>
-      `).join("");
+      const listEl = document.getElementById("leaderboardList");
+      const frag = document.createDocumentFragment();
+      rows.forEach((r, i) => {
+        const row = document.createElement("div");
+        row.className = r.me ? "lb-row me" : "lb-row";
+
+        const playerWrap = document.createElement("div");
+        playerWrap.className = "lb-player";
+
+        const dot = document.createElement("span");
+        dot.className = "lb-dot";
+        dot.style.background = r.cape;
+        dot.style.color = r.cape;
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "lb-name";
+        nameEl.textContent = `#${i + 1} ${r.name}`;
+
+        const ptsEl = document.createElement("span");
+        ptsEl.textContent = String(r.pts);
+
+        playerWrap.appendChild(dot);
+        playerWrap.appendChild(nameEl);
+        row.appendChild(playerWrap);
+        row.appendChild(ptsEl);
+        frag.appendChild(row);
+      });
+      listEl.replaceChildren(frag);
     }
 
     /* ================================================================
-       ENHANCED PROCEDURAL AUDIO & SFX
+       MEDIEVAL PROCEDURAL AUDIO ENGINE & COMBAT SFX
        ================================================================ */
     const audio = {
-      ctx: null, master: null, timer: null, step: 0, customEl: null,
-      melody: [293.66, 440, 523.25, 493.88, 440, 523.25, 293.66, 440, 466.16, 440, 392, 440, 261.63, 392, 440, 392, 349.23, 392]
+      ctx: null,
+      master: null,
+      compressor: null,
+      dryBus: null,
+      reverb: null,
+      reverbSend: null,
+      timer: null,
+      step: 0,
+      nextNoteTime: 0,
+      customEl: null,
+      customFailed: false,
+      noiseBuf: null,
+      // D Dorian / Dark Medieval 16-bar progression (6/8 feel: 6 eighth-notes per bar = 96 steps total)
+      // Each chord: drone bass, power fifth, lute arpeggio notes (Hz), horn swell flag
+      bars: [
+        // A section (Bars 1-8): Atmospheric dark citadel theme
+        { root: 73.42, fifth: 110.00, arp: [146.83, 220.00, 293.66, 349.23, 293.66, 220.00], horn: true,  hornNotes: [146.83, 220.00] }, // Dm
+        { root: 73.42, fifth: 110.00, arp: [146.83, 220.00, 261.63, 329.63, 261.63, 220.00], horn: false },                                // Dm7/add
+        { root: 65.41, fifth: 98.00,  arp: [130.81, 196.00, 261.63, 329.63, 261.63, 196.00], horn: false },                                // C
+        { root: 65.41, fifth: 98.00,  arp: [130.81, 196.00, 246.94, 293.66, 246.94, 196.00], horn: false },                                // C(maj7/9)
+        { root: 58.27, fifth: 87.31,  arp: [116.54, 174.61, 233.08, 293.66, 233.08, 174.61], horn: true,  hornNotes: [116.54, 174.61] }, // Bb
+        { root: 58.27, fifth: 87.31,  arp: [116.54, 174.61, 233.08, 261.63, 233.08, 174.61], horn: false },                                // Bbsus2
+        { root: 55.00, fifth: 82.41,  arp: [110.00, 164.81, 220.00, 261.63, 220.00, 164.81], horn: false },                                // Am
+        { root: 55.00, fifth: 82.41,  arp: [110.00, 164.81, 220.00, 277.18, 220.00, 164.81], horn: true,  hornNotes: [110.00, 164.81] }, // A (medieval cadence)
+        // B section (Bars 9-16): Soaring heroic duel tension
+        { root: 73.42, fifth: 110.00, arp: [146.83, 220.00, 349.23, 440.00, 349.23, 220.00], horn: true,  hornNotes: [146.83, 220.00, 293.66] }, // Dm
+        { root: 87.31, fifth: 130.81, arp: [174.61, 261.63, 349.23, 440.00, 349.23, 261.63], horn: false },                                        // F
+        { root: 65.41, fifth: 98.00,  arp: [130.81, 196.00, 261.63, 392.00, 329.63, 196.00], horn: true,  hornNotes: [130.81, 196.00] },         // C
+        { root: 73.42, fifth: 110.00, arp: [146.83, 220.00, 293.66, 349.23, 329.63, 220.00], horn: false },                                        // Dm
+        { root: 58.27, fifth: 87.31,  arp: [116.54, 174.61, 293.66, 349.23, 293.66, 174.61], horn: true,  hornNotes: [116.54, 174.61, 233.08] }, // Bb
+        { root: 65.41, fifth: 98.00,  arp: [130.81, 196.00, 261.63, 329.63, 293.66, 196.00], horn: false },                                        // C
+        { root: 73.42, fifth: 110.00, arp: [146.83, 220.00, 261.63, 329.63, 293.66, 220.00], horn: false },                                        // Dm
+        { root: 55.00, fifth: 82.41,  arp: [110.00, 164.81, 220.00, 277.18, 329.63, 220.00], horn: true,  hornNotes: [110.00, 164.81, 220.00] }  // A
+      ],
+      // Wooden flute / recorder melody across 96 eighth-note steps (0 = rest, positive = Hz, negative = sustained tie hint)
+      flute: [
+        // Bar 1 (Dm)
+        440.00, 0, 0, 523.25, 0, 493.88,
+        // Bar 2
+        440.00, 0, 392.00, 349.23, 0, 0,
+        // Bar 3 (C)
+        392.00, 0, 0, 440.00, 0, 392.00,
+        // Bar 4
+        329.63, 0, 293.66, 329.63, 0, 0,
+        // Bar 5 (Bb)
+        349.23, 0, 0, 440.00, 0, 392.00,
+        // Bar 6
+        349.23, 0, 329.63, 293.66, 0, 0,
+        // Bar 7 (Am)
+        329.63, 0, 261.63, 293.66, 0, 329.63,
+        // Bar 8 (A)
+        277.18, 0, 0, 0, 329.63, 0,
+        // Bar 9 (Dm - B section soar)
+        587.33, 0, 0, 523.25, 493.88, 440.00,
+        // Bar 10 (F)
+        523.25, 0, 0, 440.00, 0, 392.00,
+        // Bar 11 (C)
+        523.25, 0, 587.33, 659.25, 0, 587.33,
+        // Bar 12 (Dm)
+        523.25, 0, 493.88, 440.00, 0, 0,
+        // Bar 13 (Bb)
+        587.33, 0, 0, 523.25, 0, 466.16,
+        // Bar 14 (C)
+        523.25, 0, 440.00, 392.00, 0, 0,
+        // Bar 15 (Dm)
+        440.00, 0, 392.00, 349.23, 0, 392.00,
+        // Bar 16 (A resolve)
+        329.63, 0, 277.18, 293.66, 0, 0
+      ],
+      lastDiceSoundMs: 0
     };
+
+    function createCastleReverbImpulse(ac, seconds = 2.4, decay = 2.6) {
+      const len = Math.floor(ac.sampleRate * seconds);
+      const buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = buf.getChannelData(ch);
+        let prev = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / len;
+          const env = Math.pow(1 - t, decay);
+          // Progressive low-pass darkening mimics stone castle hall acoustics
+          const white = Math.random() * 2 - 1;
+          const damp = 0.28 - t * 0.19;
+          prev = prev + damp * (white - prev);
+          data[i] = prev * env * 0.85;
+        }
+      }
+      return buf;
+    }
+
     function ensureAudioCtx() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       if (!audio.ctx) {
-        audio.ctx = new AudioCtx();
-        audio.master = audio.ctx.createGain();
-        audio.master.gain.value = 0.26;
-        audio.master.connect(audio.ctx.destination);
+        const ac = new AudioCtx();
+        audio.ctx = ac;
+
+        // Dynamics compressor keeps medieval layers full & punchy on mobile speakers
+        audio.compressor = ac.createDynamicsCompressor();
+        audio.compressor.threshold.value = -16;
+        audio.compressor.knee.value = 18;
+        audio.compressor.ratio.value = 4.5;
+        audio.compressor.attack.value = 0.008;
+        audio.compressor.release.value = 0.22;
+
+        audio.master = ac.createGain();
+        audio.master.gain.value = 0.38;
+
+        audio.dryBus = ac.createGain();
+        audio.dryBus.gain.value = 0.78;
+
+        audio.reverb = ac.createConvolver();
+        audio.reverb.buffer = createCastleReverbImpulse(ac, 2.5, 2.7);
+        audio.reverbSend = ac.createGain();
+        audio.reverbSend.gain.value = 0.42;
+
+        audio.dryBus.connect(audio.compressor);
+        audio.reverbSend.connect(audio.reverb);
+        audio.reverb.connect(audio.compressor);
+        audio.compressor.connect(audio.master);
+        audio.master.connect(ac.destination);
+
+        // Reusable short white-noise buffer for drum skin, flute breath & arrow whoosh
+        const nLen = Math.floor(ac.sampleRate * 0.5);
+        audio.noiseBuf = ac.createBuffer(1, nLen, ac.sampleRate);
+        const nd = audio.noiseBuf.getChannelData(0);
+        for (let i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
       }
       if (audio.ctx.state === "suspended") audio.ctx.resume().catch(() => {});
       return audio.ctx;
     }
+
     function syncMusicButton() {
       const m = t(), btn = document.getElementById("musicBtn");
       btn.textContent = musicEnabled ? m.musicOn : m.musicOff;
       btn.classList.toggle("muted", !musicEnabled);
     }
-    function startSynthFallback() {
-      if (audio.timer) return;
-      if (!ensureAudioCtx()) return;
-      audio.timer = setInterval(() => {
-        if (!musicEnabled || !audio.ctx || audio.ctx.state !== "running") return;
-        const now = audio.ctx.currentTime, osc = audio.ctx.createOscillator(), gain = audio.ctx.createGain();
-        osc.type = "triangle"; osc.frequency.setValueAtTime(audio.melody[audio.step++ % audio.melody.length], now);
-        gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(0.16, now + 0.03); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-        osc.connect(gain); gain.connect(audio.master); osc.start(now); osc.stop(now + 0.36);
-      }, 390);
+
+    // Instrument 1: Plucked medieval lute / bardic harp
+    function playLuteNote(ac, time, freq, vol = 0.14, dur = 0.78) {
+      const osc1 = ac.createOscillator();
+      const osc2 = ac.createOscillator();
+      const filt = ac.createBiquadFilter();
+      const g = ac.createGain();
+
+      osc1.type = "triangle";
+      osc1.frequency.setValueAtTime(freq, time);
+      osc2.type = "sawtooth";
+      osc2.frequency.setValueAtTime(freq * 1.002, time);
+
+      filt.type = "lowpass";
+      filt.Q.value = 1.6;
+      filt.frequency.setValueAtTime(Math.min(3400, freq * 6.5), time);
+      filt.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.25), time + dur * 0.75);
+
+      const mix2 = ac.createGain();
+      mix2.gain.value = 0.24;
+
+      g.gain.setValueAtTime(0.0008, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.009);
+      g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+
+      osc1.connect(filt);
+      osc2.connect(mix2);
+      mix2.connect(filt);
+      filt.connect(g);
+      g.connect(audio.dryBus);
+      g.connect(audio.reverbSend);
+
+      osc1.start(time); osc2.start(time);
+      osc1.stop(time + dur + 0.04); osc2.stop(time + dur + 0.04);
     }
+
+    // Instrument 2: Warm bowed cello / hurdy-gurdy drone fifth
+    function playDroneBar(ac, time, rootFreq, fifthFreq, dur = 1.85, vol = 0.085) {
+      const freqs = [rootFreq, rootFreq * 1.004, fifthFreq];
+      const filt = ac.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.Q.value = 0.9;
+      filt.frequency.setValueAtTime(220, time);
+      filt.frequency.linearRampToValueAtTime(380, time + dur * 0.45);
+      filt.frequency.linearRampToValueAtTime(230, time + dur);
+
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0008, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.28);
+      g.gain.setValueAtTime(vol * 0.88, time + dur * 0.72);
+      g.gain.exponentialRampToValueAtTime(0.0008, time + dur + 0.14);
+
+      filt.connect(g);
+      g.connect(audio.dryBus);
+      g.connect(audio.reverbSend);
+
+      freqs.forEach((f, idx) => {
+        const osc = ac.createOscillator();
+        osc.type = idx === 2 ? "triangle" : "sawtooth";
+        osc.frequency.setValueAtTime(f, time);
+        const sg = ac.createGain();
+        sg.gain.value = idx === 2 ? 0.52 : 0.34;
+        osc.connect(sg); sg.connect(filt);
+        osc.start(time); osc.stop(time + dur + 0.18);
+      });
+    }
+
+    // Instrument 3: Breathy wooden flute / medieval recorder with gentle vibrato
+    function playFluteNote(ac, time, freq, dur = 0.58, vol = 0.105) {
+      const osc = ac.createOscillator();
+      const overtone = ac.createOscillator();
+      const vib = ac.createOscillator();
+      const vibG = ac.createGain();
+      const filt = ac.createBiquadFilter();
+      const g = ac.createGain();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, time);
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(freq * 2, time);
+
+      // Gentle expressive vibrato fading in slightly after onset
+      vib.frequency.setValueAtTime(5.1, time);
+      vibG.gain.setValueAtTime(0.0, time);
+      vibG.gain.linearRampToValueAtTime(freq * 0.0085, time + Math.min(0.22, dur * 0.45));
+      vib.connect(vibG);
+      vibG.connect(osc.frequency);
+      vibG.connect(overtone.frequency);
+
+      const og = ac.createGain();
+      og.gain.value = 0.16;
+
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(freq * 3.8, time);
+
+      g.gain.setValueAtTime(0.0008, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.055);
+      g.gain.setValueAtTime(vol * 0.82, time + dur * 0.65);
+      g.gain.exponentialRampToValueAtTime(0.0008, time + dur + 0.09);
+
+      osc.connect(filt);
+      overtone.connect(og); og.connect(filt);
+      filt.connect(g);
+      g.connect(audio.dryBus);
+      g.connect(audio.reverbSend);
+
+      // Tiny airy breath chiff at attack
+      if (audio.noiseBuf) {
+        const ch = ac.createBufferSource();
+        ch.buffer = audio.noiseBuf;
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(freq * 2.6, time);
+        bp.Q.value = 2.8;
+        const cg = ac.createGain();
+        cg.gain.setValueAtTime(0.022, time);
+        cg.gain.exponentialRampToValueAtTime(0.0005, time + 0.055);
+        ch.connect(bp); bp.connect(cg); cg.connect(audio.reverbSend);
+        ch.start(time); ch.stop(time + 0.065);
+      }
+
+      osc.start(time); overtone.start(time); vib.start(time);
+      osc.stop(time + dur + 0.12); overtone.stop(time + dur + 0.12); vib.stop(time + dur + 0.12);
+    }
+
+    // Instrument 4: Distant medieval war horn / brass swell
+    function playWarHorn(ac, time, notes, dur = 1.65, vol = 0.065) {
+      const filt = ac.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.Q.value = 1.4;
+      filt.frequency.setValueAtTime(170, time);
+      filt.frequency.linearRampToValueAtTime(760, time + dur * 0.32);
+      filt.frequency.exponentialRampToValueAtTime(210, time + dur);
+
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0008, time);
+      g.gain.linearRampToValueAtTime(vol, time + 0.22);
+      g.gain.setValueAtTime(vol * 0.82, time + dur * 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0008, time + dur + 0.25);
+
+      filt.connect(g);
+      g.connect(audio.dryBus);
+      g.connect(audio.reverbSend);
+
+      notes.forEach((f) => {
+        for (const det of [-0.004, 0.004]) {
+          const osc = ac.createOscillator();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(f * (1 + det), time);
+          const sg = ac.createGain();
+          sg.gain.value = 0.32 / notes.length;
+          osc.connect(sg); sg.connect(filt);
+          osc.start(time); osc.stop(time + dur + 0.28);
+        }
+      });
+    }
+
+    // Instrument 5: Bodhrán medieval frame drum & wooden rim tap
+    function playBodhran(ac, time, isStrong = true, isBattle = false) {
+      const boost = isBattle ? 1.0 : 0.62;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(isStrong ? 112 : 148, time);
+      osc.frequency.exponentialRampToValueAtTime(isStrong ? 42 : 68, time + (isStrong ? 0.24 : 0.12));
+
+      g.gain.setValueAtTime((isStrong ? 0.24 : 0.11) * boost, time);
+      g.gain.exponentialRampToValueAtTime(0.001, time + (isStrong ? 0.26 : 0.13));
+
+      osc.connect(g);
+      g.connect(audio.dryBus);
+      if (isStrong) g.connect(audio.reverbSend);
+      osc.start(time); osc.stop(time + 0.28);
+
+      if (audio.noiseBuf) {
+        const slap = ac.createBufferSource();
+        slap.buffer = audio.noiseBuf;
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(isStrong ? 380 : 1250, time);
+        bp.Q.value = isStrong ? 1.4 : 2.6;
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime((isStrong ? 0.08 : 0.05) * boost, time);
+        ng.gain.exponentialRampToValueAtTime(0.001, time + (isStrong ? 0.09 : 0.05));
+        slap.connect(bp); bp.connect(ng); ng.connect(audio.dryBus);
+        slap.start(time); slap.stop(time + 0.1);
+      }
+    }
+
+    function scheduleMedievalStep() {
+      if (!musicEnabled || !audio.ctx || audio.ctx.state !== "running") return;
+      const ac = audio.ctx;
+      const stepDur = 0.295; // ~102 BPM dotted-quarter pulse (stately 6/8 medieval ballad!)
+      if (audio.nextNoteTime < ac.currentTime + 0.04) audio.nextNoteTime = ac.currentTime + 0.06;
+
+      while (audio.nextNoteTime < ac.currentTime + 0.28) {
+        const t = audio.nextNoteTime;
+        const idx = audio.step % (audio.bars.length * 6);
+        const barIdx = Math.floor(idx / 6);
+        const beat = idx % 6;
+        const bar = audio.bars[barIdx];
+        const isBattle = state === "AIMING" || state === "FLIGHT" || state === "SWITCH" || state === "DICE";
+
+        // 1. Bowed cello / hurdy-gurdy drone on bar start
+        if (beat === 0) {
+          playDroneBar(ac, t, bar.root, bar.fifth, stepDur * 6.05, isBattle ? 0.095 : 0.072);
+        }
+
+        // 2. Rolling medieval lute / harp arpeggio
+        const arpFreq = bar.arp[beat];
+        if (arpFreq) {
+          const accent = beat === 0 ? 0.155 : beat === 3 ? 0.125 : 0.092;
+          playLuteNote(ac, t, arpFreq, accent, stepDur * (beat === 0 || beat === 3 ? 3.2 : 2.2));
+        }
+
+        // 3. Wooden flute melody (calculate sustain until next non-zero note)
+        const fNote = audio.flute[idx];
+        if (fNote > 0) {
+          let span = 1;
+          while (span < 4 && (idx + span) < audio.flute.length && audio.flute[idx + span] === 0) span++;
+          playFluteNote(ac, t, fNote, stepDur * Math.max(1.3, span * 0.96), isBattle ? 0.095 : 0.108);
+        }
+
+        // 4. Distant war horn swells on phrase peaks
+        if (beat === 0 && bar.horn && bar.hornNotes) {
+          playWarHorn(ac, t, bar.hornNotes, stepDur * 5.2, isBattle ? 0.078 : 0.048);
+        }
+
+        // 5. Bodhrán frame drum (6/8 pulse: STRONG 1, soft 3, medium 4, rim 6)
+        if (beat === 0) playBodhran(ac, t, true, isBattle);
+        else if (beat === 3) playBodhran(ac, t, isBattle, isBattle);
+        else if (isBattle && (beat === 2 || beat === 5)) playBodhran(ac, t, false, true);
+
+        audio.step++;
+        audio.nextNoteTime += stepDur;
+      }
+    }
+
+    function startSynthFallback() {
+      if (audio.timer || !musicEnabled) return;
+      const ac = ensureAudioCtx();
+      if (!ac) return;
+      audio.nextNoteTime = ac.currentTime + 0.06;
+      scheduleMedievalStep();
+      audio.timer = setInterval(scheduleMedievalStep, 90);
+    }
+
     function playSfx(type) {
       if (!musicEnabled) return;
       const ac = ensureAudioCtx();
@@ -1750,60 +2168,100 @@
       const now = ac.currentTime;
       const osc = ac.createOscillator(), gain = ac.createGain();
       if (type === "shoot") {
-        // Layered bowstring twang + high whoosh
+        // Layered medieval bowstring twang + arrow air whoosh
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(340, now);
-        osc.frequency.exponentialRampToValueAtTime(92, now + 0.18);
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(76, now + 0.22);
         gain.gain.setValueAtTime(0.32, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-        osc.connect(gain); gain.connect(audio.master); osc.start(now); osc.stop(now + 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+        osc.connect(gain); gain.connect(audio.dryBus); osc.start(now); osc.stop(now + 0.24);
 
-        const bufLen = Math.floor(ac.sampleRate * 0.14);
-        const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
-        const noise = ac.createBufferSource(); noise.buffer = buf;
-        const filt = ac.createBiquadFilter(); filt.type = "bandpass"; filt.frequency.setValueAtTime(1400, now); filt.frequency.exponentialRampToValueAtTime(520, now + 0.14);
-        const ng = ac.createGain(); ng.gain.setValueAtTime(0.22, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        noise.connect(filt); filt.connect(ng); ng.connect(audio.master); noise.start(now);
+        if (audio.noiseBuf) {
+          const noise = ac.createBufferSource(); noise.buffer = audio.noiseBuf;
+          const filt = ac.createBiquadFilter(); filt.type = "bandpass";
+          filt.frequency.setValueAtTime(1600, now); filt.frequency.exponentialRampToValueAtTime(420, now + 0.17);
+          const ng = ac.createGain(); ng.gain.setValueAtTime(0.24, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          noise.connect(filt); filt.connect(ng); ng.connect(audio.dryBus); ng.connect(audio.reverbSend);
+          noise.start(now); noise.stop(now + 0.19);
+        }
       } else if (type === "headshot") {
+        // Heavy cinematic thud + steel helmet ring
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(290, now);
-        osc.frequency.exponentialRampToValueAtTime(38, now + 0.42);
-        gain.gain.setValueAtTime(0.4, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
-        osc.connect(gain); gain.connect(audio.master); osc.start(now); osc.stop(now + 0.45);
+        osc.frequency.setValueAtTime(250, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.45);
+        gain.gain.setValueAtTime(0.38, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+        osc.connect(gain); gain.connect(audio.dryBus); gain.connect(audio.reverbSend); osc.start(now); osc.stop(now + 0.48);
 
         const ring = ac.createOscillator(), rg = ac.createGain();
-        ring.type = "sine"; ring.frequency.setValueAtTime(980, now); ring.frequency.exponentialRampToValueAtTime(660, now + 0.35);
-        rg.gain.setValueAtTime(0.22, now); rg.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-        ring.connect(rg); rg.connect(audio.master); ring.start(now); ring.stop(now + 0.38);
+        ring.type = "sine"; ring.frequency.setValueAtTime(1046, now); ring.frequency.exponentialRampToValueAtTime(587, now + 0.42);
+        rg.gain.setValueAtTime(0.2, now); rg.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+        ring.connect(rg); rg.connect(audio.reverbSend); ring.start(now); ring.stop(now + 0.46);
       } else if (type === "rock") {
         osc.type = "triangle";
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(48, now + 0.09);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-        osc.connect(gain); gain.connect(audio.master); osc.start(now); osc.stop(now + 0.11);
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(44, now + 0.1);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain); gain.connect(audio.dryBus); osc.start(now); osc.stop(now + 0.12);
+      } else if (type === "draw") {
+        // Subtle bow wood creak tick on pull milestones
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.linearRampToValueAtTime(165, now + 0.045);
+        const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 520; f.Q.value = 3;
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(f); f.connect(gain); gain.connect(audio.dryBus); osc.start(now); osc.stop(now + 0.055);
+      } else if (type === "dice") {
+        const ms = performance.now();
+        if (ms - audio.lastDiceSoundMs < 70) return;
+        audio.lastDiceSoundMs = ms;
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(320 + Math.random() * 140, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.04);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain); gain.connect(audio.dryBus); osc.start(now); osc.stop(now + 0.05);
+      } else if (type === "victory") {
+        playWarHorn(ac, now, [146.83, 220.00, 293.66], 1.4, 0.12);
+        playLuteNote(ac, now + 0.18, 440.00, 0.16, 1.1);
+        playLuteNote(ac, now + 0.36, 587.33, 0.18, 1.4);
+      } else if (type === "defeat") {
+        playWarHorn(ac, now, [110.00, 146.83], 1.7, 0.11);
+        playLuteNote(ac, now + 0.28, 293.66, 0.14, 1.3);
+        playLuteNote(ac, now + 0.56, 220.00, 0.14, 1.5);
       } else {
+        // Body/leg hit thud
         osc.type = "square";
-        osc.frequency.setValueAtTime(185, now);
-        osc.frequency.exponentialRampToValueAtTime(48, now + 0.15);
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.exponentialRampToValueAtTime(44, now + 0.16);
+        const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 680;
         gain.gain.setValueAtTime(0.26, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        osc.connect(gain); gain.connect(audio.master); osc.start(now); osc.stop(now + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        osc.connect(f); f.connect(gain); gain.connect(audio.dryBus); osc.start(now); osc.stop(now + 0.18);
       }
     }
+
     function startMusicLoop() {
       if (!musicEnabled) return;
       ensureAudioCtx();
-      if (CUSTOM_MUSIC_URL) {
-        if (!audio.customEl) { audio.customEl = new Audio(CUSTOM_MUSIC_URL); audio.customEl.loop = true; audio.customEl.volume = 0.4; audio.customEl.addEventListener("error", startSynthFallback); }
-        audio.customEl.play().catch(startSynthFallback); return;
+      if (CUSTOM_MUSIC_URL && !audio.customFailed) {
+        if (!audio.customEl) {
+          audio.customEl = new Audio(CUSTOM_MUSIC_URL);
+          audio.customEl.loop = true;
+          audio.customEl.volume = 0.4;
+          audio.customEl.addEventListener("error", () => { audio.customFailed = true; startSynthFallback(); });
+        }
+        audio.customEl.play().catch(startSynthFallback);
+        return;
       }
       startSynthFallback();
     }
-    function stopMusicLoop() { if (audio.timer) { clearInterval(audio.timer); audio.timer = null; } if (audio.customEl) audio.customEl.pause(); }
+    function stopMusicLoop() {
+      if (audio.timer) { clearInterval(audio.timer); audio.timer = null; }
+      if (audio.customEl) audio.customEl.pause();
+    }
 
     /* ================================================================
        GAME STATE & ENTITIES
@@ -1813,6 +2271,8 @@
     let deadTarget = null, lastHitTarget = null, lastShotMissed = false, nextTurnAfterMiss = "bot";
     let timeSec = 0, screenShake = 0, hitstopFrames = 0;
     let slowMoTimer = 0, slowMoScale = 1, scoutOverview = false, lastFrameMs = performance.now();
+    let physicsAccum = 0, camPullBlend = 0, urgentHapticFired = false, startMatchLock = false;
+    const FIXED_STEP_SEC = 1 / 60;
 
     function createFighter(id, x, facing) {
       const gy = getGroundY(x);
@@ -1820,7 +2280,7 @@
         id, x, y: gy, hp: 100, facing,
         aimAngle: -0.34, pullPower: 0, drawProgress: 0, recoil: 0, stringTwang: 0,
         dead: false, phase: Math.random() * Math.PI * 2,
-        capeNodes: Array.from({ length: 6 }, (_, i) => ({ x: x - facing * (i + 1) * 9, y: gy - 96 + i * 7 }))
+        capeNodes: Array.from({ length: 6 }, (_, i) => ({ x: x - facing * (4 + i * 5.2), y: gy - 93 + i * 7.2 }))
       };
     }
     const player = createFighter("player", 270, 1);
@@ -1831,7 +2291,7 @@
     const arrow = { active: false, owner: null, power: 0, x: 0, y: 0, prevX: 0, prevY: 0, vx: 0, vy: 0, angle: 0, trail: [] };
     let lastAimTrace = null;
     const stuckArrows = [], bloodParticles = [], sparkParticles = [], rockChips = [], impactRings = [], floatingTexts = [];
-    let drag = { active: false, pointerId: null, startX: 0, startY: 0, curX: 0, curY: 0 };
+    let drag = { active: false, pointerId: null, startX: 0, startY: 0, curX: 0, curY: 0, canceled: false };
     let botThinkTimer = 0, botTargetAngle = -0.68, botTargetPower = 0.94, lastPeakHaptic = false, lastMidHaptic = false;
 
     const hudEl = document.getElementById("hud"), bannerEl = document.getElementById("banner");
@@ -1923,68 +2383,134 @@
       pctx.closePath(); pctx.fill();
       pctx.strokeStyle = "rgba(255,255,255,0.4)"; pctx.lineWidth = 1.2; pctx.stroke();
 
-      // Archer Preview
+      // Archer Preview (matches sleek in-game stickman silhouette!)
       const sx = 212, sy = 205;
       // Contact shadow
-      pctx.fillStyle = "rgba(0,0,0,0.55)";
-      pctx.beginPath(); pctx.ellipse(sx, sy + 2, 28, 6, 0, 0, Math.PI * 2); pctx.fill();
+      pctx.fillStyle = "rgba(0,0,0,0.52)";
+      pctx.beginPath(); pctx.ellipse(sx, sy + 2, 28, 5.5, 0, 0, Math.PI * 2); pctx.fill();
 
-      // Flowing tapered cloth cape
-      const cGrad = pctx.createLinearGradient(sx - 6, sy - 102, sx - 68, sy - 24);
+      // Graceful downward-draping tapered scarf/cape
+      const cGrad = pctx.createLinearGradient(sx - 2, sy - 96, sx - 36, sy - 42);
       cGrad.addColorStop(0, skin.cape);
-      cGrad.addColorStop(0.7, skin.cape + "cc");
-      cGrad.addColorStop(1, "rgba(10,16,28,0.12)");
+      cGrad.addColorStop(0.68, skin.cape + "cc");
+      cGrad.addColorStop(1, "rgba(10,16,28,0.22)");
       pctx.fillStyle = cGrad;
       pctx.beginPath();
-      pctx.moveTo(sx - 4, sy - 103);
-      pctx.bezierCurveTo(sx - 28, sy - 96, sx - 54, sy - 68, sx - 72, sy - 26);
-      pctx.lineTo(sx - 56, sy - 34); pctx.lineTo(sx - 48, sy - 22); pctx.lineTo(sx - 30, sy - 32);
-      pctx.bezierCurveTo(sx - 24, sy - 60, sx - 12, sy - 80, sx - 2, sy - 90);
+      pctx.moveTo(sx - 2, sy - 97);
+      pctx.bezierCurveTo(sx - 18, sy - 86, sx - 30, sy - 68, sx - 36, sy - 46);
+      pctx.lineTo(sx - 26, sy - 50);
+      pctx.bezierCurveTo(sx - 20, sy - 68, sx - 12, sy - 82, sx - 1, sy - 89);
+      pctx.closePath();
+      pctx.fill();
+      pctx.strokeStyle = "rgba(255,255,255,0.26)"; pctx.lineWidth = 1.0;
+      pctx.beginPath();
+      pctx.moveTo(sx - 2, sy - 97);
+      pctx.bezierCurveTo(sx - 18, sy - 86, sx - 30, sy - 68, sx - 36, sy - 46);
+      pctx.stroke();
+
+      // Sleek quiver strapped behind back
+      pctx.save(); pctx.translate(sx - 6, sy - 76); pctx.rotate(-0.36);
+      pctx.fillStyle = "#141418"; pctx.beginPath(); pctx.roundRect(-4.6, -20, 9.2, 31, 2.8); pctx.fill();
+      pctx.fillStyle = "#334155"; pctx.fillRect(-4.6, -15, 9.2, 2.4);
+      pctx.strokeStyle = skin.tip; pctx.lineWidth = 1.6;
+      pctx.beginPath();
+      pctx.moveTo(-2.2, -20); pctx.lineTo(-4.0, -30);
+      pctx.moveTo(0.2, -20); pctx.lineTo(0.6, -31);
+      pctx.moveTo(2.4, -20); pctx.lineTo(4.6, -29);
+      pctx.stroke();
+      pctx.restore();
+
+      // Legs with natural forward-bending knees & grounded feet
+      pctx.lineCap = "round"; pctx.lineJoin = "round";
+      pctx.strokeStyle = "#060a12";
+      // Back leg
+      pctx.lineWidth = 6.4;
+      pctx.beginPath(); pctx.moveTo(sx - 1.5, sy - 49); pctx.lineTo(sx - 4, sy - 23); pctx.stroke();
+      pctx.lineWidth = 5.2;
+      pctx.beginPath(); pctx.moveTo(sx - 4, sy - 23); pctx.lineTo(sx - 18, sy); pctx.stroke();
+      pctx.lineWidth = 4.6;
+      pctx.beginPath(); pctx.moveTo(sx - 19.5, sy); pctx.lineTo(sx - 10.5, sy); pctx.stroke();
+      // Front leg
+      pctx.lineWidth = 6.7;
+      pctx.beginPath(); pctx.moveTo(sx + 1.5, sy - 49); pctx.lineTo(sx + 17, sy - 24); pctx.stroke();
+      pctx.lineWidth = 5.4;
+      pctx.beginPath(); pctx.moveTo(sx + 17, sy - 24); pctx.lineTo(sx + 18, sy); pctx.stroke();
+      pctx.lineWidth = 4.6;
+      pctx.beginPath(); pctx.moveTo(sx + 16.5, sy); pctx.lineTo(sx + 25.5, sy); pctx.stroke();
+
+      // Subtle moonlight sheen on front leg
+      pctx.strokeStyle = "rgba(210, 226, 244, 0.18)"; pctx.lineWidth = 1.1;
+      pctx.beginPath(); pctx.moveTo(sx + 3, sy - 49); pctx.lineTo(sx + 18, sy - 24); pctx.lineTo(sx + 19, sy); pctx.stroke();
+
+      // Sleek tapered torso
+      pctx.fillStyle = "#060a12";
+      pctx.beginPath();
+      pctx.moveTo(sx - 3.4, sy - 96);
+      pctx.quadraticCurveTo(sx + 2, sy - 100, sx + 7.6, sy - 96);
+      pctx.lineTo(sx + 4.2, sy - 47);
+      pctx.quadraticCurveTo(sx, sy - 44, sx - 4.4, sy - 47);
       pctx.closePath(); pctx.fill();
 
-      // Quiver
-      pctx.save(); pctx.translate(sx - 8, sy - 76); pctx.rotate(-0.34);
-      pctx.fillStyle = "#1c1917"; pctx.beginPath(); pctx.roundRect(-5, -24, 11, 34, 3); pctx.fill();
-      pctx.strokeStyle = skin.tip; pctx.lineWidth = 2;
-      pctx.beginPath(); pctx.moveTo(-2, -24); pctx.lineTo(-4, -34); pctx.moveTo(2, -24); pctx.lineTo(5, -33); pctx.stroke();
+      // Waist sash & neck scarf wrap
+      pctx.fillStyle = skin.cape;
+      pctx.beginPath(); pctx.roundRect(sx - 4.6, sy - 54.5, 9.2, 3.4, 1.5); pctx.fill();
+      pctx.beginPath(); pctx.ellipse(sx + 2, sy - 95.5, 7.8, 3.8, -0.06, 0, Math.PI * 2); pctx.fill();
+
+      // Iconic round black stickman head + crescent sheen + sharp white eye
+      const hx = sx + 3.5, hy = sy - 116;
+      pctx.fillStyle = "#060a12";
+      pctx.beginPath(); pctx.arc(hx, hy, 18.2, 0, Math.PI * 2); pctx.fill();
+      pctx.strokeStyle = "rgba(224, 242, 254, 0.25)"; pctx.lineWidth = 1.6;
+      pctx.beginPath(); pctx.arc(hx, hy, 17.4, -Math.PI * 0.88, -Math.PI * 0.28); pctx.stroke();
+
+      // Sharp fierce angular white eye
+      pctx.save(); pctx.translate(hx, hy);
+      pctx.fillStyle = "#ffffff";
+      pctx.beginPath();
+      pctx.moveTo(1.2, -5.8); pctx.lineTo(14.8, -2.0);
+      pctx.quadraticCurveTo(9.4, 3.6, 1.5, 0.8);
+      pctx.closePath(); pctx.fill();
       pctx.restore();
 
-      // Legs & boots
-      pctx.strokeStyle = "#080d16"; pctx.fillStyle = "#080d16"; pctx.lineWidth = 8.5; pctx.lineCap = "round";
-      pctx.beginPath(); pctx.moveTo(sx - 3, sy - 48); pctx.lineTo(sx - 18, sy - 2); pctx.moveTo(sx + 4, sy - 48); pctx.lineTo(sx + 18, sy - 2); pctx.stroke();
+      // Slender arms + drawn recurve bow & glowing arrow
+      pctx.strokeStyle = "#060a12"; pctx.lineCap = "round"; pctx.lineJoin = "round";
+      pctx.lineWidth = 5.4;
+      pctx.beginPath(); pctx.moveTo(sx + 3.5, sy - 91); pctx.lineTo(sx + 21, sy - 85); pctx.lineTo(sx + 40, sy - 91); pctx.stroke();
 
-      // Torso + shoulder armor + hood
-      pctx.fillStyle = "#0a101b"; pctx.strokeStyle = skin.cape + "99"; pctx.lineWidth = 1.6;
-      pctx.beginPath(); pctx.roundRect(sx - 10, sy - 102, 20, 56, 8); pctx.fill(); pctx.stroke();
-      // Hood/head
-      pctx.beginPath(); pctx.arc(sx + 2, sy - 122, 16.5, 0, Math.PI * 2); pctx.fill(); pctx.stroke();
-      pctx.fillStyle = "#0a101b";
-      pctx.beginPath(); pctx.moveTo(sx - 12, sy - 128); pctx.lineTo(sx - 23, sy - 115); pctx.lineTo(sx - 6, sy - 104); pctx.closePath(); pctx.fill();
-      // Glowing eye
-      pctx.fillStyle = "#f0f9ff"; pctx.shadowColor = skin.tip; pctx.shadowBlur = 8;
-      pctx.beginPath(); pctx.ellipse(sx + 8.5, sy - 124, 6.4, 2.7, -0.2, 0, Math.PI * 2); pctx.fill();
-      pctx.shadowBlur = 0;
-
-      // Arms + Recurve bow & glowing arrow
-      pctx.strokeStyle = "#080d16"; pctx.lineWidth = 5.8; pctx.lineCap = "round"; pctx.lineJoin = "round";
+      pctx.save(); pctx.translate(sx + 2.5, sy - 91);
+      // String
+      pctx.strokeStyle = "rgba(226, 232, 240, 0.82)"; pctx.lineWidth = 1.25;
+      pctx.beginPath(); pctx.moveTo(31, -33); pctx.lineTo(4, 0); pctx.lineTo(31, 33); pctx.stroke();
+      // Recurve limbs
+      pctx.strokeStyle = "#080c14"; pctx.lineWidth = 3.8;
       pctx.beginPath();
-      pctx.moveTo(sx + 4, sy - 92); pctx.lineTo(sx + 21, sy - 83); pctx.lineTo(sx + 38, sy - 86);
-      pctx.moveTo(sx - 2, sy - 92); pctx.lineTo(sx + 1, sy - 76); pctx.lineTo(sx + 13, sy - 86);
+      pctx.moveTo(29, -35);
+      pctx.quadraticCurveTo(34, -28, 39, -12);
+      pctx.quadraticCurveTo(42, 0, 39, 12);
+      pctx.quadraticCurveTo(34, 28, 29, 35);
       pctx.stroke();
-
-      pctx.save(); pctx.translate(sx + 4, sy - 86);
-      pctx.strokeStyle = skin.tip; pctx.lineWidth = 1.8;
-      pctx.beginPath(); pctx.moveTo(37, -30); pctx.lineTo(8, 0); pctx.lineTo(37, 30); pctx.stroke();
-      pctx.strokeStyle = "#1e293b"; pctx.lineWidth = 4.5; pctx.lineCap = "round";
+      pctx.strokeStyle = "rgba(186, 214, 240, 0.34)"; pctx.lineWidth = 1.1;
       pctx.beginPath();
-      pctx.moveTo(37, -30); pctx.bezierCurveTo(46, -16, 46, 16, 37, 30);
+      pctx.moveTo(30, -34);
+      pctx.quadraticCurveTo(34.5, -28, 39.8, -12);
+      pctx.quadraticCurveTo(42.8, 0, 39.8, 12);
+      pctx.quadraticCurveTo(34.5, 28, 30, 34);
       pctx.stroke();
-      pctx.strokeStyle = skin.tip; pctx.lineWidth = 2.2;
-      pctx.beginPath(); pctx.moveTo(8, 0); pctx.lineTo(72, 0); pctx.stroke();
-      pctx.fillStyle = skin.tip; pctx.shadowColor = skin.tip; pctx.shadowBlur = 10;
-      pctx.beginPath(); pctx.moveTo(82, 0); pctx.lineTo(67, -5.5); pctx.lineTo(70, 0); pctx.lineTo(67, 5.5); pctx.closePath(); pctx.fill();
-      pctx.shadowBlur = 0;
+      pctx.fillStyle = skin.tip;
+      pctx.beginPath(); pctx.arc(29.8, -34, 1.6, 0, Math.PI * 2); pctx.arc(29.8, 34, 1.6, 0, Math.PI * 2); pctx.fill();
+      // Arrow
+      pctx.strokeStyle = "#0f172a"; pctx.lineWidth = 2.4;
+      pctx.beginPath(); pctx.moveTo(4, 0); pctx.lineTo(56, 0); pctx.stroke();
+      pctx.strokeStyle = "#cbd5e1"; pctx.lineWidth = 0.8;
+      pctx.beginPath(); pctx.moveTo(6, -0.5); pctx.lineTo(54, -0.5); pctx.stroke();
+      pctx.fillStyle = skin.tip;
+      pctx.beginPath(); pctx.moveTo(9, -0.5); pctx.lineTo(0, -4.6); pctx.lineTo(4, -0.5); pctx.moveTo(9, 0.5); pctx.lineTo(0, 4.6); pctx.lineTo(4, 0.5); pctx.closePath(); pctx.fill();
+      pctx.beginPath(); pctx.moveTo(66, 0); pctx.lineTo(53, -4.4); pctx.lineTo(55.5, 0); pctx.lineTo(53, 4.4); pctx.closePath(); pctx.fill();
       pctx.restore();
+
+      // Rear draw arm pulling taut string
+      pctx.strokeStyle = "#060a12"; pctx.lineWidth = 5.0;
+      pctx.beginPath(); pctx.moveTo(sx + 0.5, sy - 91); pctx.lineTo(sx - 11, sy - 96); pctx.lineTo(sx + 6.5, sy - 91); pctx.stroke();
     }
 
     function syncAimUI() {
@@ -2021,7 +2547,7 @@
       player.x = pX; bot.x = bX;
       player.facing = player.x <= bot.x ? 1 : -1; bot.facing = -player.facing;
       player.y = getGroundY(player.x); bot.y = getGroundY(bot.x);
-      for (const f of [player, bot]) f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (i + 1) * 9; n.y = f.y - 96 + i * 7; });
+      for (const f of [player, bot]) f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2); n.y = f.y - 93 + i * 7.2; });
       if (resetHp) { clearRagdoll(); player.hp = 100; bot.hp = 100; player.dead = false; bot.dead = false; lastAimTrace = null; groundDecals.length = 0; }
       player.pullPower = 0; bot.pullPower = 0; player.drawProgress = 0; bot.drawProgress = 0;
     }
@@ -2062,7 +2588,11 @@
       document.getElementById("playerHpText").textContent = `${Math.round(player.hp)}`;
       document.getElementById("botHpText").textContent = `${Math.round(bot.hp)}`;
       const sec = Math.max(0, Math.ceil(turnTimeLeft));
-      document.getElementById("pointsHudText").textContent = `${t().points}: ${points} · ${state === "AIMING" && currentTurn === "player" ? `${sec}s` : "20s"}`;
+      let statusTxt = `${sec}${t().secUnit}`;
+      if (state === "DICE") statusTxt = t().diceShort;
+      else if (state === "AIMING" && currentTurn === "bot") statusTxt = t().botTurn;
+      else if (state !== "AIMING" && state !== "MENU") statusTxt = `${t().roundShort} ${roundNumber}`;
+      document.getElementById("pointsHudText").textContent = `${t().points}: ${points} · ${statusTxt}`;
       document.getElementById("menuPointsLine").textContent = `${t().points}: ${points} · ${wins}W / ${losses}L`;
     }
 
@@ -2072,7 +2602,8 @@
     }
 
     function showMenu() {
-      state = "MENU"; drag.active = false; scoutOverview = false; slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0;
+      state = "MENU"; drag.active = false; drag.canceled = false; scoutOverview = false;
+      slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; camPullBlend = 0; urgentHapticFired = false;
       clearRagdoll(); gameoverEl.classList.remove("show"); hudEl.classList.add("hidden"); bannerEl.classList.add("hidden");
       bannerEl.classList.remove("urgent");
       scoutBtnEl.classList.remove("show"); powerWrapEl.classList.remove("show"); tutorialTipEl.classList.remove("show");
@@ -2080,6 +2611,9 @@
     }
 
     function startMatch() {
+      if (startMatchLock || state === "DICE") return;
+      startMatchLock = true;
+      setTimeout(() => { startMatchLock = false; }, 350);
       startMusicLoop(); terrainSeed = Math.random() * 16; rebuildVisualCaches(); recordTelemetry("match_start");
       menuLayerEl.classList.add("hidden"); gameoverEl.classList.remove("show");
       hudEl.classList.remove("hidden"); bannerEl.classList.remove("hidden");
@@ -2113,9 +2647,10 @@
       const dist = Math.abs(startX - player.x), dx = Math.max(120, dist);
       const zoneOffset = Math.random() < 0.35 ? -118 : (Math.random() < 0.8 ? -88 : -42);
       const dy = (player.y + zoneOffset) - startY;
-      let bestAngle = -0.78, bestPower = cfg.powerBias, bestErr = Infinity;
+      let bestAngle = -0.78, bestPower = cfg.powerBias, bestErr = Infinity, foundSolution = false;
 
-      for (const pwr of [0.80, cfg.powerBias, 0.96, 1.0]) {
+      const powerCandidates = [0.50, 0.62, 0.72, 0.80, cfg.powerBias, 0.90, 0.96, 1.0];
+      for (const pwr of powerCandidates) {
         const speed = 11.8 + pwr * 14.8, v2 = speed * speed;
         const disc = v2 * v2 - GRAVITY * (GRAVITY * dx * dx + 2 * dy * v2);
         if (disc < 0) continue;
@@ -2131,8 +2666,13 @@
           const clears = trajectoryClearsTerrain(startX, startY, Math.cos(launchAngle) * speed, Math.sin(launchAngle) * speed, player.x);
           const penalty = clears ? 0 : 10;
           const err = Math.abs(pwr - cfg.powerBias) + penalty + (angle < -1.05 ? 0.15 : 0);
-          if (err < bestErr) { bestErr = err; bestAngle = angle; bestPower = pwr; }
+          if (err < bestErr) { bestErr = err; bestAngle = angle; bestPower = pwr; foundSolution = true; }
         }
+      }
+      if (!foundSolution) {
+        // Fallback: max power at ~45 deg biased by elevation difference
+        bestPower = 1.0;
+        bestAngle = Math.max(-1.05, Math.min(-0.45, -0.78 + Math.atan2(dy, dx) * 0.35));
       }
 
       const hitRoll = Math.random() < cfg.accuracy, distScale = Math.max(0.85, Math.min(1.35, dist / 1450));
@@ -2143,6 +2683,7 @@
     function startDiceRoll() {
       state = "DICE"; roundNumber = 1; dice.rolling = true; dice.ticks = 0; turnTimeLeft = TURN_LIMIT_SEC;
       deadTarget = null; lastHitTarget = null; lastShotMissed = false; screenShake = 0; hitstopFrames = 0; slowMoTimer = 0; slowMoScale = 1; scoutOverview = false;
+      camPullBlend = 0; urgentHapticFired = false; drag.active = false; drag.canceled = false;
       arrow.active = false; arrow.trail = []; lastAimTrace = null;
       stuckArrows.length = 0; bloodParticles.length = 0; sparkParticles.length = 0;
       rockChips.length = 0; impactRings.length = 0; floatingTexts.length = 0; groundDecals.length = 0;
@@ -2150,12 +2691,13 @@
     }
 
     function beginAimTurn(turn) {
-      currentTurn = turn; state = "AIMING"; scoutOverview = false; turnTimeLeft = TURN_LIMIT_SEC; lastPeakHaptic = false;
+      currentTurn = turn; state = "AIMING"; scoutOverview = false; turnTimeLeft = TURN_LIMIT_SEC; lastPeakHaptic = false; lastMidHaptic = false;
+      urgentHapticFired = false; camPullBlend = 0; drag.active = false; drag.canceled = false;
       lastShotMissed = false; pruneExpiredArrows(); bannerEl.classList.remove("urgent");
       if (roundNumber > 1) repositionFightersForRound(false);
       (turn === "player" ? player : bot).drawProgress = 0;
-      if (turn === "player") bannerEl.textContent = `${lang === "ru" ? "Раунд" : "Round"} ${roundNumber} · ${TURN_LIMIT_SEC}s`;
-      else { bannerEl.textContent = `${lang === "ru" ? "Раунд" : "Round"} ${roundNumber} · ${BOT_DIFFS[botDifficulty].label}`; botThinkTimer = BOT_DIFFS[botDifficulty].think; computeBotAim(); }
+      if (turn === "player") bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${TURN_LIMIT_SEC}${t().secUnit}`;
+      else { bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${BOT_DIFFS[botDifficulty].label}`; botThinkTimer = BOT_DIFFS[botDifficulty].think; computeBotAim(); }
     }
 
     function spawnReleaseSparks(x, y, angle, power, dust = false, colorOverride = null) {
@@ -2191,7 +2733,7 @@
     }
 
     function shootArrow(shooter, opts = {}) {
-      scoutOverview = false; drag.active = false;
+      scoutOverview = false; drag.active = false; drag.canceled = false;
       const isAuto = Boolean(opts.autoLowAccuracy);
       let power = Math.max(0.25, Math.min(1, shooter.pullPower || 0.55)), aimAngle = shooter.aimAngle;
       if (isAuto) { aimAngle = -0.35 + (Math.random() - 0.5) * 1.35; power = 0.25 + Math.random() * 0.75; }
@@ -2203,9 +2745,8 @@
 
       if (shooter.id === "player") {
         lastAimTrace = {
-          originX: arrow.x, originY: arrow.y,
           dirX: Math.cos(launchAngle), dirY: Math.sin(launchAngle),
-          power, round: roundNumber
+          power, angleDeg: Math.round((-aimAngle * 180) / Math.PI), round: roundNumber
         };
       }
 
@@ -2216,6 +2757,8 @@
       playSfx("shoot"); if (shooter.id === "player") triggerHaptic(power >= 0.85 ? "heavy" : "medium");
       bannerEl.classList.remove("urgent");
       state = "FLIGHT";
+      bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${shooter.id === "player" ? (lang === "ru" ? "Выстрел!" : "Shot!") : BOT_DIFFS[botDifficulty].label}`;
+      updateHud();
     }
 
     function spawnBlood(x, y, vx, vy, zone) {
@@ -2241,9 +2784,9 @@
 
     function classifyPoint(target, sx, sy) {
       const dx = sx - target.x, dy = sy - target.y;
-      if (Math.hypot(dx, dy + 118) <= 23 && Math.abs(dx) <= 24) return "head";
-      if (dy >= -100 && dy < -44 && Math.abs(dx) <= 19) return "body";
-      if (dy >= -46 && dy <= 4 && Math.abs(dx) <= 20) return "legs";
+      if (Math.hypot(dx, dy + 116) <= 22 && Math.abs(dx) <= 23) return "head";
+      if (dy >= -98 && dy < -48 && Math.abs(dx) <= 17) return "body";
+      if (dy >= -50 && dy <= 4 && Math.abs(dx) <= 21) return "legs";
       return null;
     }
 
@@ -2260,7 +2803,7 @@
       if (drag.active && drag.pointerId !== null && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
       scoutOverview = false;
       const p = pointerPos(e);
-      drag = { active: true, pointerId: e.pointerId ?? null, startX: p.x, startY: p.y, curX: p.x, curY: p.y };
+      drag = { active: true, pointerId: e.pointerId ?? null, startX: p.x, startY: p.y, curX: p.x, curY: p.y, canceled: false };
       lastMidHaptic = false; lastPeakHaptic = false;
       if (e.pointerId !== undefined && canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (_) {} }
       triggerHaptic("light");
@@ -2270,18 +2813,26 @@
       if (drag.pointerId !== null && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
       const p = pointerPos(e); drag.curX = p.x; drag.curY = p.y;
       const dx = drag.startX - p.x, dy = drag.startY - p.y;
-      player.pullPower = Math.min(1, Math.hypot(dx, dy) / getMaxPullPx());
-      if (player.pullPower >= 0.50 && !lastMidHaptic) { lastMidHaptic = true; triggerHaptic("light"); }
+      const rawDist = Math.hypot(dx, dy);
+      drag.canceled = dx < -12;
+      if (drag.canceled) {
+        player.pullPower = 0;
+        lastMidHaptic = false; lastPeakHaptic = false;
+        return;
+      }
+      player.pullPower = Math.min(1, rawDist / getMaxPullPx());
+      if (player.pullPower >= 0.50 && !lastMidHaptic) { lastMidHaptic = true; triggerHaptic("light"); playSfx("draw"); }
       else if (player.pullPower < 0.42) lastMidHaptic = false;
-      if (player.pullPower >= 0.85 && !lastPeakHaptic) { lastPeakHaptic = true; triggerHaptic("medium"); }
+      if (player.pullPower >= 0.85 && !lastPeakHaptic) { lastPeakHaptic = true; triggerHaptic("medium"); playSfx("draw"); }
       else if (player.pullPower < 0.75) lastPeakHaptic = false;
-      player.aimAngle = Math.max(-1.35, Math.min(0.35, Math.atan2(dy, dx)));
+      player.aimAngle = Math.max(-1.35, Math.min(0.35, Math.atan2(dy, Math.max(6, dx))));
     }
     function onUp(e) {
       if (!drag.active) return;
       if (drag.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
-      drag.active = false; drag.pointerId = null;
-      if (state === "AIMING" && currentTurn === "player" && player.pullPower > 0.12) {
+      const wasCanceled = drag.canceled;
+      drag.active = false; drag.pointerId = null; drag.canceled = false;
+      if (!wasCanceled && state === "AIMING" && currentTurn === "player" && player.pullPower > 0.12) {
         tutorialDismissed = true; localStorage.setItem(pKey("tip_done"), "1");
         shootArrow(player);
       } else {
@@ -2291,7 +2842,7 @@
     function onCancel(e) {
       if (!drag.active) return;
       if (drag.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
-      drag.active = false; drag.pointerId = null; player.pullPower = 0;
+      drag.active = false; drag.pointerId = null; drag.canceled = false; player.pullPower = 0;
     }
     canvas.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
@@ -2304,10 +2855,10 @@
     document.getElementById("playBtn").addEventListener("click", startMatch);
     document.getElementById("restartBtn").addEventListener("click", startMatch);
     document.getElementById("toMenuBtn").addEventListener("click", showMenu);
-    document.getElementById("openSkinBtn").addEventListener("click", () => { syncSkinSwatches(); document.getElementById("skinPage").classList.add("open"); });
-    document.getElementById("openRulesBtn").addEventListener("click", () => document.getElementById("rulesPage").classList.add("open"));
-    document.getElementById("creatorCornerBtn").addEventListener("click", () => { renderAdminPage(); document.getElementById("adminPage").classList.add("open"); });
-    document.querySelectorAll("[data-close-page]").forEach((b) => b.addEventListener("click", () => document.getElementById(b.dataset.closePage).classList.remove("open")));
+    document.getElementById("openSkinBtn").addEventListener("click", () => { syncSkinSwatches(); document.getElementById("skinPage").classList.add("open"); syncTelegramBackButton(); });
+    document.getElementById("openRulesBtn").addEventListener("click", () => { document.getElementById("rulesPage").classList.add("open"); syncTelegramBackButton(); });
+    document.getElementById("creatorCornerBtn").addEventListener("click", () => { renderAdminPage(); document.getElementById("adminPage").classList.add("open"); syncTelegramBackButton(); });
+    document.querySelectorAll("[data-close-page]").forEach((b) => b.addEventListener("click", () => { document.getElementById(b.dataset.closePage).classList.remove("open"); syncTelegramBackButton(); }));
     document.querySelectorAll(".slot-btn").forEach((b) => b.addEventListener("click", () => { activeSkinSlot = b.dataset.slot; document.querySelectorAll(".slot-btn").forEach((x) => x.classList.toggle("active", x.dataset.slot === activeSkinSlot)); syncSkinSwatches(); }));
     document.querySelectorAll("#skinSwatches .swatch").forEach((b) => b.addEventListener("click", () => { skin[activeSkinSlot] = b.dataset.color; localStorage.setItem(pKey(`skin_${activeSkinSlot}`), b.dataset.color); syncRegistryWithCurrentProfile(); syncSkinSwatches(); renderLeaderboard(); }));
     document.getElementById("musicBtn").addEventListener("click", () => { musicEnabled = !musicEnabled; localStorage.setItem(pKey("music"), musicEnabled ? "1" : "0"); syncMusicButton(); if (musicEnabled) startMusicLoop(); else stopMusicLoop(); });
@@ -2317,14 +2868,15 @@
        ================================================================ */
     function updateCapes() {
       for (const f of [player, bot]) {
-        let px = f.x - f.facing * 5, py = f.y - 98 + Math.sin(timeSec * 2.8 + f.phase) * 1.5;
-        const windGust = Math.sin(timeSec * 1.9 + f.phase) * 0.9;
+        let px = f.x - f.facing * 2, py = f.y - 94 + Math.sin(timeSec * 2.6 + f.phase) * 1.4;
+        const windGust = Math.sin(timeSec * 1.7 + f.phase) * 0.55;
         for (let i = 0; i < f.capeNodes.length; i++) {
           const n = f.capeNodes[i];
-          n.x += (-f.facing * (3.1 + i * 0.55) + windGust + Math.sin(timeSec * 4.2 + f.phase + i * 0.85) * 1.8) * 0.15;
-          n.y += (1.9 + Math.cos(timeSec * 4.8 + f.phase + i * 0.72) * 1.1) * 0.15;
+          // Gentle downward gravity drape + light breeze flutter (no stiff horizontal flag!)
+          n.x += (-f.facing * (0.95 + i * 0.22) + windGust + Math.sin(timeSec * 3.8 + f.phase + i * 0.85) * 0.7) * 0.13;
+          n.y += (5.2 + Math.cos(timeSec * 4.2 + f.phase + i * 0.7) * 0.55) * 0.18;
           const dx = n.x - px, dy = n.y - py, dist = Math.hypot(dx, dy) || 0.001;
-          n.x = px + (dx / dist) * 10.2; n.y = py + (dy / dist) * 10.2; px = n.x; py = n.y;
+          n.x = px + (dx / dist) * 7.4; n.y = py + (dy / dist) * 7.4; px = n.x; py = n.y;
         }
       }
     }
@@ -2341,6 +2893,7 @@
       if (curStep > prevStep) {
         dice.pVal = 1 + Math.floor(Math.random() * 6);
         dice.bVal = 1 + Math.floor(Math.random() * 6);
+        playSfx("dice");
       }
       if (dice.ticks >= 42) {
         if (dice.pVal === dice.bVal) {
@@ -2356,8 +2909,9 @@
       turnTimeLeft = Math.max(0, turnTimeLeft - dtSec);
       const sec = Math.ceil(turnTimeLeft);
       const urgent = sec <= 5 && sec > 0;
+      if (urgent && !urgentHapticFired) { urgentHapticFired = true; triggerNotificationHaptic("warning"); }
       bannerEl.classList.toggle("urgent", urgent);
-      bannerEl.textContent = urgent ? `AUTO ${sec}s` : `${lang === "ru" ? "Раунд" : "Round"} ${roundNumber} · ${sec}s`;
+      bannerEl.textContent = urgent ? `AUTO ${sec}${t().secUnit}` : `${t().roundShort} ${roundNumber} · ${sec}${t().secUnit}`;
       if (turnTimeLeft <= 0) shootArrow(player, { autoLowAccuracy: true });
     }
 
@@ -2385,31 +2939,37 @@
           const gy = getGroundY(p.x);
           if (p.y > gy) { p.y = gy; p.vy *= -0.22; p.vx *= 0.45; }
         }
-        if (--p.life <= 0) bloodParticles.splice(i, 1);
+        p.life -= slowMoScale;
+        if (p.life <= 0) bloodParticles.splice(i, 1);
       }
       for (let i = sparkParticles.length - 1; i >= 0; i--) {
         const s = sparkParticles[i];
-        s.vx *= 0.94; s.vy += GRAVITY * 0.25; s.x += s.vx * slowMoScale; s.y += s.vy * slowMoScale;
-        if (--s.life <= 0) sparkParticles.splice(i, 1);
+        s.vx *= Math.pow(0.94, slowMoScale); s.vy += GRAVITY * 0.25 * slowMoScale;
+        s.x += s.vx * slowMoScale; s.y += s.vy * slowMoScale;
+        s.life -= slowMoScale;
+        if (s.life <= 0) sparkParticles.splice(i, 1);
       }
       for (let i = rockChips.length - 1; i >= 0; i--) {
         const c = rockChips[i];
-        c.vy += GRAVITY * 0.95; c.x += c.vx; c.y += c.vy; c.rot += c.vRot;
+        c.vy += GRAVITY * 0.95 * slowMoScale; c.x += c.vx * slowMoScale; c.y += c.vy * slowMoScale; c.rot += c.vRot * slowMoScale;
         if (Math.abs(c.x - ABYSS_CENTER) >= ABYSS_HALF_W) {
           const gy = getGroundY(c.x);
           if (c.y > gy) { c.y = gy; c.vy *= -0.32; c.vx *= 0.6; }
         }
-        if (--c.life <= 0) rockChips.splice(i, 1);
+        c.life -= slowMoScale;
+        if (c.life <= 0) rockChips.splice(i, 1);
       }
       for (let i = impactRings.length - 1; i >= 0; i--) {
         const r = impactRings[i];
-        r.r += (r.maxR - r.r) * 0.26;
-        if (--r.life <= 0) impactRings.splice(i, 1);
+        r.r += (r.maxR - r.r) * (0.26 * slowMoScale);
+        r.life -= slowMoScale;
+        if (r.life <= 0) impactRings.splice(i, 1);
       }
       for (let i = floatingTexts.length - 1; i >= 0; i--) {
         const ft = floatingTexts[i];
         ft.y -= 0.78 * slowMoScale;
-        if (--ft.life <= 0) floatingTexts.splice(i, 1);
+        ft.life -= slowMoScale;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
       }
     }
 
@@ -2442,8 +3002,13 @@
       const target = arrow.owner === "player" ? bot : player, hit = checkHitSegment(target, arrow.prevX, arrow.prevY, arrow.x, arrow.y);
       if (hit) {
         const dmg = DMG[hit.zone]; target.hp = Math.max(0, target.hp - dmg); target.recoil = 1.45; lastHitTarget = target;
-        const isHead = hit.zone === "head"; hitstopFrames = isHead ? 5 : 2; screenShake = isHead ? 15 : 8;
-        playSfx(isHead ? "headshot" : "hit"); if (arrow.owner === "player") triggerHaptic(isHead ? "heavy" : "medium"); updateHud();
+        const isHead = hit.zone === "head";
+        const isKill = target.hp <= 0;
+        hitstopFrames = isHead || isKill ? 5 : 2;
+        screenShake = isHead || isKill ? 15 : 8;
+        playSfx(isHead ? "headshot" : "hit");
+        if (arrow.owner === "player") triggerHaptic(isHead || isKill ? "heavy" : "medium");
+        updateHud();
         stuckArrows.push({
           targetId: target.id,
           dx: hit.hitX + Math.cos(arrow.angle) * 5 - target.x,
@@ -2454,28 +3019,33 @@
           swayPhase: Math.random() * Math.PI * 2
         });
         spawnBlood(hit.hitX, hit.hitY, arrow.vx, arrow.vy, hit.zone);
-        floatingTexts.push({ x: hit.hitX, y: hit.hitY - 22, text: `${t().zones[hit.zone]} -${dmg}`, isHead, life: 82, maxLife: 82 });
-        if (target.hp <= 0) { target.dead = true; deadTarget = target; spawnRagdollAt(target, arrow.vx); }
+        floatingTexts.push({ x: hit.hitX, y: hit.hitY - 22, text: `${t().zones[hit.zone]} -${dmg}`, isHead: isHead || isKill, life: 82, maxLife: 82 });
+        if (isKill) { target.dead = true; deadTarget = target; spawnRagdollAt(target, arrow.vx); }
         finishArrowFlight(false);
         bannerEl.textContent = `${t().zones[hit.zone]} -${dmg}`;
-        if (isHead) { slowMoTimer = 95; slowMoScale = 0.25; }
-        state = "SWITCH"; stateTimer = isHead ? 130 : 90; return;
+        if (isHead || isKill) { slowMoTimer = isHead ? 95 : 75; slowMoScale = 0.25; }
+        state = "SWITCH"; stateTimer = isHead ? 130 : (isKill ? 115 : 90); return;
       }
 
+      const prevInAbyss = Math.abs(arrow.prevX - ABYSS_CENTER) < ABYSS_HALF_W;
       const gy = getGroundY(arrow.x), inAbyss = Math.abs(arrow.x - ABYSS_CENTER) < ABYSS_HALF_W;
       if ((inAbyss && arrow.y >= gy + 36) || (!inAbyss && arrow.y >= gy) || arrow.x < -300 || arrow.x > WORLD_WIDTH + 300 || arrow.y > BASE_GROUND_Y + 950) {
         if (!inAbyss && arrow.y >= gy) {
+          // If arrow hit the vertical chasm wall from inside the abyss, stick at actual impact height
+          const hitWallSide = prevInAbyss && arrow.y > gy + 8;
+          const stickX = hitWallSide ? (arrow.x < ABYSS_CENTER ? ABYSS_CENTER - ABYSS_HALF_W : ABYSS_CENTER + ABYSS_HALF_W) : arrow.x;
+          const stickY = hitWallSide ? arrow.y : gy;
           stuckArrows.push({
-            targetId: null, dx: arrow.x, dy: gy, angle: arrow.angle,
+            targetId: null, dx: stickX, dy: stickY, angle: arrow.angle,
             tipColor: arrow.owner === "player" ? skin.tip : "#f87171",
             expiresRound: roundNumber + 2, swayPhase: 0
           });
-          spawnReleaseSparks(arrow.x, gy, -arrow.angle, 0.45, true);
-          impactRings.push({ x: arrow.x, y: gy, r: 4, maxR: 26, life: 12, maxLife: 12, color: "rgba(224,242,254,0.65)" });
+          spawnReleaseSparks(stickX, stickY, -arrow.angle, 0.45, true);
+          impactRings.push({ x: stickX, y: stickY, r: 4, maxR: 26, life: 12, maxLife: 12, color: "rgba(224,242,254,0.65)" });
           playSfx("rock");
         }
         finishArrowFlight(true);
-        bannerEl.textContent = lang === "ru" ? "Мимо!" : "Miss!"; state = "SWITCH"; stateTimer = 65;
+        bannerEl.textContent = lang === "ru" ? "Мимо!" : "Miss!"; state = "SWITCH"; stateTimer = 65; updateHud();
       }
     }
 
@@ -2498,6 +3068,12 @@
       const mapZoom = fitWholeMapZoom();
       const aimZoom = getAimZoom();
 
+      // Smoothly blend camera pull-out while player draws the bow so the opponent is revealed
+      const isPlayerDrawing = state === "AIMING" && currentTurn === "player" && !scoutOverview && !drag.canceled && player.pullPower > 0.04;
+      const desiredPull = isPlayerDrawing ? smoothstep(0.06, 0.88, player.pullPower) : 0;
+      const pullRate = 1 - Math.pow(1 - (desiredPull > camPullBlend ? 0.09 : 0.11), frameScale);
+      camPullBlend += (desiredPull - camPullBlend) * pullRate;
+
       if (state === "MENU" || state === "DICE") {
         targetCam.x = WORLD_WIDTH / 2;
         targetCam.y = BASE_GROUND_Y - (portrait ? 150 : 120);
@@ -2515,6 +3091,28 @@
           targetCam.x = WORLD_WIDTH / 2;
           targetCam.y = BASE_GROUND_Y - (portrait ? 150 : 120);
           targetCam.zoom = mapZoom;
+        } else if (currentTurn === "player") {
+          const leadWorld = Math.min(260, (w / aimZoom) * (portrait ? 0.24 : 0.2));
+          const closeX = shooter.x + shooter.facing * leadWorld;
+          const closeY = shooter.y - (portrait ? 132 : 108);
+
+          // Wide shot comfortably framing both player and opponent (+ high-arc headroom)
+          const minX = Math.min(player.x, bot.x) - 165;
+          const maxX = Math.max(player.x, bot.x) + 165;
+          const highArcLift = Math.max(0, Math.min(115, (-player.aimAngle - 0.5) * 140));
+          const topY = Math.min(player.y, bot.y) - 245 - highArcLift;
+          const botY = Math.max(player.y, bot.y) + 95;
+          const wideZoomX = (w * (portrait ? 0.93 : 0.90)) / Math.max(600, maxX - minX);
+          const wideZoomY = (h * (portrait ? 0.54 : 0.62)) / Math.max(300, botY - topY);
+          const wideZoom = Math.max(mapZoom * 0.96, Math.min(aimZoom, Math.min(wideZoomX, wideZoomY)));
+          const wideX = (minX + maxX) * 0.5;
+          const wideY = (topY + botY) * 0.5 - (portrait ? 26 : 10);
+
+          const tPull = camPullBlend;
+          targetCam.x = closeX + (wideX - closeX) * tPull;
+          targetCam.y = closeY + (wideY - closeY) * tPull;
+          // Interpolate zoom in log-space for visually uniform cinematic pull-back
+          targetCam.zoom = Math.exp(Math.log(aimZoom) + (Math.log(wideZoom) - Math.log(aimZoom)) * tPull);
         } else {
           const leadWorld = Math.min(260, (w / aimZoom) * (portrait ? 0.24 : 0.2));
           targetCam.x = shooter.x + shooter.facing * leadWorld;
@@ -2527,29 +3125,57 @@
         targetCam.y = target.y - 102;
         targetCam.zoom = deadTarget ? (slowMoTimer > 0 ? aimZoom * 1.24 : aimZoom * 1.1) : (lastShotMissed ? aimZoom * 0.98 : aimZoom * 1.12);
       }
-      const posBase = state === "SWITCH" ? 0.14 : state === "FLIGHT" ? 0.11 : 0.08;
-      const zoomBase = state === "SWITCH" ? 0.1 : 0.065;
+      const posBase = state === "SWITCH" ? 0.14 : state === "FLIGHT" ? 0.11 : (state === "AIMING" && currentTurn === "player" && !scoutOverview ? 0.11 : 0.08);
+      const zoomBase = state === "SWITCH" ? 0.1 : (state === "AIMING" && currentTurn === "player" && !scoutOverview ? 0.1 : 0.065);
       const posSpeed = 1 - Math.pow(1 - posBase, frameScale);
       const zoomSpeed = 1 - Math.pow(1 - zoomBase, frameScale);
-      cam.x += (targetCam.x - cam.x) * posSpeed; cam.y += (targetCam.y - cam.y) * posSpeed; cam.zoom += (targetCam.zoom - cam.zoom) * zoomSpeed;
+      cam.x += (targetCam.x - cam.x) * posSpeed;
+      cam.y += (targetCam.y - cam.y) * posSpeed;
+      cam.zoom = Math.exp(Math.log(Math.max(0.05, cam.zoom)) + (Math.log(Math.max(0.05, targetCam.zoom)) - Math.log(Math.max(0.05, cam.zoom))) * zoomSpeed);
     }
 
     /* ================================================================
        ATMOSPHERIC PARALLAX BACKGROUND: SKY, MOON, MOUNTAINS & CITADEL
        ================================================================ */
+    const glowSpriteCache = Object.create(null);
+    function getGlowSprite(key, stops) {
+      if (glowSpriteCache[key]) return glowSpriteCache[key];
+      const size = 128, half = size * 0.5;
+      const off = document.createElement("canvas");
+      off.width = size; off.height = size;
+      const gctx = off.getContext("2d");
+      const gr = gctx.createRadialGradient(half, half, 0, half, half, half);
+      for (const [offset, color] of stops) gr.addColorStop(offset, color);
+      gctx.fillStyle = gr;
+      gctx.fillRect(0, 0, size, size);
+      glowSpriteCache[key] = off;
+      return off;
+    }
+
     function drawRealisticCitadelFire(cx, baseY, width, scale, phase) {
       const pulse = 0.86 + 0.14 * Math.sin(timeSec * 5.2 + phase) + 0.06 * Math.cos(timeSec * 11.4 + phase * 1.7);
       const glowR = width * 2.4 * scale * pulse;
 
+      const fireHaloSprite = getGlowSprite("fireHalo", [
+        [0, "rgba(255, 196, 107, 0.42)"],
+        [0.32, "rgba(234, 88, 12, 0.24)"],
+        [0.7, "rgba(154, 52, 18, 0.08)"],
+        [1, "rgba(0, 0, 0, 0)"]
+      ]);
+      const smokePuffSprite = getGlowSprite("smokePuff", [
+        [0, "rgba(28, 22, 26, 1)"],
+        [0.6, "rgba(18, 16, 24, 0.55)"],
+        [1, "rgba(12, 14, 22, 0)"]
+      ]);
+      const emberBedSprite = getGlowSprite("emberBed", [
+        [0, "rgba(254, 243, 199, 0.78)"],
+        [0.45, "rgba(234, 88, 12, 0.55)"],
+        [1, "rgba(154, 52, 18, 0)"]
+      ]);
+
       // 1. Wide ambient firelight bloom illuminating nearby ruins & smoke
       ctx.save();
-      const halo = ctx.createRadialGradient(cx, baseY - 6, 2, cx, baseY - 12, glowR);
-      halo.addColorStop(0, "rgba(255, 196, 107, 0.42)");
-      halo.addColorStop(0.32, "rgba(234, 88, 12, 0.24)");
-      halo.addColorStop(0.7, "rgba(154, 52, 18, 0.08)");
-      halo.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = halo;
-      ctx.beginPath(); ctx.arc(cx, baseY - 10, glowR, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(fireHaloSprite, cx - glowR, baseY - 10 - glowR, glowR * 2, glowR * 2);
 
       // 2. Rising curling volumetric smoke puffs
       for (let i = 0; i < 4; i++) {
@@ -2557,24 +3183,14 @@
         const sx = cx + Math.sin(cycle * 5 + phase + i) * (8 + cycle * 22) + cycle * 26;
         const sy = baseY - 8 - cycle * (68 * scale);
         const sr = (7 + cycle * 19) * scale;
-        const sAlpha = Math.sin(cycle * Math.PI) * 0.34;
-        const sg = ctx.createRadialGradient(sx, sy, 1, sx, sy, sr);
-        sg.addColorStop(0, `rgba(28, 22, 26, ${sAlpha.toFixed(3)})`);
-        sg.addColorStop(0.6, `rgba(18, 16, 24, ${(sAlpha * 0.55).toFixed(3)})`);
-        sg.addColorStop(1, "rgba(12, 14, 22, 0)");
-        ctx.fillStyle = sg;
-        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = Math.sin(cycle * Math.PI) * 0.34;
+        ctx.drawImage(smokePuffSprite, sx - sr, sy - sr, sr * 2, sr * 2);
       }
+      ctx.globalAlpha = 1;
 
       // 3. Soft glowing ember bed + compact multi-tongue turbulent flames
-      const emberBed = ctx.createRadialGradient(cx, baseY + 1, 1, cx, baseY + 1, width * 0.65 * scale);
-      emberBed.addColorStop(0, "rgba(254, 243, 199, 0.78)");
-      emberBed.addColorStop(0.45, "rgba(234, 88, 12, 0.55)");
-      emberBed.addColorStop(1, "rgba(154, 52, 18, 0)");
-      ctx.fillStyle = emberBed;
-      ctx.save(); ctx.translate(cx, baseY + 1); ctx.scale(1, 0.42);
-      ctx.beginPath(); ctx.arc(0, 0, width * 0.65 * scale, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+      const er = width * 0.65 * scale;
+      ctx.drawImage(emberBedSprite, cx - er, baseY + 1 - er * 0.42, er * 2, er * 0.84);
 
       const tongues = 4;
       for (let i = 0; i < tongues; i++) {
@@ -2653,18 +3269,18 @@
       ctx.beginPath(); ctx.arc(moonX + moonR * 0.08, moonY + moonR * 0.34, moonR * 0.12, 0, Math.PI * 2); ctx.fill();
 
       // Drifting dark atmospheric smoke clouds across the sky & moon
+      const skySmokeSprite = getGlowSprite("skySmoke", [
+        [0, "rgba(15, 22, 38, 1)"],
+        [0.6, "rgba(24, 24, 38, 0.5)"],
+        [1, "rgba(0, 0, 0, 0)"]
+      ]);
       for (const cl of smokeClouds) {
         const cx = (((cl.x + timeSec * cl.speed - pShift * 0.04) % 1.35) + 1.35) % 1.35 * w - w * 0.17;
         const cy = cl.y * h;
-        const cg = ctx.createRadialGradient(cx, cy, cl.ry * 0.2, cx, cy, cl.rx);
-        cg.addColorStop(0, `rgba(15, 22, 38, ${cl.alpha.toFixed(3)})`);
-        cg.addColorStop(0.6, `rgba(24, 24, 38, ${(cl.alpha * 0.5).toFixed(3)})`);
-        cg.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = cg;
-        ctx.save(); ctx.translate(cx, cy); ctx.scale(1, cl.ry / cl.rx);
-        ctx.beginPath(); ctx.arc(0, 0, cl.rx, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+        ctx.globalAlpha = cl.alpha;
+        ctx.drawImage(skySmokeSprite, cx - cl.rx, cy - cl.ry, cl.rx * 2, cl.ry * 2);
       }
+      ctx.globalAlpha = 1;
 
       const horizonY = h * 0.67;
 
@@ -2850,19 +3466,21 @@
     function drawForegroundAtmosphere(w, h) {
       const pShift = ((cam.x - WORLD_WIDTH / 2) / WORLD_WIDTH);
       // Soft out-of-focus foreground embers drifting across the lens
+      const emberBokehSprite = getGlowSprite("emberBokeh", [
+        [0, "rgba(253, 186, 116, 0.56)"],
+        [0.5, "rgba(234, 88, 12, 0.24)"],
+        [1, "rgba(234, 88, 12, 0)"]
+      ]);
       for (const em of embers) {
         if (em.depth <= 0.78) continue;
         const ex = (((em.x * w + timeSec * em.drift * 1300 - pShift * 260) % w) + w) % w;
         const ey = (((em.y * h - timeSec * em.speedY * 780) % h) + h) % h;
         const flicker = 0.28 + 0.55 * Math.abs(Math.sin(timeSec * 3.8 + em.phase));
-        const r = em.r * 2.4;
-        const eg = ctx.createRadialGradient(ex, ey, 0.5, ex, ey, r * 2.2);
-        eg.addColorStop(0, `rgba(253, 186, 116, ${(flicker * 0.52).toFixed(2)})`);
-        eg.addColorStop(0.5, `rgba(234, 88, 12, ${(flicker * 0.24).toFixed(2)})`);
-        eg.addColorStop(1, "rgba(234, 88, 12, 0)");
-        ctx.fillStyle = eg;
-        ctx.beginPath(); ctx.arc(ex, ey, r * 2.2, 0, Math.PI * 2); ctx.fill();
+        const r = em.r * 5.28;
+        ctx.globalAlpha = flicker;
+        ctx.drawImage(emberBokehSprite, ex - r, ey - r, r * 2, r * 2);
       }
+      ctx.globalAlpha = 1;
 
       // Subtle cinematic vignette unifying edges
       const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.36, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
@@ -3013,9 +3631,13 @@
        ORNATE WAR BANNERS, AIMING AIDS, ARROWS & UPGRADED ARCHERS
        ================================================================ */
     function drawBanners() {
+      const leftEdge = ABYSS_CENTER - ABYSS_HALF_W;
+      const rightEdge = ABYSS_CENTER + ABYSS_HALF_W;
+      const pBannerX = Math.max(204, Math.min(leftEdge - 68, player.x - player.facing * 92));
+      const bBannerX = Math.max(rightEdge + 68, Math.min(WORLD_WIDTH - 208, bot.x - bot.facing * 92));
       const specs = [
-        { x: player.x - player.facing * 92, color: skin.flag, flip: player.facing },
-        { x: bot.x - bot.facing * 92, color: "#ef4444", flip: bot.facing }
+        { x: pBannerX, color: skin.flag, flip: player.facing },
+        { x: bBannerX, color: "#ef4444", flip: bot.facing }
       ];
       for (const s of specs) {
         const gy = getGroundY(s.x);
@@ -3063,37 +3685,79 @@
     }
 
     function drawLastAimTrace() {
-      if (!lastAimTrace || state === "MENU") return;
+      if (!lastAimTrace || state === "MENU" || player.dead) return;
       const age = Math.max(0, roundNumber - lastAimTrace.round);
-      const alpha = Math.max(0.16, 0.58 - age * 0.14);
+      const alpha = Math.max(0.18, 0.56 - age * 0.12);
+      const originX = player.x + player.facing * 36;
+      const originY = player.y - 88;
+      const len = 115 + lastAimTrace.power * 75;
+      const endX = originX + lastAimTrace.dirX * len;
+      const endY = originY + lastAimTrace.dirY * len;
       ctx.save();
       ctx.setLineDash([7, 7]);
       ctx.strokeStyle = `rgba(125, 211, 252, ${alpha.toFixed(2)})`;
       ctx.lineWidth = 2;
-      const len = 120 + lastAimTrace.power * 75;
       ctx.beginPath();
-      ctx.moveTo(lastAimTrace.originX, lastAimTrace.originY);
-      ctx.lineTo(lastAimTrace.originX + lastAimTrace.dirX * len, lastAimTrace.originY + lastAimTrace.dirY * len);
+      ctx.moveTo(originX, originY);
+      ctx.lineTo(endX, endY);
       ctx.stroke();
+      ctx.setLineDash([]);
+      if (state === "AIMING" && currentTurn === "player" && typeof lastAimTrace.angleDeg === "number") {
+        ctx.globalAlpha = Math.min(0.75, alpha + 0.18);
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillStyle = "#bae6fd";
+        ctx.strokeStyle = "rgba(4, 10, 22, 0.85)";
+        ctx.lineWidth = 3;
+        ctx.textAlign = "left";
+        const prevTxt = `${lastAimTrace.angleDeg}° · ${Math.round(lastAimTrace.power * 100)}%`;
+        ctx.strokeText(prevTxt, endX + 8, endY + 4);
+        ctx.fillText(prevTxt, endX + 8, endY + 4);
+      }
       ctx.restore();
     }
 
     function drawAimArc() {
       if (state !== "AIMING" || currentTurn !== "player" || player.pullPower <= 0.08 || player.drawProgress < 0.99) return;
-      const speed = 11.8 + player.pullPower * 14.8, launchAngle = player.facing === 1 ? player.aimAngle : Math.PI - player.aimAngle;
-      let px = player.x + player.facing * 36, py = player.y - 88, vx = Math.cos(launchAngle) * speed, vy = Math.sin(launchAngle) * speed;
+      const speed = 11.8 + player.pullPower * 14.8;
+      const launchAngle = player.facing === 1 ? player.aimAngle : Math.PI - player.aimAngle;
+      const originX = player.x + player.facing * 36;
+      const originY = player.y - 88;
+      const halfDistX = Math.abs(bot.x - originX) * 0.48;
+      let px = originX, py = originY, vx = Math.cos(launchAngle) * speed, vy = Math.sin(launchAngle) * speed;
       const isPeak = player.pullPower >= 0.85;
-      for (let i = 0; i < 24; i++) {
+      const maxDots = 11;
+
+      const pts = [];
+      for (let i = 0; i < maxDots; i++) {
         for (let s = 0; s < 3; s++) { vy += GRAVITY; px += vx; py += vy; }
+        if (Math.abs(px - originX) > halfDistX) break;
         const inAbyss = Math.abs(px - ABYSS_CENTER) < ABYSS_HALF_W;
         if (!inAbyss && py >= getGroundY(px)) break;
-        const r = Math.max(1.8, 4.6 * (1 - i / 28));
-        ctx.fillStyle = "rgba(4, 10, 22, 0.78)";
-        ctx.beginPath(); ctx.arc(px, py, r + 1.6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = isPeak
-          ? `rgba(254, 240, 138, ${((1 - i / 24) * 0.96).toFixed(2)})`
-          : `rgba(125, 211, 252, ${((1 - i / 24) * 0.92).toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+        pts.push({ x: px, y: py });
+      }
+
+      const count = pts.length;
+      for (let i = 0; i < count; i++) {
+        const pt = pts[i];
+        const fade = count <= 1 ? 1 : Math.max(0.42, 1 - (i / count) * 0.56);
+        const r = Math.max(4.4, 6.2 - i * 0.14);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        // Soft dark outer contrast halo so dots read effortlessly over fire & embers
+        ctx.strokeStyle = "rgba(4, 8, 16, 0.85)";
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        // Crisp dark core with bright white/gold ring (matching Photo 4)
+        ctx.fillStyle = "rgba(8, 12, 20, 0.96)";
+        ctx.strokeStyle = isPeak ? "#fef08a" : "#ffffff";
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
       }
     }
 
@@ -3118,62 +3782,122 @@
       ctx.restore();
     }
 
-    function drawCapsuleLimb(x0, y0, x1, y1, x2, y2, rS, rM, rE, rimCol = null) {
-      ctx.lineCap = "round"; ctx.lineJoin = "round";
-      if (rimCol) {
-        ctx.strokeStyle = rimCol;
-        ctx.lineWidth = (rS + rM) * 0.9 + 2.2;
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        ctx.lineWidth = (rM + rE) * 0.9 + 2.0;
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    function drawStickLimb(x0, y0, x1, y1, x2, y2, w1, w2, highlightAlpha = 0) {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#060a12";
+      ctx.lineWidth = w1;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+      ctx.lineWidth = w2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      // Subtle top/front moonlight sheen (crisp rim separation without neon outline bloat)
+      if (highlightAlpha > 0) {
+        ctx.strokeStyle = `rgba(210, 226, 244, ${highlightAlpha})`;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(x0 + 1.2, y0 - 0.5);
+        ctx.lineTo(x1 + 1.0, y1 - 0.3);
+        ctx.lineTo(x2 + 0.8, y2);
+        ctx.stroke();
       }
-      ctx.fillStyle = "#090f1a"; ctx.strokeStyle = "#090f1a";
-      ctx.lineWidth = (rS + rM) * 0.92; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      ctx.lineWidth = (rM + rE) * 0.92; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x0, y0, rS * 0.54, 0, Math.PI * 2); ctx.arc(x1, y1, rM * 0.52, 0, Math.PI * 2); ctx.arc(x2, y2, rE * 0.52, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawGroundedFoot(ax, ay, slopeAngle = 0) {
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(slopeAngle * 0.55);
+      ctx.strokeStyle = "#060a12";
+      ctx.lineWidth = 4.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-1.5, 0);
+      ctx.lineTo(7.5, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawStickEye(headX, headY, isPeakDraw, colorOverride = null, faded = false) {
+      ctx.save();
+      ctx.translate(headX, headY);
+      if (isPeakDraw) {
+        ctx.fillStyle = "rgba(253, 224, 71, 0.30)";
+        ctx.beginPath();
+        ctx.ellipse(7.5, -1.5, 9.5, 4.8, 0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Sharp fierce angular white warrior eye (inspired by classic Stickman Archer)
+      ctx.fillStyle = colorOverride || (faded ? "rgba(226, 232, 240, 0.35)" : (isPeakDraw ? "#fef08a" : "#ffffff"));
+      ctx.beginPath();
+      ctx.moveTo(1.2, -5.8);   // inner upper brow
+      ctx.lineTo(14.8, -2.0);  // fierce outer sharp corner
+      ctx.quadraticCurveTo(9.4, 3.6, 1.5, 0.8); // curved lower eye edge
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     }
 
     function drawBowWithString(pullAmount, showArrow, tipColor, twang = 0, isPeak = false) {
-      const pull = Math.max(0, Math.min(22, pullAmount));
-      const flex = pull * 0.24;
-      const tipX = 37 - flex * 0.55, tipY = 30 - flex * 0.2;
-      const vib = twang > 0 ? Math.sin(timeSec * 65) * twang * 7.5 : 0;
+      const pull = Math.max(0, Math.min(24, pullAmount));
+      const flex = pull * 0.22;
+      const tipX = 34 - flex * 0.65;
+      const tipY = 34 - flex * 0.18;
+      const vib = twang > 0 ? Math.sin(timeSec * 68) * twang * 6.5 : 0;
+      const nockX = 24 - pull * 1.15 + vib;
 
-      // Glowing taut bowstring
-      ctx.strokeStyle = isPeak ? "#fde047" : tipColor;
-      ctx.lineWidth = 1.7;
+      // Thin crisp taut bowstring
+      ctx.strokeStyle = isPeak ? "#fef08a" : "rgba(226, 232, 240, 0.78)";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(tipX, -tipY);
-      ctx.lineTo(18 - pull + vib, 0);
+      ctx.lineTo(nockX, 0);
       ctx.lineTo(tipX, tipY);
       ctx.stroke();
 
-      // Sculpted recurve bow limbs (dark wood/obsidian core + metallic rim)
-      ctx.strokeStyle = "#0b111c"; ctx.lineWidth = 5.0; ctx.lineCap = "round";
+      // Slender graceful medieval recurve bow (with subtle outward-curved tips)
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#080c14";
+      ctx.lineWidth = 3.8;
       ctx.beginPath();
-      ctx.moveTo(tipX, -tipY);
-      ctx.bezierCurveTo(47 - flex * 0.2, -16, 47 - flex * 0.2, 16, tipX, tipY);
+      ctx.moveTo(tipX - 2, -tipY - 2);
+      ctx.quadraticCurveTo(tipX + 3, -tipY + 5, 42 - flex * 0.18, -12);
+      ctx.quadraticCurveTo(44.5 - flex * 0.16, 0, 42 - flex * 0.18, 12);
+      ctx.quadraticCurveTo(tipX + 3, tipY - 5, tipX - 2, tipY + 2);
       ctx.stroke();
 
-      ctx.strokeStyle = "rgba(148, 197, 232, 0.36)"; ctx.lineWidth = 1.6;
+      // Crisp metallic/wood highlight along the outer bow curve
+      ctx.strokeStyle = "rgba(186, 214, 240, 0.34)";
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(tipX + 1, -tipY + 1);
-      ctx.bezierCurveTo(48 - flex * 0.2, -15, 48 - flex * 0.2, 15, tipX + 1, tipY - 1);
+      ctx.moveTo(tipX - 1, -tipY - 1);
+      ctx.quadraticCurveTo(tipX + 3.5, -tipY + 5, 42.8 - flex * 0.18, -12);
+      ctx.quadraticCurveTo(45.2 - flex * 0.16, 0, 42.8 - flex * 0.18, 12);
+      ctx.quadraticCurveTo(tipX + 3.5, tipY - 5, tipX - 1, tipY + 1);
       ctx.stroke();
 
-      // Runic limb tip accents
+      // Small refined accent notches at tips
       ctx.fillStyle = tipColor;
-      ctx.beginPath(); ctx.arc(tipX, -tipY, 2.3, 0, Math.PI * 2); ctx.arc(tipX, tipY, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(tipX - 1.2, -tipY - 1, 1.5, 0, Math.PI * 2);
+      ctx.arc(tipX - 1.2, tipY + 1, 1.5, 0, Math.PI * 2);
+      ctx.fill();
 
       if (showArrow) {
-        const ax = 36 - pull * 0.48;
+        const ax = nockX + 27;
         if (isPeak) {
-          const glow = ctx.createRadialGradient(ax + 24, 0, 1, ax + 24, 0, 16);
-          glow.addColorStop(0, "rgba(254, 240, 138, 0.85)");
-          glow.addColorStop(0.5, "rgba(251, 146, 60, 0.32)");
+          const glow = ctx.createRadialGradient(ax + 24, 0, 0.5, ax + 24, 0, 10);
+          glow.addColorStop(0, "rgba(254, 240, 138, 0.72)");
+          glow.addColorStop(0.55, "rgba(251, 146, 60, 0.22)");
           glow.addColorStop(1, "rgba(251, 146, 60, 0)");
           ctx.fillStyle = glow;
-          ctx.beginPath(); ctx.arc(ax + 24, 0, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.arc(ax + 24, 0, 10, 0, Math.PI * 2);
+          ctx.fill();
         }
         drawArrowShape(ax, 0, 0, tipColor);
       }
@@ -3183,20 +3907,22 @@
       const nodes = p.capeNodes;
       if (!nodes || nodes.length < 5) return;
       ctx.save();
-      const topPts = [{ x: p.x - p.facing * 5, y: p.y - 101 }];
-      const botPts = [{ x: p.x - p.facing * 3, y: p.y - 89 }];
+      // Sleek tapered medieval scarf/tail anchored behind neck so the stickman body & legs stay crisp
+      const topPts = [{ x: p.x - p.facing * 2, y: p.y - 97 }];
+      const botPts = [{ x: p.x - p.facing * 2, y: p.y - 90 }];
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
-        const wave = Math.sin(timeSec * 5.2 + p.phase + i * 0.9) * (1.2 + i * 0.65);
-        const halfW = 5.5 + i * 2.5;
-        topPts.push({ x: n.x, y: n.y - halfW * 0.36 + wave * 0.45 });
-        botPts.push({ x: n.x + p.facing * 2.8, y: n.y + halfW * 0.96 + wave });
+        const tFrac = i / (nodes.length - 1);
+        const wave = Math.sin(timeSec * 4.8 + p.phase + i * 0.95) * (0.9 + i * 0.45);
+        const halfW = 3.2 + tFrac * 3.8;
+        topPts.push({ x: n.x, y: n.y - halfW * 0.4 + wave * 0.4 });
+        botPts.push({ x: n.x + p.facing * 1.4, y: n.y + halfW * 0.85 + wave * 0.65 });
       }
       const tail = nodes[nodes.length - 1];
       const cg = ctx.createLinearGradient(topPts[0].x, topPts[0].y, tail.x, tail.y);
       cg.addColorStop(0, capeColor);
-      cg.addColorStop(0.7, capeColor + "d8");
-      cg.addColorStop(1, "rgba(8, 12, 22, 0.12)");
+      cg.addColorStop(0.65, capeColor + "cc");
+      cg.addColorStop(1, "rgba(8, 12, 22, 0.25)");
 
       ctx.fillStyle = cg;
       ctx.beginPath();
@@ -3208,8 +3934,7 @@
       }
       const lastTop = topPts[topPts.length - 1];
       ctx.lineTo(lastTop.x, lastTop.y);
-      // Billowing tattered swallowtail end
-      ctx.lineTo(tail.x + p.facing * 7, tail.y + 5);
+      ctx.lineTo(tail.x + p.facing * 4, tail.y + 3);
       ctx.lineTo(botPts[botPts.length - 1].x, botPts[botPts.length - 1].y);
       for (let i = botPts.length - 2; i >= 1; i--) {
         const mx = (botPts[i].x + botPts[i - 1].x) * 0.5;
@@ -3220,20 +3945,9 @@
       ctx.closePath();
       ctx.fill();
 
-      // Subtle inner cloth shadow crease & sunlit top edge
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(p.x - p.facing * 5, p.y - 95);
-      for (let i = 0; i < nodes.length - 1; i++) {
-        const mx = (nodes[i].x + nodes[i + 1].x) * 0.5;
-        const my = (nodes[i].y + nodes[i + 1].y) * 0.5;
-        ctx.quadraticCurveTo(nodes[i].x, nodes[i].y, mx, my);
-      }
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
-      ctx.lineWidth = 1.3;
+      // Delicate sunlit rim on upper scarf edge
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.lineWidth = 1.0;
       ctx.beginPath();
       ctx.moveTo(topPts[0].x, topPts[0].y);
       for (let i = 1; i < topPts.length - 1; i++) {
@@ -3248,116 +3962,222 @@
     function drawArcher(p, isActiveShooter) {
       const capeColor = p.id === "player" ? skin.cape : "#dc2626";
       const tipColor = p.id === "player" ? skin.tip : "#f87171";
-      const rimColor = p.id === "player" ? "rgba(56, 189, 248, 0.48)" : "rgba(248, 113, 113, 0.48)";
 
       if (p.dead) {
         if (activeRagdoll && activeRagdoll.targetId === p.id) {
           const { head, torso, leftArm, rightArm, leftLeg, rightLeg } = activeRagdoll.parts;
-          ctx.save(); ctx.fillStyle = "#090f1a"; ctx.strokeStyle = rimColor; ctx.lineWidth = 1.3;
-          for (const [b, w, h] of [[leftArm,9,36],[rightArm,9,36],[leftLeg,11,42],[rightLeg,11,42],[torso,15,52]]) {
-            ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle);
-            ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 5); ctx.fill(); ctx.stroke(); ctx.restore();
+          ctx.save();
+          // Trailing scarf ribbon from fallen torso
+          ctx.save();
+          ctx.translate(torso.position.x, torso.position.y);
+          ctx.rotate(torso.angle);
+          ctx.fillStyle = capeColor + "cc";
+          ctx.beginPath();
+          ctx.moveTo(-p.facing * 2, -20);
+          ctx.quadraticCurveTo(-p.facing * 18, -4, -p.facing * 32 + Math.sin(timeSec * 3.2) * 3, 20);
+          ctx.lineTo(-p.facing * 22, 18);
+          ctx.lineTo(-p.facing * 2, -12);
+          ctx.closePath();
+          ctx.fill();
+          // Quiver on back
+          ctx.save();
+          ctx.translate(-p.facing * 6, -6);
+          ctx.rotate(-0.32 * p.facing);
+          ctx.fillStyle = "#161414";
+          ctx.beginPath();
+          ctx.roundRect(-4.2, -16, 8.4, 26, 2.5);
+          ctx.fill();
+          ctx.strokeStyle = tipColor;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(-1.8, -16); ctx.lineTo(-3, -23);
+          ctx.moveTo(1.8, -16); ctx.lineTo(3.5, -22);
+          ctx.stroke();
+          ctx.restore();
+          ctx.restore();
+
+          // Sleek stickman limbs
+          ctx.fillStyle = "#060a12";
+          for (const [b, w, h] of [[leftArm, 5.8, 34], [rightArm, 5.8, 34], [leftLeg, 6.4, 42], [rightLeg, 6.4, 42], [torso, 9.2, 46]]) {
+            ctx.save();
+            ctx.translate(b.position.x, b.position.y);
+            ctx.rotate(b.angle);
+            ctx.beginPath();
+            ctx.roundRect(-w / 2, -h / 2, w, h, w / 2);
+            ctx.fill();
+            if (b === torso) {
+              ctx.fillStyle = capeColor;
+              ctx.fillRect(-5, -21, 10, 4);
+              ctx.fillRect(-4.8, 13, 9.6, 3.2);
+              ctx.fillStyle = "#060a12";
+            }
+            ctx.restore();
           }
-          ctx.beginPath(); ctx.arc(head.position.x, head.position.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Round stickman head with faded eye
+          ctx.save();
+          ctx.translate(head.position.x, head.position.y);
+          ctx.rotate(head.angle);
+          ctx.fillStyle = "#060a12";
+          ctx.beginPath();
+          ctx.arc(0, 0, 17.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.save();
+          ctx.scale(p.facing, 1);
+          drawStickEye(0, -1, false, null, true);
+          ctx.restore();
+          ctx.restore();
           ctx.restore();
         }
         return;
       }
 
-      // 1. Contact shadow rotated to match ground slope
       const slope = getGroundSlope(p.x);
+      const isAiming = isActiveShooter && state === "AIMING";
+      const isPeakDraw = isAiming && p.pullPower >= 0.85;
+      const breath = Math.sin(timeSec * 2.6 + p.phase) * 1.4;
+
+      // 1. Contact shadow aligned to cliff rock slope
       ctx.save();
-      ctx.translate(p.x, p.y + 2);
+      ctx.translate(p.x, p.y + 1.5);
       ctx.rotate(slope);
-      ctx.fillStyle = "rgba(2, 6, 14, 0.62)";
-      ctx.beginPath(); ctx.ellipse(0, 0, 26, 6.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(2, 5, 11, 0.58)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 26, 5.2, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
-      // 2. Flowing cloth cape
+      // 2. Graceful trailing scarf/mantle behind neck
       drawFlowingCape(p, capeColor);
 
-      const breath = Math.sin(timeSec * 2.8 + p.phase) * 1.5;
-      // Slope-aware foot vertical offsets so both boots rest squarely on uneven rock!
-      const backFootDY = Math.max(-18, Math.min(18, getGroundY(p.x - p.facing * 16) - p.y));
-      const frontFootDY = Math.max(-18, Math.min(18, getGroundY(p.x + p.facing * 15) - p.y));
+      // Slope-aware foot vertical offsets so both feet stand squarely on uneven rock
+      const backFootX = -18, frontFootX = 18;
+      const backFootDY = Math.max(-14, Math.min(10, getGroundY(p.x + p.facing * backFootX) - p.y));
+      const frontFootDY = Math.max(-14, Math.min(10, getGroundY(p.x + p.facing * frontFootX) - p.y));
+      const groundDrop = Math.max(0, Math.min(backFootDY, frontFootDY));
+      const hipY = -49 + groundDrop * 0.35;
+      const leanX = isAiming ? 2.2 + p.pullPower * 2.4 : 1.5;
+      const shoulderX = leanX;
+      const shoulderY = hipY - 46 + breath;
 
-      ctx.save(); ctx.translate(p.x - p.recoil * 7.5 * p.facing, p.y); ctx.scale(p.facing, 1);
+      ctx.save();
+      ctx.translate(p.x - p.recoil * 6.5 * p.facing, p.y);
+      ctx.scale(p.facing, 1);
 
-      // 3. Quiver with fletched arrows on back
-      ctx.save(); ctx.translate(-7, -75 + breath); ctx.rotate(-0.34);
-      ctx.fillStyle = "#1c1917"; ctx.beginPath(); ctx.roundRect(-5.5, -24, 11, 35, 3); ctx.fill();
-      ctx.fillStyle = "#475569"; ctx.fillRect(-5.5, -18, 11, 3); ctx.fillRect(-5.5, -3, 11, 3);
-      ctx.strokeStyle = tipColor; ctx.lineWidth = 1.8;
+      // 3. Quiver tucked neatly behind back shoulder with fletched arrows
+      ctx.save();
+      ctx.translate(-6.5, shoulderY + 19);
+      ctx.rotate(-0.36);
+      ctx.fillStyle = "#141418";
       ctx.beginPath();
-      ctx.moveTo(-2.5, -24); ctx.lineTo(-4.5, -34);
-      ctx.moveTo(0, -24); ctx.lineTo(0.5, -35);
-      ctx.moveTo(2.5, -24); ctx.lineTo(5, -33);
+      ctx.roundRect(-4.6, -20, 9.2, 31, 2.8);
+      ctx.fill();
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(-4.6, -15, 9.2, 2.4);
+      ctx.strokeStyle = tipColor;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-2.2, -20); ctx.lineTo(-4.0, -30);
+      ctx.moveTo(0.2, -20); ctx.lineTo(0.6, -31);
+      ctx.moveTo(2.4, -20); ctx.lineTo(4.6, -29);
       ctx.stroke();
       ctx.restore();
 
-      // 4. Legs adapting to terrain slope via 2-bone IK
-      const hipX = 0, hipY = -48, shoulderX = 1, shoulderY = -101 + breath;
-      const backLeg = solveTwoBoneIK(hipX - 4, hipY, -16, backFootDY, 28, 28, 1);
-      const frontLeg = solveTwoBoneIK(hipX + 4, hipY, 15, frontFootDY, 28, 28, 1);
-      drawCapsuleLimb(hipX - 4, hipY, backLeg.jx, backLeg.jy, backLeg.ex, backLeg.ey, 7.6, 5.8, 4.4);
-      drawCapsuleLimb(hipX + 4, hipY, frontLeg.jx, frontLeg.jy, frontLeg.ex, frontLeg.ey, 8.2, 6.2, 4.7, rimColor);
+      // 4. Athletic stickman legs with NATURAL FORWARD-BENDING KNEES (bendDir = -1 when facing +x!)
+      const localSlope = slope * p.facing;
+      const backLeg = solveTwoBoneIK(-1.5, hipY, backFootX, backFootDY, 30, 30, -1);
+      const frontLeg = solveTwoBoneIK(1.5, hipY, frontFootX, frontFootDY, 30, 30, -1);
+      drawStickLimb(-1.5, hipY, backLeg.jx, backLeg.jy, backLeg.ex, backLeg.ey, 6.4, 5.2, 0);
+      drawGroundedFoot(backLeg.ex, backLeg.ey, localSlope);
+      drawStickLimb(1.5, hipY, frontLeg.jx, frontLeg.jy, frontLeg.ex, frontLeg.ey, 6.7, 5.4, 0.16);
+      drawGroundedFoot(frontLeg.ex, frontLeg.ey, localSlope);
 
-      // 5. Torso armor silhouette with dual rim light & belt sash
-      const tGrad = ctx.createLinearGradient(-10, shoulderY, 12, hipY);
-      tGrad.addColorStop(0, "#131e30");
-      tGrad.addColorStop(0.5, "#090f1a");
-      tGrad.addColorStop(1, "#050911");
-      ctx.fillStyle = tGrad; ctx.strokeStyle = rimColor; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(shoulderX - 10, shoulderY, 20, 56, 7); ctx.fill(); ctx.stroke();
-
-      // Waist belt & shoulder pauldron accent
-      ctx.fillStyle = capeColor;
-      ctx.fillRect(shoulderX - 9.5, hipY - 9, 19, 4.5);
-      ctx.fillStyle = "#162234";
-      ctx.beginPath(); ctx.ellipse(shoulderX + 2, shoulderY + 4, 11.5, 6.2, -0.18, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = rimColor; ctx.lineWidth = 1.2; ctx.stroke();
-
-      // 6. Hooded Head & Glowing Warrior Eye
-      const headX = shoulderX + 2, headY = shoulderY - 22;
-      // Pointed hood tail behind head
-      ctx.fillStyle = "#090f1a";
+      // 5. Sleek tapered stickman torso + subtle belt & scarf collar
+      ctx.fillStyle = "#060a12";
       ctx.beginPath();
-      ctx.moveTo(headX - 10, headY - 12);
-      ctx.lineTo(headX - 24, headY + 4);
-      ctx.lineTo(headX - 6, headY + 14);
-      ctx.closePath(); ctx.fill();
+      ctx.moveTo(shoulderX - 5.4, shoulderY - 1);
+      ctx.quadraticCurveTo(shoulderX, shoulderY - 5, shoulderX + 5.6, shoulderY - 1);
+      ctx.lineTo(4.2, hipY + 2);
+      ctx.quadraticCurveTo(0, hipY + 5, -4.4, hipY + 2);
+      ctx.closePath();
+      ctx.fill();
 
-      ctx.fillStyle = tGrad; ctx.strokeStyle = rimColor; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(headX, headY, 16.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Subtle back-lit contour edge on front chest
+      ctx.strokeStyle = "rgba(210, 226, 244, 0.18)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(shoulderX + 5.2, shoulderY + 2);
+      ctx.lineTo(4.0, hipY - 2);
+      ctx.stroke();
 
-      // Expressive glowing eye (fast mobile-friendly halo without shadowBlur)
-      const isPeakDraw = isActiveShooter && state === "AIMING" && p.pullPower >= 0.85;
-      ctx.fillStyle = isPeakDraw ? "rgba(251, 191, 36, 0.35)" : (p.id === "player" ? "rgba(56, 189, 248, 0.28)" : "rgba(248, 113, 113, 0.28)");
-      ctx.beginPath(); ctx.ellipse(headX + 6.8, headY - 2.4, isPeakDraw ? 12 : 9.5, isPeakDraw ? 6.5 : 5, -0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = isPeakDraw ? "#fef08a" : (p.id === "player" ? "#f0f9ff" : "#fee2e2");
-      ctx.beginPath(); ctx.ellipse(headX + 6.8, headY - 2.4, 6.6, 2.8, -0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#080c12"; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.moveTo(headX + 0.5, headY - 7.5); ctx.lineTo(headX + 13.5, headY - 4.5); ctx.stroke();
+      // Thin waist sash & neck scarf wrap (showcases player's cape skin cleanly!)
+      ctx.fillStyle = capeColor;
+      ctx.beginPath();
+      ctx.roundRect(-4.6, hipY - 5.5, 9.2, 3.4, 1.5);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(shoulderX, shoulderY - 0.5, 7.6, 3.8, -0.06, 0, Math.PI * 2);
+      ctx.fill();
 
-      // 7. Arms & Recurve Bow
-      const pivotX = shoulderX + 1, pivotY = shoulderY + 4;
-      if (!(isActiveShooter && state === "AIMING")) {
-        const lh = solveTwoBoneIK(pivotX + 5, pivotY, 18, pivotY + 26, 21, 18, -0.55);
-        const rh = solveTwoBoneIK(pivotX - 4, pivotY, 9, pivotY + 34, 21, 18, 0.65);
-        drawCapsuleLimb(pivotX - 4, pivotY, rh.jx, rh.jy, rh.ex, rh.ey, 6.0, 4.4, 3.4);
-        drawCapsuleLimb(pivotX + 5, pivotY, lh.jx, lh.jy, lh.ex, lh.ey, 6.4, 4.6, 3.6, rimColor);
-        ctx.save(); ctx.translate(lh.ex - 4, lh.ey - 2); ctx.rotate(1.15);
+      // 6. Iconic smooth round stickman head + fierce angular white eye
+      const headX = shoulderX + 1.5;
+      const headY = shoulderY - 21;
+      const headTilt = isAiming ? Math.max(-0.28, Math.min(0.14, p.aimAngle * 0.28)) : 0.03;
+      ctx.save();
+      ctx.translate(headX, headY);
+      ctx.rotate(headTilt);
+
+      // Head silhouette
+      ctx.fillStyle = "#060a12";
+      ctx.beginPath();
+      ctx.arc(0, 0, 18.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp moonlight rim crescent on top-back edge (gives awesome 3D depth vs dark night sky!)
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.24)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 17.4, -Math.PI * 0.88, -Math.PI * 0.28);
+      ctx.stroke();
+
+      // Sharp fierce white warrior eye
+      drawStickEye(0, 0, isPeakDraw);
+      ctx.restore();
+
+      // 7. Slender stickman arms & recurve bow
+      const pivotX = shoulderX + 0.5;
+      const pivotY = shoulderY + 4;
+      if (!isAiming) {
+        // Cool relaxed archer idle stance (matches Photo 3!)
+        const bowHand = solveTwoBoneIK(pivotX + 2.5, pivotY, 17, pivotY + 31, 20, 19, 1);
+        const rearHand = solveTwoBoneIK(pivotX - 2.5, pivotY, -7, pivotY + 33, 20, 19, -1);
+        drawStickLimb(pivotX - 2.5, pivotY, rearHand.jx, rearHand.jy, rearHand.ex, rearHand.ey, 5.1, 4.3, 0);
+        drawStickLimb(pivotX + 2.5, pivotY, bowHand.jx, bowHand.jy, bowHand.ex, bowHand.ey, 5.4, 4.5, 0.16);
+        ctx.save();
+        ctx.translate(bowHand.ex - 12, bowHand.ey - 22);
+        ctx.rotate(0.76);
         drawBowWithString(0, false, tipColor, p.stringTwang, false);
         ctx.restore();
       } else {
-        const pull = Math.min(p.pullPower * 22, 22), cosA = Math.cos(p.aimAngle), sinA = Math.sin(p.aimAngle);
-        const lIK = solveTwoBoneIK(pivotX + 4, pivotY, pivotX + cosA * 32, pivotY + sinA * 32, 24, 22, -0.75);
-        const rIK = solveTwoBoneIK(pivotX - 3, pivotY, pivotX + cosA * (16 - pull), pivotY + sinA * (16 - pull), 24, 22, 0.9);
-        drawCapsuleLimb(pivotX - 3, pivotY, rIK.jx, rIK.jy, rIK.ex, rIK.ey, 6.0, 4.4, 3.4);
-        drawCapsuleLimb(pivotX + 4, pivotY, lIK.jx, lIK.jy, lIK.ex, lIK.ey, 6.4, 4.6, 3.6, rimColor);
-        ctx.save(); ctx.translate(pivotX, pivotY); ctx.rotate(p.aimAngle);
+        // Athletic aiming pose tracking arrow line (matches Photo 4!)
+        const pull = Math.min(p.pullPower * 24, 24);
+        const cosA = Math.cos(p.aimAngle), sinA = Math.sin(p.aimAngle);
+        const bowGripX = pivotX + cosA * 38;
+        const bowGripY = pivotY + sinA * 38;
+        const drawDist = 20 - pull * 1.05;
+        const drawHandX = pivotX + cosA * drawDist;
+        const drawHandY = pivotY + sinA * drawDist;
+
+        const bowArmIK = solveTwoBoneIK(pivotX + 1.5, pivotY, bowGripX, bowGripY, 21, 20, 1);
+        const drawArmIK = solveTwoBoneIK(pivotX - 1.5, pivotY, drawHandX, drawHandY, 21, 20, -1);
+
+        // Draw bow arm behind/near front and draw arm pulling taut string
+        drawStickLimb(pivotX + 1.5, pivotY, bowArmIK.jx, bowArmIK.jy, bowArmIK.ex, bowArmIK.ey, 5.4, 4.5, 0.16);
+        ctx.save();
+        ctx.translate(pivotX, pivotY);
+        ctx.rotate(p.aimAngle);
         drawBowWithString(pull, true, tipColor, p.stringTwang, isPeakDraw);
         ctx.restore();
+        drawStickLimb(pivotX - 1.5, pivotY, drawArmIK.jx, drawArmIK.jy, drawArmIK.ex, drawArmIK.ey, 5.1, 4.3, 0.14);
       }
       ctx.restore();
     }
@@ -3435,8 +4255,8 @@
       if (!drag.active || state !== "AIMING" || currentTurn !== "player") return;
       const sx = drag.startX, sy = drag.startY, cx = drag.curX, cy = drag.curY;
       const pct = Math.round(player.pullPower * 100);
-      const isCancel = player.pullPower <= 0.12;
-      const isPeak = player.pullPower >= 0.85;
+      const isCancel = drag.canceled || player.pullPower <= 0.12;
+      const isPeak = !isCancel && player.pullPower >= 0.85;
       const deg = Math.round((-player.aimAngle * 180) / Math.PI);
       const col = isCancel ? "rgba(148, 163, 184, 0.65)" : (isPeak ? "#fde047" : "#38bdf8");
 
@@ -3461,7 +4281,7 @@
 
       // Floating angle + power badge positioned above the anchor so thumb never hides it
       const label = isCancel
-        ? (lang === "ru" ? "Отмена" : "Cancel")
+        ? t().cancel
         : `${deg}° · ${pct}%`;
       const bx = Math.max(54, Math.min(w - 54, sx));
       const by = Math.max(96, sy - 42);
@@ -3622,53 +4442,84 @@
       if (state === "DICE") drawStylizedDice(w, h);
     }
 
-    function loop(nowMs = performance.now()) {
-      const rawDt = Math.max(0.001, (nowMs - lastFrameMs) / 1000);
-      lastFrameMs = nowMs;
-      const dtSec = Math.min(0.1, rawDt);
-      const frameScale = Math.min(3.5, dtSec * 60);
-
-      if (hitstopFrames > 0) { hitstopFrames -= frameScale; drawWorld(); requestAnimationFrame(loop); return; }
-      if (slowMoTimer > 0) { slowMoTimer -= frameScale; slowMoScale = 0.25; } else slowMoScale = 1;
-      timeSec += dtSec * slowMoScale;
-      screenShake = Math.max(0, screenShake - 0.58 * frameScale);
-      player.recoil = Math.max(0, player.recoil - 0.09 * frameScale);
-      bot.recoil = Math.max(0, bot.recoil - 0.09 * frameScale);
-      player.stringTwang = Math.max(0, player.stringTwang - 0.065 * frameScale);
-      bot.stringTwang = Math.max(0, bot.stringTwang - 0.065 * frameScale);
+    function stepSimulation() {
+      if (slowMoTimer > 0) { slowMoTimer -= 1; slowMoScale = 0.25; } else slowMoScale = 1;
+      timeSec += FIXED_STEP_SEC * slowMoScale;
+      screenShake = Math.max(0, screenShake - 0.58);
+      player.recoil = Math.max(0, player.recoil - 0.09);
+      bot.recoil = Math.max(0, bot.recoil - 0.09);
+      player.stringTwang = Math.max(0, player.stringTwang - 0.065);
+      bot.stringTwang = Math.max(0, bot.stringTwang - 0.065);
       updateCapes();
-      if (activeRagdoll) { ragdollEngine.timing.timeScale = slowMoTimer > 0 ? 0.22 : 0.65; Engine.update(ragdollEngine, 1000 / 60); }
+      if (activeRagdoll) {
+        ragdollEngine.timing.timeScale = slowMoTimer > 0 ? 0.22 : 0.65;
+        Engine.update(ragdollEngine, 1000 / 60);
+      }
 
-      if (state === "DICE") updateDice(dtSec);
+      if (state === "DICE") updateDice(FIXED_STEP_SEC);
       else if (state === "AIMING") {
         const sh = currentTurn === "player" ? player : bot;
-        if (sh.drawProgress < 1) sh.drawProgress = Math.min(1, sh.drawProgress + 0.05 * frameScale);
-        updatePlayerTimer(dtSec); updateBot(frameScale); updateHud();
+        if (sh.drawProgress < 1) sh.drawProgress = Math.min(1, sh.drawProgress + 0.05);
+        updatePlayerTimer(FIXED_STEP_SEC); updateBot(1);
       } else if (state === "FLIGHT") {
-        const steps = Math.max(1, Math.min(3, Math.round(frameScale)));
-        for (let s = 0; s < steps && state === "FLIGHT"; s++) updateArrow();
+        updateArrow();
       } else if (state === "SWITCH") {
-        stateTimer -= frameScale;
+        stateTimer -= 1;
         if (stateTimer <= 0) {
-          if (player.hp <= 0 || bot.hp <= 0) { deadTarget = player.hp <= 0 ? player : bot; deadTarget.dead = true; if (!activeRagdoll) spawnRagdollAt(deadTarget, 0); state = "DEATH"; stateTimer = 115; }
-          else { roundNumber++; beginAimTurn(currentTurn === "player" ? "bot" : "player"); }
+          if (player.hp <= 0 || bot.hp <= 0) {
+            deadTarget = player.hp <= 0 ? player : bot;
+            deadTarget.dead = true;
+            if (!activeRagdoll) spawnRagdollAt(deadTarget, 0);
+            state = "DEATH"; stateTimer = 115;
+          } else {
+            roundNumber++; beginAimTurn(currentTurn === "player" ? "bot" : "player");
+          }
         }
       } else if (state === "DEATH") {
-        stateTimer -= frameScale;
+        stateTimer -= 1;
         if (stateTimer <= 0) {
           state = "GAMEOVER"; const won = player.hp > 0;
           const scoreDelta = won ? 25 : -Math.min(15, points);
+          lastScoreDelta = scoreDelta;
           if (won) wins++; else losses++;
           points = Math.max(0, points + scoreDelta);
           saveProgress(); updateHud(); renderLeaderboard(); recordTelemetry("match_end");
-          submitMatchToServer(won, scoreDelta);
+          triggerNotificationHaptic(won ? "success" : "error");
+          playSfx(won ? "victory" : "defeat");
+          submitMatchToServer(won, scoreDelta, generateMatchId());
           document.getElementById("resultTitle").textContent = won ? t().win : t().lose;
-          document.getElementById("resultSub").textContent = `${t().points}: ${points}`;
+          document.getElementById("resultSub").textContent = formatResultSub(points, scoreDelta);
           gameoverEl.classList.add("show");
         }
       }
 
-      syncAimUI(); updateParticlesAndTexts(); updateCamera(frameScale); drawWorld();
+      updateParticlesAndTexts();
+    }
+
+    function loop(nowMs = performance.now()) {
+      const rawDt = Math.max(0.001, (nowMs - lastFrameMs) / 1000);
+      lastFrameMs = nowMs;
+      const dtSec = Math.min(0.08, rawDt);
+      const frameScale = Math.min(3.0, dtSec * 60);
+
+      if (hitstopFrames > 0) {
+        hitstopFrames -= frameScale;
+        drawWorld();
+        requestAnimationFrame(loop);
+        return;
+      }
+
+      physicsAccum += dtSec;
+      let steps = 0;
+      while (physicsAccum >= FIXED_STEP_SEC && steps < 4) {
+        stepSimulation();
+        physicsAccum -= FIXED_STEP_SEC;
+        steps++;
+      }
+      if (steps === 4) physicsAccum = 0;
+
+      if (state === "AIMING" || state === "DICE") updateHud();
+      syncAimUI(); updateCamera(frameScale); drawWorld();
       requestAnimationFrame(loop);
     }
 
