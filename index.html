@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Ash Cliffs v24.1</title>
+  <title>Anchor PVP — Ash Cliffs v25</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+  <script src="https://unpkg.com/@tonconnect/ui@2.0.10/dist/tonconnect-ui.min.js" defer></script>
   <style>
     :root {
       --safe-top: env(safe-area-inset-top, 0px);
@@ -177,10 +178,41 @@
     }
     .brand-title { font-size: 19px; font-weight: 900; line-height: 1.1; letter-spacing: 0.3px; }
     .brand-sub { font-size: 11px; color: #fdba74; font-weight: 700; margin-top: 2px; }
-    .top-right { display: flex; align-items: center; gap: 8px; }
-    .profile-meta { text-align: right; }
-    .profile-name { font-size: 13px; font-weight: 800; }
-    .profile-pts { font-size: 11px; color: #bae6fd; margin-top: 1px; }
+    .top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .lives-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid rgba(248, 113, 113, 0.42);
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.42), rgba(69, 10, 10, 0.56));
+      color: #fecaca; border-radius: 999px; padding: 6px 10px;
+      font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums;
+      cursor: pointer; white-space: nowrap; transition: transform 0.12s ease, border-color 0.2s;
+    }
+    .lives-pill:active { transform: scale(0.94); }
+    .lives-pill.empty { border-color: #ef4444; background: rgba(153, 27, 27, 0.65); color: #fff; }
+    .music-round-btn {
+      position: relative; width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.26), rgba(8, 20, 40, 0.88));
+      color: #f0f9ff; font-size: 17px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.14s ease, border-color 0.2s, opacity 0.2s, box-shadow 0.2s;
+    }
+    .music-round-btn:active { transform: scale(0.9); }
+    .music-round-btn:not(.muted) {
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      filter: brightness(1.22) drop-shadow(0 0 4px rgba(186, 230, 253, 0.45));
+    }
+    .music-round-btn.muted {
+      opacity: 0.56; border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.82);
+    }
+    .music-round-btn.muted::after {
+      content: ""; position: absolute; width: 24px; height: 2.2px;
+      background: #f87171; border-radius: 99px; transform: rotate(-45deg);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.8);
+    }
     .lang-switch {
       display: flex; border: 1px solid rgba(125, 211, 252, 0.32); border-radius: 10px; overflow: hidden;
     }
@@ -199,96 +231,204 @@
 
     .menu-center-hero {
       pointer-events: none; text-align: center; color: #f8fafc;
-      text-shadow: 0 6px 26px rgba(2, 6, 23, 0.95); margin-top: 2vh;
+      text-shadow: 0 6px 26px rgba(2, 6, 23, 0.95); margin-top: 3vh;
     }
     .hero-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 2.6px; color: #fdba74; font-weight: 800; }
     .hero-headline {
-      font-size: 32px; font-weight: 900; letter-spacing: 1.2px; margin-top: 4px;
+      font-size: 36px; font-weight: 900; letter-spacing: 1.4px; margin-top: 4px;
       background: linear-gradient(180deg, #ffffff 10%, #bae6fd 65%, #fdba74 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.78));
     }
 
-    .leaderboard-mini {
-      pointer-events: auto; width: 100%; max-width: 420px; margin: 10px auto 0;
-      background: linear-gradient(180deg, rgba(10, 22, 42, 0.84), rgba(6, 13, 28, 0.88));
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(125, 211, 252, 0.26);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      border-radius: 16px; padding: 9px 12px; color: #f0f9ff;
+    .menu-profile-strip {
+      pointer-events: auto; display: flex; align-items: center; justify-content: center;
+      flex-wrap: wrap; gap: 7px; margin: 10px auto 0; max-width: 420px;
     }
-    .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10px; font-weight: 800; color: #7dd3fc; text-transform: uppercase; margin-bottom: 5px; }
-    .lb-meta { display: flex; align-items: center; gap: 6px; }
-    .lb-badge { padding: 1px 6px; border-radius: 999px; font-size: 9px; background: rgba(14, 165, 233, 0.22); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.42); }
-    .lb-badge.global { background: rgba(34, 197, 94, 0.22); color: #bbf7d0; border-color: rgba(34, 197, 94, 0.45); }
-    .lb-refresh { border: 0; background: transparent; color: #7dd3fc; font-size: 12px; font-weight: 800; cursor: pointer; padding: 0 2px; }
-    .lb-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 3px 6px; border-radius: 8px; gap: 8px; }
-    .lb-row.me { background: rgba(2, 132, 199, 0.34); color: #e0f2fe; font-weight: 800; }
-    .lb-player { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .lb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 6px currentColor; }
-    .lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .strip-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(180deg, rgba(10, 22, 42, 0.82), rgba(6, 13, 28, 0.88));
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      border-radius: 999px; padding: 6px 12px;
+      color: #e0f2fe; font-size: 11px; font-weight: 700;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      cursor: pointer; transition: border-color 0.15s, transform 0.12s;
+    }
+    .strip-pill:active { transform: scale(0.95); }
+    .strip-pill strong { color: #f8fafc; font-weight: 800; }
+    .strip-pill.wallet-pill { border-color: rgba(56, 189, 248, 0.42); color: #bae6fd; }
+    .strip-pill.wallet-pill.connected { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+    .strip-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+    .strip-pill.wallet-pill.connected .strip-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
 
     .menu-dock {
-      pointer-events: auto; display: flex; flex-direction: column; gap: 9px;
+      pointer-events: auto; display: flex; flex-direction: column; gap: 8px;
       width: 100%; max-width: 420px; margin: 0 auto;
     }
+    .cta-row { display: grid; grid-template-columns: 1.55fr 1fr; gap: 8px; }
+    .btn-pvp {
+      border: 0; border-radius: 16px; padding: 14px 16px; min-height: 54px;
+      font-size: 17px; font-weight: 900; letter-spacing: 0.4px;
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 48%, #fbbf24 100%);
+      color: #1c0c02; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      box-shadow: 0 12px 30px rgba(234, 88, 12, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.52);
+      transition: transform 0.12s ease, filter 0.15s;
+    }
+    .btn-pvp:active { transform: scale(0.97); }
+    .btn-bot {
+      border: 1px solid rgba(125, 211, 252, 0.42); border-radius: 16px;
+      padding: 10px 12px; min-height: 54px; font-size: 13px; font-weight: 800;
+      background: linear-gradient(180deg, rgba(14, 116, 174, 0.55), rgba(8, 28, 56, 0.88));
+      backdrop-filter: blur(12px); color: #e0f2fe; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.12s ease;
+    }
+    .btn-bot:active { transform: scale(0.96); }
+    .btn-bot-sub { font-size: 9px; font-weight: 700; color: #7dd3fc; opacity: 0.9; }
+
     .dock-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
       background: rgba(8, 20, 40, 0.84); backdrop-filter: blur(12px);
-      border: 1px solid rgba(125, 211, 252, 0.26); border-radius: 14px; padding: 5px;
+      border: 1px solid rgba(125, 211, 252, 0.24); border-radius: 13px; padding: 4px;
     }
     .diff-chip {
       border: 1px solid transparent; background: transparent; color: #bae6fd;
-      border-radius: 10px; padding: 7px 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+      border-radius: 9px; padding: 6px 5px; font-size: 10.5px; font-weight: 800; cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
     }
-    .diff-chip.active { background: rgba(2, 132, 199, 0.4); border-color: rgba(125, 211, 252, 0.72); color: #f0f9ff; }
+    .diff-chip.active { background: rgba(2, 132, 199, 0.42); border-color: rgba(125, 211, 252, 0.72); color: #f0f9ff; }
 
-    .cta-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .btn-fight {
-      border: 0; border-radius: 16px; padding: 14px 18px; font-size: 17px; font-weight: 900;
-      letter-spacing: 0.4px;
-      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 55%, #7dd3fc 100%);
-      color: #031122; cursor: pointer;
-      box-shadow: 0 12px 30px rgba(2, 132, 199, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      transition: transform 0.12s ease;
-    }
-    .btn-fight:active { transform: scale(0.98); }
-    .mode-pill-locked {
-      border: 1px solid rgba(125, 211, 252, 0.24); background: rgba(8, 20, 40, 0.78);
-      color: #93c5fd; border-radius: 16px; padding: 0 14px; font-size: 11px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-    }
-
-    .sub-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .tab-btn {
-      border: 1px solid rgba(125, 211, 252, 0.28); background: rgba(8, 20, 40, 0.82);
+      border: 1px solid rgba(125, 211, 252, 0.28); background: rgba(8, 20, 40, 0.84);
       backdrop-filter: blur(10px); color: #e0f2fe; border-radius: 12px;
-      padding: 9px 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 9px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: background 0.15s, transform 0.12s, border-color 0.15s;
     }
-    .tab-btn.muted { opacity: 0.62; }
+    .tab-btn:active { transform: scale(0.96); }
+    .tab-btn.shop-accent { border-color: rgba(251, 191, 36, 0.36); color: #fef08a; }
 
-    /* Полноценные экраны Облика и Правил */
+    /* Полноценные экраны (Рейтинг, Магазин, Арсенал, Кошелёк, PvP, Правила) */
     .full-page {
-      position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; justify-content: space-between; gap: 10px;
+      position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; gap: 10px;
       padding:
         calc(var(--safe-top) + var(--tg-top) + 12px)
         calc(var(--safe-right) + 16px)
-        calc(var(--safe-bottom) + 16px)
+        calc(var(--safe-bottom) + 14px)
         calc(var(--safe-left) + 16px);
-      background: rgba(5, 11, 22, 0.96); backdrop-filter: blur(18px); color: #f0f9ff;
-      overflow-y: auto;
+      background: rgba(5, 11, 22, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      color: #f0f9ff; overflow-y: auto;
     }
     .full-page.open { display: flex; }
-    .page-head { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
-    .page-title { font-size: 20px; font-weight: 900; }
+    .page-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+    .page-head-actions { display: flex; align-items: center; gap: 8px; }
+    .page-title { font-size: 20px; font-weight: 900; letter-spacing: 0.2px; }
     .btn-back {
       border: 1px solid rgba(125, 211, 252, 0.34); background: rgba(14, 165, 233, 0.14);
-      color: #e0f2fe; border-radius: 12px; padding: 9px 16px; min-height: 40px; font-size: 13px; font-weight: 700; cursor: pointer;
+      color: #e0f2fe; border-radius: 12px; padding: 8px 14px; min-height: 38px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .skin-main {
-      flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px;
+    .page-wrap {
+      width: 100%; max-width: 480px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0;
     }
+
+    /* Таблица лидеров Топ-100 */
+    .lb-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-radius: 14px;
+      background: rgba(10, 22, 42, 0.85); border: 1px solid rgba(125, 211, 252, 0.24);
+      font-size: 11px; color: #bae6fd; font-weight: 700; flex-shrink: 0;
+    }
+    .lb-meta { display: flex; align-items: center; gap: 8px; }
+    .lb-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: rgba(14, 165, 233, 0.22); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.42);
+    }
+    .lb-badge.global { background: rgba(34, 197, 94, 0.22); color: #bbf7d0; border-color: rgba(34, 197, 94, 0.45); }
+    .lb-refresh {
+      border: 1px solid rgba(125, 211, 252, 0.28); background: rgba(14, 165, 233, 0.14);
+      color: #7dd3fc; border-radius: 9px; padding: 3px 9px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .lb-scroll {
+      flex: 1; min-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+      padding-right: 2px; -webkit-overflow-scrolling: touch;
+    }
+    .lb-row {
+      display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center;
+      font-size: 13px; padding: 9px 12px; border-radius: 12px; gap: 8px;
+      background: rgba(10, 22, 42, 0.72); border: 1px solid rgba(148, 197, 232, 0.14);
+    }
+    .lb-row.top1 { background: linear-gradient(90deg, rgba(161, 98, 7, 0.34), rgba(10, 22, 42, 0.85)); border-color: rgba(250, 204, 21, 0.45); }
+    .lb-row.top2 { background: linear-gradient(90deg, rgba(100, 116, 139, 0.32), rgba(10, 22, 42, 0.85)); border-color: rgba(203, 213, 225, 0.4); }
+    .lb-row.top3 { background: linear-gradient(90deg, rgba(154, 52, 18, 0.32), rgba(10, 22, 42, 0.85)); border-color: rgba(251, 146, 60, 0.42); }
+    .lb-row.me { background: rgba(2, 132, 199, 0.34); border-color: rgba(56, 189, 248, 0.65); color: #f0f9ff; font-weight: 800; }
+    .lb-rank { font-weight: 900; font-size: 12px; color: #93c5fd; font-variant-numeric: tabular-nums; }
+    .lb-row.top1 .lb-rank { color: #fde047; }
+    .lb-row.top2 .lb-rank { color: #e2e8f0; }
+    .lb-row.top3 .lb-rank { color: #fdba74; }
+    .lb-player { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .lb-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 7px currentColor; }
+    .lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+    .lb-pts { font-weight: 900; font-variant-numeric: tabular-nums; color: #e0f2fe; text-align: right; }
+    .lb-wl { font-size: 10px; color: #94a3b8; font-weight: 600; display: block; }
+    .lb-my-sticky {
+      flex-shrink: 0; padding: 11px 14px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(2, 132, 199, 0.28), rgba(6, 18, 38, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.58);
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45);
+      display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+    }
+    .lb-my-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.7px; color: #7dd3fc; font-weight: 800; display: block; }
+    .lb-my-rank { font-size: 16px; font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums; }
+
+    /* Магазин */
+    .balance-strip {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+      padding: 10px 12px; border-radius: 15px;
+      background: rgba(10, 22, 42, 0.86); border: 1px solid rgba(125, 211, 252, 0.26);
+      flex-shrink: 0;
+    }
+    .balance-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cur-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      border: 1px solid rgba(251, 191, 36, 0.36); background: rgba(120, 53, 15, 0.28); color: #fef08a;
+    }
+    .cur-chip.gram { border-color: rgba(56, 189, 248, 0.42); background: rgba(2, 132, 199, 0.22); color: #bae6fd; }
+    .shop-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex-shrink: 0; }
+    .cat-btn {
+      border: 1px solid rgba(125, 211, 252, 0.24); background: rgba(10, 22, 42, 0.72);
+      color: #93c5fd; border-radius: 10px; padding: 7px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .cat-btn.active { background: rgba(2, 132, 199, 0.34); border-color: #38bdf8; color: #f0f9ff; }
+    .shop-empty {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 12px; padding: 28px 20px; border-radius: 20px;
+      background: radial-gradient(circle at 50% 35%, rgba(251, 146, 60, 0.12), rgba(10, 22, 42, 0.76) 65%);
+      border: 1px dashed rgba(125, 211, 252, 0.28);
+    }
+    .shop-empty h3 { font-size: 18px; font-weight: 900; color: #f8fafc; }
+    .shop-empty p { font-size: 13px; color: #94a3b8; max-width: 310px; line-height: 1.5; }
+    .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .shop-card {
+      background: rgba(10, 22, 42, 0.88); border: 1px solid rgba(125, 211, 252, 0.24);
+      border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .shop-swatch { height: 52px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; }
+    .shop-buy-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .shop-buy-btn {
+      border: 0; border-radius: 9px; padding: 7px 6px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .shop-buy-btn.stars { background: rgba(251, 191, 36, 0.22); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.42); }
+    .shop-buy-btn.gram { background: rgba(14, 165, 233, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.42); }
+
+    /* Арсенал */
+    .skin-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
     .skin-preview-box {
       flex: 1; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center;
       border-radius: 20px; border: 1px solid rgba(125, 211, 252, 0.28);
@@ -296,11 +436,11 @@
       overflow: hidden;
     }
     #skinPreviewCanvas { width: 100%; max-width: 380px; max-height: 100%; height: auto; aspect-ratio: 380 / 260; }
-    .skin-controls { display: flex; flex-direction: column; gap: 10px; max-width: 420px; width: 100%; margin: 0 auto; flex-shrink: 0; }
-    .slot-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .skin-controls { display: flex; flex-direction: column; gap: 10px; max-width: 440px; width: 100%; margin: 0 auto; flex-shrink: 0; }
+    .slot-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .slot-btn {
       border: 1px solid rgba(125, 211, 252, 0.26); background: rgba(14, 165, 233, 0.08);
-      color: #bae6fd; border-radius: 11px; padding: 10px 6px; min-height: 42px; font-size: 12px; font-weight: 800; cursor: pointer;
+      color: #bae6fd; border-radius: 11px; padding: 9px 4px; min-height: 40px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .slot-btn.active { background: rgba(2, 132, 199, 0.38); border-color: #38bdf8; color: #f0f9ff; }
     .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -310,9 +450,69 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
     }
     .swatch.active { border-color: #fff; transform: scale(1.03); box-shadow: 0 0 14px rgba(255, 255, 255, 0.35); }
+    .owned-panel {
+      display: none; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;
+    }
+    .owned-panel.show { display: flex; }
+    .owned-empty {
+      padding: 18px 14px; border-radius: 14px; text-align: center;
+      background: rgba(10, 22, 42, 0.72); border: 1px dashed rgba(125, 211, 252, 0.26);
+      font-size: 12px; color: #94a3b8; display: flex; flex-direction: column; gap: 9px; align-items: center;
+    }
+    .owned-item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: rgba(10, 22, 42, 0.86);
+      border: 1px solid rgba(125, 211, 252, 0.24);
+    }
 
+    /* PvP Лобби, Кошелёк, Правила */
+    .panel-card {
+      background: rgba(8, 20, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: 18px; padding: 15px; display: flex; flex-direction: column; gap: 10px;
+      font-size: 13px; line-height: 1.48; color: #e0f2fe;
+    }
+    .panel-card.featured {
+      background: linear-gradient(160deg, rgba(154, 52, 18, 0.32), rgba(8, 20, 42, 0.94));
+      border-color: rgba(251, 146, 60, 0.5);
+    }
+    .panel-card h3 { font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tag-pill {
+      font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+      padding: 3px 8px; border-radius: 999px; background: rgba(52, 211, 153, 0.2);
+      color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.45);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .tag-pill.amber { background: rgba(251, 146, 60, 0.2); color: #fed7aa; border-color: rgba(251, 146, 60, 0.45); }
+    .tag-pill.blue { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border-color: rgba(56, 189, 248, 0.45); }
+    .input-dark {
+      width: 100%; border-radius: 11px; border: 1px solid rgba(125, 211, 252, 0.32);
+      background: rgba(4, 10, 22, 0.85); color: #f8fafc; padding: 10px 12px;
+      font-size: 13px; font-weight: 600; outline: none;
+      user-select: text; -webkit-user-select: text;
+    }
+    .input-dark:focus { border-color: #38bdf8; }
+    .input-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .wallet-addr-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+      background: rgba(4, 10, 22, 0.85); border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #a7f3d0; padding: 10px 12px; border-radius: 11px; word-break: break-all;
+    }
+    .btn-amber {
+      width: 100%; border: 0; border-radius: 12px; padding: 12px 16px; min-height: 44px;
+      font-size: 14px; font-weight: 900; cursor: pointer;
+      background: linear-gradient(135deg, #ea580c, #f97316 55%, #fbbf24); color: #1c0c02;
+    }
+    .btn-stars {
+      width: 100%; border: 1px solid rgba(251, 191, 36, 0.55); border-radius: 12px;
+      padding: 11px 16px; min-height: 42px; font-size: 13px; font-weight: 800; cursor: pointer;
+      background: linear-gradient(180deg, rgba(161, 98, 7, 0.42), rgba(113, 63, 18, 0.52)); color: #fef08a;
+    }
+    .btn-inline {
+      border: 1px solid rgba(125, 211, 252, 0.36); background: rgba(14, 165, 233, 0.16);
+      color: #e0f2fe; border-radius: 10px; padding: 7px 11px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
     .rules-page-card {
-      max-width: 440px; width: 100%; margin: auto;
+      max-width: 460px; width: 100%; margin: 0 auto;
       background: rgba(8, 20, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
       font-size: 13px; line-height: 1.5; color: #e0f2fe;
@@ -323,22 +523,68 @@
       font-size: 11px; color: #bae6fd; white-space: pre-wrap;
     }
 
+    /* Модалки: Game Over, Жизни, Обучение */
     .gameover {
       position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-      background: rgba(4, 9, 20, 0.74); backdrop-filter: blur(6px); z-index: 20; padding: 20px;
+      background: rgba(4, 9, 20, 0.78); backdrop-filter: blur(8px); z-index: 50; padding: 18px;
     }
     .gameover.show { display: flex; }
     .modal {
-      background: linear-gradient(180deg, rgba(11, 23, 46, 0.96), rgba(6, 13, 28, 0.98));
+      background: linear-gradient(180deg, rgba(11, 23, 46, 0.97), rgba(6, 13, 28, 0.99));
       border: 1px solid rgba(125, 211, 252, 0.38);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
-      color: #f0f9ff; border-radius: 20px; padding: 22px; width: 100%; max-width: 320px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68);
+      color: #f0f9ff; border-radius: 22px; padding: 20px; width: 100%; max-width: 340px;
       text-align: center; display: flex; flex-direction: column; gap: 10px;
     }
-    .modal h2 { font-size: 24px; font-weight: 900; }
-    .modal p { font-size: 14px; color: #bae6fd; margin-bottom: 6px; }
+    .modal h2 { font-size: 22px; font-weight: 900; }
+    .modal p { font-size: 13px; color: #bae6fd; line-height: 1.45; }
     .btn { width: 100%; border: 0; border-radius: 12px; padding: 13px 16px; min-height: 46px; font-size: 15px; font-weight: 800; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #041224; cursor: pointer; }
-    .btn-secondary { width: 100%; border: 1px solid rgba(125, 211, 252, 0.32); border-radius: 12px; padding: 12px 16px; min-height: 44px; font-size: 14px; font-weight: 700; background: rgba(14, 165, 233, 0.14); color: #f0f9ff; cursor: pointer; }
+    .btn-secondary { width: 100%; border: 1px solid rgba(125, 211, 252, 0.32); border-radius: 12px; padding: 11px 16px; min-height: 42px; font-size: 13px; font-weight: 700; background: rgba(14, 165, 233, 0.14); color: #f0f9ff; cursor: pointer; }
+
+    .lives-bar-wrap {
+      width: 100%; height: 10px; background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+    .lives-bar-fill {
+      height: 100%; background: linear-gradient(90deg, #dc2626, #f87171 60%, #fca5a5);
+      border-radius: 999px; transition: width 0.25s ease;
+    }
+
+    /* Мини-слайдшоу обучение */
+    .tutorial-modal { max-width: 390px; padding: 18px; text-align: center; }
+    .tut-visual {
+      width: 100%; height: 168px; border-radius: 16px; overflow: hidden;
+      background: radial-gradient(circle at 50% 60%, rgba(234, 88, 12, 0.18), rgba(14, 165, 233, 0.12) 48%, rgba(4, 9, 18, 0.96) 100%);
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tut-visual svg { width: 100%; height: 100%; }
+    .tut-step-label { font-size: 10px; font-weight: 800; letter-spacing: 1.4px; color: #fdba74; text-transform: uppercase; }
+    .tut-dots { display: flex; justify-content: center; gap: 7px; margin: 2px 0; }
+    .tut-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.35); transition: width 0.2s, background 0.2s; }
+    .tut-dot.active { width: 22px; background: #38bdf8; }
+    .tut-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+    .tut-skip { border: 0; background: transparent; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; left: 50%; bottom: calc(var(--safe-bottom) + 22px);
+      transform: translateX(-50%); z-index: 80; pointer-events: none;
+      display: flex; flex-direction: column; gap: 6px; align-items: center;
+      width: min(340px, 88vw);
+    }
+    .toast-msg {
+      background: rgba(8, 20, 42, 0.95); border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #f0f9ff; border-radius: 999px; padding: 9px 16px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55); text-align: center;
+      animation: toastIn 0.22s ease;
+    }
+    .toast-msg.warn { border-color: rgba(251, 146, 60, 0.65); color: #fed7aa; }
+    .toast-msg.ok { border-color: rgba(52, 211, 153, 0.65); color: #a7f3d0; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.25); opacity: 1; } }
+    .search-pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; animation: pulseDot 1s infinite; margin-right: 6px; }
 
     /* ================================================================
        АДАПТАЦИЯ ПОД ТЕЛЕФОНЫ (ПОРТРЕТ И АЛЬБОМ)
@@ -352,17 +598,17 @@
       .points-hud { font-size: 9px; }
       .banner { top: calc(var(--safe-top) + var(--tg-top) + 56px); font-size: 10px; padding: 4px 12px; }
 
-      .menu-top-bar { padding: 8px 11px; border-radius: 14px; }
-      .brand-title { font-size: 16px; }
-      .brand-sub { font-size: 10px; }
-      .profile-name { font-size: 12px; }
-      .profile-pts { font-size: 10px; }
+      .menu-top-bar { padding: 8px 10px; border-radius: 14px; }
+      .brand-title { font-size: 15px; }
+      .brand-sub { font-size: 9.5px; }
+      .lives-pill { padding: 5px 8px; font-size: 10.5px; }
+      .music-round-btn { width: 34px; height: 34px; font-size: 15px; }
       .hero-kicker { font-size: 10px; letter-spacing: 1.8px; }
-      .hero-headline { font-size: 25px; }
-      .leaderboard-mini { padding: 8px 10px; margin-top: 4px; }
-      .diff-chip { padding: 9px 4px; font-size: 11px; min-height: 40px; }
-      .btn-fight { padding: 14px 16px; font-size: 17px; min-height: 50px; }
-      .tab-btn { padding: 11px 6px; font-size: 12px; min-height: 42px; }
+      .hero-headline { font-size: 28px; }
+      .diff-chip { padding: 8px 4px; font-size: 10.5px; min-height: 36px; }
+      .btn-pvp { padding: 13px 14px; font-size: 16px; min-height: 52px; }
+      .btn-bot { min-height: 52px; font-size: 12.5px; }
+      .tab-btn { padding: 10px 3px; font-size: 10.5px; min-height: 40px; }
       .tutorial-tip { font-size: 11px; padding: 7px 11px; bottom: calc(var(--safe-bottom) + 78px); }
     }
 
@@ -388,28 +634,25 @@
       .menu-top-bar { padding: 6px 12px; border-radius: 13px; }
       .brand-title { font-size: 15px; }
       .brand-sub { font-size: 9px; }
-      .profile-name { font-size: 11px; }
-      .profile-pts { font-size: 10px; }
 
       .menu-body {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
         align-items: end;
         gap: 12px;
       }
-      .menu-info { align-items: flex-start; gap: 5px; }
+      .menu-info { align-items: flex-start; gap: 6px; }
       .menu-center-hero { text-align: left; margin-top: 0; }
       .hero-kicker { font-size: 9px; letter-spacing: 1.6px; }
-      .hero-headline { font-size: 20px; margin-top: 1px; }
-      .leaderboard-mini { margin: 0; max-width: none; padding: 7px 10px; max-height: 126px; overflow-y: auto; }
-      .lb-row { font-size: 10px; padding: 2px 5px; }
+      .hero-headline { font-size: 22px; margin-top: 1px; }
+      .menu-profile-strip { justify-content: flex-start; margin: 4px 0 0; }
 
       .menu-dock { gap: 6px; max-width: none; margin: 0; }
-      .dock-row { padding: 4px; border-radius: 12px; }
-      .diff-chip { padding: 6px 4px; font-size: 10px; min-height: 32px; }
-      .btn-fight { padding: 10px 14px; font-size: 15px; min-height: 42px; border-radius: 13px; }
-      .mode-pill-locked { border-radius: 13px; padding: 0 11px; font-size: 10px; }
-      .tab-btn { padding: 7px 6px; font-size: 11px; min-height: 34px; border-radius: 10px; }
+      .dock-row { padding: 3px; border-radius: 11px; }
+      .diff-chip { padding: 5px 4px; font-size: 10px; min-height: 30px; }
+      .btn-pvp { padding: 10px 12px; font-size: 15px; min-height: 44px; border-radius: 13px; }
+      .btn-bot { padding: 8px 10px; font-size: 12px; min-height: 44px; border-radius: 13px; }
+      .tab-btn { padding: 7px 4px; font-size: 10.5px; min-height: 34px; border-radius: 10px; }
 
       .skin-main {
         display: grid;
@@ -433,7 +676,7 @@
       </div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">УТЁС · v24.1</div>
+      <div class="mode-label" id="hudArenaLabel">УТЁС · v25</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -466,18 +709,16 @@
     </svg>
   </button>
 
-  <!-- Многослойное меню -->
+  <!-- Многослойное меню v25 -->
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP</div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v25</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Пылающий утёс</div>
       </div>
       <div class="top-right">
-        <div class="profile-meta">
-          <div id="menuPlayerName" class="profile-name">Игрок</div>
-          <div id="menuPointsLine" class="profile-pts">Очки: 0 · 0W / 0L</div>
-        </div>
+        <button id="livesPillBtn" class="lives-pill" type="button" title="Жизни">❤️ <span id="livesCountText">25/25</span></button>
+        <button id="musicBtn" class="music-round-btn" type="button" aria-label="Музыка">🎵</button>
         <div class="lang-switch">
           <button class="lang-btn active" data-lang="ru" type="button">RU</button>
           <button class="lang-btn" data-lang="en" type="button">EN</button>
@@ -492,33 +733,35 @@
           <div class="hero-headline" id="heroHeadline">ПЕПЕЛ УТЁСА</div>
         </div>
 
-        <div class="leaderboard-mini">
-          <div class="lb-head">
-            <span id="lbTitle">Рейтинг очков</span>
-            <div class="lb-meta">
-              <span id="lbBadge" class="lb-badge">Local</span>
-              <button id="lbRefreshBtn" class="lb-refresh" type="button" title="Refresh">↻</button>
-              <span id="lbPtsCol">Очки</span>
-            </div>
-          </div>
-          <div id="leaderboardList"></div>
+        <div class="menu-profile-strip">
+          <button id="profileRankPill" class="strip-pill" type="button">
+            <span id="menuPlayerName">Игрок</span> · <strong id="menuPointsLine">0</strong> · <span id="menuRankBadge" style="color:#fde047;">#1</span>
+          </button>
+          <button id="menuWalletPill" class="strip-pill wallet-pill" type="button">
+            <span class="strip-dot"></span>
+            <span id="menuWalletText">GRAM кошелёк</span>
+          </button>
         </div>
       </div>
 
       <div class="menu-dock">
+        <div class="cta-row">
+          <button id="openPvpBtn" class="btn-pvp" type="button">⚔️ <span id="pvpLabel">PvP Дуэль</span></button>
+          <button id="playBtn" class="btn-bot" type="button">
+            <span id="playBotLabel">С ботом</span>
+            <span class="btn-bot-sub" id="playBotSub">Medium · 80%</span>
+          </button>
+        </div>
         <div class="dock-row">
           <button class="diff-chip" data-diff="low" type="button">Low · 55%</button>
           <button class="diff-chip active" data-diff="medium" type="button">Medium · 80%</button>
           <button class="diff-chip" data-diff="hard" type="button">Hard · 94%</button>
         </div>
-        <div class="cta-row">
-          <button id="playBtn" class="btn-fight" type="button">Бой</button>
-          <div class="mode-pill-locked"><strong id="pvpLabel">PvP</strong><span id="soonLabel">Скоро</span></div>
-        </div>
         <div class="sub-tabs">
-          <button id="openSkinBtn" class="tab-btn" type="button">Облик</button>
+          <button id="openLeaderboardBtn" class="tab-btn" type="button">🏆 Рейтинг</button>
+          <button id="openShopBtn" class="tab-btn shop-accent" type="button">🛍 Магазин</button>
+          <button id="openSkinBtn" class="tab-btn" type="button">Арсенал</button>
           <button id="openRulesBtn" class="tab-btn" type="button">Правила</button>
-          <button id="musicBtn" class="tab-btn" type="button">Музыка: ВКЛ</button>
         </div>
       </div>
     </div>
@@ -526,11 +769,149 @@
 
   <button id="creatorCornerBtn" class="creator-corner-btn" type="button">LOG</button>
 
-  <!-- Отдельная страница: Облик с живым стикманом -->
+  <!-- Отдельная страница: Таблица лидеров Топ-100 -->
+  <div id="leaderboardPage" class="full-page">
+    <div class="page-head">
+      <div class="page-title" id="lbPageTitle">Рейтинг · Топ 100</div>
+      <button class="btn-back" data-close-page="leaderboardPage" type="button" id="lbBackBtn">Назад</button>
+    </div>
+    <div class="page-wrap">
+      <div class="lb-toolbar">
+        <span id="lbCountText">Игроков: 0 / 100</span>
+        <div class="lb-meta">
+          <span id="lbBadge" class="lb-badge">Local</span>
+          <button id="lbRefreshBtn" class="lb-refresh" type="button" title="Refresh">↻</button>
+        </div>
+      </div>
+      <div id="leaderboardList" class="lb-scroll"></div>
+      <div id="lbMyRankBar" class="lb-my-sticky"></div>
+    </div>
+  </div>
+
+  <!-- Отдельная страница: Магазин (пока пустой, готов под вещи за Stars и GRAM) -->
+  <div id="shopPage" class="full-page">
+    <div class="page-head">
+      <div class="page-title" id="shopPageTitle">Магазин</div>
+      <button class="btn-back" data-close-page="shopPage" type="button" id="shopBackBtn">Назад</button>
+    </div>
+    <div class="page-wrap">
+      <div class="balance-strip">
+        <div class="balance-badges">
+          <span class="cur-chip">⭐ <span id="shopStarsLabel">Telegram Stars</span></span>
+          <span class="cur-chip gram">💎 <span id="shopGramLabel">GRAM: не привязан</span></span>
+        </div>
+        <button id="shopOpenWalletBtn" class="btn-inline" type="button">Кошелёк</button>
+      </div>
+      <div class="shop-cats" id="shopCats">
+        <button class="cat-btn active" data-cat="all" type="button" id="catAllBtn">Все</button>
+        <button class="cat-btn" data-cat="cape" type="button" id="catCapeBtn">Плащи</button>
+        <button class="cat-btn" data-cat="tip" type="button" id="catTipBtn">Стрелы</button>
+        <button class="cat-btn" data-cat="flag" type="button" id="catFlagBtn">Флаги</button>
+      </div>
+      <div id="shopContainer" style="flex:1;display:flex;flex-direction:column;"></div>
+    </div>
+  </div>
+
+  <!-- Отдельная страница: Кошелёк GRAM и оплата Telegram Stars -->
+  <div id="walletPage" class="full-page">
+    <div class="page-head">
+      <div class="page-title" id="walletPageTitle">Кошелёк и оплата</div>
+      <button class="btn-back" data-close-page="walletPage" type="button" id="walletBackBtn">Назад</button>
+    </div>
+    <div class="page-wrap" style="overflow-y:auto;">
+      <div class="panel-card">
+        <h3>
+          <span id="walletGramTitle">💎 GRAM / TON кошелёк</span>
+          <span id="walletStatusTag" class="tag-pill blue">Не привязан</span>
+        </h3>
+        <p id="walletDesc" style="color:#94a3b8;font-size:12px;">
+          Привяжите GRAM (TON) кошелёк для покупки вещей в магазине и мгновенного восстановления 25 жизней за 0.2 GRAM.
+        </p>
+        <div id="walletConnectedBox" style="display:none;flex-direction:column;gap:8px;">
+          <div id="walletAddrDisplay" class="wallet-addr-box"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button id="walletCopyBtn" class="btn-secondary" type="button">Копировать</button>
+            <button id="walletDisconnectBtn" class="btn-secondary" type="button" style="border-color:rgba(248,113,113,0.45);color:#fecaca;">Отвязать</button>
+          </div>
+        </div>
+        <button id="tonConnectBtn" class="btn" type="button">Подключить через TON Connect</button>
+        <div style="font-size:11px;color:#94a3b8;text-align:center;" id="walletManualHint">или привязать адрес вручную</div>
+        <div class="input-row">
+          <input id="walletManualInput" class="input-dark" type="text" placeholder="UQ... / EQ... адрес кошелька" autocomplete="off" />
+          <button id="walletSaveManualBtn" class="btn-inline" type="button">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>
+          <span id="starsPayTitle">⭐ Оплата Telegram Stars</span>
+          <span class="tag-pill amber">Stars</span>
+        </h3>
+        <p id="starsPayDesc" style="color:#94a3b8;font-size:12px;">
+          Поддерживается нативная оплата звёздами Telegram внутри мини-приложения (для магазина и пополнения жизней).
+        </p>
+        <button id="walletRefillGramBtn" class="btn-amber" type="button">❤️ Восстановить 25 жизней · 0.2 GRAM</button>
+        <button id="walletRefillStarsBtn" class="btn-stars" type="button">⭐ Восстановить 25 жизней · 15 Stars</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Отдельная страница: Режим PvP -->
+  <div id="pvpPage" class="full-page">
+    <div class="page-head">
+      <div class="page-title" id="pvpPageTitle">⚔️ PvP Дуэль</div>
+      <button class="btn-back" data-close-page="pvpPage" type="button" id="pvpBackBtn">Назад</button>
+    </div>
+    <div class="page-wrap" style="overflow-y:auto;">
+      <div class="panel-card featured">
+        <h3>
+          <span id="pvpLocalTitle">Локальная дуэль (2 игрока)</span>
+          <span class="tag-pill">Доступно</span>
+        </h3>
+        <p id="pvpLocalDesc" style="color:#cbd5e1;font-size:12px;">
+          Играйте вдвоём по очереди на одном экране! Без траты жизней и без влияния на рейтинг.
+        </p>
+        <input id="pvpP2NameInput" class="input-dark" type="text" maxlength="20" placeholder="Имя второго игрока (Игрок 2)" />
+        <button id="startLocalPvpBtn" class="btn-amber" type="button">Начать PvP на одном экране</button>
+      </div>
+
+      <div class="panel-card">
+        <h3>
+          <span id="pvpOnlineTitle">Онлайн-матчмейкинг</span>
+          <span class="tag-pill blue">Рейтинг · −1 ❤️</span>
+        </h3>
+        <p id="pvpOnlineDesc" style="color:#94a3b8;font-size:12px;">
+          Подбор живого соперника из сети. Победа +25, поражение −15 очков рейтинга.
+        </p>
+        <div id="pvpQueueStatus" style="display:none;font-size:12px;color:#fde047;font-weight:700;">
+          <span class="search-pulse"></span><span id="pvpQueueText">Поиск соперника...</span>
+        </div>
+        <button id="findOnlinePvpBtn" class="btn" type="button">Найти соперника</button>
+      </div>
+
+      <div class="panel-card">
+        <h3>
+          <span id="pvpRoomTitle">Комната с другом</span>
+          <span class="tag-pill amber">Код</span>
+        </h3>
+        <div class="input-row">
+          <input id="pvpRoomCodeInput" class="input-dark" type="text" maxlength="8" placeholder="Код комнаты (напр. A7K9M2)" style="text-transform:uppercase;" />
+          <button id="joinRoomBtn" class="btn-inline" type="button">Войти</button>
+        </div>
+        <button id="createRoomBtn" class="btn-secondary" type="button">Создать комнату и скопировать код</button>
+        <div id="pvpRoomInfo" style="display:none;font-size:12px;color:#a7f3d0;text-align:center;font-weight:700;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Отдельная страница: Арсенал (бывший Облик) с живым стикманом и покупками -->
   <div id="skinPage" class="full-page">
     <div class="page-head">
-      <div class="page-title" id="skinPageTitle">Облик</div>
-      <button class="btn-back" data-close-page="skinPage" type="button" id="skinBackBtn">Назад</button>
+      <div class="page-title" id="skinPageTitle">Арсенал</div>
+      <div class="page-head-actions">
+        <button class="btn-inline" id="arsenalToShopBtn" type="button">🛍 Магазин</button>
+        <button class="btn-back" data-close-page="skinPage" type="button" id="skinBackBtn">Назад</button>
+      </div>
     </div>
     <div class="skin-main">
       <div class="skin-preview-box">
@@ -541,6 +922,7 @@
           <button class="slot-btn active" data-slot="cape" type="button" id="slotCapeBtn">Плащ</button>
           <button class="slot-btn" data-slot="tip" type="button" id="slotTipBtn">Наконечник</button>
           <button class="slot-btn" data-slot="flag" type="button" id="slotFlagBtn">Флаг</button>
+          <button class="slot-btn" data-slot="owned" type="button" id="slotOwnedBtn">Покупки</button>
         </div>
         <div class="swatches" id="skinSwatches">
           <button class="swatch" data-color="#2f6f4e" style="background:#2f6f4e" type="button">Лес</button>
@@ -550,6 +932,7 @@
           <button class="swatch" data-color="#f97316" style="background:#f97316" type="button">Пламя</button>
           <button class="swatch" data-color="#a855f7" style="background:#a855f7" type="button">Тень</button>
         </div>
+        <div id="ownedItemsPanel" class="owned-panel"></div>
       </div>
     </div>
   </div>
@@ -561,81 +944,164 @@
       <button class="btn-back" data-close-page="rulesPage" type="button" id="rulesBackBtn">Назад</button>
     </div>
     <div class="rules-page-card" id="rulesContent"></div>
-    <div style="height:20px;"></div>
+    <div class="rules-page-card" style="padding:12px;">
+      <button id="replayTutorialBtn" class="btn" type="button">🎬 Показать обучение</button>
+    </div>
+    <div style="height:14px;"></div>
   </div>
 
   <!-- Отдельная страница: Телеметрия создателя -->
   <div id="adminPage" class="full-page">
     <div class="page-head">
-      <div class="page-title">Telemetry</div>
+      <div class="page-title">Telemetry · v25</div>
       <button class="btn-back" data-close-page="adminPage" type="button">Back</button>
     </div>
     <div class="rules-page-card">
       <div id="adminSummary">Players: 0 · Matches: 0</div>
+      <div id="adminConfigStatus" style="font-size:11px;color:#fde047;"></div>
       <div id="adminLog" class="admin-log"></div>
     </div>
     <div style="height:20px;"></div>
+  </div>
+
+  <!-- Модалка: Восстановление 25 жизней -->
+  <div id="livesModal" class="gameover">
+    <div class="modal">
+      <h2 id="livesModalTitle">❤️ Жизни: 25/25</h2>
+      <div class="lives-bar-wrap"><div id="livesBarFill" class="lives-bar-fill" style="width:100%;"></div></div>
+      <p id="livesModalSub">Чтобы никто не спамил играми и рейтингом, действует лимит 25 жизней. Бесплатное обновление через 24:00.</p>
+      <button id="refillGramModalBtn" class="btn-amber" type="button">Восстановить 25/25 · 0.2 GRAM</button>
+      <button id="refillStarsModalBtn" class="btn-stars" type="button">⭐ Восстановить · 15 Stars</button>
+      <button id="livesOpenWalletBtn" class="btn-secondary" type="button">💎 Привязать GRAM кошелёк</button>
+      <button id="closeLivesModalBtn" class="tut-skip" type="button">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Модалка: Мини-слайдшоу обучение для новых игроков -->
+  <div id="tutorialModal" class="gameover">
+    <div class="modal tutorial-modal">
+      <div class="tut-step-label" id="tutStepLabel">ШАГ 1 ИЗ 4</div>
+      <div class="tut-visual" id="tutVisual"></div>
+      <h2 id="tutTitle" style="font-size:19px;">Как целиться и стрелять</h2>
+      <p id="tutDesc"></p>
+      <div class="tut-dots" id="tutDots"></div>
+      <div class="tut-actions">
+        <button id="tutPrevBtn" class="btn-secondary" type="button">Назад</button>
+        <button id="tutNextBtn" class="btn" type="button">Далее</button>
+      </div>
+      <button id="tutSkipBtn" class="tut-skip" type="button">Пропустить</button>
+    </div>
   </div>
 
   <div id="gameover" class="gameover">
     <div class="modal">
       <h2 id="resultTitle">Победа!</h2>
       <p id="resultSub">Очки: 0</p>
+      <p id="resultLivesLine" style="font-size:12px;color:#fecaca;"></p>
       <button id="restartBtn" class="btn" type="button">Реванш</button>
       <button id="toMenuBtn" class="btn-secondary" type="button">В меню</button>
     </div>
   </div>
 
+  <div id="toastWrap" class="toast-wrap"></div>
+
   <canvas id="game"></canvas>
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
+    const APP_VERSION = "v25";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
+    const LEADERBOARD_LIMIT = 100;
+    const MAX_LIVES = 25;
+    const LIVES_RESET_MS = 24 * 60 * 60 * 1000;
+    const LIVES_REFILL_GRAM = 0.2;
+    const LIVES_REFILL_STARS = 15;
+    const TON_CONNECT_MANIFEST_URL = ""; // TODO: укажи https URL до твоего tonconnect-manifest.json
+    const TON_RECIPIENT_ADDRESS = "";    // TODO: укажи твой TON/GRAM адрес для приёма оплаты
+    const BACKEND_V25_ROUTES_ENABLED = false; // Включи true после добавления роутов /lives/consume, /wallet/link, /payments/* на Worker
+    const SHOP_ITEMS = []; // Пока пусто — добавляй предметы формата { id, slot: 'cape'|'tip'|'flag', name, nameEn, color, priceStars, priceGram }
     const TURN_LIMIT_SEC = 20;
     const ABYSS_CENTER = 1100;
     const ABYSS_HALF_W = 148;
     const WORLD_WIDTH = 2200;
     const BASE_GROUND_Y = 560;
     const GRAVITY = 0.28;
+    const REPOSITION_MIN_MOVE = 230;
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Пылающий утёс", hudArena: "УТЁС · v24.1", heroKicker: "Дуэль над горящим каньоном", heroHeadline: "ПЕПЕЛ УТЁСА",
-        lbTitle: "Рейтинг очков", ptsCol: "Очки", points: "Очки", fight: "Бой", soon: "Скоро",
-        skin: "Облик", rules: "Правила", musicOn: "Музыка: ВКЛ", musicOff: "Музыка: ВЫКЛ", back: "Назад",
-        slotCape: "Плащ", slotTip: "Наконечник", slotFlag: "Флаг", power: "Сила",
+        arenaSub: "Арена · Пылающий утёс", hudArena: "УТЁС · v25", heroKicker: "Дуэль над горящим каньоном", heroHeadline: "ПЕПЕЛ УТЁСА",
+        lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
+        tabRating: "🏆 Рейтинг", tabShop: "🛍 Магазин", skin: "Арсенал", rules: "Правила",
+        back: "Назад", shopTitle: "Магазин", walletTitle: "Кошелёк и оплата", pvpTitle: "⚔️ PvP Дуэль",
+        slotCape: "Плащ", slotTip: "Наконечник", slotFlag: "Флаг", slotOwned: "Покупки", power: "Сила",
         tipTitle: "Прицел:", tipBody: "тяни и отпусти (20с). Голова 30 · Тело 20 · Ноги 10",
         win: "Победа!", lose: "Поражение", rematch: "Реванш", toMenu: "В меню",
         botTurn: "Ход бота", roundShort: "Раунд", diceShort: "Жребий", cancel: "Отмена",
         secUnit: "с",
         zones: { head: "ГОЛОВА", body: "ЖИВОТ", legs: "НОГА" },
+        walletNotLinked: "GRAM кошелёк",
+        walletShopOff: "GRAM: не привязан",
+        walletShopOn: "GRAM",
+        myPos: "Моя позиция",
+        shopEmptyTitle: "Магазин скоро откроется",
+        shopEmptyDesc: "Здесь появятся плащи, наконечники стрел и флаги за Telegram Stars (⭐) и GRAM. Всё купленное можно сразу надеть в разделе «Арсенал».",
+        ownedEmpty: "У вас пока нет покупок из магазина. Когда появятся новые вещи — всё купленное будет здесь.",
+        equip: "Надеть",
+        equipped: "Надето",
+        pvpP2Default: "Игрок 2",
+        tutPrev: "Назад",
+        tutNext: "Далее",
+        tutDone: "В бой!",
+        tutSkip: "Пропустить",
+        tutReplay: "🎬 Показать обучение",
         rulesHtml: `
           <div>• <strong>Лимит хода:</strong> 20 секунд (далее автовыстрел ~20%).</div>
           <div>• <strong>Урон:</strong> голова — 30, корпус — 20, ноги — 10.</div>
+          <div>• <strong>Позиции:</strong> после каждого выстрела бойцы широко меняют позицию на утёсах.</div>
           <div>• <strong>Рельеф:</strong> скалы и выступы блокируют стрелы — подбирай навес!</div>
-          <div>• <strong>Точность ботов:</strong> Low ~55%, Medium ~80%, Hard ~94%.</div>
-          <div>• <strong>Очки:</strong> победа +25, поражение −15 (минимум 0).</div>
-          <div>• <strong>Сеть:</strong> при подключении API рейтинг общий для всех игроков.</div>
+          <div>• <strong>Жизни:</strong> 25/25 в сутки (защита от спама рейтингом). Мгновенное восстановление — 0.2 GRAM.</div>
+          <div>• <strong>Режимы:</strong> PvP (локальная дуэль 2 игроков + онлайн) и бой с ботом (55% / 80% / 94%).</div>
+          <div>• <strong>Очки:</strong> победа +25, поражение −15 (минимум 0). Рейтинг показывает Топ-100 и твою позицию (100+).</div>
+          <div>• <strong>Магазин и Арсенал:</strong> покупки за ⭐ Stars и GRAM надеваются в разделе «Арсенал».</div>
         `
       },
       en: {
-        arenaSub: "Arena · Burning Cliffs", hudArena: "CLIFFS · v24.1", heroKicker: "Duel over the burning canyon", heroHeadline: "ASH CLIFFS",
-        lbTitle: "Points Leaderboard", ptsCol: "Pts", points: "Points", fight: "Fight", soon: "Soon",
-        skin: "Skin", rules: "Rules", musicOn: "Music: ON", musicOff: "Music: OFF", back: "Back",
-        slotCape: "Cape", slotTip: "Tip", slotFlag: "Flag", power: "Power",
+        arenaSub: "Arena · Burning Cliffs", hudArena: "CLIFFS · v25", heroKicker: "Duel over the burning canyon", heroHeadline: "ASH CLIFFS",
+        lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
+        tabRating: "🏆 Rank", tabShop: "🛍 Shop", skin: "Armory", rules: "Rules",
+        back: "Back", shopTitle: "Shop", walletTitle: "Wallet & Payments", pvpTitle: "⚔️ PvP Duel",
+        slotCape: "Cape", slotTip: "Tip", slotFlag: "Flag", slotOwned: "Owned", power: "Power",
         tipTitle: "Aim:", tipBody: "drag & release (20s). Head 30 · Body 20 · Legs 10",
         win: "Victory!", lose: "Defeat", rematch: "Rematch", toMenu: "Menu",
         botTurn: "Bot turn", roundShort: "Round", diceShort: "Roll", cancel: "Cancel",
         secUnit: "s",
         zones: { head: "HEAD", body: "BODY", legs: "LEGS" },
+        walletNotLinked: "GRAM wallet",
+        walletShopOff: "GRAM: not linked",
+        walletShopOn: "GRAM",
+        myPos: "My rank",
+        shopEmptyTitle: "Shop opening soon",
+        shopEmptyDesc: "Rare capes, arrowheads, and flags for Telegram Stars (⭐) and GRAM will arrive here soon. Purchased items can be equipped right in the Armory.",
+        ownedEmpty: "You don't have any purchased items yet. Everything you buy in the Shop will appear here.",
+        equip: "Equip",
+        equipped: "Equipped",
+        pvpP2Default: "Player 2",
+        tutPrev: "Back",
+        tutNext: "Next",
+        tutDone: "Fight!",
+        tutSkip: "Skip",
+        tutReplay: "🎬 Replay Tutorial",
         rulesHtml: `
           <div>• <strong>Turn limit:</strong> 20 seconds (then auto-shot ~20%).</div>
           <div>• <strong>Damage:</strong> head — 30, body — 20, legs — 10.</div>
+          <div>• <strong>Repositioning:</strong> fighters shift wide across the cliffs after each shot.</div>
           <div>• <strong>Terrain:</strong> crags and ridges block arrows — arc your shots!</div>
-          <div>• <strong>Bot accuracy:</strong> Low ~55%, Medium ~80%, Hard ~94%.</div>
-          <div>• <strong>Points:</strong> win +25, loss −15 (min 0).</div>
-          <div>• <strong>Network:</strong> with API configured, leaderboard is shared globally.</div>
+          <div>• <strong>Lives:</strong> 25/25 per day (anti-spam protection). Instant full refill for 0.2 GRAM.</div>
+          <div>• <strong>Modes:</strong> PvP (local 2-player duel + online) and Bot (55% / 80% / 94%).</div>
+          <div>• <strong>Points:</strong> win +25, loss −15 (min 0). Leaderboard shows Top 100 plus your rank (100+).</div>
+          <div>• <strong>Shop & Armory:</strong> items bought with ⭐ Stars and GRAM are equipped inside Armory.</div>
         `
       }
     };
@@ -1561,10 +2027,17 @@
       renderAdminPage();
     }
 
+    let remoteMyRank = null;
+    let remoteTotalPlayers = 0;
+
     function renderAdminPage() {
       document.getElementById("creatorCornerBtn").classList.toggle("visible", isCreator);
       if (!isCreator) return;
-      document.getElementById("adminSummary").textContent = `Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
+      document.getElementById("adminSummary").textContent = `v25 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
+      const cfgEl = document.getElementById("adminConfigStatus");
+      if (cfgEl) {
+        cfgEl.textContent = `TON Manifest: ${TON_CONNECT_MANIFEST_URL ? "OK" : "NOT SET"} · Recipient: ${TON_RECIPIENT_ADDRESS ? "OK" : "NOT SET"} · Shop items: ${SHOP_ITEMS.length}`;
+      }
       document.getElementById("adminLog").textContent = telemetry.logs.join("\n");
     }
 
@@ -1595,10 +2068,12 @@
       return `${t().points}: ${pts} (${sign})`;
     }
 
-    function applyRemoteEntries(entries) {
+    function applyRemoteEntries(entries, meta = {}) {
       if (!Array.isArray(entries)) return;
       remoteLeaderboard = entries;
       isOnlineGlobal = true;
+      if (typeof meta.myRank === "number" && meta.myRank > 0) remoteMyRank = Math.floor(meta.myRank);
+      if (typeof meta.total === "number" && meta.total >= entries.length) remoteTotalPlayers = Math.floor(meta.total);
       const mine = entries.find((item) => String(item?.id || item?.playerId || item?.playerKey || "") === profileKey);
       if (mine && typeof mine.score === "number") {
         points = Math.max(0, Number(mine.score) || 0);
@@ -1614,11 +2089,15 @@
       if (!LEADERBOARD_API_URL) return;
       try {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
-        const res = await fetch(`${baseUrl}/leaderboard`, { cache: "no-store" });
+        const qs = `?limit=${LEADERBOARD_LIMIT}&playerId=${encodeURIComponent(profileKey)}`;
+        const res = await fetch(`${baseUrl}/leaderboard${qs}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         if (Array.isArray(data?.entries)) {
-          applyRemoteEntries(data.entries);
+          applyRemoteEntries(data.entries, {
+            myRank: data.myRank ?? data.playerRank ?? data.rank ?? null,
+            total: data.total ?? data.count ?? data.entries.length
+          });
           syncLeaderboardBadge();
           renderLeaderboard();
         }
@@ -1726,50 +2205,850 @@
         ? remoteLeaderboard
         : Object.values(deviceRegistry || {});
 
-      let rows = source
+      const allSorted = source
         .map((r) => {
           const id = String(r.id || r.playerId || r.playerKey || r.name || "");
           return {
             id,
             name: String(r.name || r.username || "Player").slice(0, 28),
             pts: Math.max(0, Number(r.score ?? r.points ?? r.pts) || 0),
+            wins: Math.max(0, Number(r.wins) || 0),
+            losses: Math.max(0, Number(r.losses) || 0),
             cape: safeHexColor(r.skin?.cape || r.cape, "#38bdf8"),
             me: id === profileKey
           };
         })
-        .sort((a, b) => b.pts - a.pts)
-        .slice(0, 5);
+        .sort((a, b) => b.pts - a.pts);
 
-      if (!rows.length) rows = [{ id: profileKey, name: tgName, pts: points, cape: safeHexColor(skin.cape, "#38bdf8"), me: true }];
+      const topRows = allSorted.slice(0, LEADERBOARD_LIMIT);
+      if (!topRows.length) {
+        topRows.push({
+          id: profileKey, name: tgName, pts: points, wins, losses,
+          cape: safeHexColor(skin.cape, "#38bdf8"), me: true
+        });
+      }
+
+      const foundIdx = allSorted.findIndex((r) => r.me);
+      let myRankLabel = "100+";
+      let myRowData = { id: profileKey, name: tgName, pts: points, wins, losses, cape: safeHexColor(skin.cape, "#38bdf8") };
+      if (foundIdx >= 0 && foundIdx < LEADERBOARD_LIMIT) {
+        myRankLabel = `#${foundIdx + 1}`;
+        myRowData = allSorted[foundIdx];
+      } else if (foundIdx >= LEADERBOARD_LIMIT) {
+        myRankLabel = "100+";
+        myRowData = allSorted[foundIdx];
+      } else if (remoteMyRank && remoteMyRank <= LEADERBOARD_LIMIT) {
+        myRankLabel = `#${remoteMyRank}`;
+      } else {
+        // Player not present in fetched list at all (e.g. ranked below Top 100 or offline)
+        myRankLabel = allSorted.length >= LEADERBOARD_LIMIT ? "100+" : `#${allSorted.length + 1}`;
+      }
+
+      const countTextEl = document.getElementById("lbCountText");
+      if (countTextEl) {
+        countTextEl.textContent = lang === "ru"
+          ? `Топ ${topRows.length} / ${LEADERBOARD_LIMIT}${remoteTotalPlayers > LEADERBOARD_LIMIT ? ` (всего ${remoteTotalPlayers})` : ""}`
+          : `Top ${topRows.length} / ${LEADERBOARD_LIMIT}${remoteTotalPlayers > LEADERBOARD_LIMIT ? ` (total ${remoteTotalPlayers})` : ""}`;
+      }
+
+      const rankBadgeEl = document.getElementById("menuRankBadge");
+      if (rankBadgeEl) rankBadgeEl.textContent = myRankLabel === "100+" ? "#100+" : myRankLabel;
 
       const listEl = document.getElementById("leaderboardList");
+      if (listEl) {
+        const frag = document.createDocumentFragment();
+        topRows.forEach((r, i) => {
+          const rank = i + 1;
+          const row = document.createElement("div");
+          let cls = "lb-row";
+          if (rank === 1) cls += " top1";
+          else if (rank === 2) cls += " top2";
+          else if (rank === 3) cls += " top3";
+          if (r.me) cls += " me";
+          row.className = cls;
+
+          const rankEl = document.createElement("span");
+          rankEl.className = "lb-rank";
+          rankEl.textContent = rank === 1 ? "🥇 1" : rank === 2 ? "🥈 2" : rank === 3 ? "🥉 3" : `#${rank}`;
+
+          const playerWrap = document.createElement("div");
+          playerWrap.className = "lb-player";
+
+          const dot = document.createElement("span");
+          dot.className = "lb-dot";
+          dot.style.background = r.cape;
+          dot.style.color = r.cape;
+
+          const nameEl = document.createElement("span");
+          nameEl.className = "lb-name";
+          nameEl.textContent = r.name;
+
+          const ptsEl = document.createElement("div");
+          ptsEl.className = "lb-pts";
+          const ptsNum = document.createElement("span");
+          ptsNum.textContent = String(r.pts);
+          ptsEl.appendChild(ptsNum);
+          if (r.wins || r.losses) {
+            const wl = document.createElement("span");
+            wl.className = "lb-wl";
+            wl.textContent = `${r.wins}W/${r.losses}L`;
+            ptsEl.appendChild(wl);
+          }
+
+          playerWrap.appendChild(dot);
+          playerWrap.appendChild(nameEl);
+          row.appendChild(rankEl);
+          row.appendChild(playerWrap);
+          row.appendChild(ptsEl);
+          frag.appendChild(row);
+        });
+        listEl.replaceChildren(frag);
+      }
+
+      const myBar = document.getElementById("lbMyRankBar");
+      if (myBar) {
+        const rankWrap = document.createElement("div");
+        const rankLabel = document.createElement("span");
+        rankLabel.className = "lb-my-label";
+        rankLabel.textContent = t().myPos;
+        const rankVal = document.createElement("span");
+        rankVal.className = "lb-my-rank";
+        rankVal.textContent = myRankLabel;
+        rankWrap.appendChild(rankLabel);
+        rankWrap.appendChild(rankVal);
+
+        const pWrap = document.createElement("div");
+        pWrap.className = "lb-player";
+        const pDot = document.createElement("span");
+        pDot.className = "lb-dot";
+        pDot.style.background = myRowData.cape;
+        pDot.style.color = myRowData.cape;
+        const pName = document.createElement("span");
+        pName.className = "lb-name";
+        pName.textContent = myRowData.name;
+        pWrap.appendChild(pDot);
+        pWrap.appendChild(pName);
+
+        const pPts = document.createElement("div");
+        pPts.className = "lb-pts";
+        const pPtsNum = document.createElement("span");
+        pPtsNum.textContent = String(myRowData.pts);
+        const pWl = document.createElement("span");
+        pWl.className = "lb-wl";
+        pWl.textContent = `${myRowData.wins}W/${myRowData.losses}L`;
+        pPts.appendChild(pPtsNum);
+        pPts.appendChild(pWl);
+
+        myBar.replaceChildren(rankWrap, pWrap, pPts);
+      }
+    }
+
+    /* ================================================================
+       v25: TOAST NOTIFICATIONS
+       ================================================================ */
+    function showToast(msg, kind = "") {
+      const wrap = document.getElementById("toastWrap");
+      if (!wrap) return;
+      const el = document.createElement("div");
+      el.className = `toast-msg ${kind}`.trim();
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = "opacity 0.25s ease";
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    /* ================================================================
+       v25: 25 LIVES SYSTEM (ANTI-SPAM + 0.2 GRAM REFILL)
+       ================================================================ */
+    function loadLivesState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(pKey("lives_state")) || "null");
+        if (parsed && typeof parsed.count === "number" && typeof parsed.resetAt === "number") {
+          if (Date.now() >= parsed.resetAt) {
+            return { count: MAX_LIVES, resetAt: Date.now() + LIVES_RESET_MS };
+          }
+          return {
+            count: Math.max(0, Math.min(MAX_LIVES, Math.floor(parsed.count))),
+            resetAt: parsed.resetAt
+          };
+        }
+      } catch (_) {}
+      return { count: MAX_LIVES, resetAt: Date.now() + LIVES_RESET_MS };
+    }
+
+    let livesState = loadLivesState();
+
+    function saveLivesState() {
+      localStorage.setItem(pKey("lives_state"), JSON.stringify(livesState));
+    }
+
+    function checkLivesAutoReset() {
+      if (Date.now() >= livesState.resetAt) {
+        livesState.count = MAX_LIVES;
+        livesState.resetAt = Date.now() + LIVES_RESET_MS;
+        saveLivesState();
+      }
+    }
+
+    function formatRemainingTime(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function syncLivesUI() {
+      checkLivesAutoReset();
+      const count = livesState.count;
+      const pill = document.getElementById("livesPillBtn");
+      const text = document.getElementById("livesCountText");
+      if (text) text.textContent = `${count}/${MAX_LIVES}`;
+      if (pill) pill.classList.toggle("empty", count <= 0);
+      const mTitle = document.getElementById("livesModalTitle");
+      if (mTitle) mTitle.textContent = lang === "ru" ? `❤️ Жизни: ${count}/${MAX_LIVES}` : `❤️ Lives: ${count}/${MAX_LIVES}`;
+      const bar = document.getElementById("livesBarFill");
+      if (bar) bar.style.width = `${Math.max(0, Math.min(100, (count / MAX_LIVES) * 100))}%`;
+      const sub = document.getElementById("livesModalSub");
+      if (sub) {
+        const left = formatRemainingTime(livesState.resetAt - Date.now());
+        sub.textContent = lang === "ru"
+          ? `Лимит ${MAX_LIVES} жизней защищает рейтинг от спама. Бесплатное обновление через ${left}.`
+          : `${MAX_LIVES}-life limit protects leaderboard fairness. Free refill in ${left}.`;
+      }
+      const resLine = document.getElementById("resultLivesLine");
+      if (resLine) {
+        resLine.textContent = matchMode === "pvp_local"
+          ? (lang === "ru" ? "Локальная дуэль · без траты жизней" : "Local duel · no lives spent")
+          : (lang === "ru" ? `❤️ Осталось жизней: ${count}/${MAX_LIVES}` : `❤️ Lives left: ${count}/${MAX_LIVES}`);
+      }
+    }
+
+    function consumeLife() {
+      checkLivesAutoReset();
+      if (livesState.count <= 0) return false;
+      livesState.count = Math.max(0, livesState.count - 1);
+      saveLivesState();
+      syncLivesUI();
+      if (LEADERBOARD_API_URL && BACKEND_V25_ROUTES_ENABLED) {
+        const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+        fetch(`${baseUrl}/lives/consume`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ playerId: profileKey, initData: tgInitData })
+        }).catch(() => {});
+      }
+      return true;
+    }
+
+    function refillAllLives() {
+      livesState.count = MAX_LIVES;
+      livesState.resetAt = Date.now() + LIVES_RESET_MS;
+      saveLivesState();
+      syncLivesUI();
+      document.getElementById("livesModal")?.classList.remove("show");
+      triggerNotificationHaptic("success");
+      showToast(lang === "ru" ? `❤️ Все ${MAX_LIVES} жизней восстановлены!` : `❤️ All ${MAX_LIVES} lives restored!`, "ok");
+    }
+
+    function openLivesModal() {
+      syncLivesUI();
+      document.getElementById("livesModal")?.classList.add("show");
+    }
+
+    /* ================================================================
+       v25: GRAM / TON WALLET BINDING & TELEGRAM STARS PAYMENTS
+       ================================================================ */
+    let walletAddress = localStorage.getItem(pKey("wallet")) || "";
+    let tonConnectUI = null;
+
+    function shortAddr(addr) {
+      if (!addr || addr.length < 12) return addr || "";
+      return `${addr.slice(0, 4)}…${addr.slice(-4)}`;
+    }
+
+    function isValidTonAddress(addr) {
+      const a = String(addr || "").trim();
+      return /^(?:EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(a) || /^-?\d+:[0-9a-fA-F]{64}$/.test(a);
+    }
+
+    function syncWalletUI() {
+      const linked = Boolean(walletAddress);
+      const pill = document.getElementById("menuWalletPill");
+      const menuText = document.getElementById("menuWalletText");
+      const shopGram = document.getElementById("shopGramLabel");
+      const tag = document.getElementById("walletStatusTag");
+      const box = document.getElementById("walletConnectedBox");
+      const addrEl = document.getElementById("walletAddrDisplay");
+      const livesWalletBtn = document.getElementById("livesOpenWalletBtn");
+
+      if (pill) pill.classList.toggle("connected", linked);
+      if (menuText) menuText.textContent = linked ? `💎 ${shortAddr(walletAddress)}` : t().walletNotLinked;
+      if (shopGram) shopGram.textContent = linked ? `${t().walletShopOn}: ${shortAddr(walletAddress)}` : t().walletShopOff;
+      if (tag) {
+        tag.textContent = linked ? (lang === "ru" ? "Привязан" : "Linked") : (lang === "ru" ? "Не привязан" : "Not linked");
+        tag.className = linked ? "tag-pill" : "tag-pill blue";
+      }
+      if (box) box.style.display = linked ? "flex" : "none";
+      if (addrEl) addrEl.textContent = walletAddress;
+      if (livesWalletBtn) {
+        livesWalletBtn.textContent = linked
+          ? `💎 ${shortAddr(walletAddress)}`
+          : (lang === "ru" ? "💎 Привязать GRAM кошелёк" : "💎 Link GRAM Wallet");
+      }
+    }
+
+    async function saveWalletAddress(addr, source = "manual") {
+      walletAddress = String(addr || "").trim();
+      if (walletAddress) localStorage.setItem(pKey("wallet"), walletAddress);
+      else localStorage.removeItem(pKey("wallet"));
+      syncWalletUI();
+      if (LEADERBOARD_API_URL && BACKEND_V25_ROUTES_ENABLED && walletAddress) {
+        try {
+          const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+          await fetch(`${baseUrl}/wallet/link`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ playerId: profileKey, address: walletAddress, source, initData: tgInitData })
+          });
+        } catch (_) {}
+      }
+    }
+
+    function initTonConnectIfConfigured() {
+      if (!TON_CONNECT_MANIFEST_URL || !window.TON_CONNECT_UI || tonConnectUI) return;
+      try {
+        tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+          manifestUrl: TON_CONNECT_MANIFEST_URL
+        });
+        tonConnectUI.onStatusChange((wallet) => {
+          if (wallet?.account?.address) {
+            saveWalletAddress(wallet.account.address, "tonconnect");
+            showToast(lang === "ru" ? "💎 GRAM кошелёк подключён!" : "💎 GRAM wallet connected!", "ok");
+          }
+        });
+      } catch (_) {}
+    }
+
+    async function connectTonWallet() {
+      initTonConnectIfConfigured();
+      if (tonConnectUI) {
+        try {
+          await tonConnectUI.openModal();
+          return;
+        } catch (_) {}
+      }
+      document.getElementById("walletManualInput")?.focus();
+      showToast(
+        lang === "ru"
+          ? "Вставь свой GRAM/TON адрес ниже (или задай TON_CONNECT_MANIFEST_URL)"
+          : "Enter your GRAM/TON address below (or set TON_CONNECT_MANIFEST_URL)",
+        "warn"
+      );
+    }
+
+    async function payWithGram({ amountGram, reason, itemId = null, onSuccess }) {
+      if (!walletAddress) {
+        showToast(lang === "ru" ? "Сначала привяжи GRAM кошелёк" : "Link your GRAM wallet first", "warn");
+        document.getElementById("livesModal")?.classList.remove("show");
+        document.getElementById("walletPage")?.classList.add("open");
+        syncTelegramBackButton();
+        return;
+      }
+      initTonConnectIfConfigured();
+      if (tonConnectUI && tonConnectUI.connected && TON_RECIPIENT_ADDRESS) {
+        try {
+          const nano = String(Math.round(amountGram * 1e9));
+          const tx = await tonConnectUI.sendTransaction({
+            validUntil: Math.floor(Date.now() / 1000) + 300,
+            messages: [{ address: TON_RECIPIENT_ADDRESS, amount: nano }]
+          });
+          if (LEADERBOARD_API_URL) {
+            const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+            const res = await fetch(`${baseUrl}/payments/gram/verify`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                playerId: profileKey, walletAddress, boc: tx?.boc || "",
+                amountGram, reason, itemId, initData: tgInitData
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data?.ok) { onSuccess?.(); return; }
+            }
+          }
+          showToast(lang === "ru" ? "Транзакция отправлена, проверяем оплату..." : "Transaction sent, verifying payment...", "ok");
+          onSuccess?.();
+          return;
+        } catch (err) {
+          showToast(lang === "ru" ? "Оплата отменена" : "Payment canceled", "warn");
+          return;
+        }
+      }
+      showToast(
+        lang === "ru"
+          ? `Укажи TON_CONNECT_MANIFEST_URL и TON_RECIPIENT_ADDRESS для оплаты ${amountGram} GRAM`
+          : `Set TON_CONNECT_MANIFEST_URL and TON_RECIPIENT_ADDRESS for ${amountGram} GRAM payment`,
+        "warn"
+      );
+    }
+
+    async function payWithStars({ stars, reason, itemId = null, onSuccess }) {
+      if (!LEADERBOARD_API_URL) {
+        showToast(lang === "ru" ? "Подключи API для оплаты Telegram Stars" : "API required for Telegram Stars payments", "warn");
+        return;
+      }
+      try {
+        const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+        const res = await fetch(`${baseUrl}/payments/stars/create-invoice`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ playerId: profileKey, stars, reason, itemId, initData: tgInitData })
+        });
+        if (!res.ok) {
+          showToast(
+            lang === "ru"
+              ? `Оплата ⭐ ${stars} Stars ожидает включения на сервере`
+              : `⭐ ${stars} Stars invoice route not enabled on server yet`,
+            "warn"
+          );
+          return;
+        }
+        const data = await res.json();
+        if (data?.invoiceUrl && tg && typeof tg.openInvoice === "function") {
+          tg.openInvoice(data.invoiceUrl, (status) => {
+            if (status === "paid") {
+              onSuccess?.();
+              showToast(lang === "ru" ? "⭐ Оплата прошла успешно!" : "⭐ Payment successful!", "ok");
+            } else if (status === "failed") {
+              showToast(lang === "ru" ? "Ошибка оплаты Stars" : "Stars payment failed", "warn");
+            }
+          });
+          return;
+        }
+        showToast(
+          lang === "ru" ? "Открой игру внутри Telegram для оплаты ⭐ Stars" : "Open inside Telegram to pay with ⭐ Stars",
+          "warn"
+        );
+      } catch (_) {
+        showToast(lang === "ru" ? "Сервер оплаты временно недоступен" : "Payment server unavailable", "warn");
+      }
+    }
+
+    /* ================================================================
+       v25: SHOP & OWNED ITEMS (EQUIP FROM ARSENAL)
+       ================================================================ */
+    let activeShopCat = "all";
+    function loadOwnedItems() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(pKey("owned_items")) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+    let ownedItems = loadOwnedItems();
+
+    function saveOwnedItems() {
+      localStorage.setItem(pKey("owned_items"), JSON.stringify(ownedItems));
+    }
+
+    function isItemOwned(id) {
+      return ownedItems.includes(id);
+    }
+
+    function equipShopItem(item) {
+      if (!item || !isItemOwned(item.id)) return;
+      if (item.slot === "cape" || item.slot === "tip" || item.slot === "flag") {
+        skin[item.slot] = item.color;
+        localStorage.setItem(pKey(`skin_${item.slot}`), item.color);
+        syncRegistryWithCurrentProfile();
+        syncSkinSwatches();
+        renderLeaderboard();
+        renderOwnedItemsPanel();
+        renderShop();
+        showToast(
+          lang === "ru" ? `Надето: ${item.name}` : `Equipped: ${item.nameEn || item.name}`,
+          "ok"
+        );
+      }
+    }
+
+    function unlockShopItem(itemId) {
+      if (!isItemOwned(itemId)) {
+        ownedItems.push(itemId);
+        saveOwnedItems();
+      }
+      renderShop();
+      renderOwnedItemsPanel();
+    }
+
+    function renderShop() {
+      const container = document.getElementById("shopContainer");
+      if (!container) return;
+      const items = SHOP_ITEMS.filter((it) => activeShopCat === "all" || it.slot === activeShopCat);
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="shop-empty">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+              <circle cx="36" cy="36" r="32" fill="rgba(14,165,233,0.10)" stroke="rgba(125,211,252,0.35)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <path d="M22 30L36 22L50 30V46L36 54L22 46V30Z" fill="rgba(15,23,42,0.9)" stroke="#fbbf24" stroke-width="2"/>
+              <path d="M22 30L36 38L50 30M36 38V54" stroke="#38bdf8" stroke-width="1.8"/>
+              <circle cx="36" cy="18" r="3" fill="#fbbf24"/>
+            </svg>
+            <h3>${t().shopEmptyTitle}</h3>
+            <p>${t().shopEmptyDesc}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+              <button type="button" class="btn-inline" id="shopEmptyWalletBtn">💎 ${lang === "ru" ? "Привязать GRAM" : "Link GRAM"}</button>
+              <button type="button" class="btn-inline" id="shopEmptyArsenalBtn">🛡 ${t().skin}</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("shopEmptyWalletBtn")?.addEventListener("click", () => {
+          document.getElementById("walletPage").classList.add("open");
+          syncTelegramBackButton();
+        });
+        document.getElementById("shopEmptyArsenalBtn")?.addEventListener("click", () => {
+          document.getElementById("shopPage").classList.remove("open");
+          syncSkinSwatches();
+          document.getElementById("skinPage").classList.add("open");
+          syncTelegramBackButton();
+        });
+        return;
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "shop-grid";
+      items.forEach((item) => {
+        const owned = isItemOwned(item.id);
+        const equipped = owned && skin[item.slot] === item.color;
+        const card = document.createElement("div");
+        card.className = "shop-card";
+        const sw = document.createElement("div");
+        sw.className = "shop-swatch";
+        sw.style.background = item.color;
+        sw.textContent = lang === "ru" ? item.name : (item.nameEn || item.name);
+        card.appendChild(sw);
+
+        if (owned) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = equipped ? "btn-secondary" : "btn";
+          btn.textContent = equipped ? t().equipped : t().equip;
+          btn.addEventListener("click", () => equipShopItem(item));
+          card.appendChild(btn);
+        } else {
+          const row = document.createElement("div");
+          row.className = "shop-buy-row";
+          const bStars = document.createElement("button");
+          bStars.type = "button";
+          bStars.className = "shop-buy-btn stars";
+          bStars.textContent = `⭐ ${item.priceStars}`;
+          bStars.addEventListener("click", () => payWithStars({
+            stars: item.priceStars, reason: "shop_item", itemId: item.id, onSuccess: () => unlockShopItem(item.id)
+          }));
+          const bGram = document.createElement("button");
+          bGram.type = "button";
+          bGram.className = "shop-buy-btn gram";
+          bGram.textContent = `💎 ${item.priceGram}`;
+          bGram.addEventListener("click", () => payWithGram({
+            amountGram: item.priceGram, reason: "shop_item", itemId: item.id, onSuccess: () => unlockShopItem(item.id)
+          }));
+          row.appendChild(bStars);
+          row.appendChild(bGram);
+          card.appendChild(row);
+        }
+        grid.appendChild(card);
+      });
+      container.replaceChildren(grid);
+    }
+
+    function renderOwnedItemsPanel() {
+      const panel = document.getElementById("ownedItemsPanel");
+      if (!panel) return;
+      const owned = SHOP_ITEMS.filter((it) => isItemOwned(it.id));
+      if (!owned.length) {
+        panel.innerHTML = `<div class="owned-empty"><span>${t().ownedEmpty}</span><button type="button" class="btn-inline" id="ownedGoShopBtn">🛍 ${t().shopTitle}</button></div>`;
+        document.getElementById("ownedGoShopBtn")?.addEventListener("click", () => {
+          document.getElementById("skinPage").classList.remove("open");
+          renderShop();
+          document.getElementById("shopPage").classList.add("open");
+          syncTelegramBackButton();
+        });
+        return;
+      }
       const frag = document.createDocumentFragment();
-      rows.forEach((r, i) => {
+      owned.forEach((item) => {
+        const equipped = skin[item.slot] === item.color;
         const row = document.createElement("div");
-        row.className = r.me ? "lb-row me" : "lb-row";
-
-        const playerWrap = document.createElement("div");
-        playerWrap.className = "lb-player";
-
+        row.className = "owned-item-row";
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.alignItems = "center";
+        left.style.gap = "9px";
         const dot = document.createElement("span");
-        dot.className = "lb-dot";
-        dot.style.background = r.cape;
-        dot.style.color = r.cape;
+        dot.style.width = "16px";
+        dot.style.height = "16px";
+        dot.style.borderRadius = "50%";
+        dot.style.background = item.color;
+        dot.style.border = "1.5px solid #fff";
+        const title = document.createElement("strong");
+        title.style.fontSize = "13px";
+        title.textContent = lang === "ru" ? item.name : (item.nameEn || item.name);
+        left.appendChild(dot);
+        left.appendChild(title);
 
-        const nameEl = document.createElement("span");
-        nameEl.className = "lb-name";
-        nameEl.textContent = `#${i + 1} ${r.name}`;
-
-        const ptsEl = document.createElement("span");
-        ptsEl.textContent = String(r.pts);
-
-        playerWrap.appendChild(dot);
-        playerWrap.appendChild(nameEl);
-        row.appendChild(playerWrap);
-        row.appendChild(ptsEl);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-inline";
+        btn.textContent = equipped ? t().equipped : t().equip;
+        if (equipped) btn.style.borderColor = "#34d399";
+        btn.addEventListener("click", () => equipShopItem(item));
+        row.appendChild(left);
+        row.appendChild(btn);
         frag.appendChild(row);
       });
-      listEl.replaceChildren(frag);
+      panel.replaceChildren(frag);
+    }
+
+    /* ================================================================
+       v25: ONBOARDING SLIDESHOW (4 VISUAL SLIDES)
+       ================================================================ */
+    const TUTORIAL_SLIDES = [
+      {
+        ruTitle: "Как целиться и стрелять",
+        ruDesc: "Потяни палец назад (как рогатку) и отпусти — стрела полетит по дуге! Чтобы отменить выстрел, верни палец вперёд.",
+        enTitle: "Aim & Shoot",
+        enDesc: "Drag backward like a slingshot and release to fire! Swipe forward to cancel the shot.",
+        svg: `<svg viewBox="0 0 340 160" fill="none">
+          <path d="M20 132 L130 120 L160 150 L20 150 Z" fill="#162638" stroke="#38bdf8" stroke-opacity="0.4"/>
+          <path d="M235 124 L320 116 L320 150 L215 150 Z" fill="#162638" stroke="#f97316" stroke-opacity="0.4"/>
+          <circle cx="90" cy="76" r="10" fill="#060a12" stroke="#38bdf8" stroke-width="1.5"/>
+          <line x1="90" y1="86" x2="90" y2="112" stroke="#060a12" stroke-width="5"/>
+          <path d="M104 66 Q116 84 104 102" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
+          <path d="M108 82 Q185 18 272 78" stroke="#fde047" stroke-width="2.2" stroke-dasharray="6 6" fill="none"/>
+          <circle cx="272" cy="78" r="10" fill="#060a12" stroke="#f87171" stroke-width="1.5"/>
+          <line x1="272" y1="88" x2="272" y2="116" stroke="#060a12" stroke-width="5"/>
+          <line x1="88" y1="90" x2="42" y2="108" stroke="#38bdf8" stroke-width="2.5"/>
+          <circle cx="42" cy="108" r="8" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2"/>
+          <text x="170" y="28" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">← ТЯНИ · ОТПУСТИ →</text>
+        </svg>`
+      },
+      {
+        ruTitle: "Урон, таймер и обзор",
+        ruDesc: "Голова — 30 HP, тело — 20 HP, ноги — 10 HP. На ход даётся 20 секунд (далее автовыстрел). Справа снизу есть кнопка-лупа для обзора арены.",
+        enTitle: "Damage, Timer & Scout",
+        enDesc: "Head deals 30 HP, Body 20 HP, Legs 10 HP. Each turn is 20 seconds. Tap the scout lens button to preview the whole cliff.",
+        svg: `<svg viewBox="0 0 340 160" fill="none">
+          <circle cx="110" cy="48" r="17" fill="#0f172a" stroke="#fde047" stroke-width="2.5"/>
+          <rect x="98" y="69" width="24" height="40" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+          <line x1="103" y1="109" x2="96" y2="140" stroke="#f87171" stroke-width="6" stroke-linecap="round"/>
+          <line x1="117" y1="109" x2="124" y2="140" stroke="#f87171" stroke-width="6" stroke-linecap="round"/>
+          <text x="160" y="52" fill="#fde047" font-size="13" font-weight="800">HEAD −30</text>
+          <text x="160" y="92" fill="#7dd3fc" font-size="13" font-weight="800">BODY −20</text>
+          <text x="160" y="132" fill="#fca5a5" font-size="13" font-weight="800">LEGS −10</text>
+          <circle cx="290" cy="42" r="20" fill="rgba(234,88,12,0.18)" stroke="#fdba74" stroke-width="2"/>
+          <text x="290" y="46" fill="#fed7aa" font-size="12" font-weight="900" text-anchor="middle">20s</text>
+        </svg>`
+      },
+      {
+        ruTitle: "Смена позиции и рельеф",
+        ruDesc: "После выстрела бойцы далеко перемещаются по утёсу — дистанция и высота всегда меняются. Скалы блокируют стрелы, поэтому бери навес!",
+        enTitle: "Repositioning & Terrain",
+        enDesc: "After every shot fighters move far across the cliffs, changing angle and range. Crags block low shots — lob your arrows!",
+        svg: `<svg viewBox="0 0 340 160" fill="none">
+          <path d="M12 136 L75 112 L118 88 L152 128 L152 152 L12 152 Z" fill="#182a3f" stroke="#7dd3fc" stroke-opacity="0.45"/>
+          <path d="M196 132 L228 96 L282 114 L328 106 L328 152 L196 152 Z" fill="#182a3f" stroke="#fdba74" stroke-opacity="0.45"/>
+          <circle cx="38" cy="108" r="7" fill="#38bdf8" fill-opacity="0.35"/>
+          <path d="M46 106 L96 86" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 4"/>
+          <circle cx="102" cy="82" r="8" fill="#38bdf8"/>
+          <circle cx="304" cy="96" r="7" fill="#f87171" fill-opacity="0.35"/>
+          <path d="M294 96 L236 86" stroke="#f87171" stroke-width="2.5" stroke-dasharray="4 4"/>
+          <circle cx="228" cy="82" r="8" fill="#f87171"/>
+          <path d="M104 72 Q168 10 226 72" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+          <text x="170" y="142" fill="#94a3b8" font-size="11" font-weight="700" text-anchor="middle">БОЛЬШОЙ РАДИУС СМЕНЫ ПОЗИЦИИ</text>
+        </svg>`
+      },
+      {
+        ruTitle: "25 жизней, PvP и Топ-100",
+        ruDesc: "В сутки даётся 25 жизней против спама рейтингом (можно восстановить за 0.2 GRAM). Играй в PvP, поднимайся в Топ-100 и украшай героя в Арсенале!",
+        enTitle: "25 Lives, PvP & Top 100",
+        enDesc: "25 daily lives prevent rating spam (refill anytime for 0.2 GRAM). Duel in PvP, climb Top 100, and customize your hero in Armory!",
+        svg: `<svg viewBox="0 0 340 160" fill="none">
+          <rect x="28" y="34" width="84" height="92" rx="14" fill="rgba(127,29,29,0.35)" stroke="#f87171"/>
+          <text x="70" y="76" fill="#fecaca" font-size="24" font-weight="900" text-anchor="middle">❤️</text>
+          <text x="70" y="102" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">25/25</text>
+          <text x="70" y="116" fill="#fca5a5" font-size="9" font-weight="700" text-anchor="middle">0.2 GRAM</text>
+          <rect x="128" y="24" width="84" height="108" rx="14" fill="rgba(154,52,18,0.38)" stroke="#fbbf24"/>
+          <text x="170" y="72" fill="#fde047" font-size="26" font-weight="900" text-anchor="middle">⚔️</text>
+          <text x="170" y="100" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">PvP</text>
+          <text x="170" y="116" fill="#fed7aa" font-size="9" font-weight="700" text-anchor="middle">ОТКРЫТО</text>
+          <rect x="228" y="34" width="84" height="92" rx="14" fill="rgba(2,132,199,0.28)" stroke="#38bdf8"/>
+          <text x="270" y="76" fill="#bae6fd" font-size="24" font-weight="900" text-anchor="middle">🏆</text>
+          <text x="270" y="102" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">TOP 100</text>
+          <text x="270" y="116" fill="#7dd3fc" font-size="9" font-weight="700" text-anchor="middle">+ 100+</text>
+        </svg>`
+      }
+    ];
+
+    let tutSlideIdx = 0;
+    let tutPendingAction = null;
+
+    function renderTutorialSlide() {
+      const s = TUTORIAL_SLIDES[tutSlideIdx];
+      document.getElementById("tutStepLabel").textContent = lang === "ru"
+        ? `ШАГ ${tutSlideIdx + 1} ИЗ ${TUTORIAL_SLIDES.length}`
+        : `STEP ${tutSlideIdx + 1} OF ${TUTORIAL_SLIDES.length}`;
+      document.getElementById("tutVisual").innerHTML = s.svg;
+      document.getElementById("tutTitle").textContent = lang === "ru" ? s.ruTitle : s.enTitle;
+      document.getElementById("tutDesc").textContent = lang === "ru" ? s.ruDesc : s.enDesc;
+      document.getElementById("tutPrevBtn").textContent = t().tutPrev;
+      document.getElementById("tutPrevBtn").style.visibility = tutSlideIdx === 0 ? "hidden" : "visible";
+      document.getElementById("tutNextBtn").textContent = tutSlideIdx === TUTORIAL_SLIDES.length - 1 ? t().tutDone : t().tutNext;
+      document.getElementById("tutSkipBtn").textContent = t().tutSkip;
+
+      const dotsWrap = document.getElementById("tutDots");
+      dotsWrap.replaceChildren(...TUTORIAL_SLIDES.map((_, i) => {
+        const d = document.createElement("span");
+        d.className = i === tutSlideIdx ? "tut-dot active" : "tut-dot";
+        return d;
+      }));
+    }
+
+    function openTutorial(onFinish = null) {
+      tutSlideIdx = 0;
+      tutPendingAction = onFinish;
+      renderTutorialSlide();
+      document.getElementById("tutorialModal").classList.add("show");
+    }
+
+    function closeTutorial(runCallback = true) {
+      localStorage.setItem(pKey("onboarding_done"), "1");
+      document.getElementById("tutorialModal").classList.remove("show");
+      const fn = tutPendingAction;
+      tutPendingAction = null;
+      if (runCallback && typeof fn === "function") fn();
+    }
+
+    /* ================================================================
+       v25: PVP MODE STATE & LOBBY HELPERS
+       ================================================================ */
+    let matchMode = "bot"; // "bot" | "pvp_local" | "pvp_online"
+    let pvpP2Name = "Игрок 2";
+    let pvpQueueActive = false;
+
+    function maybeShowOnboardingThen(fn) {
+      if (localStorage.getItem(pKey("onboarding_done")) !== "1") {
+        openTutorial(fn);
+        return;
+      }
+      fn();
+    }
+
+    function startBotMatchGuarded() {
+      maybeShowOnboardingThen(() => {
+        checkLivesAutoReset();
+        if (livesState.count <= 0) {
+          openLivesModal();
+          return;
+        }
+        matchMode = "bot";
+        consumeLife();
+        startMatch();
+      });
+    }
+
+    function startLocalPvpMatch() {
+      const rawName = (document.getElementById("pvpP2NameInput")?.value || "").trim();
+      pvpP2Name = rawName || t().pvpP2Default;
+      document.getElementById("pvpPage").classList.remove("open");
+      syncTelegramBackButton();
+      maybeShowOnboardingThen(() => {
+        matchMode = "pvp_local";
+        startMatch();
+      });
+    }
+
+    async function tryFindOnlinePvp() {
+      const statusBox = document.getElementById("pvpQueueStatus");
+      const statusTxt = document.getElementById("pvpQueueText");
+      const btn = document.getElementById("findOnlinePvpBtn");
+      if (pvpQueueActive) {
+        pvpQueueActive = false;
+        statusBox.style.display = "none";
+        btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
+        return;
+      }
+      checkLivesAutoReset();
+      if (livesState.count <= 0) { openLivesModal(); return; }
+      pvpQueueActive = true;
+      statusBox.style.display = "block";
+      statusTxt.textContent = lang === "ru" ? "Подключение к серверу PvP..." : "Connecting to PvP server...";
+      btn.textContent = lang === "ru" ? "Отменить поиск" : "Cancel search";
+      try {
+        const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+        const res = await fetch(`${baseUrl}/pvp/queue`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ playerId: profileKey, name: tgName, cape: skin.cape, initData: tgInitData })
+        });
+        if (!res.ok) {
+          pvpQueueActive = false;
+          statusBox.style.display = "none";
+          btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
+          showToast(
+            lang === "ru"
+              ? "Онлайн-сервер PvP ещё не запущен — играй в локальную дуэль выше!"
+              : "Online PvP server isn't live yet — try Local Duel above!",
+            "warn"
+          );
+          return;
+        }
+        statusTxt.textContent = lang === "ru" ? "Поиск соперника в сети..." : "Searching for opponent...";
+      } catch (_) {
+        pvpQueueActive = false;
+        statusBox.style.display = "none";
+        btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
+        showToast(
+          lang === "ru"
+            ? "Онлайн-матчмейкинг недоступен — попробуй локальное PvP!"
+            : "Online matchmaking unavailable — try local PvP!",
+          "warn"
+        );
+      }
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function createPvpRoom() {
+      const code = generateRoomCode();
+      const info = document.getElementById("pvpRoomInfo");
+      info.style.display = "block";
+      info.textContent = lang === "ru"
+        ? `Код комнаты: ${code} (ожидание онлайн-сервера PvP)`
+        : `Room code: ${code} (waiting for online PvP server)`;
+      try { navigator.clipboard?.writeText(code); } catch (_) {}
+      showToast(lang === "ru" ? `Код ${code} скопирован!` : `Code ${code} copied!`, "ok");
+    }
+
+    function joinPvpRoom() {
+      const code = (document.getElementById("pvpRoomCodeInput")?.value || "").trim().toUpperCase();
+      if (code.length < 4) {
+        showToast(lang === "ru" ? "Введи код комнаты" : "Enter a room code", "warn");
+        return;
+      }
+      showToast(
+        lang === "ru"
+          ? `Подключение к ${code}... онлайн-комнаты скоро на сервере!`
+          : `Joining ${code}... online rooms coming to server soon!`,
+        "warn"
+      );
     }
 
     /* ================================================================
@@ -1910,9 +3189,11 @@
     }
 
     function syncMusicButton() {
-      const m = t(), btn = document.getElementById("musicBtn");
-      btn.textContent = musicEnabled ? m.musicOn : m.musicOff;
+      const btn = document.getElementById("musicBtn");
+      if (!btn) return;
+      btn.textContent = "🎵";
       btn.classList.toggle("muted", !musicEnabled);
+      btn.setAttribute("aria-label", musicEnabled ? (lang === "ru" ? "Музыка включена" : "Music ON") : (lang === "ru" ? "Музыка выключена" : "Music OFF"));
     }
 
     // Instrument 1: Plucked medieval lute / bardic harp
@@ -2311,10 +3592,18 @@
       document.getElementById("hudArenaLabel").textContent = m.hudArena;
       document.getElementById("heroKicker").textContent = m.heroKicker;
       document.getElementById("heroHeadline").textContent = m.heroHeadline;
-      document.getElementById("lbTitle").textContent = m.lbTitle;
-      document.getElementById("lbPtsCol").textContent = m.ptsCol;
-      document.getElementById("playBtn").textContent = m.fight;
-      document.getElementById("soonLabel").textContent = m.soon;
+      document.getElementById("lbPageTitle").textContent = m.lbTitle;
+      document.getElementById("lbBackBtn").textContent = m.back;
+      document.getElementById("shopPageTitle").textContent = m.shopTitle;
+      document.getElementById("shopBackBtn").textContent = m.back;
+      document.getElementById("walletPageTitle").textContent = m.walletTitle;
+      document.getElementById("walletBackBtn").textContent = m.back;
+      document.getElementById("pvpPageTitle").textContent = m.pvpTitle;
+      document.getElementById("pvpBackBtn").textContent = m.back;
+      document.getElementById("pvpLabel").textContent = m.pvpLabel;
+      document.getElementById("playBotLabel").textContent = m.fight;
+      document.getElementById("openLeaderboardBtn").textContent = m.tabRating;
+      document.getElementById("openShopBtn").textContent = m.tabShop;
       document.getElementById("openSkinBtn").textContent = m.skin;
       document.getElementById("openRulesBtn").textContent = m.rules;
       document.getElementById("skinPageTitle").textContent = m.skin;
@@ -2324,23 +3613,38 @@
       document.getElementById("slotCapeBtn").textContent = m.slotCape;
       document.getElementById("slotTipBtn").textContent = m.slotTip;
       document.getElementById("slotFlagBtn").textContent = m.slotFlag;
+      document.getElementById("slotOwnedBtn").textContent = m.slotOwned;
       document.getElementById("powerLabel").textContent = m.power;
       document.getElementById("tipTitle").textContent = m.tipTitle;
       document.getElementById("tipBody").textContent = m.tipBody;
       document.getElementById("restartBtn").textContent = m.rematch;
       document.getElementById("toMenuBtn").textContent = m.toMenu;
       document.getElementById("rulesContent").innerHTML = m.rulesHtml;
-      syncMusicButton(); updateHud(); renderLeaderboard();
+      document.getElementById("replayTutorialBtn").textContent = m.tutReplay;
+      document.getElementById("arsenalToShopBtn").textContent = m.tabShop;
+      syncMusicButton(); syncLivesUI(); syncWalletUI(); updateHud(); renderLeaderboard(); renderShop(); renderOwnedItemsPanel();
     }
 
     function syncDiffButtons() {
       document.querySelectorAll(".diff-chip").forEach((btn) => btn.classList.toggle("active", btn.dataset.diff === botDifficulty));
-      document.getElementById("botNameHud").textContent = BOT_DIFFS[botDifficulty].label;
+      const cfg = BOT_DIFFS[botDifficulty] || BOT_DIFFS.medium;
+      const subEl = document.getElementById("playBotSub");
+      if (subEl) subEl.textContent = `${botDifficulty[0].toUpperCase() + botDifficulty.slice(1)} · ${Math.round(cfg.accuracy * 100)}%`;
+      document.getElementById("botNameHud").textContent = matchMode === "pvp_local" ? pvpP2Name : cfg.label;
     }
 
     function syncSkinSwatches() {
-      const curColor = skin[activeSkinSlot];
-      document.querySelectorAll("#skinSwatches .swatch").forEach((btn) => btn.classList.toggle("active", btn.dataset.color === curColor));
+      const swatchGrid = document.getElementById("skinSwatches");
+      const ownedPanel = document.getElementById("ownedItemsPanel");
+      const isOwnedTab = activeSkinSlot === "owned";
+      if (swatchGrid) swatchGrid.style.display = isOwnedTab ? "none" : "grid";
+      if (ownedPanel) ownedPanel.classList.toggle("show", isOwnedTab);
+      if (isOwnedTab) {
+        renderOwnedItemsPanel();
+      } else {
+        const curColor = skin[activeSkinSlot];
+        document.querySelectorAll("#skinSwatches .swatch").forEach((btn) => btn.classList.toggle("active", btn.dataset.color === curColor));
+      }
       drawSkinPreview();
     }
 
@@ -2513,12 +3817,16 @@
       pctx.beginPath(); pctx.moveTo(sx + 0.5, sy - 91); pctx.lineTo(sx - 11, sy - 96); pctx.lineTo(sx + 6.5, sy - 91); pctx.stroke();
     }
 
+    const isHumanTurn = () => currentTurn === "player" || (matchMode === "pvp_local" && currentTurn === "bot");
+    const getActiveShooter = () => currentTurn === "player" ? player : bot;
+
     function syncAimUI() {
-      const isPlayerAim = state === "AIMING" && currentTurn === "player";
-      scoutBtnEl.classList.toggle("show", isPlayerAim);
-      scoutBtnEl.classList.toggle("active", scoutOverview && isPlayerAim);
-      const pct = Math.round(player.pullPower * 100);
-      powerWrapEl.classList.toggle("show", isPlayerAim && (drag.active || pct > 0));
+      const isAim = state === "AIMING" && isHumanTurn();
+      const sh = getActiveShooter();
+      scoutBtnEl.classList.toggle("show", isAim);
+      scoutBtnEl.classList.toggle("active", scoutOverview && isAim);
+      const pct = Math.round(sh.pullPower * 100);
+      powerWrapEl.classList.toggle("show", isAim && (drag.active || pct > 0));
       powerWrapEl.classList.toggle("peak", pct >= 85);
       powerFillEl.style.width = `${pct}%`; powerPctEl.textContent = `${pct}%`;
       powerFillEl.style.background = pct >= 85
@@ -2526,28 +3834,53 @@
         : pct > 60
           ? "linear-gradient(90deg, #0284c7, #7dd3fc)"
           : "linear-gradient(90deg, #0369a1, #38bdf8)";
-      tutorialTipEl.classList.toggle("show", isPlayerAim && !tutorialDismissed);
+      tutorialTipEl.classList.toggle("show", isAim && !tutorialDismissed);
     }
 
-    function pickStableX(minX, maxX) {
-      let bestX = (minX + maxX) * 0.5, bestSlope = Infinity;
-      for (let i = 0; i < 12; i++) {
+    function pickStableX(minX, maxX, prevX = null, minMove = 0) {
+      let bestX = (minX + maxX) * 0.5;
+      let bestScore = -Infinity;
+      for (let i = 0; i < 28; i++) {
         const cx = minX + Math.floor(Math.random() * (maxX - minX));
+        const dist = prevX === null ? minMove + 1 : Math.abs(cx - prevX);
+        if (prevX !== null && i < 20 && dist < minMove) continue;
         const slope = Math.abs(getGroundY(cx + 18) - getGroundY(cx - 18));
-        if (slope < 18) return cx;
-        if (slope < bestSlope) { bestSlope = slope; bestX = cx; }
+        // Favor wide displacement AND comfortable ground slope
+        const score = (prevX === null ? 0 : Math.min(dist, 520) * 0.08) - slope * 0.65;
+        if (slope < 22 && (prevX === null || dist >= minMove)) return cx;
+        if (score > bestScore) { bestScore = score; bestX = cx; }
+      }
+      // Guarantee dramatic shift if random sampling was unlucky near edge
+      if (prevX !== null && Math.abs(bestX - prevX) < minMove) {
+        const mid = (minX + maxX) * 0.5;
+        bestX = prevX < mid
+          ? Math.min(maxX - 10, prevX + minMove + 90)
+          : Math.max(minX + 10, prevX - minMove - 90);
       }
       return bestX;
     }
 
     function repositionFightersForRound(resetHp = false) {
-      let pX = pickStableX(210, 560);
-      let bX = pickStableX(WORLD_WIDTH - 560, WORLD_WIDTH - 210);
-      if (Math.abs(bX - pX) < 920) { pX = 260; bX = WORLD_WIDTH - 260; }
+      const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;   // ~[135 .. 900] (765px wide!)
+      const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135; // ~[1300 .. 2065] (765px wide!)
+      const prevPx = resetHp ? null : player.x;
+      const prevBx = resetHp ? null : bot.x;
+      const minMove = resetHp ? 0 : REPOSITION_MIN_MOVE;
+
+      let pX = pickStableX(leftMin, leftMax, prevPx, minMove);
+      let bX = pickStableX(rightMin, rightMax, prevBx, minMove);
+      // Keep healthy chasm duel spacing while allowing wide close-to-edge & far snipe positions
+      if (Math.abs(bX - pX) < 620) {
+        if (pX > leftMax - 110) pX = Math.max(leftMin + 40, pX - 180);
+        if (bX < rightMin + 110) bX = Math.min(rightMax - 40, bX + 180);
+      }
       player.x = pX; bot.x = bX;
       player.facing = player.x <= bot.x ? 1 : -1; bot.facing = -player.facing;
       player.y = getGroundY(player.x); bot.y = getGroundY(bot.x);
-      for (const f of [player, bot]) f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2); n.y = f.y - 93 + i * 7.2; });
+      for (const f of [player, bot]) {
+        f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2); n.y = f.y - 93 + i * 7.2; });
+        if (!resetHp) spawnReleaseSparks(f.x, f.y - 4, -Math.PI * 0.5, 0.55, true);
+      }
       if (resetHp) { clearRagdoll(); player.hp = 100; bot.hp = 100; player.dead = false; bot.dead = false; lastAimTrace = null; groundDecals.length = 0; }
       player.pullPower = 0; bot.pullPower = 0; player.drawProgress = 0; bot.drawProgress = 0;
     }
@@ -2587,13 +3920,15 @@
       document.getElementById("botHpTrail").style.width = bPct;
       document.getElementById("playerHpText").textContent = `${Math.round(player.hp)}`;
       document.getElementById("botHpText").textContent = `${Math.round(bot.hp)}`;
+      document.getElementById("botNameHud").textContent = matchMode === "pvp_local" ? pvpP2Name : (BOT_DIFFS[botDifficulty]?.label || "Bot");
       const sec = Math.max(0, Math.ceil(turnTimeLeft));
       let statusTxt = `${sec}${t().secUnit}`;
       if (state === "DICE") statusTxt = t().diceShort;
-      else if (state === "AIMING" && currentTurn === "bot") statusTxt = t().botTurn;
+      else if (state === "AIMING" && currentTurn === "bot" && matchMode === "bot") statusTxt = t().botTurn;
+      else if (state === "AIMING" && matchMode === "pvp_local") statusTxt = `${currentTurn === "player" ? tgName : pvpP2Name} · ${sec}${t().secUnit}`;
       else if (state !== "AIMING" && state !== "MENU") statusTxt = `${t().roundShort} ${roundNumber}`;
-      document.getElementById("pointsHudText").textContent = `${t().points}: ${points} · ${statusTxt}`;
-      document.getElementById("menuPointsLine").textContent = `${t().points}: ${points} · ${wins}W / ${losses}L`;
+      document.getElementById("pointsHudText").textContent = matchMode === "pvp_local" ? `PvP · ${statusTxt}` : `${t().points}: ${points} · ${statusTxt}`;
+      document.getElementById("menuPointsLine").textContent = `${points} ${lang === "ru" ? "очк." : "pts"} · ${wins}W/${losses}L`;
     }
 
     function saveProgress() {
@@ -2607,7 +3942,7 @@
       clearRagdoll(); gameoverEl.classList.remove("show"); hudEl.classList.add("hidden"); bannerEl.classList.add("hidden");
       bannerEl.classList.remove("urgent");
       scoutBtnEl.classList.remove("show"); powerWrapEl.classList.remove("show"); tutorialTipEl.classList.remove("show");
-      menuLayerEl.classList.remove("hidden"); updateHud(); renderLeaderboard(); fetchRemoteLeaderboard(); flushPendingMatches();
+      menuLayerEl.classList.remove("hidden"); syncLivesUI(); syncWalletUI(); updateHud(); renderLeaderboard(); fetchRemoteLeaderboard(); flushPendingMatches();
     }
 
     function startMatch() {
@@ -2617,10 +3952,10 @@
       startMusicLoop(); terrainSeed = Math.random() * 16; rebuildVisualCaches(); recordTelemetry("match_start");
       menuLayerEl.classList.add("hidden"); gameoverEl.classList.remove("show");
       hudEl.classList.remove("hidden"); bannerEl.classList.remove("hidden");
-      updateHud(); startDiceRoll();
+      syncDiffButtons(); updateHud(); startDiceRoll();
     }
 
-    scoutBtnEl.addEventListener("click", () => { if (state === "AIMING" && currentTurn === "player") { scoutOverview = !scoutOverview; syncAimUI(); } });
+    scoutBtnEl.addEventListener("click", () => { if (state === "AIMING" && isHumanTurn()) { scoutOverview = !scoutOverview; syncAimUI(); } });
 
     function solveTwoBoneIK(rx, ry, tx, ty, l1, l2, bendDir) {
       const dx = tx - rx, dy = ty - ry, d = Math.max(Math.abs(l1 - l2) + 0.001, Math.min((l1 + l2) * 0.992, Math.hypot(dx, dy)));
@@ -2696,8 +4031,15 @@
       lastShotMissed = false; pruneExpiredArrows(); bannerEl.classList.remove("urgent");
       if (roundNumber > 1) repositionFightersForRound(false);
       (turn === "player" ? player : bot).drawProgress = 0;
-      if (turn === "player") bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${TURN_LIMIT_SEC}${t().secUnit}`;
-      else { bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${BOT_DIFFS[botDifficulty].label}`; botThinkTimer = BOT_DIFFS[botDifficulty].think; computeBotAim(); }
+      if (matchMode === "pvp_local") {
+        bannerEl.textContent = `${turn === "player" ? tgName : pvpP2Name} · ${TURN_LIMIT_SEC}${t().secUnit}`;
+      } else if (turn === "player") {
+        bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${TURN_LIMIT_SEC}${t().secUnit}`;
+      } else {
+        bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${BOT_DIFFS[botDifficulty].label}`;
+        botThinkTimer = BOT_DIFFS[botDifficulty].think;
+        computeBotAim();
+      }
     }
 
     function spawnReleaseSparks(x, y, angle, power, dust = false, colorOverride = null) {
@@ -2799,7 +4141,7 @@
     const pointerPos = (e) => { const pt = e.touches && e.touches[0] ? e.touches[0] : e; return { x: pt.clientX, y: pt.clientY }; };
     function onDown(e) {
       startMusicLoop();
-      if (state !== "AIMING" || currentTurn !== "player") return;
+      if (state !== "AIMING" || !isHumanTurn()) return;
       if (drag.active && drag.pointerId !== null && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
       scoutOverview = false;
       const p = pointerPos(e);
@@ -2809,59 +4151,170 @@
       triggerHaptic("light");
     }
     function onMove(e) {
-      if (!drag.active || state !== "AIMING" || currentTurn !== "player") return;
+      if (!drag.active || state !== "AIMING" || !isHumanTurn()) return;
       if (drag.pointerId !== null && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
+      const shooter = getActiveShooter();
       const p = pointerPos(e); drag.curX = p.x; drag.curY = p.y;
-      const dx = drag.startX - p.x, dy = drag.startY - p.y;
+      const dx = shooter.facing === 1 ? (drag.startX - p.x) : (p.x - drag.startX);
+      const dy = drag.startY - p.y;
       const rawDist = Math.hypot(dx, dy);
       drag.canceled = dx < -12;
       if (drag.canceled) {
-        player.pullPower = 0;
+        shooter.pullPower = 0;
         lastMidHaptic = false; lastPeakHaptic = false;
         return;
       }
-      player.pullPower = Math.min(1, rawDist / getMaxPullPx());
-      if (player.pullPower >= 0.50 && !lastMidHaptic) { lastMidHaptic = true; triggerHaptic("light"); playSfx("draw"); }
-      else if (player.pullPower < 0.42) lastMidHaptic = false;
-      if (player.pullPower >= 0.85 && !lastPeakHaptic) { lastPeakHaptic = true; triggerHaptic("medium"); playSfx("draw"); }
-      else if (player.pullPower < 0.75) lastPeakHaptic = false;
-      player.aimAngle = Math.max(-1.35, Math.min(0.35, Math.atan2(dy, Math.max(6, dx))));
+      shooter.pullPower = Math.min(1, rawDist / getMaxPullPx());
+      if (shooter.pullPower >= 0.50 && !lastMidHaptic) { lastMidHaptic = true; triggerHaptic("light"); playSfx("draw"); }
+      else if (shooter.pullPower < 0.42) lastMidHaptic = false;
+      if (shooter.pullPower >= 0.85 && !lastPeakHaptic) { lastPeakHaptic = true; triggerHaptic("medium"); playSfx("draw"); }
+      else if (shooter.pullPower < 0.75) lastPeakHaptic = false;
+      shooter.aimAngle = Math.max(-1.35, Math.min(0.35, Math.atan2(dy, Math.max(6, dx))));
     }
     function onUp(e) {
       if (!drag.active) return;
       if (drag.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
       const wasCanceled = drag.canceled;
+      const shooter = getActiveShooter();
       drag.active = false; drag.pointerId = null; drag.canceled = false;
-      if (!wasCanceled && state === "AIMING" && currentTurn === "player" && player.pullPower > 0.12) {
+      if (!wasCanceled && state === "AIMING" && isHumanTurn() && shooter.pullPower > 0.12) {
         tutorialDismissed = true; localStorage.setItem(pKey("tip_done"), "1");
-        shootArrow(player);
+        shootArrow(shooter);
       } else {
-        player.pullPower = 0;
+        shooter.pullPower = 0;
       }
     }
     function onCancel(e) {
       if (!drag.active) return;
       if (drag.pointerId !== null && e && e.pointerId !== undefined && e.pointerId !== drag.pointerId) return;
-      drag.active = false; drag.pointerId = null; drag.canceled = false; player.pullPower = 0;
+      drag.active = false; drag.pointerId = null; drag.canceled = false; getActiveShooter().pullPower = 0;
     }
     canvas.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
 
+    // Language & Difficulty
     document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; localStorage.setItem(pKey("lang"), lang); applyLanguage(); }));
     document.querySelectorAll(".diff-chip").forEach((b) => b.addEventListener("click", () => { botDifficulty = b.dataset.diff; localStorage.setItem(pKey("diff"), botDifficulty); syncDiffButtons(); }));
-    document.getElementById("lbRefreshBtn").addEventListener("click", () => { fetchRemoteLeaderboard(); flushPendingMatches(); });
-    document.getElementById("playBtn").addEventListener("click", startMatch);
-    document.getElementById("restartBtn").addEventListener("click", startMatch);
+
+    // Primary Actions (PvP big, Bot smaller)
+    document.getElementById("playBtn").addEventListener("click", startBotMatchGuarded);
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      if (matchMode === "pvp_local") { startMatch(); return; }
+      checkLivesAutoReset();
+      if (livesState.count <= 0) { gameoverEl.classList.remove("show"); openLivesModal(); return; }
+      consumeLife();
+      startMatch();
+    });
     document.getElementById("toMenuBtn").addEventListener("click", showMenu);
-    document.getElementById("openSkinBtn").addEventListener("click", () => { syncSkinSwatches(); document.getElementById("skinPage").classList.add("open"); syncTelegramBackButton(); });
-    document.getElementById("openRulesBtn").addEventListener("click", () => { document.getElementById("rulesPage").classList.add("open"); syncTelegramBackButton(); });
-    document.getElementById("creatorCornerBtn").addEventListener("click", () => { renderAdminPage(); document.getElementById("adminPage").classList.add("open"); syncTelegramBackButton(); });
+
+    // Menu Navigation & Pages
+    const openPage = (id) => { document.getElementById(id)?.classList.add("open"); syncTelegramBackButton(); };
+    document.getElementById("openPvpBtn").addEventListener("click", () => openPage("pvpPage"));
+    document.getElementById("openLeaderboardBtn").addEventListener("click", () => { renderLeaderboard(); fetchRemoteLeaderboard(); openPage("leaderboardPage"); });
+    document.getElementById("profileRankPill").addEventListener("click", () => { renderLeaderboard(); fetchRemoteLeaderboard(); openPage("leaderboardPage"); });
+    document.getElementById("openShopBtn").addEventListener("click", () => { syncWalletUI(); renderShop(); openPage("shopPage"); });
+    document.getElementById("arsenalToShopBtn").addEventListener("click", () => { document.getElementById("skinPage").classList.remove("open"); syncWalletUI(); renderShop(); openPage("shopPage"); });
+    document.getElementById("openSkinBtn").addEventListener("click", () => { syncSkinSwatches(); openPage("skinPage"); });
+    document.getElementById("openRulesBtn").addEventListener("click", () => openPage("rulesPage"));
+    document.getElementById("menuWalletPill").addEventListener("click", () => { syncWalletUI(); openPage("walletPage"); });
+    document.getElementById("shopOpenWalletBtn").addEventListener("click", () => { syncWalletUI(); openPage("walletPage"); });
+    document.getElementById("livesPillBtn").addEventListener("click", openLivesModal);
+    document.getElementById("creatorCornerBtn").addEventListener("click", () => { renderAdminPage(); openPage("adminPage"); });
     document.querySelectorAll("[data-close-page]").forEach((b) => b.addEventListener("click", () => { document.getElementById(b.dataset.closePage).classList.remove("open"); syncTelegramBackButton(); }));
-    document.querySelectorAll(".slot-btn").forEach((b) => b.addEventListener("click", () => { activeSkinSlot = b.dataset.slot; document.querySelectorAll(".slot-btn").forEach((x) => x.classList.toggle("active", x.dataset.slot === activeSkinSlot)); syncSkinSwatches(); }));
-    document.querySelectorAll("#skinSwatches .swatch").forEach((b) => b.addEventListener("click", () => { skin[activeSkinSlot] = b.dataset.color; localStorage.setItem(pKey(`skin_${activeSkinSlot}`), b.dataset.color); syncRegistryWithCurrentProfile(); syncSkinSwatches(); renderLeaderboard(); }));
-    document.getElementById("musicBtn").addEventListener("click", () => { musicEnabled = !musicEnabled; localStorage.setItem(pKey("music"), musicEnabled ? "1" : "0"); syncMusicButton(); if (musicEnabled) startMusicLoop(); else stopMusicLoop(); });
+
+    // Leaderboard refresh
+    document.getElementById("lbRefreshBtn").addEventListener("click", () => { fetchRemoteLeaderboard(); flushPendingMatches(); showToast(lang === "ru" ? "Рейтинг обновлён" : "Leaderboard refreshed", "ok"); });
+
+    // Shop categories
+    document.querySelectorAll("#shopCats .cat-btn").forEach((b) => b.addEventListener("click", () => {
+      activeShopCat = b.dataset.cat;
+      document.querySelectorAll("#shopCats .cat-btn").forEach((x) => x.classList.toggle("active", x.dataset.cat === activeShopCat));
+      renderShop();
+    }));
+
+    // Arsenal slots & colors
+    document.querySelectorAll(".slot-btn").forEach((b) => b.addEventListener("click", () => {
+      activeSkinSlot = b.dataset.slot;
+      document.querySelectorAll(".slot-btn").forEach((x) => x.classList.toggle("active", x.dataset.slot === activeSkinSlot));
+      syncSkinSwatches();
+    }));
+    document.querySelectorAll("#skinSwatches .swatch").forEach((b) => b.addEventListener("click", () => {
+      if (activeSkinSlot === "owned") return;
+      skin[activeSkinSlot] = b.dataset.color;
+      localStorage.setItem(pKey(`skin_${activeSkinSlot}`), b.dataset.color);
+      syncRegistryWithCurrentProfile(); syncSkinSwatches(); renderLeaderboard();
+    }));
+
+    // Music circular button 🎵
+    document.getElementById("musicBtn").addEventListener("click", () => {
+      musicEnabled = !musicEnabled;
+      localStorage.setItem(pKey("music"), musicEnabled ? "1" : "0");
+      syncMusicButton();
+      if (musicEnabled) startMusicLoop(); else stopMusicLoop();
+    });
+
+    // Wallet & Payments
+    document.getElementById("tonConnectBtn").addEventListener("click", connectTonWallet);
+    document.getElementById("walletSaveManualBtn").addEventListener("click", () => {
+      const val = (document.getElementById("walletManualInput").value || "").trim();
+      if (!isValidTonAddress(val)) {
+        showToast(lang === "ru" ? "Неверный формат адреса (UQ.../EQ... 48 символов)" : "Invalid wallet address (UQ.../EQ... 48 chars)", "warn");
+        return;
+      }
+      saveWalletAddress(val, "manual");
+      document.getElementById("walletManualInput").value = "";
+      showToast(lang === "ru" ? "💎 GRAM кошелёк привязан!" : "💎 GRAM wallet linked!", "ok");
+    });
+    document.getElementById("walletCopyBtn").addEventListener("click", () => {
+      if (!walletAddress) return;
+      try { navigator.clipboard?.writeText(walletAddress); } catch (_) {}
+      showToast(lang === "ru" ? "Адрес скопирован" : "Address copied", "ok");
+    });
+    document.getElementById("walletDisconnectBtn").addEventListener("click", async () => {
+      try { if (tonConnectUI && tonConnectUI.connected) await tonConnectUI.disconnect(); } catch (_) {}
+      saveWalletAddress("", "disconnect");
+      showToast(lang === "ru" ? "Кошелёк отвязан" : "Wallet unlinked");
+    });
+
+    const triggerGramRefill = () => payWithGram({ amountGram: LIVES_REFILL_GRAM, reason: "lives_refill", onSuccess: refillAllLives });
+    const triggerStarsRefill = () => payWithStars({ stars: LIVES_REFILL_STARS, reason: "lives_refill", onSuccess: refillAllLives });
+    document.getElementById("walletRefillGramBtn").addEventListener("click", triggerGramRefill);
+    document.getElementById("walletRefillStarsBtn").addEventListener("click", triggerStarsRefill);
+    document.getElementById("refillGramModalBtn").addEventListener("click", triggerGramRefill);
+    document.getElementById("refillStarsModalBtn").addEventListener("click", triggerStarsRefill);
+    document.getElementById("livesOpenWalletBtn").addEventListener("click", () => {
+      document.getElementById("livesModal").classList.remove("show");
+      syncWalletUI(); openPage("walletPage");
+    });
+    document.getElementById("closeLivesModalBtn").addEventListener("click", () => document.getElementById("livesModal").classList.remove("show"));
+
+    // PvP Lobby
+    document.getElementById("startLocalPvpBtn").addEventListener("click", startLocalPvpMatch);
+    document.getElementById("findOnlinePvpBtn").addEventListener("click", tryFindOnlinePvp);
+    document.getElementById("createRoomBtn").addEventListener("click", createPvpRoom);
+    document.getElementById("joinRoomBtn").addEventListener("click", joinPvpRoom);
+
+    // Onboarding mini-slideshow
+    document.getElementById("replayTutorialBtn").addEventListener("click", () => openTutorial(null));
+    document.getElementById("tutPrevBtn").addEventListener("click", () => {
+      if (tutSlideIdx > 0) { tutSlideIdx--; renderTutorialSlide(); }
+    });
+    document.getElementById("tutNextBtn").addEventListener("click", () => {
+      if (tutSlideIdx < TUTORIAL_SLIDES.length - 1) { tutSlideIdx++; renderTutorialSlide(); }
+      else closeTutorial(true);
+    });
+    document.getElementById("tutSkipBtn").addEventListener("click", () => closeTutorial(true));
+    // Touch swipe support inside onboarding slideshow
+    let tutSwipeX = 0;
+    const tutModalEl = document.getElementById("tutorialModal");
+    tutModalEl.addEventListener("touchstart", (e) => { tutSwipeX = e.touches[0].clientX; }, { passive: true });
+    tutModalEl.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - tutSwipeX;
+      if (dx < -45 && tutSlideIdx < TUTORIAL_SLIDES.length - 1) { tutSlideIdx++; renderTutorialSlide(); }
+      else if (dx > 45 && tutSlideIdx > 0) { tutSlideIdx--; renderTutorialSlide(); }
+    }, { passive: true });
 
     /* ================================================================
        UPDATE LOOP HELPERS
@@ -2905,18 +4358,19 @@
     }
 
     function updatePlayerTimer(dtSec) {
-      if (state !== "AIMING" || currentTurn !== "player") return;
+      if (state !== "AIMING" || !isHumanTurn()) return;
       turnTimeLeft = Math.max(0, turnTimeLeft - dtSec);
       const sec = Math.ceil(turnTimeLeft);
       const urgent = sec <= 5 && sec > 0;
       if (urgent && !urgentHapticFired) { urgentHapticFired = true; triggerNotificationHaptic("warning"); }
       bannerEl.classList.toggle("urgent", urgent);
-      bannerEl.textContent = urgent ? `AUTO ${sec}${t().secUnit}` : `${t().roundShort} ${roundNumber} · ${sec}${t().secUnit}`;
-      if (turnTimeLeft <= 0) shootArrow(player, { autoLowAccuracy: true });
+      const who = matchMode === "pvp_local" ? (currentTurn === "player" ? tgName : pvpP2Name) : `${t().roundShort} ${roundNumber}`;
+      bannerEl.textContent = urgent ? `AUTO ${sec}${t().secUnit}` : `${who} · ${sec}${t().secUnit}`;
+      if (turnTimeLeft <= 0) shootArrow(getActiveShooter(), { autoLowAccuracy: true });
     }
 
     function updateBot(frameScale = 1) {
-      if (state !== "AIMING" || currentTurn !== "bot" || bot.drawProgress < 1) return;
+      if (matchMode === "pvp_local" || state !== "AIMING" || currentTurn !== "bot" || bot.drawProgress < 1) return;
       const ease = 1 - Math.pow(1 - 0.12, frameScale);
       if (botThinkTimer > 0) {
         botThinkTimer -= frameScale;
@@ -3068,9 +4522,10 @@
       const mapZoom = fitWholeMapZoom();
       const aimZoom = getAimZoom();
 
-      // Smoothly blend camera pull-out while player draws the bow so the opponent is revealed
-      const isPlayerDrawing = state === "AIMING" && currentTurn === "player" && !scoutOverview && !drag.canceled && player.pullPower > 0.04;
-      const desiredPull = isPlayerDrawing ? smoothstep(0.06, 0.88, player.pullPower) : 0;
+      // Smoothly blend camera pull-out while active human player draws the bow so the opponent is revealed
+      const activeSh = getActiveShooter();
+      const isPlayerDrawing = state === "AIMING" && isHumanTurn() && !scoutOverview && !drag.canceled && activeSh.pullPower > 0.04;
+      const desiredPull = isPlayerDrawing ? smoothstep(0.06, 0.88, activeSh.pullPower) : 0;
       const pullRate = 1 - Math.pow(1 - (desiredPull > camPullBlend ? 0.09 : 0.11), frameScale);
       camPullBlend += (desiredPull - camPullBlend) * pullRate;
 
@@ -3087,11 +4542,11 @@
         targetCam.zoom = nearTarget ? Math.max(aimZoom * 0.95, mapZoom * 1.55) : Math.max(mapZoom * 1.12, portrait ? 0.28 : 0.38);
       } else if (state === "AIMING") {
         const shooter = currentTurn === "player" ? player : bot;
-        if (currentTurn === "player" && scoutOverview) {
+        if (isHumanTurn() && scoutOverview) {
           targetCam.x = WORLD_WIDTH / 2;
           targetCam.y = BASE_GROUND_Y - (portrait ? 150 : 120);
           targetCam.zoom = mapZoom;
-        } else if (currentTurn === "player") {
+        } else if (isHumanTurn()) {
           const leadWorld = Math.min(260, (w / aimZoom) * (portrait ? 0.24 : 0.2));
           const closeX = shooter.x + shooter.facing * leadWorld;
           const closeY = shooter.y - (portrait ? 132 : 108);
@@ -3099,7 +4554,7 @@
           // Wide shot comfortably framing both player and opponent (+ high-arc headroom)
           const minX = Math.min(player.x, bot.x) - 165;
           const maxX = Math.max(player.x, bot.x) + 165;
-          const highArcLift = Math.max(0, Math.min(115, (-player.aimAngle - 0.5) * 140));
+          const highArcLift = Math.max(0, Math.min(115, (-shooter.aimAngle - 0.5) * 140));
           const topY = Math.min(player.y, bot.y) - 245 - highArcLift;
           const botY = Math.max(player.y, bot.y) + 95;
           const wideZoomX = (w * (portrait ? 0.93 : 0.90)) / Math.max(600, maxX - minX);
@@ -3717,14 +5172,16 @@
     }
 
     function drawAimArc() {
-      if (state !== "AIMING" || currentTurn !== "player" || player.pullPower <= 0.08 || player.drawProgress < 0.99) return;
-      const speed = 11.8 + player.pullPower * 14.8;
-      const launchAngle = player.facing === 1 ? player.aimAngle : Math.PI - player.aimAngle;
-      const originX = player.x + player.facing * 36;
-      const originY = player.y - 88;
-      const halfDistX = Math.abs(bot.x - originX) * 0.48;
+      const sh = getActiveShooter();
+      const opp = sh === player ? bot : player;
+      if (state !== "AIMING" || !isHumanTurn() || sh.pullPower <= 0.08 || sh.drawProgress < 0.99) return;
+      const speed = 11.8 + sh.pullPower * 14.8;
+      const launchAngle = sh.facing === 1 ? sh.aimAngle : Math.PI - sh.aimAngle;
+      const originX = sh.x + sh.facing * 36;
+      const originY = sh.y - 88;
+      const halfDistX = Math.abs(opp.x - originX) * 0.48;
       let px = originX, py = originY, vx = Math.cos(launchAngle) * speed, vy = Math.sin(launchAngle) * speed;
-      const isPeak = player.pullPower >= 0.85;
+      const isPeak = sh.pullPower >= 0.85;
       const maxDots = 11;
 
       const pts = [];
@@ -4252,13 +5709,14 @@
     }
 
     function drawTouchAimOverlay(w, h) {
-      if (!drag.active || state !== "AIMING" || currentTurn !== "player") return;
+      if (!drag.active || state !== "AIMING" || !isHumanTurn()) return;
+      const sh = getActiveShooter();
       const sx = drag.startX, sy = drag.startY, cx = drag.curX, cy = drag.curY;
-      const pct = Math.round(player.pullPower * 100);
-      const isCancel = drag.canceled || player.pullPower <= 0.12;
-      const isPeak = !isCancel && player.pullPower >= 0.85;
-      const deg = Math.round((-player.aimAngle * 180) / Math.PI);
-      const col = isCancel ? "rgba(148, 163, 184, 0.65)" : (isPeak ? "#fde047" : "#38bdf8");
+      const pct = Math.round(sh.pullPower * 100);
+      const isCancel = drag.canceled || sh.pullPower <= 0.12;
+      const isPeak = !isCancel && sh.pullPower >= 0.85;
+      const deg = Math.round((-sh.aimAngle * 180) / Math.PI);
+      const col = isCancel ? "rgba(148, 163, 184, 0.65)" : (isPeak ? "#fde047" : (sh === player ? "#38bdf8" : "#f87171"));
 
       ctx.save();
       // Subtle anchor ring where thumb started
@@ -4478,18 +5936,31 @@
       } else if (state === "DEATH") {
         stateTimer -= 1;
         if (stateTimer <= 0) {
-          state = "GAMEOVER"; const won = player.hp > 0;
-          const scoreDelta = won ? 25 : -Math.min(15, points);
-          lastScoreDelta = scoreDelta;
-          if (won) wins++; else losses++;
-          points = Math.max(0, points + scoreDelta);
-          saveProgress(); updateHud(); renderLeaderboard(); recordTelemetry("match_end");
-          triggerNotificationHaptic(won ? "success" : "error");
-          playSfx(won ? "victory" : "defeat");
-          submitMatchToServer(won, scoreDelta, generateMatchId());
-          document.getElementById("resultTitle").textContent = won ? t().win : t().lose;
-          document.getElementById("resultSub").textContent = formatResultSub(points, scoreDelta);
-          gameoverEl.classList.add("show");
+          state = "GAMEOVER";
+          const won = player.hp > 0;
+          if (matchMode === "pvp_local") {
+            const winnerName = won ? tgName : pvpP2Name;
+            recordTelemetry("pvp_local_end");
+            triggerNotificationHaptic("success");
+            playSfx("victory");
+            document.getElementById("resultTitle").textContent = lang === "ru" ? `Победил ${winnerName}!` : `${winnerName} wins!`;
+            document.getElementById("resultSub").textContent = lang === "ru" ? "Локальная дуэль · без рейтинга" : "Local duel · unranked";
+            syncLivesUI();
+            gameoverEl.classList.add("show");
+          } else {
+            const scoreDelta = won ? 25 : -Math.min(15, points);
+            lastScoreDelta = scoreDelta;
+            if (won) wins++; else losses++;
+            points = Math.max(0, points + scoreDelta);
+            saveProgress(); updateHud(); renderLeaderboard(); recordTelemetry("match_end");
+            triggerNotificationHaptic(won ? "success" : "error");
+            playSfx(won ? "victory" : "defeat");
+            submitMatchToServer(won, scoreDelta, generateMatchId());
+            document.getElementById("resultTitle").textContent = won ? t().win : t().lose;
+            document.getElementById("resultSub").textContent = formatResultSub(points, scoreDelta);
+            syncLivesUI();
+            gameoverEl.classList.add("show");
+          }
         }
       }
 
