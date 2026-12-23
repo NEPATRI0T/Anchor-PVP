@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Ash Cliffs v25</title>
+  <title>Anchor PVP — Ash Cliffs v26</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -400,7 +400,7 @@
       border: 1px solid rgba(251, 191, 36, 0.36); background: rgba(120, 53, 15, 0.28); color: #fef08a;
     }
     .cur-chip.gram { border-color: rgba(56, 189, 248, 0.42); background: rgba(2, 132, 199, 0.22); color: #bae6fd; }
-    .shop-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex-shrink: 0; }
+    .shop-cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0; }
     .cat-btn {
       border: 1px solid rgba(125, 211, 252, 0.24); background: rgba(10, 22, 42, 0.72);
       color: #93c5fd; border-radius: 10px; padding: 7px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
@@ -443,13 +443,42 @@
       color: #bae6fd; border-radius: 11px; padding: 9px 4px; min-height: 40px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .slot-btn.active { background: rgba(2, 132, 199, 0.38); border-color: #38bdf8; color: #f0f9ff; }
-    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
     .swatch {
       height: 42px; border-radius: 12px; border: 2px solid transparent; cursor: pointer;
-      font-size: 12px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .swatch.active { border-color: #fff; transform: scale(1.03); box-shadow: 0 0 14px rgba(255, 255, 255, 0.35); }
+    .swatch.light {
+      color: #0f172a; text-shadow: none;
+      border-color: rgba(148, 163, 184, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .swatch.active { border-color: #38bdf8; transform: scale(1.04); box-shadow: 0 0 14px rgba(56, 189, 248, 0.5); }
+    .flag-custom-panel {
+      display: none; flex-direction: column; gap: 8px;
+      padding: 9px 10px; border-radius: 14px;
+      background: rgba(8, 18, 36, 0.78); border: 1px solid rgba(125, 211, 252, 0.22);
+    }
+    .flag-custom-panel.show { display: flex; }
+    .flag-sub-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.6px;
+      text-transform: uppercase; color: #93c5fd;
+    }
+    .flag-shape-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .flag-emblem-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .flag-opt-btn {
+      border: 1px solid rgba(125, 211, 252, 0.24); background: rgba(15, 23, 42, 0.8);
+      color: #cbd5e1; border-radius: 9px; padding: 6px 3px; font-size: 10px; font-weight: 700;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      min-height: 36px; transition: background .15s, border-color .15s, transform .12s;
+    }
+    .flag-opt-btn .opt-ico { font-size: 14px; line-height: 1.05; }
+    .flag-opt-btn.active {
+      background: rgba(2, 132, 199, 0.36); border-color: #38bdf8; color: #f0f9ff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+    }
     .owned-panel {
       display: none; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;
     }
@@ -804,9 +833,8 @@
       </div>
       <div class="shop-cats" id="shopCats">
         <button class="cat-btn active" data-cat="all" type="button" id="catAllBtn">Все</button>
-        <button class="cat-btn" data-cat="cape" type="button" id="catCapeBtn">Плащи</button>
+        <button class="cat-btn" data-cat="armor" type="button" id="catArmorBtn">Броня</button>
         <button class="cat-btn" data-cat="tip" type="button" id="catTipBtn">Стрелы</button>
-        <button class="cat-btn" data-cat="flag" type="button" id="catFlagBtn">Флаги</button>
       </div>
       <div id="shopContainer" style="flex:1;display:flex;flex-direction:column;"></div>
     </div>
@@ -825,7 +853,7 @@
           <span id="walletStatusTag" class="tag-pill blue">Не привязан</span>
         </h3>
         <p id="walletDesc" style="color:#94a3b8;font-size:12px;">
-          Привяжите GRAM (TON) кошелёк для покупки вещей в магазине и мгновенного восстановления 25 жизней за 0.2 GRAM.
+          Привяжите GRAM (TON) кошелёк для покупки брони и стрел в магазине, а также мгновенного восстановления 25 жизней за 0.75 GRAM.
         </p>
         <div id="walletConnectedBox" style="display:none;flex-direction:column;gap:8px;">
           <div id="walletAddrDisplay" class="wallet-addr-box"></div>
@@ -850,8 +878,8 @@
         <p id="starsPayDesc" style="color:#94a3b8;font-size:12px;">
           Поддерживается нативная оплата звёздами Telegram внутри мини-приложения (для магазина и пополнения жизней).
         </p>
-        <button id="walletRefillGramBtn" class="btn-amber" type="button">❤️ Восстановить 25 жизней · 0.2 GRAM</button>
-        <button id="walletRefillStarsBtn" class="btn-stars" type="button">⭐ Восстановить 25 жизней · 15 Stars</button>
+        <button id="walletRefillGramBtn" class="btn-amber" type="button">❤️ Восстановить 25 жизней · 0.75 GRAM</button>
+        <button id="walletRefillStarsBtn" class="btn-stars" type="button">⭐ Восстановить 25 жизней · 75 Stars</button>
       </div>
     </div>
   </div>
@@ -925,12 +953,32 @@
           <button class="slot-btn" data-slot="owned" type="button" id="slotOwnedBtn">Покупки</button>
         </div>
         <div class="swatches" id="skinSwatches">
-          <button class="swatch" data-color="#2f6f4e" style="background:#2f6f4e" type="button">Лес</button>
-          <button class="swatch" data-color="#dc2626" style="background:#dc2626" type="button">Кровь</button>
-          <button class="swatch" data-color="#0ea5e9" style="background:#0ea5e9" type="button">Лёд</button>
-          <button class="swatch" data-color="#eab308" style="background:#eab308" type="button">Золото</button>
-          <button class="swatch" data-color="#f97316" style="background:#f97316" type="button">Пламя</button>
-          <button class="swatch" data-color="#a855f7" style="background:#a855f7" type="button">Тень</button>
+          <button class="swatch" data-color="#dc2626" data-ru="Кровь" data-en="Blood" style="background:#dc2626" type="button">Кровь</button>
+          <button class="swatch" data-color="#0ea5e9" data-ru="Лёд" data-en="Ice" style="background:#0ea5e9" type="button">Лёд</button>
+          <button class="swatch" data-color="#eab308" data-ru="Золото" data-en="Gold" style="background:#eab308" type="button">Золото</button>
+          <button class="swatch" data-color="#a855f7" data-ru="Тень" data-en="Shadow" style="background:#a855f7" type="button">Тень</button>
+          <button class="swatch light" data-color="#f8fafc" data-ru="Белый" data-en="White" style="background:#f8fafc" type="button">Белый</button>
+        </div>
+        <div id="flagCustomPanel" class="flag-custom-panel">
+          <div class="flag-sub-label" id="flagShapeLabel">Форма флага</div>
+          <div class="flag-shape-row" id="flagShapeBtns">
+            <button class="flag-opt-btn" data-shape="swallowtail" type="button"><span class="opt-ico">⩔</span><span data-ru="Хвост" data-en="Fork">Хвост</span></button>
+            <button class="flag-opt-btn" data-shape="pennant" type="button"><span class="opt-ico">▶</span><span data-ru="Вымпел" data-en="Pennant">Вымпел</span></button>
+            <button class="flag-opt-btn" data-shape="banner" type="button"><span class="opt-ico">▮</span><span data-ru="Штанд." data-en="Banner">Штанд.</span></button>
+            <button class="flag-opt-btn" data-shape="chevron" type="button"><span class="opt-ico">⛨</span><span data-ru="Щит" data-en="Shield">Щит</span></button>
+            <button class="flag-opt-btn" data-shape="ribbon" type="button"><span class="opt-ico">⚑</span><span data-ru="Лента" data-en="Ribbon">Лента</span></button>
+          </div>
+          <div class="flag-sub-label" id="flagEmblemLabel">Эмблема на флаге</div>
+          <div class="flag-emblem-row" id="flagEmblemBtns">
+            <button class="flag-opt-btn" data-emblem="anchor" type="button"><span class="opt-ico">⚓</span><span data-ru="Якорь" data-en="Anchor">Якорь</span></button>
+            <button class="flag-opt-btn" data-emblem="crown" type="button"><span class="opt-ico">♛</span><span data-ru="Корона" data-en="Crown">Корона</span></button>
+            <button class="flag-opt-btn" data-emblem="swords" type="button"><span class="opt-ico">⚔</span><span data-ru="Мечи" data-en="Swords">Мечи</span></button>
+            <button class="flag-opt-btn" data-emblem="skull" type="button"><span class="opt-ico">☠</span><span data-ru="Череп" data-en="Skull">Череп</span></button>
+            <button class="flag-opt-btn" data-emblem="shield" type="button"><span class="opt-ico">🛡</span><span data-ru="Щит" data-en="Shield">Щит</span></button>
+            <button class="flag-opt-btn" data-emblem="star" type="button"><span class="opt-ico">★</span><span data-ru="Звезда" data-en="Star">Звезда</span></button>
+            <button class="flag-opt-btn" data-emblem="flame" type="button"><span class="opt-ico">🔥</span><span data-ru="Огонь" data-en="Flame">Огонь</span></button>
+            <button class="flag-opt-btn" data-emblem="none" type="button"><span class="opt-ico">✕</span><span data-ru="Нет" data-en="None">Нет</span></button>
+          </div>
         </div>
         <div id="ownedItemsPanel" class="owned-panel"></div>
       </div>
@@ -953,7 +1001,7 @@
   <!-- Отдельная страница: Телеметрия создателя -->
   <div id="adminPage" class="full-page">
     <div class="page-head">
-      <div class="page-title">Telemetry · v25</div>
+      <div class="page-title">Telemetry · v26</div>
       <button class="btn-back" data-close-page="adminPage" type="button">Back</button>
     </div>
     <div class="rules-page-card">
@@ -969,9 +1017,9 @@
     <div class="modal">
       <h2 id="livesModalTitle">❤️ Жизни: 25/25</h2>
       <div class="lives-bar-wrap"><div id="livesBarFill" class="lives-bar-fill" style="width:100%;"></div></div>
-      <p id="livesModalSub">Чтобы никто не спамил играми и рейтингом, действует лимит 25 жизней. Бесплатное обновление через 24:00.</p>
-      <button id="refillGramModalBtn" class="btn-amber" type="button">Восстановить 25/25 · 0.2 GRAM</button>
-      <button id="refillStarsModalBtn" class="btn-stars" type="button">⭐ Восстановить · 15 Stars</button>
+      <p id="livesModalSub">Лимит 25 жизней защищает рейтинг от спама. +1 жизнь восстанавливается каждые 30 минут.</p>
+      <button id="refillGramModalBtn" class="btn-amber" type="button">Восстановить 25/25 · 0.75 GRAM</button>
+      <button id="refillStarsModalBtn" class="btn-stars" type="button">⭐ Восстановить · 75 Stars</button>
       <button id="livesOpenWalletBtn" class="btn-secondary" type="button">💎 Привязать GRAM кошелёк</button>
       <button id="closeLivesModalBtn" class="tut-skip" type="button">Закрыть</button>
     </div>
@@ -1009,18 +1057,28 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v25";
+    const APP_VERSION = "v26";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
     const MAX_LIVES = 25;
-    const LIVES_RESET_MS = 24 * 60 * 60 * 1000;
-    const LIVES_REFILL_GRAM = 0.2;
-    const LIVES_REFILL_STARS = 15;
-    const TON_CONNECT_MANIFEST_URL = ""; // TODO: укажи https URL до твоего tonconnect-manifest.json
-    const TON_RECIPIENT_ADDRESS = "";    // TODO: укажи твой TON/GRAM адрес для приёма оплаты
-    const BACKEND_V25_ROUTES_ENABLED = false; // Включи true после добавления роутов /lives/consume, /wallet/link, /payments/* на Worker
-    const SHOP_ITEMS = []; // Пока пусто — добавляй предметы формата { id, slot: 'cape'|'tip'|'flag', name, nameEn, color, priceStars, priceGram }
+    const LIFE_REGEN_MS = 30 * 60 * 1000; // +1 жизнь каждые 30 минут
+    const LIVES_REFILL_GRAM = 0.75;       // совпадает с CATALOG.lives_full на Worker
+    const LIVES_REFILL_STARS = 75;        // совпадает с CATALOG.lives_full на Worker
+    const LIVES_REFILL_SKU = "lives_full";
+    const TON_CONNECT_MANIFEST_URL = "";  // TODO: укажи https URL до твоего tonconnect-manifest.json
+    const TON_RECIPIENT_ADDRESS = "";     // TODO: резервный адрес (основной приходит с Worker /payments/gram/create-order)
+    const BACKEND_V25_ROUTES_ENABLED = true;
+    const SHOP_ITEMS = [
+      { id: "armor_iron",     sku: "armor_iron",     slot: "armor", name: "Стальная кираса",    nameEn: "Iron Cuirass",    color: "#94a3b8", trim: "#e2e8f0", priceStars: 60,  priceGram: 0.6 },
+      { id: "armor_obsidian", sku: "armor_obsidian", slot: "armor", name: "Обсидиан. броня",    nameEn: "Obsidian Plate",  color: "#1e293b", trim: "#38bdf8", priceStars: 90,  priceGram: 0.9 },
+      { id: "armor_frost",    sku: "armor_frost",    slot: "armor", name: "Ледяной панцирь",    nameEn: "Frostguard Mail", color: "#0284c7", trim: "#e0f2fe", priceStars: 120, priceGram: 1.2 },
+      { id: "armor_gold",     sku: "armor_gold",     slot: "armor", name: "Золотой доспех",     nameEn: "Golden Aegis",    color: "#eab308", trim: "#fef08a", priceStars: 140, priceGram: 1.4 },
+      { id: "arrow_frost",    sku: "arrow_frost",    slot: "tip",   name: "Ледяные стрелы",     nameEn: "Frost Arrows",    color: "#38bdf8", trim: "#e0f2fe", priceStars: 40,  priceGram: 0.4 },
+      { id: "arrow_ruby",     sku: "arrow_ruby",     slot: "tip",   name: "Рубиновые стрелы",   nameEn: "Ruby Arrows",     color: "#ef4444", trim: "#fecaca", priceStars: 45,  priceGram: 0.45 },
+      { id: "arrow_white",    sku: "arrow_white",    slot: "tip",   name: "Лунные стрелы",      nameEn: "Lunar Arrows",    color: "#f8fafc", trim: "#94a3b8", priceStars: 50,  priceGram: 0.5 },
+      { id: "arrow_gold",     sku: "arrow_gold",     slot: "tip",   name: "Солнечные стрелы",   nameEn: "Solar Arrows",    color: "#facc15", trim: "#fef9c3", priceStars: 60,  priceGram: 0.6 }
+    ];
     const TURN_LIMIT_SEC = 20;
     const ABYSS_CENTER = 1100;
     const ABYSS_HALF_W = 148;
@@ -1031,7 +1089,7 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Пылающий утёс", hudArena: "УТЁС · v25", heroKicker: "Дуэль над горящим каньоном", heroHeadline: "ПЕПЕЛ УТЁСА",
+        arenaSub: "Арена · Пылающий утёс", hudArena: "УТЁС · v26", heroKicker: "Дуэль над горящим каньоном", heroHeadline: "ПЕПЕЛ УТЁСА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
         tabRating: "🏆 Рейтинг", tabShop: "🛍 Магазин", skin: "Арсенал", rules: "Правила",
         back: "Назад", shopTitle: "Магазин", walletTitle: "Кошелёк и оплата", pvpTitle: "⚔️ PvP Дуэль",
@@ -1046,7 +1104,7 @@
         walletShopOn: "GRAM",
         myPos: "Моя позиция",
         shopEmptyTitle: "Магазин скоро откроется",
-        shopEmptyDesc: "Здесь появятся плащи, наконечники стрел и флаги за Telegram Stars (⭐) и GRAM. Всё купленное можно сразу надеть в разделе «Арсенал».",
+        shopEmptyDesc: "В магазине доступны броня и стрелы за Telegram Stars (⭐) и GRAM. Всё купленное можно сразу надеть в разделе «Арсенал».",
         ownedEmpty: "У вас пока нет покупок из магазина. Когда появятся новые вещи — всё купленное будет здесь.",
         equip: "Надеть",
         equipped: "Надето",
@@ -1059,16 +1117,16 @@
         rulesHtml: `
           <div>• <strong>Лимит хода:</strong> 20 секунд (далее автовыстрел ~20%).</div>
           <div>• <strong>Урон:</strong> голова — 30, корпус — 20, ноги — 10.</div>
-          <div>• <strong>Позиции:</strong> после каждого выстрела бойцы широко меняют позицию на утёсах.</div>
+          <div>• <strong>Позиции:</strong> после твоего выстрела ты остаёшься на месте, а соперник меняет позицию (и наоборот).</div>
           <div>• <strong>Рельеф:</strong> скалы и выступы блокируют стрелы — подбирай навес!</div>
-          <div>• <strong>Жизни:</strong> 25/25 в сутки (защита от спама рейтингом). Мгновенное восстановление — 0.2 GRAM.</div>
+          <div>• <strong>Жизни:</strong> максимум 25, +1 жизнь каждые 30 минут. Мгновенное восстановление — 0.75 GRAM / 75 ⭐.</div>
           <div>• <strong>Режимы:</strong> PvP (локальная дуэль 2 игроков + онлайн) и бой с ботом (55% / 80% / 94%).</div>
           <div>• <strong>Очки:</strong> победа +25, поражение −15 (минимум 0). Рейтинг показывает Топ-100 и твою позицию (100+).</div>
           <div>• <strong>Магазин и Арсенал:</strong> покупки за ⭐ Stars и GRAM надеваются в разделе «Арсенал».</div>
         `
       },
       en: {
-        arenaSub: "Arena · Burning Cliffs", hudArena: "CLIFFS · v25", heroKicker: "Duel over the burning canyon", heroHeadline: "ASH CLIFFS",
+        arenaSub: "Arena · Burning Cliffs", hudArena: "CLIFFS · v26", heroKicker: "Duel over the burning canyon", heroHeadline: "ASH CLIFFS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
         tabRating: "🏆 Rank", tabShop: "🛍 Shop", skin: "Armory", rules: "Rules",
         back: "Back", shopTitle: "Shop", walletTitle: "Wallet & Payments", pvpTitle: "⚔️ PvP Duel",
@@ -1083,7 +1141,7 @@
         walletShopOn: "GRAM",
         myPos: "My rank",
         shopEmptyTitle: "Shop opening soon",
-        shopEmptyDesc: "Rare capes, arrowheads, and flags for Telegram Stars (⭐) and GRAM will arrive here soon. Purchased items can be equipped right in the Armory.",
+        shopEmptyDesc: "Armor and arrows are available for Telegram Stars (⭐) and GRAM. Purchased items can be equipped right in the Armory.",
         ownedEmpty: "You don't have any purchased items yet. Everything you buy in the Shop will appear here.",
         equip: "Equip",
         equipped: "Equipped",
@@ -1096,9 +1154,9 @@
         rulesHtml: `
           <div>• <strong>Turn limit:</strong> 20 seconds (then auto-shot ~20%).</div>
           <div>• <strong>Damage:</strong> head — 30, body — 20, legs — 10.</div>
-          <div>• <strong>Repositioning:</strong> fighters shift wide across the cliffs after each shot.</div>
+          <div>• <strong>Repositioning:</strong> after you shoot you stay in place while your opponent shifts position (and vice versa).</div>
           <div>• <strong>Terrain:</strong> crags and ridges block arrows — arc your shots!</div>
-          <div>• <strong>Lives:</strong> 25/25 per day (anti-spam protection). Instant full refill for 0.2 GRAM.</div>
+          <div>• <strong>Lives:</strong> up to 25, +1 life every 30 minutes. Instant full refill for 0.75 GRAM / 75 ⭐.</div>
           <div>• <strong>Modes:</strong> PvP (local 2-player duel + online) and Bot (55% / 80% / 94%).</div>
           <div>• <strong>Points:</strong> win +25, loss −15 (min 0). Leaderboard shows Top 100 plus your rank (100+).</div>
           <div>• <strong>Shop & Armory:</strong> items bought with ⭐ Stars and GRAM are equipped inside Armory.</div>
@@ -1187,8 +1245,19 @@
     const skin = {
       cape: localStorage.getItem(pKey("skin_cape")) || "#0ea5e9",
       tip:  localStorage.getItem(pKey("skin_tip"))  || "#38bdf8",
-      flag: localStorage.getItem(pKey("skin_flag")) || "#0ea5e9"
+      flag: localStorage.getItem(pKey("skin_flag")) || "#0ea5e9",
+      flagShape:  localStorage.getItem(pKey("skin_flag_shape"))  || "swallowtail",
+      flagEmblem: localStorage.getItem(pKey("skin_flag_emblem")) || "anchor",
+      armor: localStorage.getItem(pKey("skin_armor")) || ""
     };
+    const VALID_FLAG_SHAPES = ["swallowtail", "pennant", "banner", "chevron", "ribbon"];
+    const VALID_FLAG_EMBLEMS = ["anchor", "crown", "swords", "skull", "shield", "star", "flame", "none"];
+    if (!VALID_FLAG_SHAPES.includes(skin.flagShape)) skin.flagShape = "swallowtail";
+    if (!VALID_FLAG_EMBLEMS.includes(skin.flagEmblem)) skin.flagEmblem = "anchor";
+    function getEquippedArmorItem() {
+      if (!skin.armor) return null;
+      return SHOP_ITEMS.find((it) => it.slot === "armor" && it.id === skin.armor) || null;
+    }
     let activeSkinSlot = "cape";
 
     const { Engine, World, Bodies, Composite, Constraint, Body } = window.Matter;
@@ -2056,6 +2125,12 @@
       return typeof val === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(val.trim()) ? val.trim() : fallback;
     }
 
+    function buildApiHeaders(extra = {}) {
+      const h = { ...extra };
+      if (tgInitData) h["X-Telegram-Init-Data"] = tgInitData;
+      return h;
+    }
+
     function generateMatchId() {
       if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
       return `${profileKey}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
@@ -2090,7 +2165,7 @@
       try {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         const qs = `?limit=${LEADERBOARD_LIMIT}&playerId=${encodeURIComponent(profileKey)}`;
-        const res = await fetch(`${baseUrl}/leaderboard${qs}`, { cache: "no-store" });
+        const res = await fetch(`${baseUrl}/leaderboard${qs}`, { cache: "no-store", headers: buildApiHeaders() });
         if (!res.ok) return;
         const data = await res.json();
         if (Array.isArray(data?.entries)) {
@@ -2143,7 +2218,7 @@
         try {
           const res = await fetch(`${baseUrl}/match-result`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: buildApiHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify(payload)
           });
           if (!res.ok) { remaining.push(payload); continue; }
@@ -2174,7 +2249,7 @@
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         const res = await fetch(`${baseUrl}/match-result`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: buildApiHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify(payload)
         });
         if (!res.ok) { queuePendingMatch(payload); return; }
@@ -2361,22 +2436,19 @@
     }
 
     /* ================================================================
-       v25: 25 LIVES SYSTEM (ANTI-SPAM + 0.2 GRAM REFILL)
+       v26: 25 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER PROFILE SYNC)
        ================================================================ */
     function loadLivesState() {
+      const now = Date.now();
       try {
         const parsed = JSON.parse(localStorage.getItem(pKey("lives_state")) || "null");
-        if (parsed && typeof parsed.count === "number" && typeof parsed.resetAt === "number") {
-          if (Date.now() >= parsed.resetAt) {
-            return { count: MAX_LIVES, resetAt: Date.now() + LIVES_RESET_MS };
-          }
-          return {
-            count: Math.max(0, Math.min(MAX_LIVES, Math.floor(parsed.count))),
-            resetAt: parsed.resetAt
-          };
+        if (parsed && typeof parsed.count === "number") {
+          const count = Math.max(0, Math.min(MAX_LIVES, Math.floor(parsed.count)));
+          const lastRegen = Number.isFinite(Number(parsed.lastRegen)) ? Number(parsed.lastRegen) : now;
+          return { count, lastRegen };
         }
       } catch (_) {}
-      return { count: MAX_LIVES, resetAt: Date.now() + LIVES_RESET_MS };
+      return { count: MAX_LIVES, lastRegen: now };
     }
 
     let livesState = loadLivesState();
@@ -2386,18 +2458,74 @@
     }
 
     function checkLivesAutoReset() {
-      if (Date.now() >= livesState.resetAt) {
-        livesState.count = MAX_LIVES;
-        livesState.resetAt = Date.now() + LIVES_RESET_MS;
-        saveLivesState();
+      const now = Date.now();
+      if (!Number.isFinite(Number(livesState.lastRegen))) livesState.lastRegen = now;
+      if (livesState.count < MAX_LIVES && now > livesState.lastRegen) {
+        const gained = Math.floor((now - livesState.lastRegen) / LIFE_REGEN_MS);
+        if (gained > 0) {
+          livesState.count = Math.min(MAX_LIVES, livesState.count + gained);
+          livesState.lastRegen = livesState.count >= MAX_LIVES ? now : livesState.lastRegen + gained * LIFE_REGEN_MS;
+          saveLivesState();
+        }
+      } else if (livesState.count >= MAX_LIVES) {
+        livesState.lastRegen = now;
       }
     }
 
     function formatRemainingTime(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const h = Math.floor(totalSec / 3600);
-      const m = Math.floor((totalSec % 3600) / 60);
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function applyServerProfile(profile) {
+      if (!profile || typeof profile !== "object") return;
+      if (Number.isFinite(Number(profile.lives))) {
+        livesState.count = Math.max(0, Math.min(MAX_LIVES, Math.floor(Number(profile.lives))));
+      }
+      if (Number.isFinite(Number(profile.lastRegen))) {
+        livesState.lastRegen = Number(profile.lastRegen);
+      }
+      saveLivesState();
+      if (Array.isArray(profile.items) && typeof ownedItems !== "undefined") {
+        let changed = false;
+        for (const id of profile.items) {
+          if (id && !ownedItems.includes(id)) {
+            ownedItems.push(id);
+            changed = true;
+          }
+        }
+        if (changed) {
+          saveOwnedItems();
+          renderShop();
+          renderOwnedItemsPanel();
+        }
+      }
+      if (typeof profile.wallet === "string" && profile.wallet && !walletAddress) {
+        walletAddress = profile.wallet;
+        localStorage.setItem(pKey("wallet"), walletAddress);
+        syncWalletUI();
+      }
+      syncLivesUI();
+    }
+
+    async function syncProfileFromServer() {
+      if (!LEADERBOARD_API_URL || !BACKEND_V25_ROUTES_ENABLED) return null;
+      try {
+        const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+        const res = await fetch(`${baseUrl}/profile?playerId=${encodeURIComponent(profileKey)}`, {
+          cache: "no-store",
+          headers: buildApiHeaders()
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data?.ok && data?.profile) {
+          applyServerProfile(data.profile);
+          return data.profile;
+        }
+      } catch (_) {}
+      return null;
     }
 
     function syncLivesUI() {
@@ -2413,10 +2541,29 @@
       if (bar) bar.style.width = `${Math.max(0, Math.min(100, (count / MAX_LIVES) * 100))}%`;
       const sub = document.getElementById("livesModalSub");
       if (sub) {
-        const left = formatRemainingTime(livesState.resetAt - Date.now());
-        sub.textContent = lang === "ru"
-          ? `Лимит ${MAX_LIVES} жизней защищает рейтинг от спама. Бесплатное обновление через ${left}.`
-          : `${MAX_LIVES}-life limit protects leaderboard fairness. Free refill in ${left}.`;
+        if (count >= MAX_LIVES) {
+          sub.textContent = lang === "ru"
+            ? `У тебя максимум жизней (${MAX_LIVES}/${MAX_LIVES}). +1 жизнь восстанавливается каждые 30 минут.`
+            : `You have full lives (${MAX_LIVES}/${MAX_LIVES}). +1 life regenerates every 30 minutes.`;
+        } else {
+          const leftMs = Math.max(0, LIFE_REGEN_MS - (Date.now() - livesState.lastRegen));
+          const left = formatRemainingTime(leftMs);
+          sub.textContent = lang === "ru"
+            ? `Лимит ${MAX_LIVES} жизней. +1 жизнь каждые 30 мин (следующая через ${left}).`
+            : `${MAX_LIVES}-life cap. +1 life every 30 min (next in ${left}).`;
+        }
+      }
+      const refillGramModalBtn = document.getElementById("refillGramModalBtn");
+      if (refillGramModalBtn) {
+        refillGramModalBtn.textContent = lang === "ru"
+          ? `Восстановить ${MAX_LIVES}/${MAX_LIVES} · ${LIVES_REFILL_GRAM} GRAM`
+          : `Refill ${MAX_LIVES}/${MAX_LIVES} · ${LIVES_REFILL_GRAM} GRAM`;
+      }
+      const refillStarsModalBtn = document.getElementById("refillStarsModalBtn");
+      if (refillStarsModalBtn) {
+        refillStarsModalBtn.textContent = lang === "ru"
+          ? `⭐ Восстановить · ${LIVES_REFILL_STARS} Stars`
+          : `⭐ Refill · ${LIVES_REFILL_STARS} Stars`;
       }
       const resLine = document.getElementById("resultLivesLine");
       if (resLine) {
@@ -2429,23 +2576,36 @@
     function consumeLife() {
       checkLivesAutoReset();
       if (livesState.count <= 0) return false;
+      const wasFull = livesState.count >= MAX_LIVES;
       livesState.count = Math.max(0, livesState.count - 1);
+      if (wasFull) livesState.lastRegen = Date.now();
       saveLivesState();
       syncLivesUI();
       if (LEADERBOARD_API_URL && BACKEND_V25_ROUTES_ENABLED) {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         fetch(`${baseUrl}/lives/consume`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: buildApiHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({ playerId: profileKey, initData: tgInitData })
-        }).catch(() => {});
+        })
+          .then(async (res) => {
+            const data = await res.json().catch(() => null);
+            if (data?.profile) applyServerProfile(data.profile);
+            if (res.status === 409) {
+              livesState.count = 0;
+              saveLivesState();
+              syncLivesUI();
+              openLivesModal();
+            }
+          })
+          .catch(() => {});
       }
       return true;
     }
 
     function refillAllLives() {
       livesState.count = MAX_LIVES;
-      livesState.resetAt = Date.now() + LIVES_RESET_MS;
+      livesState.lastRegen = Date.now();
       saveLivesState();
       syncLivesUI();
       document.getElementById("livesModal")?.classList.remove("show");
@@ -2455,8 +2615,15 @@
 
     function openLivesModal() {
       syncLivesUI();
+      syncProfileFromServer();
       document.getElementById("livesModal")?.classList.add("show");
     }
+
+    setInterval(() => {
+      if (livesState.count < MAX_LIVES || document.getElementById("livesModal")?.classList.contains("show")) {
+        syncLivesUI();
+      }
+    }, 1000);
 
     /* ================================================================
        v25: GRAM / TON WALLET BINDING & TELEGRAM STARS PAYMENTS
@@ -2510,7 +2677,7 @@
           const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
           await fetch(`${baseUrl}/wallet/link`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: buildApiHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify({ playerId: profileKey, address: walletAddress, source, initData: tgInitData })
           });
         } catch (_) {}
@@ -2549,7 +2716,17 @@
       );
     }
 
-    async function payWithGram({ amountGram, reason, itemId = null, onSuccess }) {
+    function resolvePaymentSku({ reason, itemId = null, sku = null }) {
+      if (sku) return sku;
+      if (reason === "lives_refill") return LIVES_REFILL_SKU;
+      if (itemId) {
+        const found = SHOP_ITEMS.find((it) => it.id === itemId);
+        return found?.sku || itemId;
+      }
+      return "lives_full";
+    }
+
+    async function payWithGram({ amountGram, reason, itemId = null, sku = null, onSuccess }) {
       if (!walletAddress) {
         showToast(lang === "ru" ? "Сначала привяжи GRAM кошелёк" : "Link your GRAM wallet first", "warn");
         document.getElementById("livesModal")?.classList.remove("show");
@@ -2557,72 +2734,108 @@
         syncTelegramBackButton();
         return;
       }
+      if (!LEADERBOARD_API_URL) {
+        showToast(lang === "ru" ? "Подключи API для оплаты GRAM" : "API required for GRAM payments", "warn");
+        return;
+      }
       initTonConnectIfConfigured();
-      if (tonConnectUI && tonConnectUI.connected && TON_RECIPIENT_ADDRESS) {
-        try {
-          const nano = String(Math.round(amountGram * 1e9));
-          const tx = await tonConnectUI.sendTransaction({
-            validUntil: Math.floor(Date.now() / 1000) + 300,
-            messages: [{ address: TON_RECIPIENT_ADDRESS, amount: nano }]
-          });
-          if (LEADERBOARD_API_URL) {
-            const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
-            const res = await fetch(`${baseUrl}/payments/gram/verify`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                playerId: profileKey, walletAddress, boc: tx?.boc || "",
-                amountGram, reason, itemId, initData: tgInitData
-              })
-            });
-            if (res.ok) {
-              const data = await res.json();
-              if (data?.ok) { onSuccess?.(); return; }
-            }
-          }
-          showToast(lang === "ru" ? "Транзакция отправлена, проверяем оплату..." : "Transaction sent, verifying payment...", "ok");
-          onSuccess?.();
-          return;
-        } catch (err) {
-          showToast(lang === "ru" ? "Оплата отменена" : "Payment canceled", "warn");
+      if (!tonConnectUI || !tonConnectUI.connected) {
+        showToast(
+          lang === "ru"
+            ? `Подключи кошелёк через TON Connect (нужен TON_CONNECT_MANIFEST_URL) для оплаты ${amountGram} GRAM`
+            : `Connect wallet via TON Connect (set TON_CONNECT_MANIFEST_URL) to pay ${amountGram} GRAM`,
+          "warn"
+        );
+        return;
+      }
+
+      const resolvedSku = resolvePaymentSku({ reason, itemId, sku });
+      const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+      try {
+        // Шаг 1: создаём заказ на сервере и получаем orderId, receiver, amountNano
+        const orderRes = await fetch(`${baseUrl}/payments/gram/create-order`, {
+          method: "POST",
+          headers: buildApiHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ playerId: profileKey, sku: resolvedSku, initData: tgInitData })
+        });
+        const orderData = await orderRes.json().catch(() => null);
+        if (!orderRes.ok || !orderData?.ok || !orderData?.orderId) {
+          showToast(lang === "ru" ? "Не удалось создать заказ GRAM" : "Failed to create GRAM order", "warn");
           return;
         }
+        const receiver = orderData.receiver || TON_RECIPIENT_ADDRESS;
+        if (!receiver) {
+          showToast(lang === "ru" ? "Не задан TON_RECEIVER_ADDRESS на сервере" : "TON_RECEIVER_ADDRESS missing on server", "warn");
+          return;
+        }
+        const amountNano = String(orderData.amountNano || Math.round(amountGram * 1e9));
+
+        // Шаг 2: отправляем транзакцию через TON Connect
+        const tx = await tonConnectUI.sendTransaction({
+          validUntil: Math.floor(Date.now() / 1000) + 300,
+          messages: [{ address: receiver, amount: amountNano }]
+        });
+
+        // Шаг 3: подтверждаем заказ на сервере с обязательным orderId
+        const verifyRes = await fetch(`${baseUrl}/payments/gram/verify`, {
+          method: "POST",
+          headers: buildApiHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            playerId: profileKey,
+            orderId: orderData.orderId,
+            walletAddress,
+            boc: tx?.boc || "",
+            txHash: tx?.hash || "",
+            initData: tgInitData
+          })
+        });
+        const verifyData = await verifyRes.json().catch(() => null);
+        if (verifyRes.ok && verifyData?.ok) {
+          if (verifyData.profile) applyServerProfile(verifyData.profile);
+          onSuccess?.();
+          return;
+        }
+        if (verifyData?.pending) {
+          showToast(lang === "ru" ? "Транзакция отправлена, ожидается подтверждение сети..." : "Transaction sent, awaiting blockchain confirmation...", "warn");
+        } else {
+          showToast(lang === "ru" ? "Оплата GRAM не подтверждена сервером" : "GRAM payment was not verified by server", "warn");
+        }
+      } catch (_) {
+        showToast(lang === "ru" ? "Оплата отменена или недоступна" : "Payment canceled or unavailable", "warn");
       }
-      showToast(
-        lang === "ru"
-          ? `Укажи TON_CONNECT_MANIFEST_URL и TON_RECIPIENT_ADDRESS для оплаты ${amountGram} GRAM`
-          : `Set TON_CONNECT_MANIFEST_URL and TON_RECIPIENT_ADDRESS for ${amountGram} GRAM payment`,
-        "warn"
-      );
     }
 
-    async function payWithStars({ stars, reason, itemId = null, onSuccess }) {
+    async function payWithStars({ stars, reason, itemId = null, sku = null, onSuccess }) {
       if (!LEADERBOARD_API_URL) {
         showToast(lang === "ru" ? "Подключи API для оплаты Telegram Stars" : "API required for Telegram Stars payments", "warn");
         return;
       }
+      const resolvedSku = resolvePaymentSku({ reason, itemId, sku });
       try {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         const res = await fetch(`${baseUrl}/payments/stars/create-invoice`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ playerId: profileKey, stars, reason, itemId, initData: tgInitData })
+          headers: buildApiHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ playerId: profileKey, sku: resolvedSku, stars, reason, itemId, initData: tgInitData })
         });
-        if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) {
           showToast(
             lang === "ru"
-              ? `Оплата ⭐ ${stars} Stars ожидает включения на сервере`
-              : `⭐ ${stars} Stars invoice route not enabled on server yet`,
+              ? `Не удалось создать счёт ⭐ ${stars} Stars`
+              : `Could not create ⭐ ${stars} Stars invoice`,
             "warn"
           );
           return;
         }
-        const data = await res.json();
-        if (data?.invoiceUrl && tg && typeof tg.openInvoice === "function") {
-          tg.openInvoice(data.invoiceUrl, (status) => {
+        const invoiceLink = data.invoiceLink || data.invoiceUrl;
+        if (invoiceLink && tg && typeof tg.openInvoice === "function") {
+          tg.openInvoice(invoiceLink, (status) => {
             if (status === "paid") {
               onSuccess?.();
               showToast(lang === "ru" ? "⭐ Оплата прошла успешно!" : "⭐ Payment successful!", "ok");
+              setTimeout(() => syncProfileFromServer(), 1200);
+              setTimeout(() => syncProfileFromServer(), 3500);
             } else if (status === "failed") {
               showToast(lang === "ru" ? "Ошибка оплаты Stars" : "Stars payment failed", "warn");
             }
@@ -2660,19 +2873,44 @@
 
     function equipShopItem(item) {
       if (!item || !isItemOwned(item.id)) return;
-      if (item.slot === "cape" || item.slot === "tip" || item.slot === "flag") {
+      if (item.slot === "armor") {
+        if (skin.armor === item.id) {
+          skin.armor = "";
+          localStorage.removeItem(pKey("skin_armor"));
+          showToast(lang === "ru" ? `Снято: ${item.name}` : `Unequipped: ${item.nameEn || item.name}`, "ok");
+        } else {
+          skin.armor = item.id;
+          localStorage.setItem(pKey("skin_armor"), item.id);
+          showToast(lang === "ru" ? `Надето: ${item.name}` : `Equipped: ${item.nameEn || item.name}`, "ok");
+        }
+      } else if (item.slot === "tip" || item.slot === "cape" || item.slot === "flag") {
         skin[item.slot] = item.color;
         localStorage.setItem(pKey(`skin_${item.slot}`), item.color);
-        syncRegistryWithCurrentProfile();
-        syncSkinSwatches();
-        renderLeaderboard();
-        renderOwnedItemsPanel();
-        renderShop();
-        showToast(
-          lang === "ru" ? `Надето: ${item.name}` : `Equipped: ${item.nameEn || item.name}`,
-          "ok"
-        );
+        showToast(lang === "ru" ? `Надето: ${item.name}` : `Equipped: ${item.nameEn || item.name}`, "ok");
       }
+      syncRegistryWithCurrentProfile();
+      syncSkinSwatches();
+      renderLeaderboard();
+      renderOwnedItemsPanel();
+      renderShop();
+    }
+
+    function buildShopIconSvg(item) {
+      const col = item.color || "#38bdf8";
+      const trim = item.trim || "#ffffff";
+      if (item.slot === "armor") {
+        return `<svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+          <path d="M12 10 L21 6 L30 10 L35 16 L31 20 L28 18 L28 33 L21 37 L14 33 L14 18 L11 20 L7 16 Z" fill="${col}" stroke="${trim}" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M21 10 L21 31" stroke="${trim}" stroke-width="1.6" stroke-opacity="0.7"/>
+          <path d="M15 21 L27 21" stroke="${trim}" stroke-width="1.4" stroke-opacity="0.55"/>
+        </svg>`;
+      }
+      return `<svg width="46" height="36" viewBox="0 0 46 36" fill="none">
+        <line x1="6" y1="28" x2="36" y2="8" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/>
+        <polygon points="40,5 28,6 33,10 34,16" fill="${col}" stroke="${trim}" stroke-width="1"/>
+        <polygon points="9,24 3,24 7,28" fill="${col}"/>
+        <polygon points="11,27 11,33 15,29" fill="${col}"/>
+      </svg>`;
     }
 
     function unlockShopItem(itemId) {
@@ -2722,20 +2960,40 @@
       grid.className = "shop-grid";
       items.forEach((item) => {
         const owned = isItemOwned(item.id);
-        const equipped = owned && skin[item.slot] === item.color;
+        const equipped = owned && (item.slot === "armor" ? skin.armor === item.id : skin[item.slot] === item.color);
         const card = document.createElement("div");
         card.className = "shop-card";
         const sw = document.createElement("div");
         sw.className = "shop-swatch";
-        sw.style.background = item.color;
-        sw.textContent = lang === "ru" ? item.name : (item.nameEn || item.name);
+        sw.style.height = "68px";
+        sw.style.flexDirection = "column";
+        sw.style.gap = "4px";
+        sw.style.background = `radial-gradient(circle at 50% 40%, ${item.color}55, rgba(7,15,30,0.92) 78%)`;
+        sw.style.border = `1px solid ${item.trim || item.color}55`;
+        sw.innerHTML = buildShopIconSvg(item);
+        const titleEl = document.createElement("div");
+        titleEl.style.fontSize = "12px";
+        titleEl.style.fontWeight = "800";
+        titleEl.style.textAlign = "center";
+        titleEl.style.color = "#f8fafc";
+        titleEl.textContent = lang === "ru" ? item.name : (item.nameEn || item.name);
+        const tagEl = document.createElement("div");
+        tagEl.style.fontSize = "10px";
+        tagEl.style.fontWeight = "700";
+        tagEl.style.textAlign = "center";
+        tagEl.style.color = item.slot === "armor" ? "#93c5fd" : "#fde68a";
+        tagEl.textContent = item.slot === "armor"
+          ? (lang === "ru" ? "Броня" : "Armor")
+          : (lang === "ru" ? "Стрелы" : "Arrows");
         card.appendChild(sw);
+        card.appendChild(titleEl);
+        card.appendChild(tagEl);
 
         if (owned) {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = equipped ? "btn-secondary" : "btn";
-          btn.textContent = equipped ? t().equipped : t().equip;
+          btn.textContent = equipped ? (item.slot === "armor" ? (lang === "ru" ? "Снять" : "Unequip") : t().equipped) : t().equip;
           btn.addEventListener("click", () => equipShopItem(item));
           card.appendChild(btn);
         } else {
@@ -2746,14 +3004,14 @@
           bStars.className = "shop-buy-btn stars";
           bStars.textContent = `⭐ ${item.priceStars}`;
           bStars.addEventListener("click", () => payWithStars({
-            stars: item.priceStars, reason: "shop_item", itemId: item.id, onSuccess: () => unlockShopItem(item.id)
+            stars: item.priceStars, reason: "shop_item", itemId: item.id, sku: item.sku || item.id, onSuccess: () => unlockShopItem(item.id)
           }));
           const bGram = document.createElement("button");
           bGram.type = "button";
           bGram.className = "shop-buy-btn gram";
           bGram.textContent = `💎 ${item.priceGram}`;
           bGram.addEventListener("click", () => payWithGram({
-            amountGram: item.priceGram, reason: "shop_item", itemId: item.id, onSuccess: () => unlockShopItem(item.id)
+            amountGram: item.priceGram, reason: "shop_item", itemId: item.id, sku: item.sku || item.id, onSuccess: () => unlockShopItem(item.id)
           }));
           row.appendChild(bStars);
           row.appendChild(bGram);
@@ -2780,7 +3038,7 @@
       }
       const frag = document.createDocumentFragment();
       owned.forEach((item) => {
-        const equipped = skin[item.slot] === item.color;
+        const equipped = item.slot === "armor" ? skin.armor === item.id : skin[item.slot] === item.color;
         const row = document.createElement("div");
         row.className = "owned-item-row";
         const left = document.createElement("div");
@@ -2802,7 +3060,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-inline";
-        btn.textContent = equipped ? t().equipped : t().equip;
+        btn.textContent = equipped ? (item.slot === "armor" ? (lang === "ru" ? "Снять" : "Unequip") : t().equipped) : t().equip;
         if (equipped) btn.style.borderColor = "#34d399";
         btn.addEventListener("click", () => equipShopItem(item));
         row.appendChild(left);
@@ -2854,9 +3112,9 @@
       },
       {
         ruTitle: "Смена позиции и рельеф",
-        ruDesc: "После выстрела бойцы далеко перемещаются по утёсу — дистанция и высота всегда меняются. Скалы блокируют стрелы, поэтому бери навес!",
+        ruDesc: "После твоего выстрела ты остаёшься на месте, а соперник перемещается на свой ход (и наоборот). Скалы блокируют стрелы — бери навес!",
         enTitle: "Repositioning & Terrain",
-        enDesc: "After every shot fighters move far across the cliffs, changing angle and range. Crags block low shots — lob your arrows!",
+        enDesc: "After you shoot you stay in place while your opponent repositions for their turn (and vice versa). Crags block low shots — lob your arrows!",
         svg: `<svg viewBox="0 0 340 160" fill="none">
           <path d="M12 136 L75 112 L118 88 L152 128 L152 152 L12 152 Z" fill="#182a3f" stroke="#7dd3fc" stroke-opacity="0.45"/>
           <path d="M196 132 L228 96 L282 114 L328 106 L328 152 L196 152 Z" fill="#182a3f" stroke="#fdba74" stroke-opacity="0.45"/>
@@ -2872,14 +3130,14 @@
       },
       {
         ruTitle: "25 жизней, PvP и Топ-100",
-        ruDesc: "В сутки даётся 25 жизней против спама рейтингом (можно восстановить за 0.2 GRAM). Играй в PvP, поднимайся в Топ-100 и украшай героя в Арсенале!",
+        ruDesc: "Максимум 25 жизней: +1 жизнь даётся каждые 30 минут (мгновенно — 0.75 GRAM / 75 ⭐). Играй в PvP, поднимайся в Топ-100 и настраивай героя в Арсенале!",
         enTitle: "25 Lives, PvP & Top 100",
-        enDesc: "25 daily lives prevent rating spam (refill anytime for 0.2 GRAM). Duel in PvP, climb Top 100, and customize your hero in Armory!",
+        enDesc: "Up to 25 lives: +1 life regenerates every 30 min (instant refill: 0.75 GRAM / 75 ⭐). Duel in PvP, climb Top 100, and customize your hero in Armory!",
         svg: `<svg viewBox="0 0 340 160" fill="none">
           <rect x="28" y="34" width="84" height="92" rx="14" fill="rgba(127,29,29,0.35)" stroke="#f87171"/>
           <text x="70" y="76" fill="#fecaca" font-size="24" font-weight="900" text-anchor="middle">❤️</text>
           <text x="70" y="102" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">25/25</text>
-          <text x="70" y="116" fill="#fca5a5" font-size="9" font-weight="700" text-anchor="middle">0.2 GRAM</text>
+          <text x="70" y="116" fill="#fca5a5" font-size="9" font-weight="700" text-anchor="middle">+1 / 30м</text>
           <rect x="128" y="24" width="84" height="108" rx="14" fill="rgba(154,52,18,0.38)" stroke="#fbbf24"/>
           <text x="170" y="72" fill="#fde047" font-size="26" font-weight="900" text-anchor="middle">⚔️</text>
           <text x="170" y="100" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">PvP</text>
@@ -2937,6 +3195,11 @@
     let matchMode = "bot"; // "bot" | "pvp_local" | "pvp_online"
     let pvpP2Name = "Игрок 2";
     let pvpQueueActive = false;
+    let pvpPollTimer = null;
+
+    function stopPvpPolling() {
+      if (pvpPollTimer) { clearInterval(pvpPollTimer); pvpPollTimer = null; }
+    }
 
     function maybeShowOnboardingThen(fn) {
       if (localStorage.getItem(pKey("onboarding_done")) !== "1") {
@@ -2970,11 +3233,28 @@
       });
     }
 
+    function handlePvpMatched(matchId, opponentId) {
+      stopPvpPolling();
+      pvpQueueActive = false;
+      const statusBox = document.getElementById("pvpQueueStatus");
+      const statusTxt = document.getElementById("pvpQueueText");
+      const btn = document.getElementById("findOnlinePvpBtn");
+      if (btn) btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
+      if (statusBox) statusBox.style.display = "block";
+      if (statusTxt) {
+        statusTxt.textContent = lang === "ru"
+          ? `Соперник найден! Матч ${matchId} (${opponentId}). Синхронизация ходов скоро.`
+          : `Opponent found! Match ${matchId} (${opponentId}). Turn sync coming soon.`;
+      }
+      showToast(lang === "ru" ? "⚔️ Соперник найден!" : "⚔️ Opponent found!", "ok");
+    }
+
     async function tryFindOnlinePvp() {
       const statusBox = document.getElementById("pvpQueueStatus");
       const statusTxt = document.getElementById("pvpQueueText");
       const btn = document.getElementById("findOnlinePvpBtn");
       if (pvpQueueActive) {
+        stopPvpPolling();
         pvpQueueActive = false;
         statusBox.style.display = "none";
         btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
@@ -2990,23 +3270,50 @@
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         const res = await fetch(`${baseUrl}/pvp/queue`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: buildApiHeaders({ "Content-Type": "application/json" }),
           body: JSON.stringify({ playerId: profileKey, name: tgName, cape: skin.cape, initData: tgInitData })
         });
-        if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) {
+          stopPvpPolling();
           pvpQueueActive = false;
           statusBox.style.display = "none";
           btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
+          if (res.status === 409) {
+            if (data?.profile) applyServerProfile(data.profile);
+            openLivesModal();
+            return;
+          }
           showToast(
             lang === "ru"
-              ? "Онлайн-сервер PvP ещё не запущен — играй в локальную дуэль выше!"
-              : "Online PvP server isn't live yet — try Local Duel above!",
+              ? "Онлайн-сервер PvP временно недоступен — попробуй локальную дуэль выше!"
+              : "Online PvP server unavailable — try Local Duel above!",
             "warn"
           );
           return;
         }
+        if (data.matched && data.matchId) {
+          handlePvpMatched(data.matchId, data.opponentId || "Opponent");
+          return;
+        }
         statusTxt.textContent = lang === "ru" ? "Поиск соперника в сети..." : "Searching for opponent...";
+        stopPvpPolling();
+        pvpPollTimer = setInterval(async () => {
+          if (!pvpQueueActive) { stopPvpPolling(); return; }
+          try {
+            const stRes = await fetch(`${baseUrl}/pvp/status?playerId=${encodeURIComponent(profileKey)}`, {
+              cache: "no-store",
+              headers: buildApiHeaders()
+            });
+            if (!stRes.ok) return;
+            const stData = await stRes.json().catch(() => null);
+            if (stData?.ok && stData?.ticket?.matchId) {
+              handlePvpMatched(stData.ticket.matchId, stData.ticket.opponentId || "Opponent");
+            }
+          } catch (_) {}
+        }, 2000);
       } catch (_) {
+        stopPvpPolling();
         pvpQueueActive = false;
         statusBox.style.display = "none";
         btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
@@ -3550,7 +3857,8 @@
     let state = "MENU", currentTurn = "player", roundNumber = 1, stateTimer = 0;
     let turnTimeLeft = TURN_LIMIT_SEC, flightLaunchBoost = 0, flightPeakY = BASE_GROUND_Y;
     let deadTarget = null, lastHitTarget = null, lastShotMissed = false, nextTurnAfterMiss = "bot";
-    let timeSec = 0, screenShake = 0, hitstopFrames = 0;
+    let timeSec = 0, screenShake = 0, hitstopFrames = 0, headshotFxTimer = 0;
+    const HEADSHOT_FX_MAX = 48;
     let slowMoTimer = 0, slowMoScale = 1, scoutOverview = false, lastFrameMs = performance.now();
     let physicsAccum = 0, camPullBlend = 0, urgentHapticFired = false, startMatchLock = false;
     const FIXED_STEP_SEC = 1 / 60;
@@ -3622,6 +3930,27 @@
       document.getElementById("rulesContent").innerHTML = m.rulesHtml;
       document.getElementById("replayTutorialBtn").textContent = m.tutReplay;
       document.getElementById("arsenalToShopBtn").textContent = m.tabShop;
+      const catAllBtn = document.getElementById("catAllBtn");
+      const catArmorBtn = document.getElementById("catArmorBtn");
+      const catTipBtn = document.getElementById("catTipBtn");
+      if (catAllBtn) catAllBtn.textContent = lang === "ru" ? "Все" : "All";
+      if (catArmorBtn) catArmorBtn.textContent = lang === "ru" ? "Броня" : "Armor";
+      if (catTipBtn) catTipBtn.textContent = lang === "ru" ? "Стрелы" : "Arrows";
+      const wGramBtn = document.getElementById("walletRefillGramBtn");
+      const wStarsBtn = document.getElementById("walletRefillStarsBtn");
+      if (wGramBtn) wGramBtn.textContent = lang === "ru" ? `❤️ Восстановить ${MAX_LIVES} жизней · ${LIVES_REFILL_GRAM} GRAM` : `❤️ Refill ${MAX_LIVES} lives · ${LIVES_REFILL_GRAM} GRAM`;
+      if (wStarsBtn) wStarsBtn.textContent = lang === "ru" ? `⭐ Восстановить ${MAX_LIVES} жизней · ${LIVES_REFILL_STARS} Stars` : `⭐ Refill ${MAX_LIVES} lives · ${LIVES_REFILL_STARS} Stars`;
+      const fShapeLbl = document.getElementById("flagShapeLabel");
+      const fEmblemLbl = document.getElementById("flagEmblemLabel");
+      if (fShapeLbl) fShapeLbl.textContent = lang === "ru" ? "Форма флага" : "Flag shape";
+      if (fEmblemLbl) fEmblemLbl.textContent = lang === "ru" ? "Эмблема на флаге" : "Flag emblem";
+      document.querySelectorAll("#skinSwatches .swatch").forEach((btn) => {
+        const lbl = lang === "ru" ? btn.dataset.ru : btn.dataset.en;
+        if (lbl) btn.textContent = lbl;
+      });
+      document.querySelectorAll("#flagShapeBtns .flag-opt-btn span[data-ru], #flagEmblemBtns .flag-opt-btn span[data-ru]").forEach((sp) => {
+        sp.textContent = lang === "ru" ? sp.dataset.ru : sp.dataset.en;
+      });
       syncMusicButton(); syncLivesUI(); syncWalletUI(); updateHud(); renderLeaderboard(); renderShop(); renderOwnedItemsPanel();
     }
 
@@ -3636,16 +3965,199 @@
     function syncSkinSwatches() {
       const swatchGrid = document.getElementById("skinSwatches");
       const ownedPanel = document.getElementById("ownedItemsPanel");
+      const flagPanel = document.getElementById("flagCustomPanel");
       const isOwnedTab = activeSkinSlot === "owned";
+      const isFlagTab = activeSkinSlot === "flag";
       if (swatchGrid) swatchGrid.style.display = isOwnedTab ? "none" : "grid";
       if (ownedPanel) ownedPanel.classList.toggle("show", isOwnedTab);
+      if (flagPanel) flagPanel.classList.toggle("show", isFlagTab);
       if (isOwnedTab) {
         renderOwnedItemsPanel();
       } else {
         const curColor = skin[activeSkinSlot];
         document.querySelectorAll("#skinSwatches .swatch").forEach((btn) => btn.classList.toggle("active", btn.dataset.color === curColor));
       }
+      if (isFlagTab) {
+        document.querySelectorAll("#flagShapeBtns .flag-opt-btn").forEach((b) => b.classList.toggle("active", b.dataset.shape === skin.flagShape));
+        document.querySelectorAll("#flagEmblemBtns .flag-opt-btn").forEach((b) => b.classList.toggle("active", b.dataset.emblem === skin.flagEmblem));
+      }
       drawSkinPreview();
+    }
+
+    function isLightHex(hex) {
+      const h = safeHexColor(hex, "#0ea5e9").replace("#", "");
+      const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+      const r = parseInt(full.slice(0, 2), 16);
+      const g = parseInt(full.slice(2, 4), 16);
+      const b = parseInt(full.slice(4, 6), 16);
+      return (r * 0.299 + g * 0.587 + b * 0.114) > 190;
+    }
+
+    function drawFlagEmblem(targetCtx, emblem, cx, cy, strokeCol, fillCol, scale = 1) {
+      if (!emblem || emblem === "none") return;
+      targetCtx.save();
+      targetCtx.translate(cx, cy);
+      targetCtx.scale(scale, scale);
+      targetCtx.strokeStyle = strokeCol;
+      targetCtx.fillStyle = fillCol;
+      targetCtx.lineWidth = 1.8;
+      targetCtx.lineCap = "round";
+      targetCtx.lineJoin = "round";
+      if (emblem === "anchor") {
+        targetCtx.beginPath();
+        targetCtx.arc(0, -6.5, 2.2, 0, Math.PI * 2);
+        targetCtx.moveTo(0, -4.3); targetCtx.lineTo(0, 7);
+        targetCtx.moveTo(-4, -1.2); targetCtx.lineTo(4, -1.2);
+        targetCtx.moveTo(-6, 3.2); targetCtx.quadraticCurveTo(0, 10, 6, 3.2);
+        targetCtx.stroke();
+      } else if (emblem === "crown") {
+        targetCtx.beginPath();
+        targetCtx.moveTo(-6.5, 4.5); targetCtx.lineTo(-7.5, -3);
+        targetCtx.lineTo(-3, 0.5); targetCtx.lineTo(0, -5.5);
+        targetCtx.lineTo(3, 0.5); targetCtx.lineTo(7.5, -3);
+        targetCtx.lineTo(6.5, 4.5); targetCtx.closePath();
+        targetCtx.fill(); targetCtx.stroke();
+      } else if (emblem === "swords") {
+        targetCtx.beginPath();
+        targetCtx.moveTo(-6, 6); targetCtx.lineTo(6, -6);
+        targetCtx.moveTo(6, 6); targetCtx.lineTo(-6, -6);
+        targetCtx.moveTo(-5.5, 1.5); targetCtx.lineTo(-1.5, 5.5);
+        targetCtx.moveTo(5.5, 1.5); targetCtx.lineTo(1.5, 5.5);
+        targetCtx.stroke();
+      } else if (emblem === "skull") {
+        targetCtx.beginPath();
+        targetCtx.arc(0, -1.5, 5.2, Math.PI * 0.85, Math.PI * 2.15);
+        targetCtx.lineTo(3.5, 5.5); targetCtx.lineTo(-3.5, 5.5); targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.fillStyle = strokeCol === "#ffffff" ? "#0f172a" : "#ffffff";
+        targetCtx.beginPath();
+        targetCtx.arc(-2, -1.2, 1.2, 0, Math.PI * 2);
+        targetCtx.arc(2, -1.2, 1.2, 0, Math.PI * 2);
+        targetCtx.fill();
+      } else if (emblem === "shield") {
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, -6.5); targetCtx.lineTo(5.8, -4.2);
+        targetCtx.quadraticCurveTo(5.8, 3.2, 0, 7.2);
+        targetCtx.quadraticCurveTo(-5.8, 3.2, -5.8, -4.2);
+        targetCtx.closePath();
+        targetCtx.fill(); targetCtx.stroke();
+      } else if (emblem === "star") {
+        targetCtx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? 7.2 : 3.2;
+          const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+          const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+          if (i === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
+        }
+        targetCtx.closePath();
+        targetCtx.fill();
+      } else if (emblem === "flame") {
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, -7.2);
+        targetCtx.bezierCurveTo(6, -2.5, 6.2, 4.5, 0, 6.8);
+        targetCtx.bezierCurveTo(-6.2, 4.5, -6, -2.5, -1.2, -1.2);
+        targetCtx.quadraticCurveTo(-1, -4.5, 0, -7.2);
+        targetCtx.closePath();
+        targetCtx.fill();
+      }
+      targetCtx.restore();
+    }
+
+    function drawFlagCloth(targetCtx, color, shape, emblem, w1 = 0, w2 = 0, topY = -110, width = 26, height = 46) {
+      const half = width * 0.5;
+      const botY = topY + height;
+      const light = isLightHex(color);
+      const fg = targetCtx.createLinearGradient(-half, topY, half, botY);
+      fg.addColorStop(0, color);
+      fg.addColorStop(0.75, color);
+      fg.addColorStop(1, light ? "#cbd5e1" : "#0b1220");
+      targetCtx.fillStyle = fg;
+      targetCtx.beginPath();
+      if (shape === "pennant") {
+        targetCtx.moveTo(-half, topY);
+        targetCtx.lineTo(half, topY);
+        targetCtx.quadraticCurveTo(half * 0.65 + w1 * 0.55, topY + height * 0.52, w2 * 0.85, botY + 4);
+        targetCtx.quadraticCurveTo(-half * 0.65 + w1 * 0.45, topY + height * 0.52, -half, topY);
+      } else if (shape === "banner") {
+        targetCtx.moveTo(-half, topY);
+        targetCtx.lineTo(half, topY);
+        targetCtx.quadraticCurveTo(half + w1 * 0.55, topY + height * 0.5, half - 1 + w2 * 0.6, botY);
+        targetCtx.lineTo(-half + 1 + w2 * 0.5, botY);
+        targetCtx.quadraticCurveTo(-half + w1 * 0.45, topY + height * 0.5, -half, topY);
+      } else if (shape === "chevron") {
+        targetCtx.moveTo(-half, topY);
+        targetCtx.lineTo(half, topY);
+        targetCtx.quadraticCurveTo(half + w1 * 0.45, topY + height * 0.58, half - 2 + w2 * 0.45, botY - 12);
+        targetCtx.lineTo(w2 * 0.65, botY + 4);
+        targetCtx.lineTo(-half + 2 + w2 * 0.45, botY - 12);
+        targetCtx.quadraticCurveTo(-half + w1 * 0.45, topY + height * 0.58, -half, topY);
+      } else if (shape === "ribbon") {
+        targetCtx.moveTo(-half, topY);
+        targetCtx.lineTo(half + 2, topY);
+        targetCtx.quadraticCurveTo(half + 3 + w1 * 0.6, topY + height * 0.35, half - 1 + w2 * 0.7, botY - 4);
+        targetCtx.lineTo(half * 0.38 + w1 * 0.5, botY - 14);
+        targetCtx.lineTo(w2 * 0.55, botY + 3);
+        targetCtx.lineTo(-half * 0.38 + w1 * 0.45, botY - 14);
+        targetCtx.lineTo(-half + 1 + w2 * 0.55, botY - 4);
+        targetCtx.quadraticCurveTo(-half - 1 + w1 * 0.4, topY + height * 0.35, -half, topY);
+      } else {
+        // swallowtail (classic forked banner)
+        targetCtx.moveTo(-half, topY);
+        targetCtx.lineTo(half, topY);
+        targetCtx.quadraticCurveTo(half + 1 + w1 * 0.6, topY + height * 0.45, half - 1 + w2 * 0.7, botY);
+        targetCtx.lineTo(w1 * 0.5, botY - 13);
+        targetCtx.lineTo(-half + 1 + w2 * 0.5, botY);
+        targetCtx.quadraticCurveTo(-half + 2 + w1 * 0.5, topY + height * 0.45, -half, topY);
+      }
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.strokeStyle = light ? "rgba(15, 23, 42, 0.55)" : "rgba(255, 255, 255, 0.4)";
+      targetCtx.lineWidth = 1.25;
+      targetCtx.stroke();
+
+      const embColor = light ? "#0f172a" : "rgba(255, 255, 255, 0.9)";
+      const embFill = light ? "#1e293b" : "rgba(255, 255, 255, 0.85)";
+      const embY = shape === "pennant" ? topY + height * 0.34 : topY + height * 0.38;
+      drawFlagEmblem(targetCtx, emblem, w1 * 0.25, embY, embColor, embFill, shape === "pennant" ? 0.82 : 0.95);
+    }
+
+    function drawArmorOverlay(targetCtx, armorItem, shoulderX, shoulderY, hipY) {
+      if (!armorItem) return;
+      const col = armorItem.color || "#94a3b8";
+      const trim = armorItem.trim || "#e2e8f0";
+      targetCtx.save();
+      // Chestplate / cuirass
+      targetCtx.fillStyle = col;
+      targetCtx.strokeStyle = trim;
+      targetCtx.lineWidth = 1.2;
+      targetCtx.beginPath();
+      targetCtx.moveTo(shoulderX - 6.8, shoulderY + 1);
+      targetCtx.lineTo(shoulderX + 7.2, shoulderY + 1);
+      targetCtx.lineTo(6.0, hipY - 5);
+      targetCtx.lineTo(0.2, hipY - 1);
+      targetCtx.lineTo(-5.8, hipY - 5);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+      // Center ridge sheen
+      targetCtx.strokeStyle = trim;
+      targetCtx.globalAlpha = 0.72;
+      targetCtx.lineWidth = 1.0;
+      targetCtx.beginPath();
+      targetCtx.moveTo(shoulderX + 0.5, shoulderY + 3);
+      targetCtx.lineTo(0.2, hipY - 3);
+      targetCtx.stroke();
+      targetCtx.globalAlpha = 1;
+      // Sculpted shoulder pauldron
+      targetCtx.fillStyle = col;
+      targetCtx.strokeStyle = trim;
+      targetCtx.lineWidth = 1.1;
+      targetCtx.beginPath();
+      targetCtx.arc(shoulderX + 1.5, shoulderY + 1.5, 6.2, Math.PI * 0.95, Math.PI * 2.1);
+      targetCtx.closePath();
+      targetCtx.fill();
+      targetCtx.stroke();
+      targetCtx.restore();
     }
 
     /* ================================================================
@@ -3676,16 +4188,10 @@
       pctx.beginPath(); pctx.moveTo(fx, fy); pctx.lineTo(fx, fy - 128); pctx.moveTo(fx - 18, fy - 116); pctx.lineTo(fx + 18, fy - 116); pctx.stroke();
       pctx.fillStyle = "#cbd5e1";
       pctx.beginPath(); pctx.moveTo(fx, fy - 140); pctx.lineTo(fx - 4.5, fy - 126); pctx.lineTo(fx + 4.5, fy - 126); pctx.closePath(); pctx.fill();
-      const fGrad = pctx.createLinearGradient(fx - 15, fy - 114, fx + 15, fy - 62);
-      fGrad.addColorStop(0, skin.flag); fGrad.addColorStop(1, "#0b1220");
-      pctx.fillStyle = fGrad;
-      pctx.beginPath();
-      pctx.moveTo(fx - 14, fy - 114); pctx.lineTo(fx + 14, fy - 114);
-      pctx.quadraticCurveTo(fx + 18, fy - 92, fx + 15, fy - 66);
-      pctx.lineTo(fx, fy - 80); pctx.lineTo(fx - 13, fy - 66);
-      pctx.quadraticCurveTo(fx - 11, fy - 92, fx - 14, fy - 114);
-      pctx.closePath(); pctx.fill();
-      pctx.strokeStyle = "rgba(255,255,255,0.4)"; pctx.lineWidth = 1.2; pctx.stroke();
+      pctx.save();
+      pctx.translate(fx, fy);
+      drawFlagCloth(pctx, skin.flag, skin.flagShape, skin.flagEmblem, 0, 0, -114, 28, 48);
+      pctx.restore();
 
       // Archer Preview (matches sleek in-game stickman silhouette!)
       const sx = 212, sy = 205;
@@ -3755,6 +4261,14 @@
       pctx.quadraticCurveTo(sx, sy - 44, sx - 4.4, sy - 47);
       pctx.closePath(); pctx.fill();
 
+      // Equipped armor cuirass on preview
+      const previewArmor = getEquippedArmorItem();
+      if (previewArmor) {
+        pctx.save();
+        pctx.translate(sx, sy);
+        drawArmorOverlay(pctx, previewArmor, 2, -95, -49);
+        pctx.restore();
+      }
       // Waist sash & neck scarf wrap
       pctx.fillStyle = skin.cape;
       pctx.beginPath(); pctx.roundRect(sx - 4.6, sy - 54.5, 9.2, 3.4, 1.5); pctx.fill();
@@ -3860,16 +4374,37 @@
       return bestX;
     }
 
+    function repositionSingleFighter(who) {
+      const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;
+      const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135;
+      const f = who === "player" ? player : bot;
+      const other = who === "player" ? bot : player;
+      const minX = who === "player" ? leftMin : rightMin;
+      const maxX = who === "player" ? leftMax : rightMax;
+      let nextX = pickStableX(minX, maxX, f.x, REPOSITION_MIN_MOVE);
+      if (Math.abs(nextX - other.x) < 620) {
+        if (who === "player" && nextX > leftMax - 110) nextX = Math.max(leftMin + 40, nextX - 180);
+        if (who === "bot" && nextX < rightMin + 110) nextX = Math.min(rightMax - 40, nextX + 180);
+      }
+      f.x = nextX;
+      f.y = getGroundY(f.x);
+      player.facing = player.x <= bot.x ? 1 : -1;
+      bot.facing = -player.facing;
+      f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2); n.y = f.y - 93 + i * 7.2; });
+      spawnReleaseSparks(f.x, f.y - 4, -Math.PI * 0.5, 0.55, true);
+      f.pullPower = 0;
+      f.drawProgress = 0;
+    }
+
     function repositionFightersForRound(resetHp = false) {
-      const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;   // ~[135 .. 900] (765px wide!)
-      const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135; // ~[1300 .. 2065] (765px wide!)
+      const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;
+      const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135;
       const prevPx = resetHp ? null : player.x;
       const prevBx = resetHp ? null : bot.x;
       const minMove = resetHp ? 0 : REPOSITION_MIN_MOVE;
 
       let pX = pickStableX(leftMin, leftMax, prevPx, minMove);
       let bX = pickStableX(rightMin, rightMax, prevBx, minMove);
-      // Keep healthy chasm duel spacing while allowing wide close-to-edge & far snipe positions
       if (Math.abs(bX - pX) < 620) {
         if (pX > leftMax - 110) pX = Math.max(leftMin + 40, pX - 180);
         if (bX < rightMin + 110) bX = Math.min(rightMax - 40, bX + 180);
@@ -3887,7 +4422,7 @@
 
     syncRegistryWithCurrentProfile();
     syncDiffButtons(); rebuildVisualCaches(); syncSkinSwatches(); renderAdminPage(); applyLanguage();
-    fetchRemoteLeaderboard(); flushPendingMatches();
+    fetchRemoteLeaderboard(); flushPendingMatches(); syncProfileFromServer();
 
     function resize() {
       syncMobileSafeAreas();
@@ -3938,7 +4473,7 @@
 
     function showMenu() {
       state = "MENU"; drag.active = false; drag.canceled = false; scoutOverview = false;
-      slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; camPullBlend = 0; urgentHapticFired = false;
+      slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; headshotFxTimer = 0; camPullBlend = 0; urgentHapticFired = false;
       clearRagdoll(); gameoverEl.classList.remove("show"); hudEl.classList.add("hidden"); bannerEl.classList.add("hidden");
       bannerEl.classList.remove("urgent");
       scoutBtnEl.classList.remove("show"); powerWrapEl.classList.remove("show"); tutorialTipEl.classList.remove("show");
@@ -4017,7 +4552,7 @@
 
     function startDiceRoll() {
       state = "DICE"; roundNumber = 1; dice.rolling = true; dice.ticks = 0; turnTimeLeft = TURN_LIMIT_SEC;
-      deadTarget = null; lastHitTarget = null; lastShotMissed = false; screenShake = 0; hitstopFrames = 0; slowMoTimer = 0; slowMoScale = 1; scoutOverview = false;
+      deadTarget = null; lastHitTarget = null; lastShotMissed = false; screenShake = 0; hitstopFrames = 0; headshotFxTimer = 0; slowMoTimer = 0; slowMoScale = 1; scoutOverview = false;
       camPullBlend = 0; urgentHapticFired = false; drag.active = false; drag.canceled = false;
       arrow.active = false; arrow.trail = []; lastAimTrace = null;
       stuckArrows.length = 0; bloodParticles.length = 0; sparkParticles.length = 0;
@@ -4029,7 +4564,7 @@
       currentTurn = turn; state = "AIMING"; scoutOverview = false; turnTimeLeft = TURN_LIMIT_SEC; lastPeakHaptic = false; lastMidHaptic = false;
       urgentHapticFired = false; camPullBlend = 0; drag.active = false; drag.canceled = false;
       lastShotMissed = false; pruneExpiredArrows(); bannerEl.classList.remove("urgent");
-      if (roundNumber > 1) repositionFightersForRound(false);
+      if (roundNumber > 1) repositionSingleFighter(turn);
       (turn === "player" ? player : bot).drawProgress = 0;
       if (matchMode === "pvp_local") {
         bannerEl.textContent = `${turn === "player" ? tgName : pvpP2Name} · ${TURN_LIMIT_SEC}${t().secUnit}`;
@@ -4124,16 +4659,76 @@
       }
     }
 
+    function getArcherHitbox(target) {
+      const backFootX = -18, frontFootX = 18;
+      const backFootDY = Math.max(-14, Math.min(10, getGroundY(target.x + target.facing * backFootX) - target.y));
+      const frontFootDY = Math.max(-14, Math.min(10, getGroundY(target.x + target.facing * frontFootX) - target.y));
+      const groundDrop = Math.max(0, Math.min(backFootDY, frontFootDY));
+      const hipY = -49 + groundDrop * 0.35;
+      const shoulderY = hipY - 46;
+      const shoulderXLocal = 2.0; // stable center matching drawArcher pose
+      const headCx = target.x + (shoulderXLocal + 1.5) * target.facing;
+      const headCy = target.y + (shoulderY - 21);
+      const headR = 20.5; // covers visual 18.2px sphere + chin cleanly
+      return {
+        groundDrop,
+        hipY,
+        shoulderY,
+        headCx,
+        headCy,
+        headR,
+        bodyCx: target.x + shoulderXLocal * target.facing,
+        bodyTop: target.y + (shoulderY - 1),
+        bodyBottom: target.y + (hipY + 2),
+        bodyHalfW: 16.5,
+        legsTop: target.y + (hipY + 2),
+        legsBottom: target.y + 4,
+        legsHalfW: 21
+      };
+    }
+
+    function segmentIntersectsCircle(x1, y1, x2, y2, cx, cy, r) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const fx = x1 - cx, fy = y1 - cy;
+      const a = dx * dx + dy * dy;
+      if (a < 1e-6) {
+        return fx * fx + fy * fy <= r * r ? { t: 0, x: x1, y: y1 } : null;
+      }
+      const b = 2 * (fx * dx + fy * dy);
+      const c = fx * fx + fy * fy - r * r;
+      let disc = b * b - 4 * a * c;
+      if (disc < 0) return null;
+      disc = Math.sqrt(disc);
+      const t1 = (-b - disc) / (2 * a);
+      const t2 = (-b + disc) / (2 * a);
+      const t = t1 >= 0 && t1 <= 1 ? t1 : (t2 >= 0 && t2 <= 1 ? t2 : (t1 < 0 && t2 > 1 ? 0 : -1));
+      if (t < 0) return null;
+      return { t, x: x1 + dx * t, y: y1 + dy * t };
+    }
+
     function classifyPoint(target, sx, sy) {
-      const dx = sx - target.x, dy = sy - target.y;
-      if (Math.hypot(dx, dy + 116) <= 22 && Math.abs(dx) <= 23) return "head";
-      if (dy >= -98 && dy < -48 && Math.abs(dx) <= 17) return "body";
-      if (dy >= -50 && dy <= 4 && Math.abs(dx) <= 21) return "legs";
+      const hb = getArcherHitbox(target);
+      if (Math.hypot(sx - hb.headCx, sy - hb.headCy) <= hb.headR) return "head";
+      if (sy >= hb.bodyTop && sy < hb.bodyBottom && Math.abs(sx - hb.bodyCx) <= hb.bodyHalfW) return "body";
+      if (sy >= hb.legsTop && sy <= hb.legsBottom && Math.abs(sx - target.x) <= hb.legsHalfW) return "legs";
       return null;
     }
 
     function checkHitSegment(target, x1, y1, x2, y2) {
-      for (let i = 0; i <= 16; i++) { const k = i / 16, sx = x1 + (x2 - x1) * k, sy = y1 + (y2 - y1) * k, zone = classifyPoint(target, sx, sy); if (zone) return { zone, hitX: sx, hitY: sy }; }
+      const hb = getArcherHitbox(target);
+      // Priority 1: exact segment-circle check for head so chin/lower-head hits ALWAYS register as HEAD
+      const headHit = segmentIntersectsCircle(x1, y1, x2, y2, hb.headCx, hb.headCy, hb.headR);
+      if (headHit) return { zone: "head", hitX: headHit.x, hitY: headHit.y };
+      // Priority 2: fine sampling for body & legs
+      for (let i = 0; i <= 24; i++) {
+        const k = i / 24, sx = x1 + (x2 - x1) * k, sy = y1 + (y2 - y1) * k;
+        if (sy >= hb.bodyTop && sy < hb.bodyBottom && Math.abs(sx - hb.bodyCx) <= hb.bodyHalfW) {
+          return { zone: "body", hitX: sx, hitY: sy };
+        }
+        if (sy >= hb.legsTop && sy <= hb.legsBottom && Math.abs(sx - target.x) <= hb.legsHalfW) {
+          return { zone: "legs", hitX: sx, hitY: sy };
+        }
+      }
       return null;
     }
 
@@ -4222,7 +4817,7 @@
     document.getElementById("shopOpenWalletBtn").addEventListener("click", () => { syncWalletUI(); openPage("walletPage"); });
     document.getElementById("livesPillBtn").addEventListener("click", openLivesModal);
     document.getElementById("creatorCornerBtn").addEventListener("click", () => { renderAdminPage(); openPage("adminPage"); });
-    document.querySelectorAll("[data-close-page]").forEach((b) => b.addEventListener("click", () => { document.getElementById(b.dataset.closePage).classList.remove("open"); syncTelegramBackButton(); }));
+    document.querySelectorAll("[data-close-page]").forEach((b) => b.addEventListener("click", () => { const pid = b.dataset.closePage; if (pid === "pvpPage") { stopPvpPolling(); pvpQueueActive = false; } document.getElementById(pid).classList.remove("open"); syncTelegramBackButton(); }));
 
     // Leaderboard refresh
     document.getElementById("lbRefreshBtn").addEventListener("click", () => { fetchRemoteLeaderboard(); flushPendingMatches(); showToast(lang === "ru" ? "Рейтинг обновлён" : "Leaderboard refreshed", "ok"); });
@@ -4245,6 +4840,16 @@
       skin[activeSkinSlot] = b.dataset.color;
       localStorage.setItem(pKey(`skin_${activeSkinSlot}`), b.dataset.color);
       syncRegistryWithCurrentProfile(); syncSkinSwatches(); renderLeaderboard();
+    }));
+    document.querySelectorAll("#flagShapeBtns .flag-opt-btn").forEach((b) => b.addEventListener("click", () => {
+      skin.flagShape = b.dataset.shape;
+      localStorage.setItem(pKey("skin_flag_shape"), skin.flagShape);
+      syncSkinSwatches();
+    }));
+    document.querySelectorAll("#flagEmblemBtns .flag-opt-btn").forEach((b) => b.addEventListener("click", () => {
+      skin.flagEmblem = b.dataset.emblem;
+      localStorage.setItem(pKey("skin_flag_emblem"), skin.flagEmblem);
+      syncSkinSwatches();
     }));
 
     // Music circular button 🎵
@@ -4460,6 +5065,7 @@
         const isKill = target.hp <= 0;
         hitstopFrames = isHead || isKill ? 5 : 2;
         screenShake = isHead || isKill ? 15 : 8;
+        if (isHead) headshotFxTimer = HEADSHOT_FX_MAX;
         playSfx(isHead ? "headshot" : "hit");
         if (arrow.owner === "player") triggerHaptic(isHead || isKill ? "heavy" : "medium");
         updateHud();
@@ -5091,8 +5697,8 @@
       const pBannerX = Math.max(204, Math.min(leftEdge - 68, player.x - player.facing * 92));
       const bBannerX = Math.max(rightEdge + 68, Math.min(WORLD_WIDTH - 208, bot.x - bot.facing * 92));
       const specs = [
-        { x: pBannerX, color: skin.flag, flip: player.facing },
-        { x: bBannerX, color: "#ef4444", flip: bot.facing }
+        { x: pBannerX, color: skin.flag, shape: skin.flagShape, emblem: skin.flagEmblem },
+        { x: bBannerX, color: "#ef4444", shape: "swallowtail", emblem: "skull" }
       ];
       for (const s of specs) {
         const gy = getGroundY(s.x);
@@ -5113,28 +5719,7 @@
         ctx.fillStyle = "#cbd5e1";
         ctx.beginPath(); ctx.moveTo(0, -138); ctx.lineTo(-4.5, -122); ctx.lineTo(4.5, -122); ctx.closePath(); ctx.fill();
 
-        // Rippling cloth pennant with gradient & border trim
-        const fg = ctx.createLinearGradient(-14, -110, 14, -62);
-        fg.addColorStop(0, s.color);
-        fg.addColorStop(0.75, s.color);
-        fg.addColorStop(1, "#0a101b");
-        ctx.fillStyle = fg;
-        ctx.beginPath();
-        ctx.moveTo(-13, -110); ctx.lineTo(13, -110);
-        ctx.quadraticCurveTo(14 + w1 * 0.6, -90, 12 + w2 * 0.7, -64);
-        ctx.lineTo(w1 * 0.5, -77);
-        ctx.lineTo(-12 + w2 * 0.5, -64);
-        ctx.quadraticCurveTo(-11 + w1 * 0.5, -90, -13, -110);
-        ctx.closePath(); ctx.fill();
-
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.36)"; ctx.lineWidth = 1.2; ctx.stroke();
-        // Minimalist anchor/chevron emblem on banner
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.65)"; ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(w1 * 0.25, -101); ctx.lineTo(w1 * 0.25, -86);
-        ctx.moveTo(-5 + w1 * 0.25, -93); ctx.quadraticCurveTo(w1 * 0.25, -83, 5 + w1 * 0.25, -93);
-        ctx.stroke();
-
+        drawFlagCloth(ctx, s.color, s.shape, s.emblem, w1, w2, -110, 26, 46);
         ctx.restore();
       }
     }
@@ -5194,26 +5779,43 @@
       }
 
       const count = pts.length;
+      if (count > 1) {
+        // Subtle dashed blue guide line connecting dots for instant readability over flames
+        ctx.save();
+        ctx.setLineDash([6, 8]);
+        ctx.strokeStyle = isPeak ? "rgba(0, 229, 255, 0.52)" : "rgba(56, 189, 248, 0.44)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        for (const pt of pts) ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
       for (let i = 0; i < count; i++) {
         const pt = pts[i];
-        const fade = count <= 1 ? 1 : Math.max(0.42, 1 - (i / count) * 0.56);
-        const r = Math.max(4.4, 6.2 - i * 0.14);
+        const fade = count <= 1 ? 1 : Math.max(0.55, 1 - (i / count) * 0.42);
+        const r = Math.max(4.8, 6.5 - i * 0.13);
         ctx.save();
         ctx.globalAlpha = fade;
-        // Soft dark outer contrast halo so dots read effortlessly over fire & embers
-        ctx.strokeStyle = "rgba(4, 8, 16, 0.85)";
-        ctx.lineWidth = 4.2;
+        // Bold dark navy outer halo so blue dots pop strongly against fire/lava/ash at 100% power
+        ctx.strokeStyle = "rgba(2, 6, 16, 0.94)";
+        ctx.lineWidth = 4.8;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
         ctx.stroke();
-        // Crisp dark core with bright white/gold ring (matching Photo 4)
-        ctx.fillStyle = "rgba(8, 12, 20, 0.96)";
-        ctx.strokeStyle = isPeak ? "#fef08a" : "#ffffff";
-        ctx.lineWidth = 2.1;
+        // High-contrast electric blue/cyan dot
+        ctx.fillStyle = isPeak ? "#00e5ff" : "#38bdf8";
+        ctx.strokeStyle = isPeak ? "#eff6ff" : "#0ea5e9";
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r * 0.34, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
     }
@@ -5463,6 +6065,14 @@
             ctx.roundRect(-w / 2, -h / 2, w, h, w / 2);
             ctx.fill();
             if (b === torso) {
+              const ragArmor = p.id === "player" ? getEquippedArmorItem() : null;
+              if (ragArmor) {
+                ctx.fillStyle = ragArmor.color;
+                ctx.strokeStyle = ragArmor.trim || "#e2e8f0";
+                ctx.lineWidth = 1.1;
+                ctx.fillRect(-5.6, -18, 11.2, 28);
+                ctx.strokeRect(-5.6, -18, 11.2, 28);
+              }
               ctx.fillStyle = capeColor;
               ctx.fillRect(-5, -21, 10, 4);
               ctx.fillRect(-4.8, 13, 9.6, 3.2);
@@ -5565,6 +6175,10 @@
       ctx.moveTo(shoulderX + 5.2, shoulderY + 2);
       ctx.lineTo(4.0, hipY - 2);
       ctx.stroke();
+
+      // Equipped armor cuirass on live archer
+      const eqArmor = p.id === "player" ? getEquippedArmorItem() : null;
+      if (eqArmor) drawArmorOverlay(ctx, eqArmor, shoulderX, shoulderY, hipY);
 
       // Thin waist sash & neck scarf wrap (showcases player's cape skin cleanly!)
       ctx.fillStyle = capeColor;
@@ -5716,7 +6330,7 @@
       const isCancel = drag.canceled || sh.pullPower <= 0.12;
       const isPeak = !isCancel && sh.pullPower >= 0.85;
       const deg = Math.round((-sh.aimAngle * 180) / Math.PI);
-      const col = isCancel ? "rgba(148, 163, 184, 0.65)" : (isPeak ? "#fde047" : (sh === player ? "#38bdf8" : "#f87171"));
+      const col = isCancel ? "rgba(148, 163, 184, 0.65)" : (isPeak ? "#00e5ff" : (sh === player ? "#38bdf8" : "#f87171"));
 
       ctx.save();
       // Subtle anchor ring where thumb started
@@ -5727,7 +6341,7 @@
       ctx.setLineDash([]);
 
       // Elastic slingshot line from anchor to thumb
-      ctx.strokeStyle = isCancel ? "rgba(148, 163, 184, 0.35)" : (isPeak ? "rgba(253, 224, 71, 0.65)" : "rgba(56, 189, 248, 0.58)");
+      ctx.strokeStyle = isCancel ? "rgba(148, 163, 184, 0.35)" : (isPeak ? "rgba(0, 229, 255, 0.78)" : "rgba(56, 189, 248, 0.64)");
       ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
 
@@ -5893,6 +6507,29 @@
       // 10. Foreground bokeh embers & cinematic vignette
       drawForegroundAtmosphere(w, h);
 
+      // 10b. Headshot cinematic darkening & flicker pulse
+      if (headshotFxTimer > 0) {
+        const k = headshotFxTimer / HEADSHOT_FX_MAX;
+        const flicker = k > 0.62 ? (Math.sin(headshotFxTimer * 2.1) > 0.15 ? 1 : 0.35) : 1;
+        const darkAlpha = Math.min(0.72, k * 0.78) * flicker;
+        ctx.save();
+        const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.14, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+        vg.addColorStop(0, `rgba(20, 4, 8, ${(darkAlpha * 0.28).toFixed(3)})`);
+        vg.addColorStop(0.55, `rgba(6, 2, 6, ${(darkAlpha * 0.66).toFixed(3)})`);
+        vg.addColorStop(1, `rgba(2, 0, 4, ${(darkAlpha * 0.96).toFixed(3)})`);
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, w, h);
+        // Subtle crisp white/crimson impact blink in first few frames
+        if (headshotFxTimer > HEADSHOT_FX_MAX - 7) {
+          const flash = ((headshotFxTimer - (HEADSHOT_FX_MAX - 7)) / 7) * 0.22;
+          ctx.fillStyle = Math.floor(headshotFxTimer) % 2 === 0
+            ? `rgba(255, 255, 255, ${flash.toFixed(3)})`
+            : `rgba(185, 28, 28, ${(flash * 1.15).toFixed(3)})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.restore();
+      }
+
       // 11. Touch slingshot aim overlay (above thumb)
       drawTouchAimOverlay(w, h);
 
@@ -5904,6 +6541,7 @@
       if (slowMoTimer > 0) { slowMoTimer -= 1; slowMoScale = 0.25; } else slowMoScale = 1;
       timeSec += FIXED_STEP_SEC * slowMoScale;
       screenShake = Math.max(0, screenShake - 0.58);
+      if (headshotFxTimer > 0) headshotFxTimer = Math.max(0, headshotFxTimer - 1);
       player.recoil = Math.max(0, player.recoil - 0.09);
       bot.recoil = Math.max(0, bot.recoil - 0.09);
       player.stringTwang = Math.max(0, player.stringTwang - 0.065);
