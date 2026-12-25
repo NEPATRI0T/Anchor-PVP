@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Ash Cliffs v26</title>
+  <title>Anchor PVP — Tibet Peaks v26</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -85,16 +85,20 @@
     .mode-label { font-size: 10px; font-weight: 900; letter-spacing: 0.8px; color: #fdba74; white-space: nowrap; text-transform: uppercase; }
     .points-hud { font-size: 10px; color: #cbd5e1; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    .banner {
+    .top-status-row {
       position: fixed; top: calc(var(--safe-top) + var(--tg-top) + 64px); left: 50%;
       transform: translateX(-50%);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      pointer-events: none; z-index: 10; max-width: calc(100vw - 20px);
+    }
+    .banner {
       background: linear-gradient(180deg, rgba(12, 20, 38, 0.9), rgba(7, 13, 26, 0.94));
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(125, 211, 252, 0.34);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      color: #e0f2fe; padding: 5px 14px; border-radius: 999px;
-      font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
-      pointer-events: none; z-index: 10; white-space: nowrap;
+      color: #e0f2fe; padding: 5px 13px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.35px;
+      pointer-events: none; white-space: nowrap;
       transition: border-color 0.2s, color 0.2s;
     }
     .banner.urgent {
@@ -103,6 +107,29 @@
       box-shadow: 0 0 18px rgba(234, 88, 12, 0.38);
     }
     .banner.hidden { display: none; }
+    .wind-pill {
+      display: flex; align-items: center; gap: 5px;
+      background: linear-gradient(180deg, rgba(12, 24, 44, 0.9), rgba(7, 15, 30, 0.94));
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      color: #e0f2fe; padding: 5px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.25px;
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s, color 0.25s;
+    }
+    .wind-pill.hidden { display: none; }
+    .wind-pill.wind-low { border-color: rgba(125, 211, 252, 0.5); color: #bae6fd; }
+    .wind-pill.wind-mid { border-color: rgba(251, 191, 36, 0.65); color: #fde68a; }
+    .wind-pill.wind-high { border-color: rgba(248, 113, 113, 0.8); color: #fecaca; box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
+    .wind-pill.pulse { transform: scale(1.1); box-shadow: 0 0 18px rgba(125, 211, 252, 0.65); }
+    .wind-arrow { display: inline-block; font-size: 13px; line-height: 1; font-weight: 900; }
+    .wind-bars { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 10px; margin-left: 1px; }
+    .wind-bars span { width: 2.5px; border-radius: 1px; background: currentColor; opacity: 0.24; }
+    .wind-bars span.on { opacity: 1; }
+    .wind-bars span:nth-child(1) { height: 4px; }
+    .wind-bars span:nth-child(2) { height: 7px; }
+    .wind-bars span:nth-child(3) { height: 10px; }
 
     .scout-btn {
       position: fixed;
@@ -301,6 +328,107 @@
     }
     .diff-chip.active { background: rgba(2, 132, 199, 0.42); border-color: rgba(125, 211, 252, 0.72); color: #f0f9ff; }
 
+    .btn-story {
+      position: relative; width: 100%; border: 1px solid rgba(196, 181, 253, 0.42);
+      border-radius: 14px; padding: 10px 14px; min-height: 44px;
+      background: linear-gradient(135deg, rgba(46, 16, 101, 0.72), rgba(15, 23, 42, 0.88));
+      backdrop-filter: blur(12px); color: #ede9fe;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.25px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer; transition: transform 0.12s ease, border-color 0.15s;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .btn-story:active { transform: scale(0.97); }
+    .soon-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 900;
+      letter-spacing: 0.7px; text-transform: uppercase;
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.24), rgba(168, 85, 247, 0.28));
+      border: 1px solid rgba(251, 191, 36, 0.58); color: #fde68a;
+    }
+
+    .map-switch {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(7, 16, 32, 0.82); backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 197, 232, 0.32); border-radius: 999px; padding: 2px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+    }
+    .map-btn {
+      border: 0; background: transparent; color: #94a3b8;
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800;
+      cursor: pointer; transition: background 0.16s, color 0.16s;
+    }
+    .map-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.38), rgba(56, 189, 248, 0.25));
+      color: #f0f9ff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .bot-diff-grid { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 6px; text-align: left; }
+    .bot-diff-card {
+      width: 100%; border: 1px solid rgba(125, 211, 252, 0.24);
+      background: rgba(15, 23, 42, 0.72); color: #e2e8f0;
+      border-radius: 13px; padding: 11px 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    }
+    .bot-diff-card:active { transform: scale(0.98); }
+    .bot-diff-card.active {
+      border-color: rgba(56, 189, 248, 0.85);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.34), rgba(15, 23, 42, 0.9));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+    .bot-diff-left { display: flex; flex-direction: column; gap: 2px; }
+    .bot-diff-name { font-size: 14px; font-weight: 900; color: #f8fafc; }
+    .bot-diff-desc { font-size: 11px; color: #94a3b8; }
+    .bot-diff-pct {
+      font-size: 15px; font-weight: 900; color: #7dd3fc; font-variant-numeric: tabular-nums;
+      padding: 4px 9px; border-radius: 999px; background: rgba(14, 165, 233, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .bot-diff-card[data-diff="hard"].active .bot-diff-pct { color: #fca5a5; background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); }
+    .bot-diff-card[data-diff="low"].active .bot-diff-pct { color: #86efac; background: rgba(34, 197, 94, 0.16); border-color: rgba(74, 222, 128, 0.45); }
+
+    .shop-soon-wrap {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 36px 22px; text-align: center;
+      background: radial-gradient(circle at 50% 35%, rgba(14, 165, 233, 0.14), rgba(15, 23, 42, 0.65) 68%);
+      border: 1px dashed rgba(251, 191, 36, 0.48); border-radius: 22px;
+      margin: 12px 0;
+    }
+    .shop-soon-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 30px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(14, 165, 233, 0.2));
+      border: 1.5px solid rgba(251, 191, 36, 0.72);
+      color: #fde68a; font-size: 28px; font-weight: 900; letter-spacing: 3px;
+      text-transform: uppercase;
+      box-shadow: 0 12px 32px rgba(251, 191, 36, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    /* High-contrast daylight snow theme tweaks for Tibet */
+    body.map-tibet .hero-kicker {
+      color: #f0f9ff;
+      background: rgba(8, 47, 73, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-block;
+      backdrop-filter: blur(8px);
+      text-shadow: none;
+      box-shadow: 0 4px 14px rgba(8, 47, 73, 0.22);
+    }
+    body.map-tibet .hero-headline {
+      color: #082f49;
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.92), 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    body.map-tibet .menu-top-bar {
+      background: rgba(12, 26, 46, 0.78);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+    body.map-tibet .card.center { border-color: rgba(125, 211, 252, 0.45); }
+    body.map-tibet .mode-label { color: #bae6fd; }
+
     .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .tab-btn {
       border: 1px solid rgba(125, 211, 252, 0.28); background: rgba(8, 20, 40, 0.84);
@@ -400,7 +528,7 @@
       border: 1px solid rgba(251, 191, 36, 0.36); background: rgba(120, 53, 15, 0.28); color: #fef08a;
     }
     .cur-chip.gram { border-color: rgba(56, 189, 248, 0.42); background: rgba(2, 132, 199, 0.22); color: #bae6fd; }
-    .shop-cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0; }
+    .shop-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex-shrink: 0; }
     .cat-btn {
       border: 1px solid rgba(125, 211, 252, 0.24); background: rgba(10, 22, 42, 0.72);
       color: #93c5fd; border-radius: 10px; padding: 7px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
@@ -443,42 +571,13 @@
       color: #bae6fd; border-radius: 11px; padding: 9px 4px; min-height: 40px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .slot-btn.active { background: rgba(2, 132, 199, 0.38); border-color: #38bdf8; color: #f0f9ff; }
-    .swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .swatch {
       height: 42px; border-radius: 12px; border: 2px solid transparent; cursor: pointer;
-      font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      font-size: 12px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
-      padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .swatch.light {
-      color: #0f172a; text-shadow: none;
-      border-color: rgba(148, 163, 184, 0.55);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-    .swatch.active { border-color: #38bdf8; transform: scale(1.04); box-shadow: 0 0 14px rgba(56, 189, 248, 0.5); }
-    .flag-custom-panel {
-      display: none; flex-direction: column; gap: 8px;
-      padding: 9px 10px; border-radius: 14px;
-      background: rgba(8, 18, 36, 0.78); border: 1px solid rgba(125, 211, 252, 0.22);
-    }
-    .flag-custom-panel.show { display: flex; }
-    .flag-sub-label {
-      font-size: 10px; font-weight: 800; letter-spacing: 0.6px;
-      text-transform: uppercase; color: #93c5fd;
-    }
-    .flag-shape-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-    .flag-emblem-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-    .flag-opt-btn {
-      border: 1px solid rgba(125, 211, 252, 0.24); background: rgba(15, 23, 42, 0.8);
-      color: #cbd5e1; border-radius: 9px; padding: 6px 3px; font-size: 10px; font-weight: 700;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      min-height: 36px; transition: background .15s, border-color .15s, transform .12s;
-    }
-    .flag-opt-btn .opt-ico { font-size: 14px; line-height: 1.05; }
-    .flag-opt-btn.active {
-      background: rgba(2, 132, 199, 0.36); border-color: #38bdf8; color: #f0f9ff;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
-    }
+    .swatch.active { border-color: #fff; transform: scale(1.03); box-shadow: 0 0 14px rgba(255, 255, 255, 0.35); }
     .owned-panel {
       display: none; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;
     }
@@ -625,7 +724,8 @@
       .name-row { font-size: 10px; margin-bottom: 4px; }
       .mode-label { font-size: 9px; letter-spacing: 0.4px; }
       .points-hud { font-size: 9px; }
-      .banner { top: calc(var(--safe-top) + var(--tg-top) + 56px); font-size: 10px; padding: 4px 12px; }
+      .top-status-row { top: calc(var(--safe-top) + var(--tg-top) + 56px); gap: 5px; }
+      .banner, .wind-pill { font-size: 10px; padding: 4px 10px; }
 
       .menu-top-bar { padding: 8px 10px; border-radius: 14px; }
       .brand-title { font-size: 15px; }
@@ -647,7 +747,8 @@
       .card.center { min-width: 104px; }
       .name-row { font-size: 10px; margin-bottom: 3px; }
       .hp-bar { height: 5px; }
-      .banner { top: calc(var(--safe-top) + var(--tg-top) + 50px); font-size: 10px; padding: 3px 11px; }
+      .top-status-row { top: calc(var(--safe-top) + var(--tg-top) + 50px); gap: 5px; }
+      .banner, .wind-pill { font-size: 10px; padding: 3px 9px; }
       .scout-btn { width: 46px; height: 46px; bottom: calc(var(--safe-bottom) + 12px); }
       .power-wrap { bottom: calc(var(--safe-bottom) + 12px); padding: 5px 10px; width: min(210px, 44vw); }
       .tutorial-tip { bottom: calc(var(--safe-bottom) + 52px); font-size: 11px; padding: 5px 10px; }
@@ -705,7 +806,7 @@
       </div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">УТЁС · v25</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v26</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -717,7 +818,14 @@
     </div>
   </div>
 
-  <div id="banner" class="banner hidden">...</div>
+  <div class="top-status-row">
+    <div id="banner" class="banner hidden">...</div>
+    <div id="windHud" class="wind-pill hidden" aria-label="Wind">
+      <span class="wind-arrow" id="windArrow">→</span>
+      <span id="windText">Ветер 5</span>
+      <span class="wind-bars" id="windBars"><span></span><span></span><span></span></span>
+    </div>
+  </div>
 
   <div id="tutorialTip" class="tutorial-tip">
     <strong id="tipTitle">Прицел:</strong> <span id="tipBody">тяни и отпусти (20с). Голова 30 · Тело 20 · Ноги 10</span>
@@ -738,12 +846,12 @@
     </svg>
   </button>
 
-  <!-- Многослойное меню v25 -->
+  <!-- Многослойное меню v26 -->
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v25</span></div>
-        <div class="brand-sub" id="menuArenaSub">Арена · Пылающий утёс</div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v26</span></div>
+        <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
         <button id="livesPillBtn" class="lives-pill" type="button" title="Жизни">❤️ <span id="livesCountText">25/25</span></button>
@@ -758,11 +866,15 @@
     <div class="menu-body">
       <div class="menu-info">
         <div class="menu-center-hero">
-          <div class="hero-kicker" id="heroKicker">Дуэль над горящим каньоном</div>
-          <div class="hero-headline" id="heroHeadline">ПЕПЕЛ УТЁСА</div>
+          <div class="hero-kicker" id="heroKicker">Высокогорье · 4500–5200 м</div>
+          <div class="hero-headline" id="heroHeadline">СНЕГА ТИБЕТА</div>
         </div>
 
         <div class="menu-profile-strip">
+          <div class="map-switch" id="mapSwitch" role="group" aria-label="Map">
+            <button type="button" class="map-btn active" data-map="tibet" id="mapBtnTibet">🏔 Тибет</button>
+            <button type="button" class="map-btn" data-map="cliffs" id="mapBtnCliffs">🔥 Утёс</button>
+          </div>
           <button id="profileRankPill" class="strip-pill" type="button">
             <span id="menuPlayerName">Игрок</span> · <strong id="menuPointsLine">0</strong> · <span id="menuRankBadge" style="color:#fde047;">#1</span>
           </button>
@@ -781,11 +893,10 @@
             <span class="btn-bot-sub" id="playBotSub">Medium · 80%</span>
           </button>
         </div>
-        <div class="dock-row">
-          <button class="diff-chip" data-diff="low" type="button">Low · 55%</button>
-          <button class="diff-chip active" data-diff="medium" type="button">Medium · 80%</button>
-          <button class="diff-chip" data-diff="hard" type="button">Hard · 94%</button>
-        </div>
+        <button id="openStoryBtn" class="btn-story" type="button">
+          <span>📖 <span id="storyBtnLabel">Сюжетный режим</span></span>
+          <span class="soon-badge" id="storySoonBadge">SOON</span>
+        </button>
         <div class="sub-tabs">
           <button id="openLeaderboardBtn" class="tab-btn" type="button">🏆 Рейтинг</button>
           <button id="openShopBtn" class="tab-btn shop-accent" type="button">🛍 Магазин</button>
@@ -817,26 +928,18 @@
     </div>
   </div>
 
-  <!-- Отдельная страница: Магазин (пока пустой, готов под вещи за Stars и GRAM) -->
+  <!-- Отдельная страница: Магазин (v26 — плашка SOON) -->
   <div id="shopPage" class="full-page">
     <div class="page-head">
       <div class="page-title" id="shopPageTitle">Магазин</div>
       <button class="btn-back" data-close-page="shopPage" type="button" id="shopBackBtn">Назад</button>
     </div>
     <div class="page-wrap">
-      <div class="balance-strip">
-        <div class="balance-badges">
-          <span class="cur-chip">⭐ <span id="shopStarsLabel">Telegram Stars</span></span>
-          <span class="cur-chip gram">💎 <span id="shopGramLabel">GRAM: не привязан</span></span>
+      <div id="shopContainer" style="flex:1;display:flex;flex-direction:column;">
+        <div class="shop-soon-wrap">
+          <div class="shop-soon-pill" id="shopSoonPill">SOON</div>
         </div>
-        <button id="shopOpenWalletBtn" class="btn-inline" type="button">Кошелёк</button>
       </div>
-      <div class="shop-cats" id="shopCats">
-        <button class="cat-btn active" data-cat="all" type="button" id="catAllBtn">Все</button>
-        <button class="cat-btn" data-cat="armor" type="button" id="catArmorBtn">Броня</button>
-        <button class="cat-btn" data-cat="tip" type="button" id="catTipBtn">Стрелы</button>
-      </div>
-      <div id="shopContainer" style="flex:1;display:flex;flex-direction:column;"></div>
     </div>
   </div>
 
@@ -853,7 +956,7 @@
           <span id="walletStatusTag" class="tag-pill blue">Не привязан</span>
         </h3>
         <p id="walletDesc" style="color:#94a3b8;font-size:12px;">
-          Привяжите GRAM (TON) кошелёк для покупки брони и стрел в магазине, а также мгновенного восстановления 25 жизней за 0.75 GRAM.
+          Привяжите GRAM (TON) кошелёк для покупки вещей в магазине и мгновенного восстановления 25 жизней за 0.3 GRAM.
         </p>
         <div id="walletConnectedBox" style="display:none;flex-direction:column;gap:8px;">
           <div id="walletAddrDisplay" class="wallet-addr-box"></div>
@@ -878,8 +981,8 @@
         <p id="starsPayDesc" style="color:#94a3b8;font-size:12px;">
           Поддерживается нативная оплата звёздами Telegram внутри мини-приложения (для магазина и пополнения жизней).
         </p>
-        <button id="walletRefillGramBtn" class="btn-amber" type="button">❤️ Восстановить 25 жизней · 0.75 GRAM</button>
-        <button id="walletRefillStarsBtn" class="btn-stars" type="button">⭐ Восстановить 25 жизней · 75 Stars</button>
+        <button id="walletRefillGramBtn" class="btn-amber" type="button">❤️ Восстановить 25 жизней · 0.3 GRAM</button>
+        <button id="walletRefillStarsBtn" class="btn-stars" type="button">⭐ Восстановить 25 жизней · 15 Stars</button>
       </div>
     </div>
   </div>
@@ -953,32 +1056,12 @@
           <button class="slot-btn" data-slot="owned" type="button" id="slotOwnedBtn">Покупки</button>
         </div>
         <div class="swatches" id="skinSwatches">
-          <button class="swatch" data-color="#dc2626" data-ru="Кровь" data-en="Blood" style="background:#dc2626" type="button">Кровь</button>
-          <button class="swatch" data-color="#0ea5e9" data-ru="Лёд" data-en="Ice" style="background:#0ea5e9" type="button">Лёд</button>
-          <button class="swatch" data-color="#eab308" data-ru="Золото" data-en="Gold" style="background:#eab308" type="button">Золото</button>
-          <button class="swatch" data-color="#a855f7" data-ru="Тень" data-en="Shadow" style="background:#a855f7" type="button">Тень</button>
-          <button class="swatch light" data-color="#f8fafc" data-ru="Белый" data-en="White" style="background:#f8fafc" type="button">Белый</button>
-        </div>
-        <div id="flagCustomPanel" class="flag-custom-panel">
-          <div class="flag-sub-label" id="flagShapeLabel">Форма флага</div>
-          <div class="flag-shape-row" id="flagShapeBtns">
-            <button class="flag-opt-btn" data-shape="swallowtail" type="button"><span class="opt-ico">⩔</span><span data-ru="Хвост" data-en="Fork">Хвост</span></button>
-            <button class="flag-opt-btn" data-shape="pennant" type="button"><span class="opt-ico">▶</span><span data-ru="Вымпел" data-en="Pennant">Вымпел</span></button>
-            <button class="flag-opt-btn" data-shape="banner" type="button"><span class="opt-ico">▮</span><span data-ru="Штанд." data-en="Banner">Штанд.</span></button>
-            <button class="flag-opt-btn" data-shape="chevron" type="button"><span class="opt-ico">⛨</span><span data-ru="Щит" data-en="Shield">Щит</span></button>
-            <button class="flag-opt-btn" data-shape="ribbon" type="button"><span class="opt-ico">⚑</span><span data-ru="Лента" data-en="Ribbon">Лента</span></button>
-          </div>
-          <div class="flag-sub-label" id="flagEmblemLabel">Эмблема на флаге</div>
-          <div class="flag-emblem-row" id="flagEmblemBtns">
-            <button class="flag-opt-btn" data-emblem="anchor" type="button"><span class="opt-ico">⚓</span><span data-ru="Якорь" data-en="Anchor">Якорь</span></button>
-            <button class="flag-opt-btn" data-emblem="crown" type="button"><span class="opt-ico">♛</span><span data-ru="Корона" data-en="Crown">Корона</span></button>
-            <button class="flag-opt-btn" data-emblem="swords" type="button"><span class="opt-ico">⚔</span><span data-ru="Мечи" data-en="Swords">Мечи</span></button>
-            <button class="flag-opt-btn" data-emblem="skull" type="button"><span class="opt-ico">☠</span><span data-ru="Череп" data-en="Skull">Череп</span></button>
-            <button class="flag-opt-btn" data-emblem="shield" type="button"><span class="opt-ico">🛡</span><span data-ru="Щит" data-en="Shield">Щит</span></button>
-            <button class="flag-opt-btn" data-emblem="star" type="button"><span class="opt-ico">★</span><span data-ru="Звезда" data-en="Star">Звезда</span></button>
-            <button class="flag-opt-btn" data-emblem="flame" type="button"><span class="opt-ico">🔥</span><span data-ru="Огонь" data-en="Flame">Огонь</span></button>
-            <button class="flag-opt-btn" data-emblem="none" type="button"><span class="opt-ico">✕</span><span data-ru="Нет" data-en="None">Нет</span></button>
-          </div>
+          <button class="swatch" data-color="#2f6f4e" style="background:#2f6f4e" type="button">Лес</button>
+          <button class="swatch" data-color="#dc2626" style="background:#dc2626" type="button">Кровь</button>
+          <button class="swatch" data-color="#0ea5e9" style="background:#0ea5e9" type="button">Лёд</button>
+          <button class="swatch" data-color="#eab308" style="background:#eab308" type="button">Золото</button>
+          <button class="swatch" data-color="#f97316" style="background:#f97316" type="button">Пламя</button>
+          <button class="swatch" data-color="#a855f7" style="background:#a855f7" type="button">Тень</button>
         </div>
         <div id="ownedItemsPanel" class="owned-panel"></div>
       </div>
@@ -1012,14 +1095,47 @@
     <div style="height:20px;"></div>
   </div>
 
+  <!-- Модалка: Выбор сложности бота (показывается при нажатии «С ботом») -->
+  <div id="botDiffModal" class="gameover">
+    <div class="modal">
+      <h2 id="botDiffModalTitle">Выбери сложность бота</h2>
+      <p id="botDiffModalSub">Подбери соперника под свой уровень игры</p>
+      <div class="bot-diff-grid" id="botDiffGrid">
+        <button type="button" class="bot-diff-card" data-diff="low">
+          <div class="bot-diff-left">
+            <span class="bot-diff-name" id="diffLowName">Low · Новичок</span>
+            <span class="bot-diff-desc" id="diffLowDesc">Ошибается часто, удобно размяться</span>
+          </div>
+          <span class="bot-diff-pct">55%</span>
+        </button>
+        <button type="button" class="bot-diff-card active" data-diff="medium">
+          <div class="bot-diff-left">
+            <span class="bot-diff-name" id="diffMedName">Medium · Стрелок</span>
+            <span class="bot-diff-desc" id="diffMedDesc">Уверенный соперник, учитывает ветер</span>
+          </div>
+          <span class="bot-diff-pct">80%</span>
+        </button>
+        <button type="button" class="bot-diff-card" data-diff="hard">
+          <div class="bot-diff-left">
+            <span class="bot-diff-name" id="diffHardName">Hard · Снайпер</span>
+            <span class="bot-diff-desc" id="diffHardDesc">Почти без промахов при любом ветре</span>
+          </div>
+          <span class="bot-diff-pct">94%</span>
+        </button>
+      </div>
+      <button id="startBotConfirmBtn" class="btn" type="button">В бой!</button>
+      <button id="closeBotDiffModalBtn" class="tut-skip" type="button">Отмена</button>
+    </div>
+  </div>
+
   <!-- Модалка: Восстановление 25 жизней -->
   <div id="livesModal" class="gameover">
     <div class="modal">
       <h2 id="livesModalTitle">❤️ Жизни: 25/25</h2>
       <div class="lives-bar-wrap"><div id="livesBarFill" class="lives-bar-fill" style="width:100%;"></div></div>
-      <p id="livesModalSub">Лимит 25 жизней защищает рейтинг от спама. +1 жизнь восстанавливается каждые 30 минут.</p>
-      <button id="refillGramModalBtn" class="btn-amber" type="button">Восстановить 25/25 · 0.75 GRAM</button>
-      <button id="refillStarsModalBtn" class="btn-stars" type="button">⭐ Восстановить · 75 Stars</button>
+      <p id="livesModalSub">Чтобы никто не спамил играми и рейтингом, действует лимит 25 жизней. Бесплатное обновление через 24:00.</p>
+      <button id="refillGramModalBtn" class="btn-amber" type="button">Восстановить 25/25 · 0.3 GRAM</button>
+      <button id="refillStarsModalBtn" class="btn-stars" type="button">⭐ Восстановить · 15 Stars</button>
       <button id="livesOpenWalletBtn" class="btn-secondary" type="button">💎 Привязать GRAM кошелёк</button>
       <button id="closeLivesModalBtn" class="tut-skip" type="button">Закрыть</button>
     </div>
@@ -1062,26 +1178,42 @@
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
     const MAX_LIVES = 25;
-    const LIFE_REGEN_MS = 30 * 60 * 1000; // +1 жизнь каждые 30 минут
-    const LIVES_REFILL_GRAM = 0.75;       // совпадает с CATALOG.lives_full на Worker
-    const LIVES_REFILL_STARS = 75;        // совпадает с CATALOG.lives_full на Worker
-    const LIVES_REFILL_SKU = "lives_full";
-    const TON_CONNECT_MANIFEST_URL = "";  // TODO: укажи https URL до твоего tonconnect-manifest.json
-    const TON_RECIPIENT_ADDRESS = "";     // TODO: резервный адрес (основной приходит с Worker /payments/gram/create-order)
-    const BACKEND_V25_ROUTES_ENABLED = true;
-    const SHOP_ITEMS = [
-      { id: "armor_iron",     sku: "armor_iron",     slot: "armor", name: "Стальная кираса",    nameEn: "Iron Cuirass",    color: "#94a3b8", trim: "#e2e8f0", priceStars: 60,  priceGram: 0.6 },
-      { id: "armor_obsidian", sku: "armor_obsidian", slot: "armor", name: "Обсидиан. броня",    nameEn: "Obsidian Plate",  color: "#1e293b", trim: "#38bdf8", priceStars: 90,  priceGram: 0.9 },
-      { id: "armor_frost",    sku: "armor_frost",    slot: "armor", name: "Ледяной панцирь",    nameEn: "Frostguard Mail", color: "#0284c7", trim: "#e0f2fe", priceStars: 120, priceGram: 1.2 },
-      { id: "armor_gold",     sku: "armor_gold",     slot: "armor", name: "Золотой доспех",     nameEn: "Golden Aegis",    color: "#eab308", trim: "#fef08a", priceStars: 140, priceGram: 1.4 },
-      { id: "arrow_frost",    sku: "arrow_frost",    slot: "tip",   name: "Ледяные стрелы",     nameEn: "Frost Arrows",    color: "#38bdf8", trim: "#e0f2fe", priceStars: 40,  priceGram: 0.4 },
-      { id: "arrow_ruby",     sku: "arrow_ruby",     slot: "tip",   name: "Рубиновые стрелы",   nameEn: "Ruby Arrows",     color: "#ef4444", trim: "#fecaca", priceStars: 45,  priceGram: 0.45 },
-      { id: "arrow_white",    sku: "arrow_white",    slot: "tip",   name: "Лунные стрелы",      nameEn: "Lunar Arrows",    color: "#f8fafc", trim: "#94a3b8", priceStars: 50,  priceGram: 0.5 },
-      { id: "arrow_gold",     sku: "arrow_gold",     slot: "tip",   name: "Солнечные стрелы",   nameEn: "Solar Arrows",    color: "#facc15", trim: "#fef9c3", priceStars: 60,  priceGram: 0.6 }
-    ];
+    const LIVES_RESET_MS = 24 * 60 * 60 * 1000;
+    const LIVES_REFILL_GRAM = 0.3;
+    const LIVES_REFILL_STARS = 15;
+    const TON_CONNECT_MANIFEST_URL = ""; // TODO: укажи https URL до твоего tonconnect-manifest.json
+    const TON_RECIPIENT_ADDRESS = "";    // TODO: укажи твой TON/GRAM адрес для приёма оплаты
+    const BACKEND_V25_ROUTES_ENABLED = false; // Включи true после добавления роутов /lives/consume, /wallet/link, /payments/* на Worker
+    const SHOP_ITEMS = []; // Пока пусто — в v26 магазин показывает плашку SOON
     const TURN_LIMIT_SEC = 20;
-    const ABYSS_CENTER = 1100;
-    const ABYSS_HALF_W = 148;
+    const WIND_MIN = 3;
+    const WIND_MAX = 9;
+    const WIND_ACCEL_PER_LEVEL = 0.007;
+    const MAPS = {
+      tibet: {
+        id: "tibet",
+        abyssCenter: 1380,
+        abyssHalfW: 132,
+        nameRu: "🏔 Тибет", nameEn: "🏔 Tibet",
+        arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
+        hudRu: "ТИБЕТ · v26", hudEn: "TIBET · v26",
+        kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
+        headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
+      },
+      cliffs: {
+        id: "cliffs",
+        abyssCenter: 1100,
+        abyssHalfW: 148,
+        nameRu: "🔥 Утёс", nameEn: "🔥 Cliffs",
+        arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
+        hudRu: "УТЁС · v26", hudEn: "CLIFFS · v26",
+        kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
+        headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
+      }
+    };
+    let currentMapId = "tibet";
+    let ABYSS_CENTER = MAPS.tibet.abyssCenter;
+    let ABYSS_HALF_W = MAPS.tibet.abyssHalfW;
     const WORLD_WIDTH = 2200;
     const BASE_GROUND_Y = 560;
     const GRAVITY = 0.28;
@@ -1089,14 +1221,21 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Пылающий утёс", hudArena: "УТЁС · v26", heroKicker: "Дуэль над горящим каньоном", heroHeadline: "ПЕПЕЛ УТЁСА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v26", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
+        storyBtn: "Сюжетный режим", storySoon: "SOON", storyToast: "📖 Сюжетный режим скоро появится!",
         tabRating: "🏆 Рейтинг", tabShop: "🛍 Магазин", skin: "Арсенал", rules: "Правила",
-        back: "Назад", shopTitle: "Магазин", walletTitle: "Кошелёк и оплата", pvpTitle: "⚔️ PvP Дуэль",
+        back: "Назад", shopTitle: "Магазин", shopSoon: "СКОРО", walletTitle: "Кошелёк и оплата", pvpTitle: "⚔️ PvP Дуэль",
         slotCape: "Плащ", slotTip: "Наконечник", slotFlag: "Флаг", slotOwned: "Покупки", power: "Сила",
-        tipTitle: "Прицел:", tipBody: "тяни и отпусти (20с). Голова 30 · Тело 20 · Ноги 10",
+        tipTitle: "Прицел:", tipBody: "учитывай ветер (3–9)! Тяни и отпусти (20с). Голова 30 · Тело 20 · Ноги 10",
         win: "Победа!", lose: "Поражение", rematch: "Реванш", toMenu: "В меню",
         botTurn: "Ход бота", roundShort: "Раунд", diceShort: "Жребий", cancel: "Отмена",
+        windLabel: "Ветер", windShift: "Порыв ветра",
+        botModalTitle: "Выбери сложность бота", botModalSub: "Подбери соперника под свой уровень игры",
+        diffLowName: "Low · Новичок", diffLowDesc: "Ошибается часто, удобно размяться",
+        diffMedName: "Medium · Стрелок", diffMedDesc: "Уверенный соперник, учитывает ветер",
+        diffHardName: "Hard · Снайпер", diffHardDesc: "Почти без промахов при любом ветре",
+        botStartBtn: "В бой!",
         secUnit: "с",
         zones: { head: "ГОЛОВА", body: "ЖИВОТ", legs: "НОГА" },
         walletNotLinked: "GRAM кошелёк",
@@ -1104,7 +1243,7 @@
         walletShopOn: "GRAM",
         myPos: "Моя позиция",
         shopEmptyTitle: "Магазин скоро откроется",
-        shopEmptyDesc: "В магазине доступны броня и стрелы за Telegram Stars (⭐) и GRAM. Всё купленное можно сразу надеть в разделе «Арсенал».",
+        shopEmptyDesc: "Здесь появятся плащи, наконечники стрел и флаги за Telegram Stars (⭐) и GRAM. Всё купленное можно сразу надеть в разделе «Арсенал».",
         ownedEmpty: "У вас пока нет покупок из магазина. Когда появятся новые вещи — всё купленное будет здесь.",
         equip: "Надеть",
         equipped: "Надето",
@@ -1116,24 +1255,31 @@
         tutReplay: "🎬 Показать обучение",
         rulesHtml: `
           <div>• <strong>Лимит хода:</strong> 20 секунд (далее автовыстрел ~20%).</div>
+          <div>• <strong>Порывы ветра:</strong> сила от 3 до 9 (9 — самый сильный). Ветер меняется каждый раз, когда ход возвращается к тебе.</div>
           <div>• <strong>Урон:</strong> голова — 30, корпус — 20, ноги — 10.</div>
-          <div>• <strong>Позиции:</strong> после твоего выстрела ты остаёшься на месте, а соперник меняет позицию (и наоборот).</div>
+          <div>• <strong>Карты:</strong> заснеженные горы Тибета (со смещённым ущельем) и Пылающий утёс.</div>
           <div>• <strong>Рельеф:</strong> скалы и выступы блокируют стрелы — подбирай навес!</div>
-          <div>• <strong>Жизни:</strong> максимум 25, +1 жизнь каждые 30 минут. Мгновенное восстановление — 0.75 GRAM / 75 ⭐.</div>
-          <div>• <strong>Режимы:</strong> PvP (локальная дуэль 2 игроков + онлайн) и бой с ботом (55% / 80% / 94%).</div>
+          <div>• <strong>Жизни:</strong> 25/25 в сутки (защита от спама рейтингом). Пополнение — 0.3 GRAM или 15 Stars.</div>
+          <div>• <strong>Режимы:</strong> PvP (локальная дуэль 2 игроков + онлайн), бой с ботом (55% / 80% / 94%) и Сюжет (SOON).</div>
           <div>• <strong>Очки:</strong> победа +25, поражение −15 (минимум 0). Рейтинг показывает Топ-100 и твою позицию (100+).</div>
-          <div>• <strong>Магазин и Арсенал:</strong> покупки за ⭐ Stars и GRAM надеваются в разделе «Арсенал».</div>
         `
       },
       en: {
-        arenaSub: "Arena · Burning Cliffs", hudArena: "CLIFFS · v26", heroKicker: "Duel over the burning canyon", heroHeadline: "ASH CLIFFS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v26", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
+        storyBtn: "Story Mode", storySoon: "SOON", storyToast: "📖 Story Mode is coming soon!",
         tabRating: "🏆 Rank", tabShop: "🛍 Shop", skin: "Armory", rules: "Rules",
-        back: "Back", shopTitle: "Shop", walletTitle: "Wallet & Payments", pvpTitle: "⚔️ PvP Duel",
+        back: "Back", shopTitle: "Shop", shopSoon: "SOON", walletTitle: "Wallet & Payments", pvpTitle: "⚔️ PvP Duel",
         slotCape: "Cape", slotTip: "Tip", slotFlag: "Flag", slotOwned: "Owned", power: "Power",
-        tipTitle: "Aim:", tipBody: "drag & release (20s). Head 30 · Body 20 · Legs 10",
+        tipTitle: "Aim:", tipBody: "watch the wind (3–9)! Drag & release (20s). Head 30 · Body 20 · Legs 10",
         win: "Victory!", lose: "Defeat", rematch: "Rematch", toMenu: "Menu",
         botTurn: "Bot turn", roundShort: "Round", diceShort: "Roll", cancel: "Cancel",
+        windLabel: "Wind", windShift: "Wind gust",
+        botModalTitle: "Choose bot difficulty", botModalSub: "Pick a challenger that matches your skill",
+        diffLowName: "Low · Novice", diffLowDesc: "Misses often, great for warm-up",
+        diffMedName: "Medium · Archer", diffMedDesc: "Balanced opponent, adapts to wind",
+        diffHardName: "Hard · Sniper", diffHardDesc: "Deadly accurate in any wind",
+        botStartBtn: "Fight!",
         secUnit: "s",
         zones: { head: "HEAD", body: "BODY", legs: "LEGS" },
         walletNotLinked: "GRAM wallet",
@@ -1141,7 +1287,7 @@
         walletShopOn: "GRAM",
         myPos: "My rank",
         shopEmptyTitle: "Shop opening soon",
-        shopEmptyDesc: "Armor and arrows are available for Telegram Stars (⭐) and GRAM. Purchased items can be equipped right in the Armory.",
+        shopEmptyDesc: "Rare capes, arrowheads, and flags for Telegram Stars (⭐) and GRAM will arrive here soon. Purchased items can be equipped right in the Armory.",
         ownedEmpty: "You don't have any purchased items yet. Everything you buy in the Shop will appear here.",
         equip: "Equip",
         equipped: "Equipped",
@@ -1153,13 +1299,13 @@
         tutReplay: "🎬 Replay Tutorial",
         rulesHtml: `
           <div>• <strong>Turn limit:</strong> 20 seconds (then auto-shot ~20%).</div>
+          <div>• <strong>Wind gusts:</strong> strength 3 to 9 (9 is strongest). Wind shifts each time the turn returns to you.</div>
           <div>• <strong>Damage:</strong> head — 30, body — 20, legs — 10.</div>
-          <div>• <strong>Repositioning:</strong> after you shoot you stay in place while your opponent shifts position (and vice versa).</div>
+          <div>• <strong>Maps:</strong> snowy Tibet Peaks (off-center chasm) and Burning Cliffs.</div>
           <div>• <strong>Terrain:</strong> crags and ridges block arrows — arc your shots!</div>
-          <div>• <strong>Lives:</strong> up to 25, +1 life every 30 minutes. Instant full refill for 0.75 GRAM / 75 ⭐.</div>
-          <div>• <strong>Modes:</strong> PvP (local 2-player duel + online) and Bot (55% / 80% / 94%).</div>
+          <div>• <strong>Lives:</strong> 25/25 per day (anti-spam protection). Full refill for 0.3 GRAM or 15 Stars.</div>
+          <div>• <strong>Modes:</strong> PvP (local 2-player duel + online), Bot (55% / 80% / 94%), and Story (SOON).</div>
           <div>• <strong>Points:</strong> win +25, loss −15 (min 0). Leaderboard shows Top 100 plus your rank (100+).</div>
-          <div>• <strong>Shop & Armory:</strong> items bought with ⭐ Stars and GRAM are equipped inside Armory.</div>
         `
       }
     };
@@ -1236,28 +1382,114 @@
     const ctx = canvas.getContext("2d");
 
     const BOT_DIFFS = {
-      low:    { label: "Bot (55%)", accuracy: 0.55, think: 62, angleJitter: 0.20, powerJitter: 0.14, powerBias: 0.78 },
-      medium: { label: "Bot (80%)", accuracy: 0.80, think: 42, angleJitter: 0.065, powerJitter: 0.05, powerBias: 0.90 },
-      hard:   { label: "Bot (94%)", accuracy: 0.94, think: 24, angleJitter: 0.022, powerJitter: 0.018, powerBias: 0.96 }
+      low:    { label: "Bot (55%)", accuracy: 0.55, think: 62, zoneWeights: { head: 0.16, body: 0.44, legs: 0.40 }, missBand: [0.055, 0.13] },
+      medium: { label: "Bot (80%)", accuracy: 0.80, think: 42, zoneWeights: { head: 0.28, body: 0.52, legs: 0.20 }, missBand: [0.032, 0.08] },
+      hard:   { label: "Bot (94%)", accuracy: 0.94, think: 24, zoneWeights: { head: 0.46, body: 0.46, legs: 0.08 }, missBand: [0.022, 0.052] }
     };
     let botDifficulty = localStorage.getItem(pKey("diff")) || "medium";
+    if (!BOT_DIFFS[botDifficulty]) botDifficulty = "medium";
+
+    /* ================================================================
+       v26: DYNAMIC WIND SYSTEM (LEVEL 3..9, SHIFTS EACH FULL ROUND)
+       ================================================================ */
+    const wind = {
+      level: 5,
+      dir: 1,
+      shotsInCycle: 0,
+      pulseTimer: 0
+    };
+    const getWindAccel = () => wind.dir * wind.level * WIND_ACCEL_PER_LEVEL;
+
+    function rollWind(avoidSame = false) {
+      let nextLevel = WIND_MIN + Math.floor(Math.random() * (WIND_MAX - WIND_MIN + 1));
+      let nextDir = Math.random() < 0.5 ? -1 : 1;
+      if (avoidSame && nextLevel === wind.level && nextDir === wind.dir) {
+        if (Math.random() < 0.55) {
+          nextLevel = WIND_MIN + ((nextLevel - WIND_MIN + 1 + Math.floor(Math.random() * (WIND_MAX - WIND_MIN))) % (WIND_MAX - WIND_MIN + 1));
+        } else {
+          nextDir = -nextDir;
+        }
+      }
+      wind.level = nextLevel;
+      wind.dir = nextDir;
+      wind.pulseTimer = avoidSame ? 72 : 45;
+      syncWindUI(avoidSame);
+    }
+
+    function syncWindUI(flash = false) {
+      const el = document.getElementById("windHud");
+      const arr = document.getElementById("windArrow");
+      const txt = document.getElementById("windText");
+      const bars = document.getElementById("windBars");
+      if (!el || !arr || !txt) return;
+      const inMatch = state !== "MENU";
+      el.classList.toggle("hidden", !inMatch);
+      arr.textContent = wind.dir >= 0 ? "→" : "←";
+      txt.textContent = `${t().windLabel} ${wind.level}`;
+      el.classList.remove("wind-low", "wind-mid", "wind-high");
+      if (wind.level <= 4) el.classList.add("wind-low");
+      else if (wind.level <= 7) el.classList.add("wind-mid");
+      else el.classList.add("wind-high");
+      if (bars) {
+        const activeBars = wind.level <= 4 ? 1 : (wind.level <= 7 ? 2 : 3);
+        Array.from(bars.children).forEach((s, idx) => s.classList.toggle("on", idx < activeBars));
+      }
+      if (flash) {
+        el.classList.remove("pulse");
+        void el.offsetWidth;
+        el.classList.add("pulse");
+        setTimeout(() => el.classList.remove("pulse"), 520);
+      }
+    }
+
+    /* ================================================================
+       v26: MAP CONFIG & THEME SWITCHER (TIBET PEAKS / ASH CLIFFS)
+       ================================================================ */
+    const savedMap = localStorage.getItem(pKey("map"));
+    if (savedMap && MAPS[savedMap]) currentMapId = savedMap;
+    ABYSS_CENTER = MAPS[currentMapId].abyssCenter;
+    ABYSS_HALF_W = MAPS[currentMapId].abyssHalfW;
+
+    function syncMapUI() {
+      const mapCfg = MAPS[currentMapId] || MAPS.tibet;
+      document.body.classList.toggle("map-tibet", currentMapId === "tibet");
+      document.querySelectorAll(".map-btn").forEach((b) => b.classList.toggle("active", b.dataset.map === currentMapId));
+      const tBtn = document.getElementById("mapBtnTibet");
+      const cBtn = document.getElementById("mapBtnCliffs");
+      if (tBtn) tBtn.textContent = lang === "ru" ? MAPS.tibet.nameRu : MAPS.tibet.nameEn;
+      if (cBtn) cBtn.textContent = lang === "ru" ? MAPS.cliffs.nameRu : MAPS.cliffs.nameEn;
+      const subEl = document.getElementById("menuArenaSub");
+      const hudEl = document.getElementById("hudArenaLabel");
+      const hkEl = document.getElementById("heroKicker");
+      const hhEl = document.getElementById("heroHeadline");
+      if (subEl) subEl.textContent = lang === "ru" ? mapCfg.arenaSubRu : mapCfg.arenaSubEn;
+      if (hudEl) hudEl.textContent = lang === "ru" ? mapCfg.hudRu : mapCfg.hudEn;
+      if (hkEl) hkEl.textContent = lang === "ru" ? mapCfg.kickerRu : mapCfg.kickerEn;
+      if (hhEl) hhEl.textContent = lang === "ru" ? mapCfg.headlineRu : mapCfg.headlineEn;
+      if (tg && typeof tg.setHeaderColor === "function") {
+        try {
+          tg.setHeaderColor(currentMapId === "tibet" ? "#6c9bbf" : "#04070e");
+          tg.setBackgroundColor(currentMapId === "tibet" ? "#b7d3e7" : "#04070e");
+        } catch (_) {}
+      }
+    }
+
+    function selectMap(mapId) {
+      if (!MAPS[mapId]) return;
+      currentMapId = mapId;
+      ABYSS_CENTER = MAPS[mapId].abyssCenter;
+      ABYSS_HALF_W = MAPS[mapId].abyssHalfW;
+      localStorage.setItem(pKey("map"), mapId);
+      syncMapUI();
+      if (typeof rebuildVisualCaches === "function") rebuildVisualCaches();
+      if (typeof repositionFightersForRound === "function" && state === "MENU") repositionFightersForRound(true);
+    }
 
     const skin = {
       cape: localStorage.getItem(pKey("skin_cape")) || "#0ea5e9",
       tip:  localStorage.getItem(pKey("skin_tip"))  || "#38bdf8",
-      flag: localStorage.getItem(pKey("skin_flag")) || "#0ea5e9",
-      flagShape:  localStorage.getItem(pKey("skin_flag_shape"))  || "swallowtail",
-      flagEmblem: localStorage.getItem(pKey("skin_flag_emblem")) || "anchor",
-      armor: localStorage.getItem(pKey("skin_armor")) || ""
+      flag: localStorage.getItem(pKey("skin_flag")) || "#0ea5e9"
     };
-    const VALID_FLAG_SHAPES = ["swallowtail", "pennant", "banner", "chevron", "ribbon"];
-    const VALID_FLAG_EMBLEMS = ["anchor", "crown", "swords", "skull", "shield", "star", "flame", "none"];
-    if (!VALID_FLAG_SHAPES.includes(skin.flagShape)) skin.flagShape = "swallowtail";
-    if (!VALID_FLAG_EMBLEMS.includes(skin.flagEmblem)) skin.flagEmblem = "anchor";
-    function getEquippedArmorItem() {
-      if (!skin.armor) return null;
-      return SHOP_ITEMS.find((it) => it.slot === "armor" && it.id === skin.armor) || null;
-    }
     let activeSkinSlot = "cape";
 
     const { Engine, World, Bodies, Composite, Constraint, Body } = window.Matter;
@@ -1293,7 +1525,42 @@
 
     function buildTerrainProfile() {
       const rng = mulberry32(1337 + Math.floor(terrainSeed * 997));
+      if (currentMapId === "tibet") {
+        // Vast rolling Tibetan high plateau (left ~1250px) with off-center glacial gorge (right side)
+        terrainProfile = {
+          isTibet: true,
+          leftHighY: -54 - rng() * 34,
+          leftDropX: 520 + rng() * 190,
+          leftDropW: 240 + rng() * 110,
+          leftMidY: -8 + rng() * 20,
+          leftCragX: 920 + rng() * 140,
+          leftCragH: -(14 + rng() * 20),
+          leftCragW: 95 + rng() * 45,
+          leftBackPeakX: 140 + rng() * 90,
+          leftBackPeakH: -(28 + rng() * 26),
+
+          rightHighY: -46 - rng() * 38,
+          rightRiseX: 1760 + rng() * 120,
+          rightRiseW: 190 + rng() * 80,
+          rightMidY: -4 + rng() * 22,
+          rightCragX: 1620 + rng() * 90,
+          rightCragH: -(16 + rng() * 24),
+          rightCragW: 72 + rng() * 36,
+          rightBackPeakX: 2040 + rng() * 80,
+          rightBackPeakH: -(32 + rng() * 30),
+
+          p1: rng() * Math.PI * 2,
+          p2: rng() * Math.PI * 2,
+          p3: rng() * Math.PI * 2,
+          p4: rng() * Math.PI * 2,
+          a1: 12 + rng() * 7,
+          a2: 4.5 + rng() * 3.5,
+          a3: 1.6 + rng() * 1.1
+        };
+        return;
+      }
       terrainProfile = {
+        isTibet: false,
         // Left cliff terraced elevation
         leftHighY: -78 - rng() * 44,
         leftDropX: 520 + rng() * 150,
@@ -1336,24 +1603,32 @@
         const dropT = smoothstep(tp.leftDropX - tp.leftDropW * 0.5, tp.leftDropX + tp.leftDropW * 0.5, x);
         y += tp.leftHighY * (1 - dropT) + tp.leftMidY * dropT;
         y += tp.leftCragH * gauss(x, tp.leftCragX, tp.leftCragW);
-        y += tp.leftBackPeakH * gauss(x, tp.leftBackPeakX, 110);
-        // Natural rocky dip near chasm lip
+        y += tp.leftBackPeakH * gauss(x, tp.leftBackPeakX, tp.isTibet ? 160 : 110);
+        // Natural rocky/snowy dip near chasm lip
         const lipEdge = ABYSS_CENTER - ABYSS_HALF_W;
-        y += 18 * smoothstep(lipEdge - 65, lipEdge, x);
+        y += (tp.isTibet ? 12 : 18) * smoothstep(lipEdge - 65, lipEdge, x);
       } else {
         const riseT = smoothstep(tp.rightRiseX - tp.rightRiseW * 0.5, tp.rightRiseX + tp.rightRiseW * 0.5, x);
         y += tp.rightMidY * (1 - riseT) + tp.rightHighY * riseT;
         y += tp.rightCragH * gauss(x, tp.rightCragX, tp.rightCragW);
-        y += tp.rightBackPeakH * gauss(x, tp.rightBackPeakX, 110);
+        y += tp.rightBackPeakH * gauss(x, tp.rightBackPeakX, tp.isTibet ? 150 : 110);
         const lipEdge = ABYSS_CENTER + ABYSS_HALF_W;
-        y += 18 * (1 - smoothstep(lipEdge, lipEdge + 65, x));
+        y += (tp.isTibet ? 12 : 18) * (1 - smoothstep(lipEdge, lipEdge + 65, x));
       }
 
-      // Multi-octave craggy basalt relief
-      y += Math.sin(x * 0.0052 + tp.p1) * tp.a1;
-      y += Math.cos(x * 0.0148 + tp.p2) * tp.a2;
-      y += Math.sin(x * 0.039 + tp.p3) * tp.a3;
-      y += Math.cos(x * 0.088 + tp.p4) * 1.9;
+      if (tp.isTibet) {
+        // Soft glacier-carved wind-swept snowdrifts (sastrugi)
+        y += Math.sin(x * 0.0038 + tp.p1) * tp.a1;
+        y += Math.cos(x * 0.011 + tp.p2) * tp.a2;
+        y += Math.sin(x * 0.028 + tp.p3) * tp.a3;
+        y += Math.cos(x * 0.064 + tp.p4) * 1.1;
+      } else {
+        // Multi-octave craggy basalt relief
+        y += Math.sin(x * 0.0052 + tp.p1) * tp.a1;
+        y += Math.cos(x * 0.0148 + tp.p2) * tp.a2;
+        y += Math.sin(x * 0.039 + tp.p3) * tp.a3;
+        y += Math.cos(x * 0.088 + tp.p4) * 1.9;
+      }
       return y;
     }
 
@@ -1923,8 +2198,554 @@
       terrainCanvas = { canvas: off, padX, topY };
     }
 
+    /* ================================================================
+       v26: TIBET HIGHLANDS (4500-5200m) PROCEDURAL WORLD & GLACIAL GORGE
+       ================================================================ */
+    let tibetRidgesFar = [], tibetRidgesMid = [], tibetRidgesNear = [];
+    let tibetClouds = [], tibetSnowFlakes = [], tibetGroundDrift = [];
+    let tibetIcicles = [], tibetSteamVents = [], tibetSpindrift = [];
+    let tibetPrayerFlags = [];
+
+    function drawTibetBoulder(octx, cx, cy, rx, ry, rot, rng) {
+      octx.save();
+      octx.translate(cx, cy);
+      octx.rotate(rot);
+
+      // Sharp blue-violet alpine contact shadow on snow
+      octx.fillStyle = "rgba(38, 62, 108, 0.44)";
+      octx.beginPath();
+      octx.ellipse(-rx * 0.25, ry * 0.52, rx * 1.32, ry * 0.42, -0.05, 0, Math.PI * 2);
+      octx.fill();
+
+      // Smooth wind-worn dark boulder polygon
+      const sides = 7 + Math.floor(rng() * 3);
+      const pts = [];
+      for (let i = 0; i < sides; i++) {
+        const a = (i / sides) * Math.PI * 2;
+        const radMod = 0.84 + rng() * 0.22;
+        pts.push({ x: Math.cos(a) * rx * radMod, y: Math.sin(a) * ry * radMod });
+      }
+      const bGrad = octx.createLinearGradient(-rx, -ry, rx * 0.8, ry);
+      bGrad.addColorStop(0, "#4b4342");
+      bGrad.addColorStop(0.35, "#33394a");
+      bGrad.addColorStop(0.72, "#232a3b");
+      bGrad.addColorStop(1, "#182032");
+      octx.fillStyle = bGrad;
+      octx.beginPath();
+      pts.forEach((p, idx) => idx === 0 ? octx.moveTo(p.x, p.y) : octx.lineTo(p.x, p.y));
+      octx.closePath();
+      octx.fill();
+
+      // Ochre mineral vein across exposed rock
+      octx.strokeStyle = "rgba(166, 122, 74, 0.34)";
+      octx.lineWidth = 1.2;
+      octx.beginPath();
+      octx.moveTo(-rx * 0.5, -ry * 0.1);
+      octx.quadraticCurveTo(0, ry * 0.22, rx * 0.45, -ry * 0.18);
+      octx.stroke();
+
+      // Hard sun-lit snow cap & windward ice visor ("ледяной козырёк")
+      const iceGrad = octx.createLinearGradient(-rx * 0.4, -ry * 1.15, rx * 0.9, -ry * 0.1);
+      iceGrad.addColorStop(0, "#f8fbff");
+      iceGrad.addColorStop(0.55, "#d8ecfa");
+      iceGrad.addColorStop(1, "#8bb8dc");
+      octx.fillStyle = iceGrad;
+      octx.beginPath();
+      octx.moveTo(-rx * 0.82, -ry * 0.08);
+      octx.quadraticCurveTo(-rx * 0.18, -ry * 1.05, rx * 0.72, -ry * 0.68);
+      octx.quadraticCurveTo(rx * 1.24, -ry * 0.52, rx * 1.08, -ry * 0.16); // protruding ice visor
+      octx.quadraticCurveTo(rx * 0.62, -ry * 0.24, rx * 0.15, -ry * 0.26);
+      octx.quadraticCurveTo(-rx * 0.4, -ry * 0.22, -rx * 0.82, -ry * 0.08);
+      octx.closePath();
+      octx.fill();
+
+      // Tiny frost glint along ice visor edge
+      octx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+      octx.lineWidth = 1.3;
+      octx.beginPath();
+      octx.moveTo(-rx * 0.55, -ry * 0.34);
+      octx.quadraticCurveTo(rx * 0.12, -ry * 0.88, rx * 0.98, -ry * 0.52);
+      octx.stroke();
+
+      octx.restore();
+    }
+
+    function drawGlacierShard(octx, x, y, h, w, lean) {
+      octx.save();
+      octx.translate(x, y);
+      octx.rotate(lean);
+      // Cold blue cast shadow
+      octx.fillStyle = "rgba(48, 78, 132, 0.32)";
+      octx.beginPath();
+      octx.ellipse(-w * 0.4, 2, w * 1.1, 4.5, 0, 0, Math.PI * 2);
+      octx.fill();
+
+      const ig = octx.createLinearGradient(-w * 0.5, -h, w * 0.5, 0);
+      ig.addColorStop(0, "rgba(235, 248, 255, 0.92)");
+      ig.addColorStop(0.42, "rgba(147, 206, 242, 0.84)");
+      ig.addColorStop(1, "rgba(56, 112, 168, 0.78)");
+      octx.fillStyle = ig;
+      octx.beginPath();
+      octx.moveTo(-w * 0.5, 4);
+      octx.lineTo(-w * 0.28, -h * 0.68);
+      octx.lineTo(w * 0.04, -h);
+      octx.lineTo(w * 0.42, -h * 0.52);
+      octx.lineTo(w * 0.52, 4);
+      octx.closePath();
+      octx.fill();
+
+      // Inner translucent facet highlight
+      octx.fillStyle = "rgba(255, 255, 255, 0.48)";
+      octx.beginPath();
+      octx.moveTo(-w * 0.1, -h * 0.88);
+      octx.lineTo(w * 0.04, -h);
+      octx.lineTo(w * 0.16, -h * 0.18);
+      octx.lineTo(-w * 0.14, 2);
+      octx.closePath();
+      octx.fill();
+
+      octx.strokeStyle = "rgba(38, 78, 128, 0.45)";
+      octx.lineWidth = 1.1;
+      octx.stroke();
+      octx.restore();
+    }
+
+    function drawClimberBivouac(octx, x, y, slope) {
+      octx.save();
+      octx.translate(x, y);
+      octx.rotate(slope * 0.45);
+
+      // Snow shadow behind ruined tent
+      octx.fillStyle = "rgba(36, 56, 102, 0.36)";
+      octx.beginPath();
+      octx.ellipse(-6, 4, 48, 8, 0, 0, Math.PI * 2);
+      octx.fill();
+
+      // Half-collapsed weathered orange-ochre expedition tent
+      const tg = octx.createLinearGradient(-34, -36, 30, 4);
+      tg.addColorStop(0, "#d97706");
+      tg.addColorStop(0.55, "#b45309");
+      tg.addColorStop(1, "#5c2b14");
+      octx.fillStyle = tg;
+      octx.beginPath();
+      octx.moveTo(-36, 4);
+      octx.quadraticCurveTo(-24, -26, -4, -31);
+      octx.quadraticCurveTo(18, -28, 32, -8);
+      octx.lineTo(36, 4);
+      octx.closePath();
+      octx.fill();
+
+      // Dark torn opening flap
+      octx.fillStyle = "#172033";
+      octx.beginPath();
+      octx.moveTo(-6, 4);
+      octx.quadraticCurveTo(-4, -18, 6, -20);
+      octx.lineTo(13, 4);
+      octx.closePath();
+      octx.fill();
+
+      // Bent exposed tent poles
+      octx.strokeStyle = "#cbd5e1";
+      octx.lineWidth = 1.6;
+      octx.beginPath();
+      octx.moveTo(-26, 2); octx.quadraticCurveTo(-4, -38, 28, -2);
+      octx.moveTo(4, -28); octx.lineTo(14, -44);
+      octx.stroke();
+
+      // Half-burying snowdrift on windward side
+      const dg = octx.createLinearGradient(0, -14, 0, 8);
+      dg.addColorStop(0, "#f8fbff");
+      dg.addColorStop(1, "#cfe3f2");
+      octx.fillStyle = dg;
+      octx.beginPath();
+      octx.moveTo(-46, 5);
+      octx.quadraticCurveTo(-22, -16, -2, -4);
+      octx.quadraticCurveTo(22, -12, 46, 6);
+      octx.closePath();
+      octx.fill();
+
+      // Wooden abandoned marker stake
+      octx.strokeStyle = "#473528";
+      octx.lineWidth = 2.6;
+      octx.beginPath(); octx.moveTo(44, 4); octx.lineTo(48, -26); octx.stroke();
+      octx.fillStyle = "#dc2626";
+      octx.fillRect(46, -26, 9, 5);
+
+      octx.restore();
+    }
+
+    function bakeTibetBuffer() {
+      const padX = 360, topY = BASE_GROUND_Y - 360, height = 1080;
+      const off = document.createElement("canvas");
+      off.width = WORLD_WIDTH + padX * 2;
+      off.height = height;
+      const octx = off.getContext("2d");
+      const toX = (wx) => wx + padX;
+      const toY = (wy) => wy - topY;
+
+      const leftEdge = ABYSS_CENTER - ABYSS_HALF_W;
+      const rightEdge = ABYSS_CENTER + ABYSS_HALF_W;
+      const rng = mulberry32(8821 + Math.floor(terrainSeed * 521));
+
+      cliffWallLeft = buildChasmWallPoints(leftEdge, -1, getGroundY(leftEdge), topY + height, rng);
+      cliffWallRight = buildChasmWallPoints(rightEdge, 1, getGroundY(rightEdge), topY + height, rng);
+
+      tibetSteamVents = [];
+      tibetIcicles = [];
+
+      const traceSidePath = (side) => {
+        octx.beginPath();
+        if (side === "left") {
+          octx.moveTo(toX(-padX), height);
+          for (let x = -padX; x <= leftEdge; x += 4) octx.lineTo(toX(x), toY(getGroundY(x)));
+          for (const pt of cliffWallLeft) octx.lineTo(toX(pt.x), toY(pt.y));
+          octx.lineTo(toX(-padX), height);
+        } else {
+          octx.moveTo(toX(WORLD_WIDTH + padX), height);
+          for (let x = WORLD_WIDTH + padX; x >= rightEdge; x -= 4) octx.lineTo(toX(x), toY(getGroundY(x)));
+          for (const pt of cliffWallRight) octx.lineTo(toX(pt.x), toY(pt.y));
+          octx.lineTo(toX(WORLD_WIDTH + padX), height);
+        }
+        octx.closePath();
+      };
+
+      // Background rare landmarks slightly behind terrain contour
+      drawClimberBivouac(octx, toX(640), toY(getGroundY(640) - 4), getGroundSlope(640));
+      drawGlacierShard(octx, toX(310), toY(getGroundY(310) + 5), 54, 24, -0.14);
+      drawGlacierShard(octx, toX(332), toY(getGroundY(332) + 6), 34, 16, 0.18);
+      drawGlacierShard(octx, toX(1890), toY(getGroundY(1890) + 5), 58, 26, 0.12);
+      drawGlacierShard(octx, toX(1918), toY(getGroundY(1918) + 6), 32, 16, -0.15);
+
+      if (!stonePatternCanvas) stonePatternCanvas = createStoneNoiseCanvas();
+      const grainPattern = octx.createPattern(stonePatternCanvas, "repeat");
+
+      for (const side of ["left", "right"]) {
+        const minX = side === "left" ? -padX : rightEdge;
+        const maxX = side === "left" ? leftEdge : WORLD_WIDTH + padX;
+        const wallX = side === "left" ? leftEdge : rightEdge;
+
+        octx.save();
+        traceSidePath(side);
+        octx.clip();
+
+        // 1. Base layered geology: bright sunlit snow -> granular firn -> blue glacial ice -> dark brown/ochre bedrock
+        const grad = octx.createLinearGradient(0, toY(BASE_GROUND_Y - 120), 0, height);
+        grad.addColorStop(0.00, "#f5f9fc");
+        grad.addColorStop(0.06, "#dbeaf6");
+        grad.addColorStop(0.14, "#a6c8e4");
+        grad.addColorStop(0.24, "#5d88b5");
+        grad.addColorStop(0.36, "#464258");
+        grad.addColorStop(0.56, "#3a2e2c");
+        grad.addColorStop(0.82, "#241d1e");
+        grad.addColorStop(1.00, "#11121c");
+        octx.fillStyle = grad;
+        octx.fillRect(toX(minX - 60), 0, (maxX - minX) + 120, height);
+
+        // 2. Wavy geological strata bands (snow -> firn -> glacial ice -> fractured brown/ochre rock)
+        const strata = [
+          { depth: 0, thick: 26, color: "#eef6fc", alpha: 0.96 },     // top snow slab
+          { depth: 24, thick: 28, color: "#c2ddf0", alpha: 0.88 },    // granular firn
+          { depth: 50, thick: 48, color: "#6899c9", alpha: 0.84 },    // dense glacial blue ice
+          { depth: 96, thick: 42, color: "#4c5a82", alpha: 0.82 },    // compressed icy slate / lilac-blue transition
+          { depth: 136, thick: 72, color: "#4d382c", alpha: 0.88 },   // brown rock
+          { depth: 204, thick: 38, color: "#8c6137", alpha: 0.42 },   // ochre mineral vein band
+          { depth: 242, thick: 120, color: "#2d2324", alpha: 0.92 },  // deep fractured rock
+          { depth: 360, thick: 160, color: "#151624", alpha: 0.96 }   // cold deep shadow
+        ];
+        for (let sIdx = 0; sIdx < strata.length; sIdx++) {
+          const st = strata[sIdx];
+          octx.save();
+          octx.globalAlpha = st.alpha;
+          octx.fillStyle = st.color;
+          octx.beginPath();
+          for (let x = minX - 20; x <= maxX + 20; x += 20) {
+            const wave = Math.sin(x * 0.011 + sIdx * 1.9 + terrainSeed) * (sIdx < 2 ? 5 : 11);
+            const py = toY(getGroundY(x) + st.depth + wave);
+            if (x === minX - 20) octx.moveTo(toX(x), py); else octx.lineTo(toX(x), py);
+          }
+          for (let x = maxX + 20; x >= minX - 20; x -= 20) {
+            const wave = Math.cos(x * 0.014 + sIdx * 2.2 + terrainSeed) * (sIdx < 2 ? 6 : 12);
+            octx.lineTo(toX(x), toY(getGroundY(x) + st.depth + st.thick + wave));
+          }
+          octx.closePath();
+          octx.fill();
+          octx.restore();
+        }
+
+        // 3. Glacial ice air bubbles & subtle vertical ice sheen near chasm walls and upper glacier layer
+        for (let i = 0; i < 190; i++) {
+          const bx = minX + rng() * (maxX - minX);
+          const by = getGroundY(bx) + 46 + rng() * 58;
+          const r = 0.8 + rng() * 2.1;
+          octx.fillStyle = rng() > 0.35 ? "rgba(232, 246, 255, 0.42)" : "rgba(186, 230, 253, 0.28)";
+          octx.beginPath(); octx.ellipse(toX(bx), toY(by), r * 1.4, r * 0.8, (rng() - 0.5) * 0.4, 0, Math.PI * 2); octx.fill();
+        }
+
+        // 4. Fractured rock veins (brown & ochre strata cracks deep inside)
+        octx.lineCap = "round"; octx.lineJoin = "round";
+        for (let i = 0; i < 42; i++) {
+          const sx = minX + 40 + rng() * (maxX - minX - 80);
+          let cx = sx, cy = getGroundY(sx) + 125 + rng() * 210;
+          const segs = 3 + Math.floor(rng() * 4);
+          let ang = Math.PI * 0.28 + (rng() - 0.5) * 1.05;
+          octx.strokeStyle = rng() > 0.55 ? "rgba(181, 131, 74, 0.26)" : "rgba(18, 16, 28, 0.62)";
+          octx.lineWidth = 1.4 + rng() * 1.5;
+          octx.beginPath(); octx.moveTo(toX(cx), toY(cy));
+          for (let s = 0; s < segs; s++) {
+            cx += Math.cos(ang) * (16 + rng() * 26);
+            cy += Math.sin(ang) * (14 + rng() * 24);
+            ang += (rng() - 0.5) * 0.7;
+            octx.lineTo(toX(cx), toY(cy));
+          }
+          octx.stroke();
+        }
+
+        // 5. Cold violet-blue frost cooling glow along chasm-facing walls (10-15°C colder in gorge!)
+        const gorgeGlow = octx.createRadialGradient(
+          toX(wallX), toY(BASE_GROUND_Y + 135), 14,
+          toX(wallX), toY(BASE_GROUND_Y + 135), 270
+        );
+        gorgeGlow.addColorStop(0, "rgba(108, 152, 232, 0.44)");
+        gorgeGlow.addColorStop(0.45, "rgba(126, 114, 198, 0.24)");
+        gorgeGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        octx.fillStyle = gorgeGlow;
+        octx.fillRect(toX(wallX - 280), toY(BASE_GROUND_Y - 120), 560, 560);
+
+        // 6. Patchy top snow blanket with wind-packed crust ("наст"), dark-blue shadows, exposed brown rock & dirty avalanche debris
+        for (let x = minX; x < maxX; x += 28) {
+          const gy = getGroundY(x);
+          const slope = (getGroundY(x + 14) - getGroundY(x - 14)) / 28;
+          const patchW = 24 + rng() * 34;
+          if (slope > 0.14) {
+            // Leeward shaded slope: sharp deep blue-violet alpine shadow
+            octx.fillStyle = "rgba(42, 68, 126, 0.34)";
+            octx.beginPath();
+            octx.ellipse(toX(x + 10), toY(gy + 12), patchW * 0.9, 10 + rng() * 7, slope * 0.7, 0, Math.PI * 2);
+            octx.fill();
+            // Occasional bare brown-ochre rock poking through windswept slope
+            if (rng() > 0.62) {
+              octx.fillStyle = "rgba(96, 72, 56, 0.55)";
+              octx.beginPath();
+              octx.ellipse(toX(x + 6), toY(gy + 16), 14 + rng() * 14, 5 + rng() * 4, slope * 0.8, 0, Math.PI * 2);
+              octx.fill();
+            }
+          } else {
+            // Windward fresh powder drift + slick gleaming crust highlight
+            octx.fillStyle = "rgba(255, 255, 255, 0.62)";
+            octx.beginPath();
+            octx.ellipse(toX(x), toY(gy + 7), patchW, 6.5 + rng() * 5, slope * 0.5, 0, Math.PI * 2);
+            octx.fill();
+          }
+        }
+
+        // Avalanche debris swath (dirty ochre-yellowish snow with frozen pebbles)
+        const avX = side === "left" ? 860 : 1720;
+        const avGy = getGroundY(avX);
+        octx.fillStyle = "rgba(182, 162, 124, 0.38)";
+        octx.beginPath();
+        octx.ellipse(toX(avX), toY(avGy + 11), 62, 10, getGroundSlope(avX) * 0.8, 0, Math.PI * 2);
+        octx.fill();
+        for (let p = 0; p < 14; p++) {
+          const px = avX + (rng() - 0.5) * 95;
+          const py = getGroundY(px) + 4 + rng() * 12;
+          octx.fillStyle = rng() > 0.4 ? "#4b3e35" : "#78624a";
+          octx.beginPath(); octx.arc(toX(px), toY(py), 1.6 + rng() * 2.4, 0, Math.PI * 2); octx.fill();
+        }
+
+        // Steaming wet dark rock patch ("проталина")
+        const thX = side === "left" ? 490 : 1810;
+        const thY = getGroundY(thX);
+        octx.fillStyle = "rgba(32, 34, 42, 0.82)";
+        octx.beginPath();
+        octx.ellipse(toX(thX), toY(thY + 4), 26, 6, getGroundSlope(thX) * 0.6, 0, Math.PI * 2);
+        octx.fill();
+        octx.strokeStyle = "rgba(166, 206, 236, 0.42)";
+        octx.lineWidth = 1.4;
+        octx.stroke();
+        tibetSteamVents.push({ x: thX, y: thY, phase: rng() * Math.PI * 2 });
+
+        // Tactile fine frost grain & deep cool shadow fade
+        octx.fillStyle = grainPattern;
+        octx.globalAlpha = 0.42;
+        octx.fillRect(toX(minX - 60), 0, (maxX - minX) + 120, height);
+        octx.globalAlpha = 1;
+
+        const deepFade = octx.createLinearGradient(0, toY(BASE_GROUND_Y + 180), 0, toY(BASE_GROUND_Y + 560));
+        deepFade.addColorStop(0, "rgba(18, 24, 46, 0)");
+        deepFade.addColorStop(0.55, "rgba(18, 22, 42, 0.56)");
+        deepFade.addColorStop(1, "rgba(10, 14, 28, 0.94)");
+        octx.fillStyle = deepFade;
+        octx.fillRect(toX(minX - 60), toY(BASE_GROUND_Y + 180), (maxX - minX) + 120, height);
+
+        octx.restore();
+
+        // 7. Crisp snow crust contour ("наст") with horizontal silver sun glints + deep blue under-lip shadow
+        octx.lineCap = "round"; octx.lineJoin = "round";
+        for (let x = minX; x < maxX; x += 6) {
+          const y1 = getGroundY(x), y2 = getGroundY(x + 6);
+          const slope = (y2 - y1) / 6;
+
+          // Deep shadow lip under cornice crust
+          octx.strokeStyle = slope > 0.1 ? "rgba(38, 62, 118, 0.58)" : "rgba(104, 150, 194, 0.42)";
+          octx.lineWidth = 6.2;
+          octx.beginPath(); octx.moveTo(toX(x), toY(y1 + 3.2)); octx.lineTo(toX(x + 6), toY(y2 + 3.2)); octx.stroke();
+
+          // Gleaming sunlit snow crust ("наст")
+          const glint = slope < 0.04 && Math.sin(x * 0.09 + terrainSeed) > 0.15;
+          octx.strokeStyle = glint ? "#ffffff" : "#e8f3fb";
+          octx.lineWidth = glint ? 3.0 : 2.3;
+          octx.beginPath(); octx.moveTo(toX(x), toY(y1)); octx.lineTo(toX(x + 6), toY(y2)); octx.stroke();
+        }
+
+        // Crisp frost rim highlight down the layered chasm walls
+        const wallPts = side === "left" ? cliffWallLeft : cliffWallRight;
+        octx.strokeStyle = "rgba(196, 224, 255, 0.65)";
+        octx.lineWidth = 2.6;
+        octx.beginPath();
+        wallPts.forEach((pt, idx) => idx === 0 ? octx.moveTo(toX(pt.x), toY(pt.y)) : octx.lineTo(toX(pt.x), toY(pt.y)));
+        octx.stroke();
+
+        // Horizontal mirror-like silver crust streaks ("наст")
+        for (let i = 0; i < 24; i++) {
+          const sx = minX + 120 + rng() * (maxX - minX - 240);
+          const sy = getGroundY(sx) + 5 + rng() * 14;
+          const sw = 24 + rng() * 48;
+          octx.strokeStyle = `rgba(255, 255, 255, ${(0.34 + rng() * 0.42).toFixed(2)})`;
+          octx.lineWidth = 1.4;
+          octx.beginPath(); octx.moveTo(toX(sx - sw * 0.5), toY(sy)); octx.lineTo(toX(sx + sw * 0.5), toY(sy)); octx.stroke();
+        }
+
+        // 8. Tracks in the snow: footpath chain + hoof prints (ibex/argali)
+        for (let x = minX + 140; x < maxX - 110; x += 22 + rng() * 12) {
+          if (rng() < 0.25) continue;
+          const py = getGroundY(x) + 4 + rng() * 3;
+          octx.fillStyle = "rgba(72, 108, 158, 0.42)";
+          octx.beginPath();
+          octx.ellipse(toX(x), toY(py), 4.8, 1.9, getGroundSlope(x), 0, Math.PI * 2);
+          octx.fill();
+        }
+        // Subtle twin hoof marks near plateau center
+        const hStart = side === "left" ? 390 : 1650;
+        for (let k = 0; k < 8; k++) {
+          const hx = hStart + k * 19 + (rng() - 0.5) * 4;
+          const hy = getGroundY(hx) + 7 + (k % 2) * 3;
+          octx.fillStyle = "rgba(56, 86, 134, 0.46)";
+          octx.fillRect(toX(hx) - 2, toY(hy) - 1, 2, 2.2);
+          octx.fillRect(toX(hx) + 1.5, toY(hy) - 1, 2, 2.2);
+        }
+
+        // 9. Frozen smooth dark boulders with windward ice visors
+        for (let x = minX + 170; x < maxX - 55; x += 90 + Math.floor(rng() * 105)) {
+          const gy = getGroundY(x);
+          const slope = getGroundSlope(x);
+          const rx = 10 + rng() * 16, ry = 6 + rng() * 9;
+          drawTibetBoulder(octx, toX(x), toY(gy + ry * 0.22), rx, ry, slope * 0.6 + (rng() - 0.5) * 0.16, rng);
+          if (rng() > 0.55) {
+            drawTibetBoulder(octx, toX(x + rx * 0.95), toY(gy + 3.5), rx * 0.48, ry * 0.48, slope * 0.5, rng);
+          }
+        }
+      }
+
+      // Snow cornice overhangs & icicles under the chasm rims
+      for (const side of ["left", "right"]) {
+        const isL = side === "left";
+        const edgeX = isL ? leftEdge : rightEdge;
+        const dir = isL ? 1 : -1;
+        for (let i = 0; i < 6; i++) {
+          const ox = edgeX + dir * (4 + i * 7);
+          const oy = getGroundY(edgeX) + 8 + i * 3.5;
+          tibetIcicles.push({ x: ox, y: oy, len: 14 + rng() * 34, w: 3 + rng() * 3.2 });
+        }
+        // Lower wall snow curtains / icicles
+        const wallPts = isL ? cliffWallLeft : cliffWallRight;
+        for (let i = 1; i <= 7; i += 2) {
+          const pt = wallPts[i];
+          if (!pt) continue;
+          for (let j = 0; j < 3; j++) {
+            tibetIcicles.push({ x: pt.x + dir * (j * 5), y: pt.y + j * 2, len: 12 + rng() * 26, w: 2.5 + rng() * 2.5 });
+          }
+        }
+      }
+
+      // Tibetan prayer flag colors (blue, white, red, green, yellow)
+      const pfColors = ["#2563eb", "#f8fafc", "#dc2626", "#16a34a", "#eab308"];
+      tibetPrayerFlags = Array.from({ length: 10 }, (_, i) => ({
+        t: (i + 1) / 11,
+        color: pfColors[i % pfColors.length],
+        phase: rng() * Math.PI * 2
+      }));
+
+      // Keep bridge plank arrays valid for fallback
+      bridgePlanksL = [];
+      bridgePlanksR = [];
+      hangingRoots = [];
+      terrainCanvas = { canvas: off, padX, topY };
+    }
+
     function rebuildVisualCaches() {
       buildTerrainProfile();
+      const mobileLight = isTouchDevice();
+
+      if (currentMapId === "tibet") {
+        const rngT = mulberry32(3199 + Math.floor(terrainSeed * 83));
+        // Heavy, ancient, rounded glacier-carved mountain massifs (NO sharp pine-tree spikes!)
+        const makeRoundedRidge = (count, baseH, amp, smoothPasses = 2) => {
+          const pts = Array.from({ length: count }, (_, i) => ({
+            xNorm: i / (count - 1),
+            h: baseH + Math.sin(i * 0.62 + rngT() * 0.5) * amp * 0.65 + (rngT() - 0.5) * amp * 0.75,
+            rockMask: rngT() > 0.45
+          }));
+          for (let pass = 0; pass < smoothPasses; pass++) {
+            for (let i = 1; i < pts.length - 1; i++) {
+              pts[i].h = pts[i - 1].h * 0.25 + pts[i].h * 0.5 + pts[i + 1].h * 0.25;
+            }
+          }
+          return pts;
+        };
+        tibetRidgesFar = makeRoundedRidge(22, 165, 118, 2);
+        tibetRidgesMid = makeRoundedRidge(24, 118, 86, 2);
+        tibetRidgesNear = makeRoundedRidge(26, 72, 58, 2);
+
+        // Low heavy clouds clinging to slopes
+        tibetClouds = Array.from({ length: mobileLight ? 9 : 14 }, (_, i) => ({
+          x: i / (mobileLight ? 9 : 14) + rngT() * 0.08,
+          y: 0.30 + rngT() * 0.36,
+          rx: 120 + rngT() * 190,
+          ry: 24 + rngT() * 36,
+          speed: 0.008 + rngT() * 0.015,
+          alpha: 0.24 + rngT() * 0.26
+        }));
+
+        // Multi-depth falling snow & foreground blizzard bokeh
+        tibetSnowFlakes = Array.from({ length: mobileLight ? 95 : 155 }, () => ({
+          x: rngT(), y: rngT(),
+          r: 0.8 + rngT() * 2.5,
+          depth: rngT(),
+          fallSpd: 0.055 + rngT() * 0.11,
+          sway: 0.5 + rngT() * 1.4,
+          phase: rngT() * Math.PI * 2
+        }));
+
+        // Low ground snowdrift ("поземка") streaks skimming above plateau
+        tibetGroundDrift = Array.from({ length: mobileLight ? 14 : 22 }, () => ({
+          x: rngT() * WORLD_WIDTH,
+          yOff: 4 + rngT() * 34,
+          w: 65 + rngT() * 130,
+          h: 6 + rngT() * 12,
+          spd: 0.55 + rngT() * 0.85,
+          alpha: 0.16 + rngT() * 0.22
+        }));
+
+        // Ridge crest spindrift plumes blowing downwind off summits
+        tibetSpindrift = Array.from({ length: 6 }, (_, i) => ({
+          ridgeIdx: 3 + i * 3,
+          len: 55 + rngT() * 85,
+          phase: rngT() * Math.PI * 2
+        }));
+
+        bakeTibetBuffer();
+        return;
+      }
 
       const rngSt = mulberry32(9911);
       bakedStars = Array.from({ length: 85 }, () => ({
@@ -1987,7 +2808,6 @@
       }));
 
       const rngE = mulberry32(5511 + Math.floor(terrainSeed * 100));
-      const mobileLight = isTouchDevice();
       embers = Array.from({ length: mobileLight ? 54 : 82 }, () => ({
         x: rngE(), y: rngE(),
         r: 0.9 + rngE() * 2.4,
@@ -2102,7 +2922,7 @@
     function renderAdminPage() {
       document.getElementById("creatorCornerBtn").classList.toggle("visible", isCreator);
       if (!isCreator) return;
-      document.getElementById("adminSummary").textContent = `v25 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
+      document.getElementById("adminSummary").textContent = `v26 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
       const cfgEl = document.getElementById("adminConfigStatus");
       if (cfgEl) {
         cfgEl.textContent = `TON Manifest: ${TON_CONNECT_MANIFEST_URL ? "OK" : "NOT SET"} · Recipient: ${TON_RECIPIENT_ADDRESS ? "OK" : "NOT SET"} · Shop items: ${SHOP_ITEMS.length}`;
@@ -2123,12 +2943,6 @@
 
     function safeHexColor(val, fallback = "#38bdf8") {
       return typeof val === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(val.trim()) ? val.trim() : fallback;
-    }
-
-    function buildApiHeaders(extra = {}) {
-      const h = { ...extra };
-      if (tgInitData) h["X-Telegram-Init-Data"] = tgInitData;
-      return h;
     }
 
     function generateMatchId() {
@@ -2165,7 +2979,7 @@
       try {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         const qs = `?limit=${LEADERBOARD_LIMIT}&playerId=${encodeURIComponent(profileKey)}`;
-        const res = await fetch(`${baseUrl}/leaderboard${qs}`, { cache: "no-store", headers: buildApiHeaders() });
+        const res = await fetch(`${baseUrl}/leaderboard${qs}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         if (Array.isArray(data?.entries)) {
@@ -2218,7 +3032,7 @@
         try {
           const res = await fetch(`${baseUrl}/match-result`, {
             method: "POST",
-            headers: buildApiHeaders({ "Content-Type": "application/json" }),
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           });
           if (!res.ok) { remaining.push(payload); continue; }
@@ -2249,7 +3063,7 @@
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         const res = await fetch(`${baseUrl}/match-result`, {
           method: "POST",
-          headers: buildApiHeaders({ "Content-Type": "application/json" }),
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
         if (!res.ok) { queuePendingMatch(payload); return; }
@@ -2436,19 +3250,22 @@
     }
 
     /* ================================================================
-       v26: 25 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER PROFILE SYNC)
+       v25: 25 LIVES SYSTEM (ANTI-SPAM + 0.2 GRAM REFILL)
        ================================================================ */
     function loadLivesState() {
-      const now = Date.now();
       try {
         const parsed = JSON.parse(localStorage.getItem(pKey("lives_state")) || "null");
-        if (parsed && typeof parsed.count === "number") {
-          const count = Math.max(0, Math.min(MAX_LIVES, Math.floor(parsed.count)));
-          const lastRegen = Number.isFinite(Number(parsed.lastRegen)) ? Number(parsed.lastRegen) : now;
-          return { count, lastRegen };
+        if (parsed && typeof parsed.count === "number" && typeof parsed.resetAt === "number") {
+          if (Date.now() >= parsed.resetAt) {
+            return { count: MAX_LIVES, resetAt: Date.now() + LIVES_RESET_MS };
+          }
+          return {
+            count: Math.max(0, Math.min(MAX_LIVES, Math.floor(parsed.count))),
+            resetAt: parsed.resetAt
+          };
         }
       } catch (_) {}
-      return { count: MAX_LIVES, lastRegen: now };
+      return { count: MAX_LIVES, resetAt: Date.now() + LIVES_RESET_MS };
     }
 
     let livesState = loadLivesState();
@@ -2458,74 +3275,18 @@
     }
 
     function checkLivesAutoReset() {
-      const now = Date.now();
-      if (!Number.isFinite(Number(livesState.lastRegen))) livesState.lastRegen = now;
-      if (livesState.count < MAX_LIVES && now > livesState.lastRegen) {
-        const gained = Math.floor((now - livesState.lastRegen) / LIFE_REGEN_MS);
-        if (gained > 0) {
-          livesState.count = Math.min(MAX_LIVES, livesState.count + gained);
-          livesState.lastRegen = livesState.count >= MAX_LIVES ? now : livesState.lastRegen + gained * LIFE_REGEN_MS;
-          saveLivesState();
-        }
-      } else if (livesState.count >= MAX_LIVES) {
-        livesState.lastRegen = now;
+      if (Date.now() >= livesState.resetAt) {
+        livesState.count = MAX_LIVES;
+        livesState.resetAt = Date.now() + LIVES_RESET_MS;
+        saveLivesState();
       }
     }
 
     function formatRemainingTime(ms) {
-      const totalSec = Math.max(0, Math.ceil(ms / 1000));
-      const m = Math.floor(totalSec / 60);
-      const s = totalSec % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    function applyServerProfile(profile) {
-      if (!profile || typeof profile !== "object") return;
-      if (Number.isFinite(Number(profile.lives))) {
-        livesState.count = Math.max(0, Math.min(MAX_LIVES, Math.floor(Number(profile.lives))));
-      }
-      if (Number.isFinite(Number(profile.lastRegen))) {
-        livesState.lastRegen = Number(profile.lastRegen);
-      }
-      saveLivesState();
-      if (Array.isArray(profile.items) && typeof ownedItems !== "undefined") {
-        let changed = false;
-        for (const id of profile.items) {
-          if (id && !ownedItems.includes(id)) {
-            ownedItems.push(id);
-            changed = true;
-          }
-        }
-        if (changed) {
-          saveOwnedItems();
-          renderShop();
-          renderOwnedItemsPanel();
-        }
-      }
-      if (typeof profile.wallet === "string" && profile.wallet && !walletAddress) {
-        walletAddress = profile.wallet;
-        localStorage.setItem(pKey("wallet"), walletAddress);
-        syncWalletUI();
-      }
-      syncLivesUI();
-    }
-
-    async function syncProfileFromServer() {
-      if (!LEADERBOARD_API_URL || !BACKEND_V25_ROUTES_ENABLED) return null;
-      try {
-        const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
-        const res = await fetch(`${baseUrl}/profile?playerId=${encodeURIComponent(profileKey)}`, {
-          cache: "no-store",
-          headers: buildApiHeaders()
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        if (data?.ok && data?.profile) {
-          applyServerProfile(data.profile);
-          return data.profile;
-        }
-      } catch (_) {}
-      return null;
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
     function syncLivesUI() {
@@ -2541,29 +3302,10 @@
       if (bar) bar.style.width = `${Math.max(0, Math.min(100, (count / MAX_LIVES) * 100))}%`;
       const sub = document.getElementById("livesModalSub");
       if (sub) {
-        if (count >= MAX_LIVES) {
-          sub.textContent = lang === "ru"
-            ? `У тебя максимум жизней (${MAX_LIVES}/${MAX_LIVES}). +1 жизнь восстанавливается каждые 30 минут.`
-            : `You have full lives (${MAX_LIVES}/${MAX_LIVES}). +1 life regenerates every 30 minutes.`;
-        } else {
-          const leftMs = Math.max(0, LIFE_REGEN_MS - (Date.now() - livesState.lastRegen));
-          const left = formatRemainingTime(leftMs);
-          sub.textContent = lang === "ru"
-            ? `Лимит ${MAX_LIVES} жизней. +1 жизнь каждые 30 мин (следующая через ${left}).`
-            : `${MAX_LIVES}-life cap. +1 life every 30 min (next in ${left}).`;
-        }
-      }
-      const refillGramModalBtn = document.getElementById("refillGramModalBtn");
-      if (refillGramModalBtn) {
-        refillGramModalBtn.textContent = lang === "ru"
-          ? `Восстановить ${MAX_LIVES}/${MAX_LIVES} · ${LIVES_REFILL_GRAM} GRAM`
-          : `Refill ${MAX_LIVES}/${MAX_LIVES} · ${LIVES_REFILL_GRAM} GRAM`;
-      }
-      const refillStarsModalBtn = document.getElementById("refillStarsModalBtn");
-      if (refillStarsModalBtn) {
-        refillStarsModalBtn.textContent = lang === "ru"
-          ? `⭐ Восстановить · ${LIVES_REFILL_STARS} Stars`
-          : `⭐ Refill · ${LIVES_REFILL_STARS} Stars`;
+        const left = formatRemainingTime(livesState.resetAt - Date.now());
+        sub.textContent = lang === "ru"
+          ? `Лимит ${MAX_LIVES} жизней защищает рейтинг от спама. Бесплатное обновление через ${left}.`
+          : `${MAX_LIVES}-life limit protects leaderboard fairness. Free refill in ${left}.`;
       }
       const resLine = document.getElementById("resultLivesLine");
       if (resLine) {
@@ -2576,36 +3318,23 @@
     function consumeLife() {
       checkLivesAutoReset();
       if (livesState.count <= 0) return false;
-      const wasFull = livesState.count >= MAX_LIVES;
       livesState.count = Math.max(0, livesState.count - 1);
-      if (wasFull) livesState.lastRegen = Date.now();
       saveLivesState();
       syncLivesUI();
       if (LEADERBOARD_API_URL && BACKEND_V25_ROUTES_ENABLED) {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         fetch(`${baseUrl}/lives/consume`, {
           method: "POST",
-          headers: buildApiHeaders({ "Content-Type": "application/json" }),
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ playerId: profileKey, initData: tgInitData })
-        })
-          .then(async (res) => {
-            const data = await res.json().catch(() => null);
-            if (data?.profile) applyServerProfile(data.profile);
-            if (res.status === 409) {
-              livesState.count = 0;
-              saveLivesState();
-              syncLivesUI();
-              openLivesModal();
-            }
-          })
-          .catch(() => {});
+        }).catch(() => {});
       }
       return true;
     }
 
     function refillAllLives() {
       livesState.count = MAX_LIVES;
-      livesState.lastRegen = Date.now();
+      livesState.resetAt = Date.now() + LIVES_RESET_MS;
       saveLivesState();
       syncLivesUI();
       document.getElementById("livesModal")?.classList.remove("show");
@@ -2615,15 +3344,8 @@
 
     function openLivesModal() {
       syncLivesUI();
-      syncProfileFromServer();
       document.getElementById("livesModal")?.classList.add("show");
     }
-
-    setInterval(() => {
-      if (livesState.count < MAX_LIVES || document.getElementById("livesModal")?.classList.contains("show")) {
-        syncLivesUI();
-      }
-    }, 1000);
 
     /* ================================================================
        v25: GRAM / TON WALLET BINDING & TELEGRAM STARS PAYMENTS
@@ -2677,7 +3399,7 @@
           const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
           await fetch(`${baseUrl}/wallet/link`, {
             method: "POST",
-            headers: buildApiHeaders({ "Content-Type": "application/json" }),
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ playerId: profileKey, address: walletAddress, source, initData: tgInitData })
           });
         } catch (_) {}
@@ -2716,17 +3438,7 @@
       );
     }
 
-    function resolvePaymentSku({ reason, itemId = null, sku = null }) {
-      if (sku) return sku;
-      if (reason === "lives_refill") return LIVES_REFILL_SKU;
-      if (itemId) {
-        const found = SHOP_ITEMS.find((it) => it.id === itemId);
-        return found?.sku || itemId;
-      }
-      return "lives_full";
-    }
-
-    async function payWithGram({ amountGram, reason, itemId = null, sku = null, onSuccess }) {
+    async function payWithGram({ amountGram, reason, itemId = null, onSuccess }) {
       if (!walletAddress) {
         showToast(lang === "ru" ? "Сначала привяжи GRAM кошелёк" : "Link your GRAM wallet first", "warn");
         document.getElementById("livesModal")?.classList.remove("show");
@@ -2734,108 +3446,72 @@
         syncTelegramBackButton();
         return;
       }
-      if (!LEADERBOARD_API_URL) {
-        showToast(lang === "ru" ? "Подключи API для оплаты GRAM" : "API required for GRAM payments", "warn");
-        return;
-      }
       initTonConnectIfConfigured();
-      if (!tonConnectUI || !tonConnectUI.connected) {
-        showToast(
-          lang === "ru"
-            ? `Подключи кошелёк через TON Connect (нужен TON_CONNECT_MANIFEST_URL) для оплаты ${amountGram} GRAM`
-            : `Connect wallet via TON Connect (set TON_CONNECT_MANIFEST_URL) to pay ${amountGram} GRAM`,
-          "warn"
-        );
-        return;
-      }
-
-      const resolvedSku = resolvePaymentSku({ reason, itemId, sku });
-      const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
-      try {
-        // Шаг 1: создаём заказ на сервере и получаем orderId, receiver, amountNano
-        const orderRes = await fetch(`${baseUrl}/payments/gram/create-order`, {
-          method: "POST",
-          headers: buildApiHeaders({ "Content-Type": "application/json" }),
-          body: JSON.stringify({ playerId: profileKey, sku: resolvedSku, initData: tgInitData })
-        });
-        const orderData = await orderRes.json().catch(() => null);
-        if (!orderRes.ok || !orderData?.ok || !orderData?.orderId) {
-          showToast(lang === "ru" ? "Не удалось создать заказ GRAM" : "Failed to create GRAM order", "warn");
-          return;
-        }
-        const receiver = orderData.receiver || TON_RECIPIENT_ADDRESS;
-        if (!receiver) {
-          showToast(lang === "ru" ? "Не задан TON_RECEIVER_ADDRESS на сервере" : "TON_RECEIVER_ADDRESS missing on server", "warn");
-          return;
-        }
-        const amountNano = String(orderData.amountNano || Math.round(amountGram * 1e9));
-
-        // Шаг 2: отправляем транзакцию через TON Connect
-        const tx = await tonConnectUI.sendTransaction({
-          validUntil: Math.floor(Date.now() / 1000) + 300,
-          messages: [{ address: receiver, amount: amountNano }]
-        });
-
-        // Шаг 3: подтверждаем заказ на сервере с обязательным orderId
-        const verifyRes = await fetch(`${baseUrl}/payments/gram/verify`, {
-          method: "POST",
-          headers: buildApiHeaders({ "Content-Type": "application/json" }),
-          body: JSON.stringify({
-            playerId: profileKey,
-            orderId: orderData.orderId,
-            walletAddress,
-            boc: tx?.boc || "",
-            txHash: tx?.hash || "",
-            initData: tgInitData
-          })
-        });
-        const verifyData = await verifyRes.json().catch(() => null);
-        if (verifyRes.ok && verifyData?.ok) {
-          if (verifyData.profile) applyServerProfile(verifyData.profile);
+      if (tonConnectUI && tonConnectUI.connected && TON_RECIPIENT_ADDRESS) {
+        try {
+          const nano = String(Math.round(amountGram * 1e9));
+          const tx = await tonConnectUI.sendTransaction({
+            validUntil: Math.floor(Date.now() / 1000) + 300,
+            messages: [{ address: TON_RECIPIENT_ADDRESS, amount: nano }]
+          });
+          if (LEADERBOARD_API_URL) {
+            const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+            const res = await fetch(`${baseUrl}/payments/gram/verify`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                playerId: profileKey, walletAddress, boc: tx?.boc || "",
+                amountGram, reason, itemId, initData: tgInitData
+              })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data?.ok) { onSuccess?.(); return; }
+            }
+          }
+          showToast(lang === "ru" ? "Транзакция отправлена, проверяем оплату..." : "Transaction sent, verifying payment...", "ok");
           onSuccess?.();
           return;
+        } catch (err) {
+          showToast(lang === "ru" ? "Оплата отменена" : "Payment canceled", "warn");
+          return;
         }
-        if (verifyData?.pending) {
-          showToast(lang === "ru" ? "Транзакция отправлена, ожидается подтверждение сети..." : "Transaction sent, awaiting blockchain confirmation...", "warn");
-        } else {
-          showToast(lang === "ru" ? "Оплата GRAM не подтверждена сервером" : "GRAM payment was not verified by server", "warn");
-        }
-      } catch (_) {
-        showToast(lang === "ru" ? "Оплата отменена или недоступна" : "Payment canceled or unavailable", "warn");
       }
+      showToast(
+        lang === "ru"
+          ? `Укажи TON_CONNECT_MANIFEST_URL и TON_RECIPIENT_ADDRESS для оплаты ${amountGram} GRAM`
+          : `Set TON_CONNECT_MANIFEST_URL and TON_RECIPIENT_ADDRESS for ${amountGram} GRAM payment`,
+        "warn"
+      );
     }
 
-    async function payWithStars({ stars, reason, itemId = null, sku = null, onSuccess }) {
+    async function payWithStars({ stars, reason, itemId = null, onSuccess }) {
       if (!LEADERBOARD_API_URL) {
         showToast(lang === "ru" ? "Подключи API для оплаты Telegram Stars" : "API required for Telegram Stars payments", "warn");
         return;
       }
-      const resolvedSku = resolvePaymentSku({ reason, itemId, sku });
       try {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         const res = await fetch(`${baseUrl}/payments/stars/create-invoice`, {
           method: "POST",
-          headers: buildApiHeaders({ "Content-Type": "application/json" }),
-          body: JSON.stringify({ playerId: profileKey, sku: resolvedSku, stars, reason, itemId, initData: tgInitData })
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ playerId: profileKey, stars, reason, itemId, initData: tgInitData })
         });
-        const data = await res.json().catch(() => null);
-        if (!res.ok || !data?.ok) {
+        if (!res.ok) {
           showToast(
             lang === "ru"
-              ? `Не удалось создать счёт ⭐ ${stars} Stars`
-              : `Could not create ⭐ ${stars} Stars invoice`,
+              ? `Оплата ⭐ ${stars} Stars ожидает включения на сервере`
+              : `⭐ ${stars} Stars invoice route not enabled on server yet`,
             "warn"
           );
           return;
         }
-        const invoiceLink = data.invoiceLink || data.invoiceUrl;
-        if (invoiceLink && tg && typeof tg.openInvoice === "function") {
-          tg.openInvoice(invoiceLink, (status) => {
+        const data = await res.json();
+        if (data?.invoiceUrl && tg && typeof tg.openInvoice === "function") {
+          tg.openInvoice(data.invoiceUrl, (status) => {
             if (status === "paid") {
               onSuccess?.();
               showToast(lang === "ru" ? "⭐ Оплата прошла успешно!" : "⭐ Payment successful!", "ok");
-              setTimeout(() => syncProfileFromServer(), 1200);
-              setTimeout(() => syncProfileFromServer(), 3500);
             } else if (status === "failed") {
               showToast(lang === "ru" ? "Ошибка оплаты Stars" : "Stars payment failed", "warn");
             }
@@ -2873,44 +3549,19 @@
 
     function equipShopItem(item) {
       if (!item || !isItemOwned(item.id)) return;
-      if (item.slot === "armor") {
-        if (skin.armor === item.id) {
-          skin.armor = "";
-          localStorage.removeItem(pKey("skin_armor"));
-          showToast(lang === "ru" ? `Снято: ${item.name}` : `Unequipped: ${item.nameEn || item.name}`, "ok");
-        } else {
-          skin.armor = item.id;
-          localStorage.setItem(pKey("skin_armor"), item.id);
-          showToast(lang === "ru" ? `Надето: ${item.name}` : `Equipped: ${item.nameEn || item.name}`, "ok");
-        }
-      } else if (item.slot === "tip" || item.slot === "cape" || item.slot === "flag") {
+      if (item.slot === "cape" || item.slot === "tip" || item.slot === "flag") {
         skin[item.slot] = item.color;
         localStorage.setItem(pKey(`skin_${item.slot}`), item.color);
-        showToast(lang === "ru" ? `Надето: ${item.name}` : `Equipped: ${item.nameEn || item.name}`, "ok");
+        syncRegistryWithCurrentProfile();
+        syncSkinSwatches();
+        renderLeaderboard();
+        renderOwnedItemsPanel();
+        renderShop();
+        showToast(
+          lang === "ru" ? `Надето: ${item.name}` : `Equipped: ${item.nameEn || item.name}`,
+          "ok"
+        );
       }
-      syncRegistryWithCurrentProfile();
-      syncSkinSwatches();
-      renderLeaderboard();
-      renderOwnedItemsPanel();
-      renderShop();
-    }
-
-    function buildShopIconSvg(item) {
-      const col = item.color || "#38bdf8";
-      const trim = item.trim || "#ffffff";
-      if (item.slot === "armor") {
-        return `<svg width="42" height="42" viewBox="0 0 42 42" fill="none">
-          <path d="M12 10 L21 6 L30 10 L35 16 L31 20 L28 18 L28 33 L21 37 L14 33 L14 18 L11 20 L7 16 Z" fill="${col}" stroke="${trim}" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M21 10 L21 31" stroke="${trim}" stroke-width="1.6" stroke-opacity="0.7"/>
-          <path d="M15 21 L27 21" stroke="${trim}" stroke-width="1.4" stroke-opacity="0.55"/>
-        </svg>`;
-      }
-      return `<svg width="46" height="36" viewBox="0 0 46 36" fill="none">
-        <line x1="6" y1="28" x2="36" y2="8" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/>
-        <polygon points="40,5 28,6 33,10 34,16" fill="${col}" stroke="${trim}" stroke-width="1"/>
-        <polygon points="9,24 3,24 7,28" fill="${col}"/>
-        <polygon points="11,27 11,33 15,29" fill="${col}"/>
-      </svg>`;
     }
 
     function unlockShopItem(itemId) {
@@ -2928,31 +3579,10 @@
       const items = SHOP_ITEMS.filter((it) => activeShopCat === "all" || it.slot === activeShopCat);
       if (!items.length) {
         container.innerHTML = `
-          <div class="shop-empty">
-            <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
-              <circle cx="36" cy="36" r="32" fill="rgba(14,165,233,0.10)" stroke="rgba(125,211,252,0.35)" stroke-width="1.5" stroke-dasharray="4 4"/>
-              <path d="M22 30L36 22L50 30V46L36 54L22 46V30Z" fill="rgba(15,23,42,0.9)" stroke="#fbbf24" stroke-width="2"/>
-              <path d="M22 30L36 38L50 30M36 38V54" stroke="#38bdf8" stroke-width="1.8"/>
-              <circle cx="36" cy="18" r="3" fill="#fbbf24"/>
-            </svg>
-            <h3>${t().shopEmptyTitle}</h3>
-            <p>${t().shopEmptyDesc}</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
-              <button type="button" class="btn-inline" id="shopEmptyWalletBtn">💎 ${lang === "ru" ? "Привязать GRAM" : "Link GRAM"}</button>
-              <button type="button" class="btn-inline" id="shopEmptyArsenalBtn">🛡 ${t().skin}</button>
-            </div>
+          <div class="shop-soon-wrap">
+            <div class="shop-soon-pill" id="shopSoonPill">${t().shopSoon}</div>
           </div>
         `;
-        document.getElementById("shopEmptyWalletBtn")?.addEventListener("click", () => {
-          document.getElementById("walletPage").classList.add("open");
-          syncTelegramBackButton();
-        });
-        document.getElementById("shopEmptyArsenalBtn")?.addEventListener("click", () => {
-          document.getElementById("shopPage").classList.remove("open");
-          syncSkinSwatches();
-          document.getElementById("skinPage").classList.add("open");
-          syncTelegramBackButton();
-        });
         return;
       }
 
@@ -2960,40 +3590,20 @@
       grid.className = "shop-grid";
       items.forEach((item) => {
         const owned = isItemOwned(item.id);
-        const equipped = owned && (item.slot === "armor" ? skin.armor === item.id : skin[item.slot] === item.color);
+        const equipped = owned && skin[item.slot] === item.color;
         const card = document.createElement("div");
         card.className = "shop-card";
         const sw = document.createElement("div");
         sw.className = "shop-swatch";
-        sw.style.height = "68px";
-        sw.style.flexDirection = "column";
-        sw.style.gap = "4px";
-        sw.style.background = `radial-gradient(circle at 50% 40%, ${item.color}55, rgba(7,15,30,0.92) 78%)`;
-        sw.style.border = `1px solid ${item.trim || item.color}55`;
-        sw.innerHTML = buildShopIconSvg(item);
-        const titleEl = document.createElement("div");
-        titleEl.style.fontSize = "12px";
-        titleEl.style.fontWeight = "800";
-        titleEl.style.textAlign = "center";
-        titleEl.style.color = "#f8fafc";
-        titleEl.textContent = lang === "ru" ? item.name : (item.nameEn || item.name);
-        const tagEl = document.createElement("div");
-        tagEl.style.fontSize = "10px";
-        tagEl.style.fontWeight = "700";
-        tagEl.style.textAlign = "center";
-        tagEl.style.color = item.slot === "armor" ? "#93c5fd" : "#fde68a";
-        tagEl.textContent = item.slot === "armor"
-          ? (lang === "ru" ? "Броня" : "Armor")
-          : (lang === "ru" ? "Стрелы" : "Arrows");
+        sw.style.background = item.color;
+        sw.textContent = lang === "ru" ? item.name : (item.nameEn || item.name);
         card.appendChild(sw);
-        card.appendChild(titleEl);
-        card.appendChild(tagEl);
 
         if (owned) {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = equipped ? "btn-secondary" : "btn";
-          btn.textContent = equipped ? (item.slot === "armor" ? (lang === "ru" ? "Снять" : "Unequip") : t().equipped) : t().equip;
+          btn.textContent = equipped ? t().equipped : t().equip;
           btn.addEventListener("click", () => equipShopItem(item));
           card.appendChild(btn);
         } else {
@@ -3004,14 +3614,14 @@
           bStars.className = "shop-buy-btn stars";
           bStars.textContent = `⭐ ${item.priceStars}`;
           bStars.addEventListener("click", () => payWithStars({
-            stars: item.priceStars, reason: "shop_item", itemId: item.id, sku: item.sku || item.id, onSuccess: () => unlockShopItem(item.id)
+            stars: item.priceStars, reason: "shop_item", itemId: item.id, onSuccess: () => unlockShopItem(item.id)
           }));
           const bGram = document.createElement("button");
           bGram.type = "button";
           bGram.className = "shop-buy-btn gram";
           bGram.textContent = `💎 ${item.priceGram}`;
           bGram.addEventListener("click", () => payWithGram({
-            amountGram: item.priceGram, reason: "shop_item", itemId: item.id, sku: item.sku || item.id, onSuccess: () => unlockShopItem(item.id)
+            amountGram: item.priceGram, reason: "shop_item", itemId: item.id, onSuccess: () => unlockShopItem(item.id)
           }));
           row.appendChild(bStars);
           row.appendChild(bGram);
@@ -3038,7 +3648,7 @@
       }
       const frag = document.createDocumentFragment();
       owned.forEach((item) => {
-        const equipped = item.slot === "armor" ? skin.armor === item.id : skin[item.slot] === item.color;
+        const equipped = skin[item.slot] === item.color;
         const row = document.createElement("div");
         row.className = "owned-item-row";
         const left = document.createElement("div");
@@ -3060,7 +3670,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-inline";
-        btn.textContent = equipped ? (item.slot === "armor" ? (lang === "ru" ? "Снять" : "Unequip") : t().equipped) : t().equip;
+        btn.textContent = equipped ? t().equipped : t().equip;
         if (equipped) btn.style.borderColor = "#34d399";
         btn.addEventListener("click", () => equipShopItem(item));
         row.appendChild(left);
@@ -3112,9 +3722,9 @@
       },
       {
         ruTitle: "Смена позиции и рельеф",
-        ruDesc: "После твоего выстрела ты остаёшься на месте, а соперник перемещается на свой ход (и наоборот). Скалы блокируют стрелы — бери навес!",
+        ruDesc: "После выстрела бойцы далеко перемещаются по утёсу — дистанция и высота всегда меняются. Скалы блокируют стрелы, поэтому бери навес!",
         enTitle: "Repositioning & Terrain",
-        enDesc: "After you shoot you stay in place while your opponent repositions for their turn (and vice versa). Crags block low shots — lob your arrows!",
+        enDesc: "After every shot fighters move far across the cliffs, changing angle and range. Crags block low shots — lob your arrows!",
         svg: `<svg viewBox="0 0 340 160" fill="none">
           <path d="M12 136 L75 112 L118 88 L152 128 L152 152 L12 152 Z" fill="#182a3f" stroke="#7dd3fc" stroke-opacity="0.45"/>
           <path d="M196 132 L228 96 L282 114 L328 106 L328 152 L196 152 Z" fill="#182a3f" stroke="#fdba74" stroke-opacity="0.45"/>
@@ -3130,14 +3740,14 @@
       },
       {
         ruTitle: "25 жизней, PvP и Топ-100",
-        ruDesc: "Максимум 25 жизней: +1 жизнь даётся каждые 30 минут (мгновенно — 0.75 GRAM / 75 ⭐). Играй в PvP, поднимайся в Топ-100 и настраивай героя в Арсенале!",
+        ruDesc: "В сутки даётся 25 жизней против спама рейтингом (можно восстановить за 0.3 GRAM или 15 Stars). Играй в PvP, поднимайся в Топ-100 и украшай героя в Арсенале!",
         enTitle: "25 Lives, PvP & Top 100",
-        enDesc: "Up to 25 lives: +1 life regenerates every 30 min (instant refill: 0.75 GRAM / 75 ⭐). Duel in PvP, climb Top 100, and customize your hero in Armory!",
+        enDesc: "25 daily lives prevent rating spam (refill anytime for 0.3 GRAM or 15 Stars). Duel in PvP, climb Top 100, and customize your hero in Armory!",
         svg: `<svg viewBox="0 0 340 160" fill="none">
           <rect x="28" y="34" width="84" height="92" rx="14" fill="rgba(127,29,29,0.35)" stroke="#f87171"/>
           <text x="70" y="76" fill="#fecaca" font-size="24" font-weight="900" text-anchor="middle">❤️</text>
           <text x="70" y="102" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">25/25</text>
-          <text x="70" y="116" fill="#fca5a5" font-size="9" font-weight="700" text-anchor="middle">+1 / 30м</text>
+          <text x="70" y="116" fill="#fca5a5" font-size="8.5" font-weight="700" text-anchor="middle">0.3 GRAM · 15⭐</text>
           <rect x="128" y="24" width="84" height="108" rx="14" fill="rgba(154,52,18,0.38)" stroke="#fbbf24"/>
           <text x="170" y="72" fill="#fde047" font-size="26" font-weight="900" text-anchor="middle">⚔️</text>
           <text x="170" y="100" fill="#fff" font-size="14" font-weight="900" text-anchor="middle">PvP</text>
@@ -3195,11 +3805,6 @@
     let matchMode = "bot"; // "bot" | "pvp_local" | "pvp_online"
     let pvpP2Name = "Игрок 2";
     let pvpQueueActive = false;
-    let pvpPollTimer = null;
-
-    function stopPvpPolling() {
-      if (pvpPollTimer) { clearInterval(pvpPollTimer); pvpPollTimer = null; }
-    }
 
     function maybeShowOnboardingThen(fn) {
       if (localStorage.getItem(pKey("onboarding_done")) !== "1") {
@@ -3233,28 +3838,11 @@
       });
     }
 
-    function handlePvpMatched(matchId, opponentId) {
-      stopPvpPolling();
-      pvpQueueActive = false;
-      const statusBox = document.getElementById("pvpQueueStatus");
-      const statusTxt = document.getElementById("pvpQueueText");
-      const btn = document.getElementById("findOnlinePvpBtn");
-      if (btn) btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
-      if (statusBox) statusBox.style.display = "block";
-      if (statusTxt) {
-        statusTxt.textContent = lang === "ru"
-          ? `Соперник найден! Матч ${matchId} (${opponentId}). Синхронизация ходов скоро.`
-          : `Opponent found! Match ${matchId} (${opponentId}). Turn sync coming soon.`;
-      }
-      showToast(lang === "ru" ? "⚔️ Соперник найден!" : "⚔️ Opponent found!", "ok");
-    }
-
     async function tryFindOnlinePvp() {
       const statusBox = document.getElementById("pvpQueueStatus");
       const statusTxt = document.getElementById("pvpQueueText");
       const btn = document.getElementById("findOnlinePvpBtn");
       if (pvpQueueActive) {
-        stopPvpPolling();
         pvpQueueActive = false;
         statusBox.style.display = "none";
         btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
@@ -3270,50 +3858,23 @@
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         const res = await fetch(`${baseUrl}/pvp/queue`, {
           method: "POST",
-          headers: buildApiHeaders({ "Content-Type": "application/json" }),
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ playerId: profileKey, name: tgName, cape: skin.cape, initData: tgInitData })
         });
-        const data = await res.json().catch(() => null);
-        if (!res.ok || !data?.ok) {
-          stopPvpPolling();
+        if (!res.ok) {
           pvpQueueActive = false;
           statusBox.style.display = "none";
           btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
-          if (res.status === 409) {
-            if (data?.profile) applyServerProfile(data.profile);
-            openLivesModal();
-            return;
-          }
           showToast(
             lang === "ru"
-              ? "Онлайн-сервер PvP временно недоступен — попробуй локальную дуэль выше!"
-              : "Online PvP server unavailable — try Local Duel above!",
+              ? "Онлайн-сервер PvP ещё не запущен — играй в локальную дуэль выше!"
+              : "Online PvP server isn't live yet — try Local Duel above!",
             "warn"
           );
           return;
         }
-        if (data.matched && data.matchId) {
-          handlePvpMatched(data.matchId, data.opponentId || "Opponent");
-          return;
-        }
         statusTxt.textContent = lang === "ru" ? "Поиск соперника в сети..." : "Searching for opponent...";
-        stopPvpPolling();
-        pvpPollTimer = setInterval(async () => {
-          if (!pvpQueueActive) { stopPvpPolling(); return; }
-          try {
-            const stRes = await fetch(`${baseUrl}/pvp/status?playerId=${encodeURIComponent(profileKey)}`, {
-              cache: "no-store",
-              headers: buildApiHeaders()
-            });
-            if (!stRes.ok) return;
-            const stData = await stRes.json().catch(() => null);
-            if (stData?.ok && stData?.ticket?.matchId) {
-              handlePvpMatched(stData.ticket.matchId, stData.ticket.opponentId || "Opponent");
-            }
-          } catch (_) {}
-        }, 2000);
       } catch (_) {
-        stopPvpPolling();
         pvpQueueActive = false;
         statusBox.style.display = "none";
         btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
@@ -3857,8 +4418,7 @@
     let state = "MENU", currentTurn = "player", roundNumber = 1, stateTimer = 0;
     let turnTimeLeft = TURN_LIMIT_SEC, flightLaunchBoost = 0, flightPeakY = BASE_GROUND_Y;
     let deadTarget = null, lastHitTarget = null, lastShotMissed = false, nextTurnAfterMiss = "bot";
-    let timeSec = 0, screenShake = 0, hitstopFrames = 0, headshotFxTimer = 0;
-    const HEADSHOT_FX_MAX = 48;
+    let timeSec = 0, screenShake = 0, hitstopFrames = 0;
     let slowMoTimer = 0, slowMoScale = 1, scoutOverview = false, lastFrameMs = performance.now();
     let physicsAccum = 0, camPullBlend = 0, urgentHapticFired = false, startMatchLock = false;
     const FIXED_STEP_SEC = 1 / 60;
@@ -3896,10 +4456,7 @@
       const m = t();
       document.documentElement.lang = lang;
       document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
-      document.getElementById("menuArenaSub").textContent = m.arenaSub;
-      document.getElementById("hudArenaLabel").textContent = m.hudArena;
-      document.getElementById("heroKicker").textContent = m.heroKicker;
-      document.getElementById("heroHeadline").textContent = m.heroHeadline;
+      syncMapUI();
       document.getElementById("lbPageTitle").textContent = m.lbTitle;
       document.getElementById("lbBackBtn").textContent = m.back;
       document.getElementById("shopPageTitle").textContent = m.shopTitle;
@@ -3910,6 +4467,10 @@
       document.getElementById("pvpBackBtn").textContent = m.back;
       document.getElementById("pvpLabel").textContent = m.pvpLabel;
       document.getElementById("playBotLabel").textContent = m.fight;
+      const sbLbl = document.getElementById("storyBtnLabel");
+      if (sbLbl) sbLbl.textContent = m.storyBtn;
+      const sbBadge = document.getElementById("storySoonBadge");
+      if (sbBadge) sbBadge.textContent = m.storySoon;
       document.getElementById("openLeaderboardBtn").textContent = m.tabRating;
       document.getElementById("openShopBtn").textContent = m.tabShop;
       document.getElementById("openSkinBtn").textContent = m.skin;
@@ -3930,32 +4491,25 @@
       document.getElementById("rulesContent").innerHTML = m.rulesHtml;
       document.getElementById("replayTutorialBtn").textContent = m.tutReplay;
       document.getElementById("arsenalToShopBtn").textContent = m.tabShop;
-      const catAllBtn = document.getElementById("catAllBtn");
-      const catArmorBtn = document.getElementById("catArmorBtn");
-      const catTipBtn = document.getElementById("catTipBtn");
-      if (catAllBtn) catAllBtn.textContent = lang === "ru" ? "Все" : "All";
-      if (catArmorBtn) catArmorBtn.textContent = lang === "ru" ? "Броня" : "Armor";
-      if (catTipBtn) catTipBtn.textContent = lang === "ru" ? "Стрелы" : "Arrows";
-      const wGramBtn = document.getElementById("walletRefillGramBtn");
-      const wStarsBtn = document.getElementById("walletRefillStarsBtn");
-      if (wGramBtn) wGramBtn.textContent = lang === "ru" ? `❤️ Восстановить ${MAX_LIVES} жизней · ${LIVES_REFILL_GRAM} GRAM` : `❤️ Refill ${MAX_LIVES} lives · ${LIVES_REFILL_GRAM} GRAM`;
-      if (wStarsBtn) wStarsBtn.textContent = lang === "ru" ? `⭐ Восстановить ${MAX_LIVES} жизней · ${LIVES_REFILL_STARS} Stars` : `⭐ Refill ${MAX_LIVES} lives · ${LIVES_REFILL_STARS} Stars`;
-      const fShapeLbl = document.getElementById("flagShapeLabel");
-      const fEmblemLbl = document.getElementById("flagEmblemLabel");
-      if (fShapeLbl) fShapeLbl.textContent = lang === "ru" ? "Форма флага" : "Flag shape";
-      if (fEmblemLbl) fEmblemLbl.textContent = lang === "ru" ? "Эмблема на флаге" : "Flag emblem";
-      document.querySelectorAll("#skinSwatches .swatch").forEach((btn) => {
-        const lbl = lang === "ru" ? btn.dataset.ru : btn.dataset.en;
-        if (lbl) btn.textContent = lbl;
-      });
-      document.querySelectorAll("#flagShapeBtns .flag-opt-btn span[data-ru], #flagEmblemBtns .flag-opt-btn span[data-ru]").forEach((sp) => {
-        sp.textContent = lang === "ru" ? sp.dataset.ru : sp.dataset.en;
-      });
-      syncMusicButton(); syncLivesUI(); syncWalletUI(); updateHud(); renderLeaderboard(); renderShop(); renderOwnedItemsPanel();
+      const bmTitle = document.getElementById("botDiffModalTitle");
+      if (bmTitle) bmTitle.textContent = m.botModalTitle;
+      const bmSub = document.getElementById("botDiffModalSub");
+      if (bmSub) bmSub.textContent = m.botModalSub;
+      const dlN = document.getElementById("diffLowName"), dlD = document.getElementById("diffLowDesc");
+      const dmN = document.getElementById("diffMedName"), dmD = document.getElementById("diffMedDesc");
+      const dhN = document.getElementById("diffHardName"), dhD = document.getElementById("diffHardDesc");
+      if (dlN) dlN.textContent = m.diffLowName; if (dlD) dlD.textContent = m.diffLowDesc;
+      if (dmN) dmN.textContent = m.diffMedName; if (dmD) dmD.textContent = m.diffMedDesc;
+      if (dhN) dhN.textContent = m.diffHardName; if (dhD) dhD.textContent = m.diffHardDesc;
+      const sbc = document.getElementById("startBotConfirmBtn");
+      if (sbc) sbc.textContent = m.botStartBtn;
+      const cbd = document.getElementById("closeBotDiffModalBtn");
+      if (cbd) cbd.textContent = m.cancel;
+      syncMusicButton(); syncLivesUI(); syncWalletUI(); syncWindUI(false); updateHud(); renderLeaderboard(); renderShop(); renderOwnedItemsPanel();
     }
 
     function syncDiffButtons() {
-      document.querySelectorAll(".diff-chip").forEach((btn) => btn.classList.toggle("active", btn.dataset.diff === botDifficulty));
+      document.querySelectorAll(".diff-chip, .bot-diff-card").forEach((btn) => btn.classList.toggle("active", btn.dataset.diff === botDifficulty));
       const cfg = BOT_DIFFS[botDifficulty] || BOT_DIFFS.medium;
       const subEl = document.getElementById("playBotSub");
       if (subEl) subEl.textContent = `${botDifficulty[0].toUpperCase() + botDifficulty.slice(1)} · ${Math.round(cfg.accuracy * 100)}%`;
@@ -3965,199 +4519,16 @@
     function syncSkinSwatches() {
       const swatchGrid = document.getElementById("skinSwatches");
       const ownedPanel = document.getElementById("ownedItemsPanel");
-      const flagPanel = document.getElementById("flagCustomPanel");
       const isOwnedTab = activeSkinSlot === "owned";
-      const isFlagTab = activeSkinSlot === "flag";
       if (swatchGrid) swatchGrid.style.display = isOwnedTab ? "none" : "grid";
       if (ownedPanel) ownedPanel.classList.toggle("show", isOwnedTab);
-      if (flagPanel) flagPanel.classList.toggle("show", isFlagTab);
       if (isOwnedTab) {
         renderOwnedItemsPanel();
       } else {
         const curColor = skin[activeSkinSlot];
         document.querySelectorAll("#skinSwatches .swatch").forEach((btn) => btn.classList.toggle("active", btn.dataset.color === curColor));
       }
-      if (isFlagTab) {
-        document.querySelectorAll("#flagShapeBtns .flag-opt-btn").forEach((b) => b.classList.toggle("active", b.dataset.shape === skin.flagShape));
-        document.querySelectorAll("#flagEmblemBtns .flag-opt-btn").forEach((b) => b.classList.toggle("active", b.dataset.emblem === skin.flagEmblem));
-      }
       drawSkinPreview();
-    }
-
-    function isLightHex(hex) {
-      const h = safeHexColor(hex, "#0ea5e9").replace("#", "");
-      const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
-      const r = parseInt(full.slice(0, 2), 16);
-      const g = parseInt(full.slice(2, 4), 16);
-      const b = parseInt(full.slice(4, 6), 16);
-      return (r * 0.299 + g * 0.587 + b * 0.114) > 190;
-    }
-
-    function drawFlagEmblem(targetCtx, emblem, cx, cy, strokeCol, fillCol, scale = 1) {
-      if (!emblem || emblem === "none") return;
-      targetCtx.save();
-      targetCtx.translate(cx, cy);
-      targetCtx.scale(scale, scale);
-      targetCtx.strokeStyle = strokeCol;
-      targetCtx.fillStyle = fillCol;
-      targetCtx.lineWidth = 1.8;
-      targetCtx.lineCap = "round";
-      targetCtx.lineJoin = "round";
-      if (emblem === "anchor") {
-        targetCtx.beginPath();
-        targetCtx.arc(0, -6.5, 2.2, 0, Math.PI * 2);
-        targetCtx.moveTo(0, -4.3); targetCtx.lineTo(0, 7);
-        targetCtx.moveTo(-4, -1.2); targetCtx.lineTo(4, -1.2);
-        targetCtx.moveTo(-6, 3.2); targetCtx.quadraticCurveTo(0, 10, 6, 3.2);
-        targetCtx.stroke();
-      } else if (emblem === "crown") {
-        targetCtx.beginPath();
-        targetCtx.moveTo(-6.5, 4.5); targetCtx.lineTo(-7.5, -3);
-        targetCtx.lineTo(-3, 0.5); targetCtx.lineTo(0, -5.5);
-        targetCtx.lineTo(3, 0.5); targetCtx.lineTo(7.5, -3);
-        targetCtx.lineTo(6.5, 4.5); targetCtx.closePath();
-        targetCtx.fill(); targetCtx.stroke();
-      } else if (emblem === "swords") {
-        targetCtx.beginPath();
-        targetCtx.moveTo(-6, 6); targetCtx.lineTo(6, -6);
-        targetCtx.moveTo(6, 6); targetCtx.lineTo(-6, -6);
-        targetCtx.moveTo(-5.5, 1.5); targetCtx.lineTo(-1.5, 5.5);
-        targetCtx.moveTo(5.5, 1.5); targetCtx.lineTo(1.5, 5.5);
-        targetCtx.stroke();
-      } else if (emblem === "skull") {
-        targetCtx.beginPath();
-        targetCtx.arc(0, -1.5, 5.2, Math.PI * 0.85, Math.PI * 2.15);
-        targetCtx.lineTo(3.5, 5.5); targetCtx.lineTo(-3.5, 5.5); targetCtx.closePath();
-        targetCtx.fill();
-        targetCtx.fillStyle = strokeCol === "#ffffff" ? "#0f172a" : "#ffffff";
-        targetCtx.beginPath();
-        targetCtx.arc(-2, -1.2, 1.2, 0, Math.PI * 2);
-        targetCtx.arc(2, -1.2, 1.2, 0, Math.PI * 2);
-        targetCtx.fill();
-      } else if (emblem === "shield") {
-        targetCtx.beginPath();
-        targetCtx.moveTo(0, -6.5); targetCtx.lineTo(5.8, -4.2);
-        targetCtx.quadraticCurveTo(5.8, 3.2, 0, 7.2);
-        targetCtx.quadraticCurveTo(-5.8, 3.2, -5.8, -4.2);
-        targetCtx.closePath();
-        targetCtx.fill(); targetCtx.stroke();
-      } else if (emblem === "star") {
-        targetCtx.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const rad = i % 2 === 0 ? 7.2 : 3.2;
-          const ang = -Math.PI / 2 + (i * Math.PI) / 5;
-          const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
-          if (i === 0) targetCtx.moveTo(px, py); else targetCtx.lineTo(px, py);
-        }
-        targetCtx.closePath();
-        targetCtx.fill();
-      } else if (emblem === "flame") {
-        targetCtx.beginPath();
-        targetCtx.moveTo(0, -7.2);
-        targetCtx.bezierCurveTo(6, -2.5, 6.2, 4.5, 0, 6.8);
-        targetCtx.bezierCurveTo(-6.2, 4.5, -6, -2.5, -1.2, -1.2);
-        targetCtx.quadraticCurveTo(-1, -4.5, 0, -7.2);
-        targetCtx.closePath();
-        targetCtx.fill();
-      }
-      targetCtx.restore();
-    }
-
-    function drawFlagCloth(targetCtx, color, shape, emblem, w1 = 0, w2 = 0, topY = -110, width = 26, height = 46) {
-      const half = width * 0.5;
-      const botY = topY + height;
-      const light = isLightHex(color);
-      const fg = targetCtx.createLinearGradient(-half, topY, half, botY);
-      fg.addColorStop(0, color);
-      fg.addColorStop(0.75, color);
-      fg.addColorStop(1, light ? "#cbd5e1" : "#0b1220");
-      targetCtx.fillStyle = fg;
-      targetCtx.beginPath();
-      if (shape === "pennant") {
-        targetCtx.moveTo(-half, topY);
-        targetCtx.lineTo(half, topY);
-        targetCtx.quadraticCurveTo(half * 0.65 + w1 * 0.55, topY + height * 0.52, w2 * 0.85, botY + 4);
-        targetCtx.quadraticCurveTo(-half * 0.65 + w1 * 0.45, topY + height * 0.52, -half, topY);
-      } else if (shape === "banner") {
-        targetCtx.moveTo(-half, topY);
-        targetCtx.lineTo(half, topY);
-        targetCtx.quadraticCurveTo(half + w1 * 0.55, topY + height * 0.5, half - 1 + w2 * 0.6, botY);
-        targetCtx.lineTo(-half + 1 + w2 * 0.5, botY);
-        targetCtx.quadraticCurveTo(-half + w1 * 0.45, topY + height * 0.5, -half, topY);
-      } else if (shape === "chevron") {
-        targetCtx.moveTo(-half, topY);
-        targetCtx.lineTo(half, topY);
-        targetCtx.quadraticCurveTo(half + w1 * 0.45, topY + height * 0.58, half - 2 + w2 * 0.45, botY - 12);
-        targetCtx.lineTo(w2 * 0.65, botY + 4);
-        targetCtx.lineTo(-half + 2 + w2 * 0.45, botY - 12);
-        targetCtx.quadraticCurveTo(-half + w1 * 0.45, topY + height * 0.58, -half, topY);
-      } else if (shape === "ribbon") {
-        targetCtx.moveTo(-half, topY);
-        targetCtx.lineTo(half + 2, topY);
-        targetCtx.quadraticCurveTo(half + 3 + w1 * 0.6, topY + height * 0.35, half - 1 + w2 * 0.7, botY - 4);
-        targetCtx.lineTo(half * 0.38 + w1 * 0.5, botY - 14);
-        targetCtx.lineTo(w2 * 0.55, botY + 3);
-        targetCtx.lineTo(-half * 0.38 + w1 * 0.45, botY - 14);
-        targetCtx.lineTo(-half + 1 + w2 * 0.55, botY - 4);
-        targetCtx.quadraticCurveTo(-half - 1 + w1 * 0.4, topY + height * 0.35, -half, topY);
-      } else {
-        // swallowtail (classic forked banner)
-        targetCtx.moveTo(-half, topY);
-        targetCtx.lineTo(half, topY);
-        targetCtx.quadraticCurveTo(half + 1 + w1 * 0.6, topY + height * 0.45, half - 1 + w2 * 0.7, botY);
-        targetCtx.lineTo(w1 * 0.5, botY - 13);
-        targetCtx.lineTo(-half + 1 + w2 * 0.5, botY);
-        targetCtx.quadraticCurveTo(-half + 2 + w1 * 0.5, topY + height * 0.45, -half, topY);
-      }
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.strokeStyle = light ? "rgba(15, 23, 42, 0.55)" : "rgba(255, 255, 255, 0.4)";
-      targetCtx.lineWidth = 1.25;
-      targetCtx.stroke();
-
-      const embColor = light ? "#0f172a" : "rgba(255, 255, 255, 0.9)";
-      const embFill = light ? "#1e293b" : "rgba(255, 255, 255, 0.85)";
-      const embY = shape === "pennant" ? topY + height * 0.34 : topY + height * 0.38;
-      drawFlagEmblem(targetCtx, emblem, w1 * 0.25, embY, embColor, embFill, shape === "pennant" ? 0.82 : 0.95);
-    }
-
-    function drawArmorOverlay(targetCtx, armorItem, shoulderX, shoulderY, hipY) {
-      if (!armorItem) return;
-      const col = armorItem.color || "#94a3b8";
-      const trim = armorItem.trim || "#e2e8f0";
-      targetCtx.save();
-      // Chestplate / cuirass
-      targetCtx.fillStyle = col;
-      targetCtx.strokeStyle = trim;
-      targetCtx.lineWidth = 1.2;
-      targetCtx.beginPath();
-      targetCtx.moveTo(shoulderX - 6.8, shoulderY + 1);
-      targetCtx.lineTo(shoulderX + 7.2, shoulderY + 1);
-      targetCtx.lineTo(6.0, hipY - 5);
-      targetCtx.lineTo(0.2, hipY - 1);
-      targetCtx.lineTo(-5.8, hipY - 5);
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.stroke();
-      // Center ridge sheen
-      targetCtx.strokeStyle = trim;
-      targetCtx.globalAlpha = 0.72;
-      targetCtx.lineWidth = 1.0;
-      targetCtx.beginPath();
-      targetCtx.moveTo(shoulderX + 0.5, shoulderY + 3);
-      targetCtx.lineTo(0.2, hipY - 3);
-      targetCtx.stroke();
-      targetCtx.globalAlpha = 1;
-      // Sculpted shoulder pauldron
-      targetCtx.fillStyle = col;
-      targetCtx.strokeStyle = trim;
-      targetCtx.lineWidth = 1.1;
-      targetCtx.beginPath();
-      targetCtx.arc(shoulderX + 1.5, shoulderY + 1.5, 6.2, Math.PI * 0.95, Math.PI * 2.1);
-      targetCtx.closePath();
-      targetCtx.fill();
-      targetCtx.stroke();
-      targetCtx.restore();
     }
 
     /* ================================================================
@@ -4188,10 +4559,16 @@
       pctx.beginPath(); pctx.moveTo(fx, fy); pctx.lineTo(fx, fy - 128); pctx.moveTo(fx - 18, fy - 116); pctx.lineTo(fx + 18, fy - 116); pctx.stroke();
       pctx.fillStyle = "#cbd5e1";
       pctx.beginPath(); pctx.moveTo(fx, fy - 140); pctx.lineTo(fx - 4.5, fy - 126); pctx.lineTo(fx + 4.5, fy - 126); pctx.closePath(); pctx.fill();
-      pctx.save();
-      pctx.translate(fx, fy);
-      drawFlagCloth(pctx, skin.flag, skin.flagShape, skin.flagEmblem, 0, 0, -114, 28, 48);
-      pctx.restore();
+      const fGrad = pctx.createLinearGradient(fx - 15, fy - 114, fx + 15, fy - 62);
+      fGrad.addColorStop(0, skin.flag); fGrad.addColorStop(1, "#0b1220");
+      pctx.fillStyle = fGrad;
+      pctx.beginPath();
+      pctx.moveTo(fx - 14, fy - 114); pctx.lineTo(fx + 14, fy - 114);
+      pctx.quadraticCurveTo(fx + 18, fy - 92, fx + 15, fy - 66);
+      pctx.lineTo(fx, fy - 80); pctx.lineTo(fx - 13, fy - 66);
+      pctx.quadraticCurveTo(fx - 11, fy - 92, fx - 14, fy - 114);
+      pctx.closePath(); pctx.fill();
+      pctx.strokeStyle = "rgba(255,255,255,0.4)"; pctx.lineWidth = 1.2; pctx.stroke();
 
       // Archer Preview (matches sleek in-game stickman silhouette!)
       const sx = 212, sy = 205;
@@ -4261,14 +4638,6 @@
       pctx.quadraticCurveTo(sx, sy - 44, sx - 4.4, sy - 47);
       pctx.closePath(); pctx.fill();
 
-      // Equipped armor cuirass on preview
-      const previewArmor = getEquippedArmorItem();
-      if (previewArmor) {
-        pctx.save();
-        pctx.translate(sx, sy);
-        drawArmorOverlay(pctx, previewArmor, 2, -95, -49);
-        pctx.restore();
-      }
       // Waist sash & neck scarf wrap
       pctx.fillStyle = skin.cape;
       pctx.beginPath(); pctx.roundRect(sx - 4.6, sy - 54.5, 9.2, 3.4, 1.5); pctx.fill();
@@ -4374,37 +4743,16 @@
       return bestX;
     }
 
-    function repositionSingleFighter(who) {
-      const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;
-      const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135;
-      const f = who === "player" ? player : bot;
-      const other = who === "player" ? bot : player;
-      const minX = who === "player" ? leftMin : rightMin;
-      const maxX = who === "player" ? leftMax : rightMax;
-      let nextX = pickStableX(minX, maxX, f.x, REPOSITION_MIN_MOVE);
-      if (Math.abs(nextX - other.x) < 620) {
-        if (who === "player" && nextX > leftMax - 110) nextX = Math.max(leftMin + 40, nextX - 180);
-        if (who === "bot" && nextX < rightMin + 110) nextX = Math.min(rightMax - 40, nextX + 180);
-      }
-      f.x = nextX;
-      f.y = getGroundY(f.x);
-      player.facing = player.x <= bot.x ? 1 : -1;
-      bot.facing = -player.facing;
-      f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2); n.y = f.y - 93 + i * 7.2; });
-      spawnReleaseSparks(f.x, f.y - 4, -Math.PI * 0.5, 0.55, true);
-      f.pullPower = 0;
-      f.drawProgress = 0;
-    }
-
     function repositionFightersForRound(resetHp = false) {
-      const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;
-      const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135;
+      const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;   // ~[135 .. 900] (765px wide!)
+      const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135; // ~[1300 .. 2065] (765px wide!)
       const prevPx = resetHp ? null : player.x;
       const prevBx = resetHp ? null : bot.x;
       const minMove = resetHp ? 0 : REPOSITION_MIN_MOVE;
 
       let pX = pickStableX(leftMin, leftMax, prevPx, minMove);
       let bX = pickStableX(rightMin, rightMax, prevBx, minMove);
+      // Keep healthy chasm duel spacing while allowing wide close-to-edge & far snipe positions
       if (Math.abs(bX - pX) < 620) {
         if (pX > leftMax - 110) pX = Math.max(leftMin + 40, pX - 180);
         if (bX < rightMin + 110) bX = Math.min(rightMax - 40, bX + 180);
@@ -4422,7 +4770,7 @@
 
     syncRegistryWithCurrentProfile();
     syncDiffButtons(); rebuildVisualCaches(); syncSkinSwatches(); renderAdminPage(); applyLanguage();
-    fetchRemoteLeaderboard(); flushPendingMatches(); syncProfileFromServer();
+    fetchRemoteLeaderboard(); flushPendingMatches();
 
     function resize() {
       syncMobileSafeAreas();
@@ -4473,11 +4821,11 @@
 
     function showMenu() {
       state = "MENU"; drag.active = false; drag.canceled = false; scoutOverview = false;
-      slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; headshotFxTimer = 0; camPullBlend = 0; urgentHapticFired = false;
+      slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; camPullBlend = 0; urgentHapticFired = false;
       clearRagdoll(); gameoverEl.classList.remove("show"); hudEl.classList.add("hidden"); bannerEl.classList.add("hidden");
-      bannerEl.classList.remove("urgent");
+      bannerEl.classList.remove("urgent"); syncWindUI(false);
       scoutBtnEl.classList.remove("show"); powerWrapEl.classList.remove("show"); tutorialTipEl.classList.remove("show");
-      menuLayerEl.classList.remove("hidden"); syncLivesUI(); syncWalletUI(); updateHud(); renderLeaderboard(); fetchRemoteLeaderboard(); flushPendingMatches();
+      menuLayerEl.classList.remove("hidden"); syncLivesUI(); syncWalletUI(); syncMapUI(); updateHud(); renderLeaderboard(); fetchRemoteLeaderboard(); flushPendingMatches();
     }
 
     function startMatch() {
@@ -4487,7 +4835,7 @@
       startMusicLoop(); terrainSeed = Math.random() * 16; rebuildVisualCaches(); recordTelemetry("match_start");
       menuLayerEl.classList.add("hidden"); gameoverEl.classList.remove("show");
       hudEl.classList.remove("hidden"); bannerEl.classList.remove("hidden");
-      syncDiffButtons(); updateHud(); startDiceRoll();
+      syncDiffButtons(); syncWindUI(false); updateHud(); startDiceRoll();
     }
 
     scoutBtnEl.addEventListener("click", () => { if (state === "AIMING" && isHumanTurn()) { scoutOverview = !scoutOverview; syncAimUI(); } });
@@ -4500,63 +4848,158 @@
 
     function pruneExpiredArrows() { for (let i = stuckArrows.length - 1; i >= 0; i--) if (roundNumber >= stuckArrows[i].expiresRound) stuckArrows.splice(i, 1); }
 
-    function trajectoryClearsTerrain(startX, startY, vx, vy, targetX) {
-      let x = startX, y = startY, cvy = vy;
-      for (let step = 0; step < 260; step++) {
-        cvy += GRAVITY; x += vx; y += cvy;
-        if ((vx < 0 && x <= targetX + 26) || (vx > 0 && x >= targetX - 26)) return true;
+    function simulateArrowShot(shooter, aimAngle, power, target, windAccel) {
+      const speed = 11.8 + power * 14.8;
+      const launchAngle = shooter.facing === 1 ? aimAngle : Math.PI - aimAngle;
+      let x = shooter.x + shooter.facing * 36;
+      let y = shooter.y - 88;
+      let vx = Math.cos(launchAngle) * speed;
+      let vy = Math.sin(launchAngle) * speed;
+      let boost = 14;
+      let bestDistSq = Infinity;
+      const tx = target.x, ty = target.y, tyMid = ty - 82;
+
+      for (let step = 0; step < 340; step++) {
+        if (boost > 0) boost--;
+        const dt = boost > 0 ? 0.68 : 1;
+        const prevX = x, prevY = y;
+        vx += windAccel * dt;
+        vy += GRAVITY * dt;
+        x += vx * dt;
+        y += vy * dt;
+
+        const dx = x - tx;
+        if (dx > -70 && dx < 70) {
+          const dy = y - tyMid;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < bestDistSq) bestDistSq = dSq;
+          if (y >= ty - 148 && y <= ty + 20) {
+            const hit = checkHitSegment(target, prevX, prevY, x, y);
+            if (hit) return { hit: true, zone: hit.zone, hitX: hit.hitX, hitY: hit.hitY, dist: 0 };
+          }
+        } else if (step > 12 && Math.abs(dx) < 220) {
+          const dy = y - tyMid;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < bestDistSq) bestDistSq = dSq;
+        }
+
         const inAbyss = Math.abs(x - ABYSS_CENTER) < ABYSS_HALF_W;
-        if (!inAbyss && y >= getGroundY(x) - 6) return false;
+        if (x < -300 || x > WORLD_WIDTH + 300 || y > BASE_GROUND_Y + 950) {
+          return { hit: false, zone: null, dist: Math.sqrt(bestDistSq) };
+        }
+        if (y > 410) {
+          const gy = getGroundY(x);
+          if ((inAbyss && y >= gy + 36) || (!inAbyss && y >= gy)) {
+            return { hit: false, zone: null, dist: Math.sqrt(bestDistSq) };
+          }
+        }
       }
-      return true;
+      return { hit: false, zone: null, dist: Math.sqrt(bestDistSq) };
     }
 
     function computeBotAim() {
       const cfg = BOT_DIFFS[botDifficulty] || BOT_DIFFS.medium;
-      const startX = bot.x + bot.facing * 36, startY = bot.y - 88;
-      const dist = Math.abs(startX - player.x), dx = Math.max(120, dist);
-      const zoneOffset = Math.random() < 0.35 ? -118 : (Math.random() < 0.8 ? -88 : -42);
-      const dy = (player.y + zoneOffset) - startY;
-      let bestAngle = -0.78, bestPower = cfg.powerBias, bestErr = Infinity, foundSolution = false;
+      const windAccel = getWindAccel();
+      const hits = { head: [], body: [], legs: [] };
+      let closest = { angle: -0.78, power: 0.92, dist: Infinity };
 
-      const powerCandidates = [0.50, 0.62, 0.72, 0.80, cfg.powerBias, 0.90, 0.96, 1.0];
-      for (const pwr of powerCandidates) {
-        const speed = 11.8 + pwr * 14.8, v2 = speed * speed;
-        const disc = v2 * v2 - GRAVITY * (GRAVITY * dx * dx + 2 * dy * v2);
-        if (disc < 0) continue;
-        const sqrtD = Math.sqrt(disc);
-        // Check both flat arc and high lobbing arc in case a rocky ridge blocks the low arc
-        const candidates = [
-          -Math.atan(Math.max(0.22, (v2 - sqrtD) / (GRAVITY * dx))),
-          -Math.atan(Math.max(0.22, (v2 + sqrtD) / (GRAVITY * dx)))
-        ];
-        for (const angle of candidates) {
-          if (angle < -1.32 || angle > -0.18) continue;
-          const launchAngle = bot.facing === 1 ? angle : Math.PI - angle;
-          const clears = trajectoryClearsTerrain(startX, startY, Math.cos(launchAngle) * speed, Math.sin(launchAngle) * speed, player.x);
-          const penalty = clears ? 0 : 10;
-          const err = Math.abs(pwr - cfg.powerBias) + penalty + (angle < -1.05 ? 0.15 : 0);
-          if (err < bestErr) { bestErr = err; bestAngle = angle; bestPower = pwr; foundSolution = true; }
+      // Roll desired zone up front so we can keep the search crisp & fast on mobile
+      const w = cfg.zoneWeights;
+      const rZone = Math.random();
+      const order = rZone < w.head
+        ? ["head", "body", "legs"]
+        : (rZone < w.head + w.body ? ["body", "head", "legs"] : ["legs", "body", "head"]);
+      const desiredZone = order[0];
+
+      // Build shuffled power sweep so bot shots vary naturally instead of always picking lowest/highest arc
+      const powers = [];
+      for (let pwr = 0.46; pwr <= 1.0001; pwr += 0.04) powers.push(Math.min(1, Math.round(pwr * 1000) / 1000));
+      for (let i = powers.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = powers[i]; powers[i] = powers[j]; powers[j] = tmp;
+      }
+
+      // Fast exact physics sweep (mirroring updateArrow() with wind + launch boost)
+      let done = false;
+      for (let pi = 0; pi < powers.length && !done; pi++) {
+        const p = powers[pi];
+        for (let ang = -1.28; ang <= -0.18; ang += 0.024) {
+          const a = Math.round(ang * 1000) / 1000;
+          const res = simulateArrowShot(bot, a, p, player, windAccel);
+          if (res.hit && res.zone) {
+            if (hits[res.zone].length < 4) hits[res.zone].push({ angle: a, power: p });
+            if (hits[desiredZone].length >= 2) { done = true; break; }
+          } else if (res.dist < closest.dist) {
+            closest = { angle: a, power: p, dist: res.dist };
+          }
         }
       }
-      if (!foundSolution) {
-        // Fallback: max power at ~45 deg biased by elevation difference
-        bestPower = 1.0;
-        bestAngle = Math.max(-1.05, Math.min(-0.45, -0.78 + Math.atan2(dy, dx) * 0.35));
+
+      // Ultra-fine refinement around closest approach if coarse sweep missed a tight ridge gap or desired zone
+      if (hits[desiredZone].length === 0) {
+        for (let dp = -0.06; dp <= 0.0601; dp += 0.01) {
+          const p = Math.max(0.42, Math.min(1, closest.power + dp));
+          for (let da = -0.08; da <= 0.0801; da += 0.008) {
+            const a = Math.max(-1.32, Math.min(-0.18, closest.angle + da));
+            const res = simulateArrowShot(bot, a, p, player, windAccel);
+            if (res.hit && res.zone) {
+              if (hits[res.zone].length < 4) hits[res.zone].push({ angle: a, power: p });
+              if (hits[desiredZone].length >= 1) break;
+            } else if (res.dist < closest.dist) {
+              closest = { angle: a, power: p, dist: res.dist };
+            }
+          }
+          if (hits[desiredZone].length >= 1) break;
+        }
       }
 
-      const hitRoll = Math.random() < cfg.accuracy, distScale = Math.max(0.85, Math.min(1.35, dist / 1450));
-      botTargetAngle = Math.max(-1.32, Math.min(-0.18, bestAngle + (Math.random() - 0.5) * (hitRoll ? cfg.angleJitter * 0.45 : cfg.angleJitter * 2.4) * distScale));
-      botTargetPower = Math.max(0.45, Math.min(1, bestPower + (Math.random() - 0.5) * (hitRoll ? cfg.powerJitter * 0.5 : cfg.powerJitter * 2.2)));
+      const pickHit = () => {
+        for (const z of order) {
+          if (hits[z].length) return hits[z][Math.floor(Math.random() * hits[z].length)];
+        }
+        return null;
+      };
+
+      const wantHit = Math.random() < cfg.accuracy;
+      const verifiedHit = pickHit();
+
+      if (wantHit && verifiedHit) {
+        botTargetAngle = verifiedHit.angle;
+        botTargetPower = verifiedHit.power;
+        return;
+      }
+
+      // Intentional near-miss verified NOT to accidentally clip the player hitbox
+      const baseShot = verifiedHit || closest;
+      const [minOff, maxOff] = cfg.missBand;
+      for (let attempt = 0; attempt < 24; attempt++) {
+        const signA = Math.random() < 0.5 ? -1 : 1;
+        const signP = Math.random() < 0.5 ? -1 : 1;
+        const dAng = signA * (minOff + Math.random() * (maxOff - minOff));
+        const dPwr = signP * (0.015 + Math.random() * 0.045);
+        const testA = Math.max(-1.32, Math.min(-0.18, baseShot.angle + dAng));
+        const testP = Math.max(0.45, Math.min(1, baseShot.power + dPwr));
+        if (!simulateArrowShot(bot, testA, testP, player, windAccel).hit) {
+          botTargetAngle = testA;
+          botTargetPower = testP;
+          return;
+        }
+      }
+
+      // Guaranteed fallback
+      botTargetAngle = Math.max(-1.32, Math.min(-0.18, baseShot.angle + (wantHit ? 0 : 0.09)));
+      botTargetPower = Math.max(0.45, Math.min(1, baseShot.power));
     }
 
     function startDiceRoll() {
       state = "DICE"; roundNumber = 1; dice.rolling = true; dice.ticks = 0; turnTimeLeft = TURN_LIMIT_SEC;
-      deadTarget = null; lastHitTarget = null; lastShotMissed = false; screenShake = 0; hitstopFrames = 0; headshotFxTimer = 0; slowMoTimer = 0; slowMoScale = 1; scoutOverview = false;
+      deadTarget = null; lastHitTarget = null; lastShotMissed = false; screenShake = 0; hitstopFrames = 0; slowMoTimer = 0; slowMoScale = 1; scoutOverview = false;
       camPullBlend = 0; urgentHapticFired = false; drag.active = false; drag.canceled = false;
       arrow.active = false; arrow.trail = []; lastAimTrace = null;
       stuckArrows.length = 0; bloodParticles.length = 0; sparkParticles.length = 0;
       rockChips.length = 0; impactRings.length = 0; floatingTexts.length = 0; groundDecals.length = 0;
+      wind.shotsInCycle = 0;
+      rollWind(false);
       repositionFightersForRound(true); bannerEl.classList.remove("urgent"); bannerEl.textContent = lang === "ru" ? "Жребий..." : "Rolling dice...";
     }
 
@@ -4564,8 +5007,9 @@
       currentTurn = turn; state = "AIMING"; scoutOverview = false; turnTimeLeft = TURN_LIMIT_SEC; lastPeakHaptic = false; lastMidHaptic = false;
       urgentHapticFired = false; camPullBlend = 0; drag.active = false; drag.canceled = false;
       lastShotMissed = false; pruneExpiredArrows(); bannerEl.classList.remove("urgent");
-      if (roundNumber > 1) repositionSingleFighter(turn);
+      if (roundNumber > 1) repositionFightersForRound(false);
       (turn === "player" ? player : bot).drawProgress = 0;
+      syncWindUI(false);
       if (matchMode === "pvp_local") {
         bannerEl.textContent = `${turn === "player" ? tgName : pvpP2Name} · ${TURN_LIMIT_SEC}${t().secUnit}`;
       } else if (turn === "player") {
@@ -4659,76 +5103,16 @@
       }
     }
 
-    function getArcherHitbox(target) {
-      const backFootX = -18, frontFootX = 18;
-      const backFootDY = Math.max(-14, Math.min(10, getGroundY(target.x + target.facing * backFootX) - target.y));
-      const frontFootDY = Math.max(-14, Math.min(10, getGroundY(target.x + target.facing * frontFootX) - target.y));
-      const groundDrop = Math.max(0, Math.min(backFootDY, frontFootDY));
-      const hipY = -49 + groundDrop * 0.35;
-      const shoulderY = hipY - 46;
-      const shoulderXLocal = 2.0; // stable center matching drawArcher pose
-      const headCx = target.x + (shoulderXLocal + 1.5) * target.facing;
-      const headCy = target.y + (shoulderY - 21);
-      const headR = 20.5; // covers visual 18.2px sphere + chin cleanly
-      return {
-        groundDrop,
-        hipY,
-        shoulderY,
-        headCx,
-        headCy,
-        headR,
-        bodyCx: target.x + shoulderXLocal * target.facing,
-        bodyTop: target.y + (shoulderY - 1),
-        bodyBottom: target.y + (hipY + 2),
-        bodyHalfW: 16.5,
-        legsTop: target.y + (hipY + 2),
-        legsBottom: target.y + 4,
-        legsHalfW: 21
-      };
-    }
-
-    function segmentIntersectsCircle(x1, y1, x2, y2, cx, cy, r) {
-      const dx = x2 - x1, dy = y2 - y1;
-      const fx = x1 - cx, fy = y1 - cy;
-      const a = dx * dx + dy * dy;
-      if (a < 1e-6) {
-        return fx * fx + fy * fy <= r * r ? { t: 0, x: x1, y: y1 } : null;
-      }
-      const b = 2 * (fx * dx + fy * dy);
-      const c = fx * fx + fy * fy - r * r;
-      let disc = b * b - 4 * a * c;
-      if (disc < 0) return null;
-      disc = Math.sqrt(disc);
-      const t1 = (-b - disc) / (2 * a);
-      const t2 = (-b + disc) / (2 * a);
-      const t = t1 >= 0 && t1 <= 1 ? t1 : (t2 >= 0 && t2 <= 1 ? t2 : (t1 < 0 && t2 > 1 ? 0 : -1));
-      if (t < 0) return null;
-      return { t, x: x1 + dx * t, y: y1 + dy * t };
-    }
-
     function classifyPoint(target, sx, sy) {
-      const hb = getArcherHitbox(target);
-      if (Math.hypot(sx - hb.headCx, sy - hb.headCy) <= hb.headR) return "head";
-      if (sy >= hb.bodyTop && sy < hb.bodyBottom && Math.abs(sx - hb.bodyCx) <= hb.bodyHalfW) return "body";
-      if (sy >= hb.legsTop && sy <= hb.legsBottom && Math.abs(sx - target.x) <= hb.legsHalfW) return "legs";
+      const dx = sx - target.x, dy = sy - target.y;
+      if (Math.hypot(dx, dy + 116) <= 22 && Math.abs(dx) <= 23) return "head";
+      if (dy >= -98 && dy < -48 && Math.abs(dx) <= 17) return "body";
+      if (dy >= -50 && dy <= 4 && Math.abs(dx) <= 21) return "legs";
       return null;
     }
 
     function checkHitSegment(target, x1, y1, x2, y2) {
-      const hb = getArcherHitbox(target);
-      // Priority 1: exact segment-circle check for head so chin/lower-head hits ALWAYS register as HEAD
-      const headHit = segmentIntersectsCircle(x1, y1, x2, y2, hb.headCx, hb.headCy, hb.headR);
-      if (headHit) return { zone: "head", hitX: headHit.x, hitY: headHit.y };
-      // Priority 2: fine sampling for body & legs
-      for (let i = 0; i <= 24; i++) {
-        const k = i / 24, sx = x1 + (x2 - x1) * k, sy = y1 + (y2 - y1) * k;
-        if (sy >= hb.bodyTop && sy < hb.bodyBottom && Math.abs(sx - hb.bodyCx) <= hb.bodyHalfW) {
-          return { zone: "body", hitX: sx, hitY: sy };
-        }
-        if (sy >= hb.legsTop && sy <= hb.legsBottom && Math.abs(sx - target.x) <= hb.legsHalfW) {
-          return { zone: "legs", hitX: sx, hitY: sy };
-        }
-      }
+      for (let i = 0; i <= 16; i++) { const k = i / 16, sx = x1 + (x2 - x1) * k, sy = y1 + (y2 - y1) * k, zone = classifyPoint(target, sx, sy); if (zone) return { zone, hitX: sx, hitY: sy }; }
       return null;
     }
 
@@ -4789,12 +5173,33 @@
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
 
-    // Language & Difficulty
+    // Language, Map & Difficulty
     document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => { lang = b.dataset.lang; localStorage.setItem(pKey("lang"), lang); applyLanguage(); }));
-    document.querySelectorAll(".diff-chip").forEach((b) => b.addEventListener("click", () => { botDifficulty = b.dataset.diff; localStorage.setItem(pKey("diff"), botDifficulty); syncDiffButtons(); }));
+    document.querySelectorAll(".map-btn").forEach((b) => b.addEventListener("click", () => { selectMap(b.dataset.map); triggerHaptic("light"); }));
+    document.querySelectorAll(".diff-chip, .bot-diff-card").forEach((b) => b.addEventListener("click", () => {
+      botDifficulty = b.dataset.diff;
+      localStorage.setItem(pKey("diff"), botDifficulty);
+      syncDiffButtons();
+      triggerHaptic("light");
+    }));
 
-    // Primary Actions (PvP big, Bot smaller)
-    document.getElementById("playBtn").addEventListener("click", startBotMatchGuarded);
+    // Primary Actions (PvP big, Bot opens difficulty modal, Story SOON)
+    document.getElementById("playBtn").addEventListener("click", () => {
+      syncDiffButtons();
+      document.getElementById("botDiffModal")?.classList.add("show");
+      triggerHaptic("light");
+    });
+    document.getElementById("startBotConfirmBtn")?.addEventListener("click", () => {
+      document.getElementById("botDiffModal")?.classList.remove("show");
+      startBotMatchGuarded();
+    });
+    document.getElementById("closeBotDiffModalBtn")?.addEventListener("click", () => {
+      document.getElementById("botDiffModal")?.classList.remove("show");
+    });
+    document.getElementById("openStoryBtn")?.addEventListener("click", () => {
+      triggerHaptic("light");
+      showToast(t().storyToast, "warn");
+    });
     document.getElementById("restartBtn").addEventListener("click", () => {
       if (matchMode === "pvp_local") { startMatch(); return; }
       checkLivesAutoReset();
@@ -4814,10 +5219,10 @@
     document.getElementById("openSkinBtn").addEventListener("click", () => { syncSkinSwatches(); openPage("skinPage"); });
     document.getElementById("openRulesBtn").addEventListener("click", () => openPage("rulesPage"));
     document.getElementById("menuWalletPill").addEventListener("click", () => { syncWalletUI(); openPage("walletPage"); });
-    document.getElementById("shopOpenWalletBtn").addEventListener("click", () => { syncWalletUI(); openPage("walletPage"); });
+    document.getElementById("shopOpenWalletBtn")?.addEventListener("click", () => { syncWalletUI(); openPage("walletPage"); });
     document.getElementById("livesPillBtn").addEventListener("click", openLivesModal);
     document.getElementById("creatorCornerBtn").addEventListener("click", () => { renderAdminPage(); openPage("adminPage"); });
-    document.querySelectorAll("[data-close-page]").forEach((b) => b.addEventListener("click", () => { const pid = b.dataset.closePage; if (pid === "pvpPage") { stopPvpPolling(); pvpQueueActive = false; } document.getElementById(pid).classList.remove("open"); syncTelegramBackButton(); }));
+    document.querySelectorAll("[data-close-page]").forEach((b) => b.addEventListener("click", () => { document.getElementById(b.dataset.closePage).classList.remove("open"); syncTelegramBackButton(); }));
 
     // Leaderboard refresh
     document.getElementById("lbRefreshBtn").addEventListener("click", () => { fetchRemoteLeaderboard(); flushPendingMatches(); showToast(lang === "ru" ? "Рейтинг обновлён" : "Leaderboard refreshed", "ok"); });
@@ -4840,16 +5245,6 @@
       skin[activeSkinSlot] = b.dataset.color;
       localStorage.setItem(pKey(`skin_${activeSkinSlot}`), b.dataset.color);
       syncRegistryWithCurrentProfile(); syncSkinSwatches(); renderLeaderboard();
-    }));
-    document.querySelectorAll("#flagShapeBtns .flag-opt-btn").forEach((b) => b.addEventListener("click", () => {
-      skin.flagShape = b.dataset.shape;
-      localStorage.setItem(pKey("skin_flag_shape"), skin.flagShape);
-      syncSkinSwatches();
-    }));
-    document.querySelectorAll("#flagEmblemBtns .flag-opt-btn").forEach((b) => b.addEventListener("click", () => {
-      skin.flagEmblem = b.dataset.emblem;
-      localStorage.setItem(pKey("skin_flag_emblem"), skin.flagEmblem);
-      syncSkinSwatches();
     }));
 
     // Music circular button 🎵
@@ -4925,14 +5320,14 @@
        UPDATE LOOP HELPERS
        ================================================================ */
     function updateCapes() {
+      const wPush = wind.dir * (0.28 + (wind.level - WIND_MIN) * 0.14);
       for (const f of [player, bot]) {
         let px = f.x - f.facing * 2, py = f.y - 94 + Math.sin(timeSec * 2.6 + f.phase) * 1.4;
-        const windGust = Math.sin(timeSec * 1.7 + f.phase) * 0.55;
+        const windGust = wPush * (1.2 + Math.sin(timeSec * (1.9 + wind.level * 0.25) + f.phase) * 0.45);
         for (let i = 0; i < f.capeNodes.length; i++) {
           const n = f.capeNodes[i];
-          // Gentle downward gravity drape + light breeze flutter (no stiff horizontal flag!)
-          n.x += (-f.facing * (0.95 + i * 0.22) + windGust + Math.sin(timeSec * 3.8 + f.phase + i * 0.85) * 0.7) * 0.13;
-          n.y += (5.2 + Math.cos(timeSec * 4.2 + f.phase + i * 0.7) * 0.55) * 0.18;
+          n.x += (-f.facing * (0.85 + i * 0.18) + windGust * (1.1 + i * 0.26) + Math.sin(timeSec * 4.1 + f.phase + i * 0.85) * 0.65) * 0.14;
+          n.y += (4.8 + Math.cos(timeSec * 4.2 + f.phase + i * 0.7) * 0.55) * 0.17;
           const dx = n.x - px, dy = n.y - py, dist = Math.hypot(dx, dy) || 0.001;
           n.x = px + (dx / dist) * 7.4; n.y = py + (dy / dist) * 7.4; px = n.x; py = n.y;
         }
@@ -4976,16 +5371,21 @@
 
     function updateBot(frameScale = 1) {
       if (matchMode === "pvp_local" || state !== "AIMING" || currentTurn !== "bot" || bot.drawProgress < 1) return;
-      const ease = 1 - Math.pow(1 - 0.12, frameScale);
+      const ease = 1 - Math.pow(1 - 0.14, frameScale);
       if (botThinkTimer > 0) {
         botThinkTimer -= frameScale;
         bot.aimAngle += (botTargetAngle - bot.aimAngle) * ease;
         bot.pullPower += (botTargetPower * 0.55 - bot.pullPower) * ease;
         return;
       }
-      const pullEase = 1 - Math.pow(1 - 0.22, frameScale);
+      bot.aimAngle += (botTargetAngle - bot.aimAngle) * (1 - Math.pow(1 - 0.28, frameScale));
+      const pullEase = 1 - Math.pow(1 - 0.24, frameScale);
       bot.pullPower += (botTargetPower - bot.pullPower) * pullEase;
-      if (Math.abs(bot.pullPower - botTargetPower) < 0.03) shootArrow(bot);
+      if (Math.abs(bot.pullPower - botTargetPower) < 0.008 && Math.abs(bot.aimAngle - botTargetAngle) < 0.008) {
+        bot.aimAngle = botTargetAngle;
+        bot.pullPower = botTargetPower;
+        shootArrow(bot);
+      }
     }
 
     function updateParticlesAndTexts() {
@@ -5044,6 +5444,7 @@
       arrow.trail.push({ x: arrow.x, y: arrow.y }); if (arrow.trail.length > 52) arrow.trail.shift();
       if (arrow.y < flightPeakY) flightPeakY = arrow.y;
       arrow.prevX = arrow.x; arrow.prevY = arrow.y;
+      arrow.vx += getWindAccel() * dt;
       arrow.vy += GRAVITY * dt; arrow.x += arrow.vx * dt; arrow.y += arrow.vy * dt;
       arrow.angle = Math.atan2(arrow.vy, arrow.vx);
 
@@ -5065,7 +5466,6 @@
         const isKill = target.hp <= 0;
         hitstopFrames = isHead || isKill ? 5 : 2;
         screenShake = isHead || isKill ? 15 : 8;
-        if (isHead) headshotFxTimer = HEADSHOT_FX_MAX;
         playSfx(isHead ? "headshot" : "hit");
         if (arrow.owner === "player") triggerHaptic(isHead || isKill ? "heavy" : "medium");
         updateHud();
@@ -5276,6 +5676,434 @@
         ctx.fill();
       }
       ctx.restore();
+    }
+
+    /* ================================================================
+       v26: TIBET HIGHLANDS LIVE RENDERERS (SKY, RIDGES, GORGE & SNOW)
+       ================================================================ */
+    function drawTibetBackdrop(w, h) {
+      const pShift = ((cam.x - WORLD_WIDTH / 2) / WORLD_WIDTH);
+      const windNorm = wind.dir * ((wind.level - WIND_MIN) / (WIND_MAX - WIND_MIN)); // -1..+1
+      const horizonY = h * 0.68;
+
+      // 1. High pale alpine daylight sky (cold glacial blue zenith -> icy whitish horizon)
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0.00, "#6492b8");
+      sky.addColorStop(0.24, "#8fb6d4");
+      sky.addColorStop(0.50, "#c8dfee");
+      sky.addColorStop(0.72, "#e8f2f7");
+      sky.addColorStop(0.90, "#f5f9fc");
+      sky.addColorStop(1.00, "#dbe8f2");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Cutting cold high-altitude sun (bright icy glare, sharp shadow driver)
+      const sunX = w * 0.74 - pShift * 16;
+      const sunY = h * 0.21;
+      const sunR = Math.min(w, h) * 0.044;
+      const sunHalo = ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 6.5);
+      sunHalo.addColorStop(0.00, "rgba(255, 255, 255, 0.92)");
+      sunHalo.addColorStop(0.18, "rgba(240, 249, 255, 0.56)");
+      sunHalo.addColorStop(0.45, "rgba(186, 224, 248, 0.20)");
+      sunHalo.addColorStop(1.00, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = sunHalo;
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 6.5, 0, Math.PI * 2); ctx.fill();
+
+      // Subtle atmospheric sun dog ring (classic 4500-5200m ice-crystal halo)
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 2.8, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 0.85, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Helper for heavy, ancient, rounded glacier-carved mountain massifs
+      const drawRoundedRange = (pts, offsetX, baseH, heightScale, snowColor, shadowColor, rockColor, mistAlpha) => {
+        if (!pts || pts.length < 2) return;
+        const spanW = w + 380;
+        const xOf = (i) => pts[i].xNorm * spanW - 190 + offsetX;
+        const yOf = (i) => baseH - pts[i].h * heightScale;
+
+        const traceRidge = () => {
+          ctx.beginPath();
+          ctx.moveTo(-220, h);
+          ctx.lineTo(xOf(0), yOf(0));
+          for (let i = 0; i < pts.length - 1; i++) {
+            const cx = (xOf(i) + xOf(i + 1)) * 0.5;
+            const cy = (yOf(i) + yOf(i + 1)) * 0.5;
+            ctx.quadraticCurveTo(xOf(i), yOf(i), cx, cy);
+          }
+          ctx.lineTo(xOf(pts.length - 1), yOf(pts.length - 1));
+          ctx.lineTo(w + 220, h);
+          ctx.closePath();
+        };
+
+        // Main silhouette body with smooth glacier-haze gradient
+        const rg = ctx.createLinearGradient(0, baseH - 220 * heightScale, 0, baseH + 95);
+        rg.addColorStop(0.0, snowColor);
+        rg.addColorStop(0.45, shadowColor);
+        rg.addColorStop(1.0, `rgba(218, 232, 244, ${(0.82 + mistAlpha * 0.14).toFixed(2)})`);
+        ctx.fillStyle = rg;
+        traceRidge();
+        ctx.fill();
+
+        // Clip all sweeping slope shading & wind-scoured rock bands strictly INSIDE the rounded mountain massif
+        ctx.save();
+        traceRidge();
+        ctx.clip();
+
+        // 1. Soft sweeping leeward shadow massif shifted slightly left & down (zero hard vertical stripes!)
+        const shGrad = ctx.createLinearGradient(0, baseH - 200 * heightScale, 0, baseH + 75);
+        shGrad.addColorStop(0.0, shadowColor);
+        shGrad.addColorStop(0.6, "rgba(74, 102, 146, 0.32)");
+        shGrad.addColorStop(1.0, "rgba(218, 232, 244, 0)");
+        ctx.fillStyle = shGrad;
+        ctx.globalAlpha = 0.34;
+        ctx.beginPath();
+        ctx.moveTo(-220, h);
+        for (let i = 0; i < pts.length; i++) {
+          const sx = xOf(i) - 34;
+          const sy = yOf(i) + (18 + Math.sin(i * 0.9) * 10) * heightScale;
+          if (i === 0) ctx.lineTo(sx, sy);
+          else {
+            const px = xOf(i - 1) - 34;
+            const py = yOf(i - 1) + (18 + Math.sin((i - 1) * 0.9) * 10) * heightScale;
+            ctx.quadraticCurveTo(px, py, (px + sx) * 0.5, (py + sy) * 0.5);
+          }
+        }
+        ctx.lineTo(w + 220, h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // 2. Subtle wind-scoured brown-ochre geological bands hugging the ridge contour
+        if (rockColor) {
+          ctx.fillStyle = rockColor;
+          ctx.globalAlpha = 0.42;
+          for (let band = 0; band < 2; band++) {
+            const depth = (36 + band * 34) * heightScale;
+            ctx.beginPath();
+            for (let i = 0; i < pts.length; i++) {
+              const bx = xOf(i);
+              const by = yOf(i) + depth + Math.sin(i * 1.15 + band * 2.1) * 12 * heightScale;
+              if (i === 0) ctx.moveTo(bx, by);
+              else ctx.quadraticCurveTo(xOf(i - 1), yOf(i - 1) + depth, (xOf(i - 1) + bx) * 0.5, (yOf(i - 1) + depth + by) * 0.5);
+            }
+            for (let i = pts.length - 1; i >= 0; i--) {
+              const bx = xOf(i);
+              const thick = (pts[i].rockMask ? 18 : 5) * heightScale;
+              const by = yOf(i) + depth + thick + Math.cos(i * 1.05 + band) * 8 * heightScale;
+              ctx.lineTo(bx, by);
+            }
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+
+        // Soft sunlit crest rim along upper ridge (thinner & hazier for far ridges)
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.28 + (1 - mistAlpha) * 0.32).toFixed(2)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), yOf(0));
+        for (let i = 0; i < pts.length - 1; i++) {
+          const cx = (xOf(i) + xOf(i + 1)) * 0.5;
+          const cy = (yOf(i) + yOf(i + 1)) * 0.5;
+          ctx.quadraticCurveTo(xOf(i), yOf(i), cx, cy);
+        }
+        ctx.stroke();
+      };
+
+      const scaleH = Math.max(0.7, Math.min(1.2, h / 680));
+
+      // 3. Layer 1: Most distant pale Himalayan massif fading into mist (0.10x)
+      drawRoundedRange(tibetRidgesFar, -pShift * 36, horizonY + 12, scaleH * 0.92,
+        "#e6f0f8", "#9cb6cf", "rgba(130, 108, 92, 0.16)", 0.8);
+
+      // Spindrift snow plumes swept off distant crests by the live wind!
+      ctx.save();
+      for (const sd of tibetSpindrift) {
+        const idx = sd.ridgeIdx % Math.max(1, tibetRidgesFar.length);
+        const pk = tibetRidgesFar[idx];
+        if (!pk) continue;
+        const sx = pk.xNorm * (w + 380) - 190 - pShift * 36;
+        const sy = horizonY + 12 - pk.h * scaleH * 0.92;
+        const plumeLen = sd.len * (0.65 + (wind.level / WIND_MAX) * 1.15);
+        const pulse = 0.72 + 0.28 * Math.sin(timeSec * 1.8 + sd.phase);
+        const dir = wind.dir;
+        const pg = ctx.createLinearGradient(sx, sy, sx + dir * plumeLen, sy + 14);
+        pg.addColorStop(0, `rgba(255, 255, 255, ${(0.42 * pulse).toFixed(2)})`);
+        pg.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 2);
+        ctx.quadraticCurveTo(sx + dir * plumeLen * 0.55, sy - 10, sx + dir * plumeLen, sy + 10);
+        ctx.quadraticCurveTo(sx + dir * plumeLen * 0.45, sy + 14, sx, sy + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Atmospheric depth mist between far and mid ridges
+      const mist1 = ctx.createLinearGradient(0, horizonY - 140, 0, horizonY + 45);
+      mist1.addColorStop(0, "rgba(232, 242, 248, 0)");
+      mist1.addColorStop(0.65, "rgba(230, 241, 248, 0.42)");
+      mist1.addColorStop(1, "rgba(222, 236, 246, 0.68)");
+      ctx.fillStyle = mist1;
+      ctx.fillRect(0, horizonY - 140, w, 190);
+
+      // 4. Layer 2: Mid rounded massif with dark blue shadows & bare brown/ochre strata (0.24x)
+      drawRoundedRange(tibetRidgesMid, -pShift * 88, horizonY + 34, scaleH * 0.85,
+        "#f0f6fb", "#6f8fb3", "rgba(118, 86, 62, 0.34)", 0.48);
+
+      // Distant gleaming glacier mirror on mid-right valley
+      const gx = w * 0.58 - pShift * 102;
+      const gy = horizonY + 12;
+      const glGrad = ctx.createLinearGradient(gx - 85, gy - 12, gx + 95, gy + 18);
+      glGrad.addColorStop(0, "rgba(255, 255, 255, 0.12)");
+      glGrad.addColorStop(0.5, "rgba(240, 250, 255, 0.72)");
+      glGrad.addColorStop(1, "rgba(186, 224, 248, 0.12)");
+      ctx.fillStyle = glGrad;
+      ctx.beginPath();
+      ctx.ellipse(gx, gy, 95, 11, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Low clouds clinging to mountain slopes and drifting slowly with the wind
+      const cloudSprite = getGlowSprite("tibetCloud", [
+        [0, "rgba(248, 252, 255, 0.92)"],
+        [0.52, "rgba(222, 236, 246, 0.56)"],
+        [1, "rgba(222, 236, 246, 0)"]
+      ]);
+      const cloudSpeedBoost = wind.dir * (0.45 + Math.abs(windNorm) * 1.15);
+      for (const cl of tibetClouds) {
+        const cx = (((cl.x + timeSec * cl.speed * cloudSpeedBoost - pShift * 0.05) % 1.45) + 1.45) % 1.45 * w - w * 0.22;
+        const cy = cl.y * h + Math.sin(timeSec * 0.35 + cl.x * 9) * 8;
+        ctx.globalAlpha = cl.alpha;
+        ctx.drawImage(cloudSprite, cx - cl.rx, cy - cl.ry, cl.rx * 2, cl.ry * 2);
+      }
+      ctx.globalAlpha = 1;
+
+      // 5. Layer 3: Near heavy rounded foothills (0.44x)
+      drawRoundedRange(tibetRidgesNear, -pShift * 155, horizonY + 62, scaleH * 0.72,
+        "#f7fafd", "#517096", "rgba(96, 70, 52, 0.42)", 0.22);
+
+      // 6. Horizon ground-hugging mist / snow haze hiding seams
+      const lowMist = ctx.createLinearGradient(0, horizonY - 20, 0, h);
+      lowMist.addColorStop(0.00, "rgba(235, 244, 250, 0)");
+      lowMist.addColorStop(0.36, "rgba(232, 242, 249, 0.44)");
+      lowMist.addColorStop(0.75, "rgba(214, 229, 242, 0.62)");
+      lowMist.addColorStop(1.00, "rgba(182, 208, 229, 0.75)");
+      ctx.fillStyle = lowMist;
+      ctx.fillRect(0, horizonY - 20, w, h - horizonY + 20);
+
+      // Background falling snow layer (depth < 0.68)
+      const slantX = wind.dir * (18 + wind.level * 14);
+      ctx.fillStyle = "#ffffff";
+      for (const fl of tibetSnowFlakes) {
+        if (fl.depth >= 0.68) continue;
+        const sx = (((fl.x * w + timeSec * slantX * (0.55 + fl.depth) - pShift * (45 + fl.depth * 110) + Math.sin(timeSec * fl.sway + fl.phase) * 18) % w) + w) % w;
+        const sy = (((fl.y * h + timeSec * fl.fallSpd * (300 + wind.level * 18)) % h) + h) % h;
+        const alpha = 0.28 + fl.depth * 0.45;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath(); ctx.arc(sx, sy, fl.r * (0.65 + fl.depth * 0.5), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawTibetAbyssBackdrop() {
+      const leftEdge = ABYSS_CENTER - ABYSS_HALF_W;
+      const rightEdge = ABYSS_CENTER + ABYSS_HALF_W;
+      const topY = Math.min(getGroundY(leftEdge), getGroundY(rightEdge)) - 8;
+
+      ctx.save();
+      // Colder blue -> lilac -> almost violet shadow inside the deep glacial gorge
+      const pit = ctx.createLinearGradient(0, topY, 0, topY + 1250);
+      pit.addColorStop(0.00, "rgba(134, 174, 218, 0.34)");
+      pit.addColorStop(0.18, "rgba(76, 98, 168, 0.72)");
+      pit.addColorStop(0.45, "rgba(58, 54, 118, 0.88)");
+      pit.addColorStop(0.75, "rgba(28, 28, 68, 0.95)");
+      pit.addColorStop(1.00, "rgba(12, 16, 36, 0.99)");
+      ctx.fillStyle = pit;
+      ctx.fillRect(leftEdge - 28, topY, ABYSS_HALF_W * 2 + 56, 1450);
+
+      // Faint mysterious inner-glacier cyan/blue light rising from the depths
+      const pulse = 0.86 + 0.14 * Math.sin(timeSec * 1.6);
+      const glow = ctx.createRadialGradient(ABYSS_CENTER, topY + 460, 18, ABYSS_CENTER, topY + 290, 320);
+      glow.addColorStop(0.00, `rgba(94, 206, 232, ${(0.34 * pulse).toFixed(2)})`);
+      glow.addColorStop(0.42, `rgba(116, 134, 224, ${(0.22 * pulse).toFixed(2)})`);
+      glow.addColorStop(1.00, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(leftEdge - 36, topY - 20, ABYSS_HALF_W * 2 + 72, 860);
+
+      // Subtle boulder rubble & icy glacial stream silhouette far below
+      const botY = topY + 420;
+      ctx.fillStyle = "rgba(18, 24, 52, 0.72)";
+      ctx.beginPath();
+      ctx.arc(ABYSS_CENTER - 48, botY + 18, 36, Math.PI, 0);
+      ctx.arc(ABYSS_CENTER + 44, botY + 22, 42, Math.PI, 0);
+      ctx.lineTo(rightEdge + 12, botY + 80);
+      ctx.lineTo(leftEdge - 12, botY + 80);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(125, 224, 248, 0.28)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(ABYSS_CENTER - 16, botY + 28);
+      ctx.quadraticCurveTo(ABYSS_CENTER + Math.sin(timeSec * 1.2) * 8, botY + 42, ABYSS_CENTER + 18, botY + 62);
+      ctx.stroke();
+
+      // Cold violet-white swirling mist wisps inside the gorge
+      for (let i = 0; i < 3; i++) {
+        const fy = topY + 95 + i * 95;
+        const drift = Math.sin(timeSec * (0.5 + i * 0.16) + i * 1.9) * 32 + wind.dir * 8;
+        ctx.save();
+        ctx.translate(ABYSS_CENTER + drift, fy);
+        ctx.scale(1, 0.28);
+        const fg = ctx.createRadialGradient(0, 0, 8, 0, 0, 178);
+        fg.addColorStop(0, "rgba(210, 226, 255, 0.22)");
+        fg.addColorStop(0.55, "rgba(164, 168, 232, 0.09)");
+        fg.addColorStop(1, "rgba(164, 168, 232, 0)");
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(0, 0, 178, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawTibetBridgeAndDetails() {
+      const leftX = ABYSS_CENTER - ABYSS_HALF_W;
+      const rightX = ABYSS_CENTER + ABYSS_HALF_W;
+      const ly = getGroundY(leftX), ry = getGroundY(rightX);
+      const midY = (ly + ry) * 0.5 + 14;
+      const windPush = wind.dir * (4 + wind.level * 1.35);
+
+      ctx.save();
+
+      // 1. Hanging icicles & frozen snow curtains under gorge lips
+      for (const ic of tibetIcicles) {
+        const ig = ctx.createLinearGradient(ic.x, ic.y, ic.x, ic.y + ic.len);
+        ig.addColorStop(0, "rgba(240, 250, 255, 0.92)");
+        ig.addColorStop(0.55, "rgba(168, 214, 245, 0.78)");
+        ig.addColorStop(1, "rgba(118, 148, 222, 0.38)");
+        ctx.fillStyle = ig;
+        ctx.beginPath();
+        ctx.moveTo(ic.x - ic.w * 0.5, ic.y);
+        ctx.lineTo(ic.x + ic.w * 0.5, ic.y);
+        ctx.lineTo(ic.x + 0.4, ic.y + ic.len);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 2. Steaming wet dark rock thaw wisps ("проталина")
+      for (const sv of tibetSteamVents) {
+        for (let k = 0; k < 3; k++) {
+          const cycle = ((timeSec * 0.35 + sv.phase + k * 0.33) % 1);
+          const sx = sv.x + windPush * cycle * 2.2 + Math.sin(timeSec * 1.5 + k) * 4;
+          const sy = sv.y - 6 - cycle * 34;
+          ctx.fillStyle = `rgba(240, 248, 255, ${(Math.sin(cycle * Math.PI) * 0.28).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, 8 + cycle * 12, 4 + cycle * 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 3. Stone cairn anchor posts on both sides of the gorge
+      const drawCairnPost = (px, py) => {
+        ctx.fillStyle = "#33394a";
+        ctx.beginPath(); ctx.ellipse(px, py + 2, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#4b5563";
+        ctx.beginPath(); ctx.ellipse(px - 2, py - 4, 9, 5, -0.1, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#5c4033";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 42); ctx.stroke();
+        ctx.fillStyle = "#e2f1fb";
+        ctx.fillRect(px - 3, py - 44, 6, 4);
+      };
+      const pLX = leftX - 24, pLY = ly - 2;
+      const pRX = rightX + 24, pRY = ry - 2;
+      drawCairnPost(pLX, pLY);
+      drawCairnPost(pRX, pRY);
+
+      // 4. Tibetan prayer-flag cord (лунгта) stretched across the chasm, fluttering in the live wind!
+      const sway = Math.sin(timeSec * (1.8 + wind.level * 0.35)) * (3 + wind.level * 0.6);
+      const cpX = ABYSS_CENTER + windPush * 0.35;
+      const cpY = midY + 18 + Math.abs(sway) * 0.5;
+      ctx.strokeStyle = "rgba(38, 48, 66, 0.72)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(pLX, pLY - 34); ctx.quadraticCurveTo(cpX, cpY - 12, pRX, pRY - 34); ctx.stroke();
+
+      for (const pf of tibetPrayerFlags) {
+        const u = pf.t;
+        const bx = (1 - u) * (1 - u) * pLX + 2 * (1 - u) * u * cpX + u * u * pRX;
+        const by = (1 - u) * (1 - u) * (pLY - 34) + 2 * (1 - u) * u * (cpY - 12) + u * u * (pRY - 34);
+        const flutter = Math.sin(timeSec * (4.2 + wind.level * 0.65) + pf.phase) * (2.5 + wind.level * 0.45);
+        const fTipX = bx + windPush * 0.65 + flutter * 0.4;
+        const fTipY = by + 13 - Math.min(8, wind.level * 0.75);
+        ctx.fillStyle = pf.color;
+        ctx.globalAlpha = 0.88;
+        ctx.beginPath();
+        ctx.moveTo(bx - 5, by);
+        ctx.lineTo(bx + 5, by);
+        ctx.lineTo(fTipX + 5, fTipY);
+        ctx.lineTo(fTipX - 5, fTipY + flutter * 0.25);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      // 5. Frayed climber's safety rope dangling softly into the gorge
+      ctx.strokeStyle = "rgba(217, 119, 6, 0.78)";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(leftX - 8, ly + 2);
+      ctx.quadraticCurveTo(leftX + 26 + windPush * 0.8, ly + 36, leftX + 18 + windPush * 1.4, ly + 88);
+      ctx.stroke();
+
+      // 6. Low drifting surface snow ("поземка") skimming along the ground in live wind direction
+      const gSpeed = wind.dir * (52 + wind.level * 30);
+      for (const gd of tibetGroundDrift) {
+        const gx = (((gd.x + timeSec * gSpeed * gd.spd) % (WORLD_WIDTH + 300)) + (WORLD_WIDTH + 300)) % (WORLD_WIDTH + 300) - 150;
+        const inAbyss = Math.abs(gx - ABYSS_CENTER) < ABYSS_HALF_W;
+        if (inAbyss) continue;
+        const gy = getGroundY(gx) - gd.yOff * 0.45;
+        const sg = ctx.createRadialGradient(gx, gy, 2, gx, gy, gd.w * 0.5);
+        sg.addColorStop(0, `rgba(255, 255, 255, ${(gd.alpha * (0.55 + wind.level / 14)).toFixed(2)})`);
+        sg.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.ellipse(gx, gy, gd.w * 0.5, gd.h, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawTibetForegroundAtmosphere(w, h) {
+      const pShift = ((cam.x - WORLD_WIDTH / 2) / WORLD_WIDTH);
+      const slantX = wind.dir * (38 + wind.level * 26);
+
+      // Foreground soft bokeh snowflakes (depth >= 0.68) reacting to live wind!
+      const snowBokehSprite = getGlowSprite("snowBokeh", [
+        [0, "rgba(255, 255, 255, 0.78)"],
+        [0.5, "rgba(224, 242, 254, 0.34)"],
+        [1, "rgba(224, 242, 254, 0)"]
+      ]);
+      for (const fl of tibetSnowFlakes) {
+        if (fl.depth < 0.68) continue;
+        const sx = (((fl.x * w + timeSec * slantX * (0.9 + fl.depth) - pShift * 210 + Math.sin(timeSec * fl.sway + fl.phase) * 24) % w) + w) % w;
+        const sy = (((fl.y * h + timeSec * fl.fallSpd * (380 + wind.level * 28)) % h) + h) % h;
+        const r = fl.r * (2.6 + (wind.level / WIND_MAX) * 0.9);
+        ctx.globalAlpha = 0.25 + fl.depth * 0.35;
+        ctx.drawImage(snowBokehSprite, sx - r, sy - r, r * 2, r * 2);
+      }
+      ctx.globalAlpha = 1;
+
+      // Crisp pale alpine edge vignette (subtle icy blue, keeps bright daylight feel!)
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, Math.min(w, h) * 0.40, w * 0.5, h * 0.5, Math.max(w, h) * 0.80);
+      vig.addColorStop(0, "rgba(255, 255, 255, 0)");
+      vig.addColorStop(1, "rgba(62, 102, 146, 0.24)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
     }
 
     function drawBurningCityBackdrop(w, h) {
@@ -5697,37 +6525,61 @@
       const pBannerX = Math.max(204, Math.min(leftEdge - 68, player.x - player.facing * 92));
       const bBannerX = Math.max(rightEdge + 68, Math.min(WORLD_WIDTH - 208, bot.x - bot.facing * 92));
       const specs = [
-        { x: pBannerX, color: skin.flag, shape: skin.flagShape, emblem: skin.flagEmblem },
-        { x: bBannerX, color: "#ef4444", shape: "swallowtail", emblem: "skull" }
+        { x: pBannerX, color: skin.flag, flip: player.facing },
+        { x: bBannerX, color: "#ef4444", flip: bot.facing }
       ];
+      const windBias = wind.dir * (1.2 + wind.level * 1.45);
+      const isTibet = currentMapId === "tibet";
       for (const s of specs) {
         const gy = getGroundY(s.x);
-        const w1 = Math.sin(timeSec * 4.4 + s.x * 0.01) * 4.5;
-        const w2 = Math.cos(timeSec * 5.2 + s.x * 0.014) * 5.5;
+        const w1 = windBias * 0.55 + Math.sin(timeSec * (4.0 + wind.level * 0.35) + s.x * 0.01) * (3.2 + wind.level * 0.45);
+        const w2 = windBias + Math.cos(timeSec * (4.8 + wind.level * 0.38) + s.x * 0.014) * (4.2 + wind.level * 0.55);
         ctx.save(); ctx.translate(s.x, gy);
 
         // Small stone cairn base holding the flagpole
-        ctx.fillStyle = "#1c2a3a";
+        ctx.fillStyle = isTibet ? "#33394a" : "#1c2a3a";
         ctx.beginPath(); ctx.ellipse(-5, 1, 9, 4.5, -0.1, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#26384d";
+        ctx.fillStyle = isTibet ? "#4b5563" : "#26384d";
         ctx.beginPath(); ctx.ellipse(5, 1.5, 8, 4, 0.15, 0, Math.PI * 2); ctx.fill();
 
         // Ornate spear shaft & crossbar
-        ctx.strokeStyle = "#475569"; ctx.lineWidth = 3.6; ctx.lineCap = "round";
+        ctx.strokeStyle = isTibet ? "#1e293b" : "#475569"; ctx.lineWidth = 3.6; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, -124); ctx.moveTo(-16, -112); ctx.lineTo(16, -112); ctx.stroke();
         // Metallic spearhead finial
-        ctx.fillStyle = "#cbd5e1";
+        ctx.fillStyle = isTibet ? "#334155" : "#cbd5e1";
         ctx.beginPath(); ctx.moveTo(0, -138); ctx.lineTo(-4.5, -122); ctx.lineTo(4.5, -122); ctx.closePath(); ctx.fill();
 
-        drawFlagCloth(ctx, s.color, s.shape, s.emblem, w1, w2, -110, 26, 46);
+        // Rippling cloth pennant leaning visibly into live wind direction & strength
+        const fg = ctx.createLinearGradient(-14, -110, 14, -62);
+        fg.addColorStop(0, s.color);
+        fg.addColorStop(0.75, s.color);
+        fg.addColorStop(1, "#0a101b");
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(-13, -110); ctx.lineTo(13, -110);
+        ctx.quadraticCurveTo(14 + w1 * 0.72, -90, 12 + w2 * 0.85, -64);
+        ctx.lineTo(w1 * 0.6, -77);
+        ctx.lineTo(-12 + w2 * 0.65, -64);
+        ctx.quadraticCurveTo(-11 + w1 * 0.62, -90, -13, -110);
+        ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = isTibet ? "rgba(15, 23, 42, 0.45)" : "rgba(255, 255, 255, 0.36)"; ctx.lineWidth = 1.2; ctx.stroke();
+        // Minimalist anchor/chevron emblem on banner
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.72)"; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(w1 * 0.35, -101); ctx.lineTo(w1 * 0.35, -86);
+        ctx.moveTo(-5 + w1 * 0.35, -93); ctx.quadraticCurveTo(w1 * 0.35, -83, 5 + w1 * 0.35, -93);
+        ctx.stroke();
+
         ctx.restore();
       }
     }
 
     function drawLastAimTrace() {
       if (!lastAimTrace || state === "MENU" || player.dead) return;
+      const isTibet = currentMapId === "tibet";
       const age = Math.max(0, roundNumber - lastAimTrace.round);
-      const alpha = Math.max(0.18, 0.56 - age * 0.12);
+      const alpha = Math.max(0.24, 0.62 - age * 0.12);
       const originX = player.x + player.facing * 36;
       const originY = player.y - 88;
       const len = 115 + lastAimTrace.power * 75;
@@ -5735,19 +6587,21 @@
       const endY = originY + lastAimTrace.dirY * len;
       ctx.save();
       ctx.setLineDash([7, 7]);
-      ctx.strokeStyle = `rgba(125, 211, 252, ${alpha.toFixed(2)})`;
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = isTibet
+        ? `rgba(12, 74, 110, ${Math.min(0.82, alpha + 0.12).toFixed(2)})`
+        : `rgba(125, 211, 252, ${alpha.toFixed(2)})`;
+      ctx.lineWidth = isTibet ? 2.4 : 2;
       ctx.beginPath();
       ctx.moveTo(originX, originY);
       ctx.lineTo(endX, endY);
       ctx.stroke();
       ctx.setLineDash([]);
       if (state === "AIMING" && currentTurn === "player" && typeof lastAimTrace.angleDeg === "number") {
-        ctx.globalAlpha = Math.min(0.75, alpha + 0.18);
-        ctx.font = "700 11px system-ui, sans-serif";
-        ctx.fillStyle = "#bae6fd";
-        ctx.strokeStyle = "rgba(4, 10, 22, 0.85)";
-        ctx.lineWidth = 3;
+        ctx.globalAlpha = Math.min(0.88, alpha + 0.24);
+        ctx.font = "800 11px system-ui, sans-serif";
+        ctx.fillStyle = isTibet ? "#0c4a6e" : "#bae6fd";
+        ctx.strokeStyle = isTibet ? "rgba(255, 255, 255, 0.92)" : "rgba(4, 10, 22, 0.85)";
+        ctx.lineWidth = 3.2;
         ctx.textAlign = "left";
         const prevTxt = `${lastAimTrace.angleDeg}° · ${Math.round(lastAimTrace.power * 100)}%`;
         ctx.strokeText(prevTxt, endX + 8, endY + 4);
@@ -5779,43 +6633,27 @@
       }
 
       const count = pts.length;
-      if (count > 1) {
-        // Subtle dashed blue guide line connecting dots for instant readability over flames
-        ctx.save();
-        ctx.setLineDash([6, 8]);
-        ctx.strokeStyle = isPeak ? "rgba(0, 229, 255, 0.52)" : "rgba(56, 189, 248, 0.44)";
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(originX, originY);
-        for (const pt of pts) ctx.lineTo(pt.x, pt.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-      }
+      const isTibet = currentMapId === "tibet";
       for (let i = 0; i < count; i++) {
         const pt = pts[i];
-        const fade = count <= 1 ? 1 : Math.max(0.55, 1 - (i / count) * 0.42);
-        const r = Math.max(4.8, 6.5 - i * 0.13);
+        const fade = count <= 1 ? 1 : Math.max(0.45, 1 - (i / count) * 0.52);
+        const r = Math.max(4.4, 6.2 - i * 0.14);
         ctx.save();
         ctx.globalAlpha = fade;
-        // Bold dark navy outer halo so blue dots pop strongly against fire/lava/ash at 100% power
-        ctx.strokeStyle = "rgba(2, 6, 16, 0.94)";
-        ctx.lineWidth = 4.8;
+        // Soft contrast halo so dots read effortlessly over both fire & bright snow
+        ctx.strokeStyle = isTibet ? "rgba(255, 255, 255, 0.9)" : "rgba(4, 8, 16, 0.85)";
+        ctx.lineWidth = 4.2;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
         ctx.stroke();
-        // High-contrast electric blue/cyan dot
-        ctx.fillStyle = isPeak ? "#00e5ff" : "#38bdf8";
-        ctx.strokeStyle = isPeak ? "#eff6ff" : "#0ea5e9";
+        // Crisp dark core with bright ring
+        ctx.fillStyle = isTibet ? (isPeak ? "#ea580c" : "#0c4a6e") : "rgba(8, 12, 20, 0.96)";
+        ctx.strokeStyle = isTibet ? "#082f49" : (isPeak ? "#fef08a" : "#ffffff");
         ctx.lineWidth = 2.0;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, r * 0.34, 0, Math.PI * 2);
-        ctx.fill();
         ctx.restore();
       }
     }
@@ -6065,14 +6903,6 @@
             ctx.roundRect(-w / 2, -h / 2, w, h, w / 2);
             ctx.fill();
             if (b === torso) {
-              const ragArmor = p.id === "player" ? getEquippedArmorItem() : null;
-              if (ragArmor) {
-                ctx.fillStyle = ragArmor.color;
-                ctx.strokeStyle = ragArmor.trim || "#e2e8f0";
-                ctx.lineWidth = 1.1;
-                ctx.fillRect(-5.6, -18, 11.2, 28);
-                ctx.strokeRect(-5.6, -18, 11.2, 28);
-              }
               ctx.fillStyle = capeColor;
               ctx.fillRect(-5, -21, 10, 4);
               ctx.fillRect(-4.8, 13, 9.6, 3.2);
@@ -6175,10 +7005,6 @@
       ctx.moveTo(shoulderX + 5.2, shoulderY + 2);
       ctx.lineTo(4.0, hipY - 2);
       ctx.stroke();
-
-      // Equipped armor cuirass on live archer
-      const eqArmor = p.id === "player" ? getEquippedArmorItem() : null;
-      if (eqArmor) drawArmorOverlay(ctx, eqArmor, shoulderX, shoulderY, hipY);
 
       // Thin waist sash & neck scarf wrap (showcases player's cape skin cleanly!)
       ctx.fillStyle = capeColor;
@@ -6315,9 +7141,11 @@
         }
         ctx.restore();
 
-        ctx.fillStyle = isWinner ? accent : "#cbd5e1";
-        ctx.font = "800 13px system-ui, sans-serif";
+        ctx.font = "900 13px system-ui, sans-serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineWidth = 4; ctx.strokeStyle = "rgba(4, 10, 22, 0.88)";
+        ctx.strokeText(lbl, cx, cy + box / 2 + 20);
+        ctx.fillStyle = isWinner ? accent : "#f8fafc";
         ctx.fillText(lbl, cx, cy + box / 2 + 20);
       }
     }
@@ -6330,7 +7158,7 @@
       const isCancel = drag.canceled || sh.pullPower <= 0.12;
       const isPeak = !isCancel && sh.pullPower >= 0.85;
       const deg = Math.round((-sh.aimAngle * 180) / Math.PI);
-      const col = isCancel ? "rgba(148, 163, 184, 0.65)" : (isPeak ? "#00e5ff" : (sh === player ? "#38bdf8" : "#f87171"));
+      const col = isCancel ? "rgba(148, 163, 184, 0.65)" : (isPeak ? "#fde047" : (sh === player ? "#38bdf8" : "#f87171"));
 
       ctx.save();
       // Subtle anchor ring where thumb started
@@ -6341,7 +7169,7 @@
       ctx.setLineDash([]);
 
       // Elastic slingshot line from anchor to thumb
-      ctx.strokeStyle = isCancel ? "rgba(148, 163, 184, 0.35)" : (isPeak ? "rgba(0, 229, 255, 0.78)" : "rgba(56, 189, 248, 0.64)");
+      ctx.strokeStyle = isCancel ? "rgba(148, 163, 184, 0.35)" : (isPeak ? "rgba(253, 224, 71, 0.65)" : "rgba(56, 189, 248, 0.58)");
       ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(cx, cy); ctx.stroke();
 
@@ -6374,7 +7202,9 @@
        ================================================================ */
     function drawWorld() {
       const w = viewW(), h = viewH();
-      drawBurningCityBackdrop(w, h);
+      const isTibet = currentMapId === "tibet";
+      if (isTibet) drawTibetBackdrop(w, h);
+      else drawBurningCityBackdrop(w, h);
 
       const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
       const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
@@ -6385,9 +7215,10 @@
       ctx.translate(-cam.x, -cam.y);
 
       // 1. Deep chasm backdrop & fog behind cliff walls
-      drawAbyssBackdrop();
+      if (isTibet) drawTibetAbyssBackdrop();
+      else drawAbyssBackdrop();
 
-      // 2. Sculpted, textured cliff relief buffer (clipped to visible camera window for mobile GPU speed)
+      // 2. Sculpted, textured cliff/snow relief buffer (clipped to visible camera window for mobile GPU speed)
       if (terrainCanvas) {
         const tc = terrainCanvas;
         const halfVisW = (w / cam.zoom) * 0.56;
@@ -6400,13 +7231,13 @@
         if (sw > 0 && sh > 0) {
           ctx.drawImage(tc.canvas, sx, sy, sw, sh, sx - tc.padX, sy + tc.topY, sw, sh);
         }
-        // Seamless deep abyssal rock fill below baked cliff buffer on tall portrait phone screens
+        // Seamless deep rock fill below baked cliff buffer on tall portrait phone screens
         const cliffBottomY = tc.topY + tc.canvas.height - 2;
         if (cam.y + halfVisH > cliffBottomY) {
           const fillH = Math.ceil((cam.y + halfVisH) - cliffBottomY + 200);
           const lEnd = cliffWallLeft.length ? cliffWallLeft[cliffWallLeft.length - 1].x : (ABYSS_CENTER - ABYSS_HALF_W);
           const rStart = cliffWallRight.length ? cliffWallRight[cliffWallRight.length - 1].x : (ABYSS_CENTER + ABYSS_HALF_W);
-          ctx.fillStyle = "#020409";
+          ctx.fillStyle = isTibet ? "#0a0e1c" : "#020409";
           ctx.fillRect(-tc.padX, cliffBottomY, lEnd + tc.padX, fillH);
           ctx.fillRect(rStart, cliffBottomY, (WORLD_WIDTH + tc.padX) - rStart, fillH);
         }
@@ -6418,13 +7249,14 @@
         ctx.save();
         ctx.translate(d.x, getGroundY(d.x) + 2);
         ctx.rotate(slope);
-        ctx.fillStyle = `rgba(128, 12, 20, ${d.alpha.toFixed(2)})`;
+        ctx.fillStyle = `rgba(${isTibet ? "168, 18, 28" : "128, 12, 20"}, ${(isTibet ? Math.min(0.68, d.alpha + 0.18) : d.alpha).toFixed(2)})`;
         ctx.beginPath(); ctx.ellipse(0, 0, d.r, 3.6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      // 4. Ruined bridge, abutments, hanging roots
-      drawBrokenBridgeAndDetails();
+      // 4. Bridge / prayer flags, icicles, steaming thaw, ground snowdrift
+      if (isTibet) drawTibetBridgeAndDetails();
+      else drawBrokenBridgeAndDetails();
 
       // 5. Banners, aim traces, archers
       drawBanners();
@@ -6432,6 +7264,23 @@
       drawAimArc();
       drawArcher(player, state === "AIMING" && currentTurn === "player");
       drawArcher(bot, state === "AIMING" && currentTurn === "bot");
+
+      // Subtle frosty breath vapor puffs in thin, dry 4500-5200m Tibet air
+      if (isTibet) {
+        for (const f of [player, bot]) {
+          if (f.dead) continue;
+          const bCycle = (timeSec * 0.42 + f.phase * 0.5) % 1;
+          if (bCycle > 0.62) continue;
+          const tB = bCycle / 0.62;
+          const mx = f.x + f.facing * 16 + wind.dir * tB * (12 + wind.level * 2.1);
+          const my = f.y - 110 - tB * 14;
+          const alpha = Math.sin(tB * Math.PI) * 0.42;
+          ctx.fillStyle = `rgba(248, 252, 255, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(mx, my, 4 + tB * 10, 2.5 + tB * 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
       // 6. Stuck arrows
       for (const sa of stuckArrows) {
@@ -6504,31 +7353,9 @@
 
       ctx.restore();
 
-      // 10. Foreground bokeh embers & cinematic vignette
-      drawForegroundAtmosphere(w, h);
-
-      // 10b. Headshot cinematic darkening & flicker pulse
-      if (headshotFxTimer > 0) {
-        const k = headshotFxTimer / HEADSHOT_FX_MAX;
-        const flicker = k > 0.62 ? (Math.sin(headshotFxTimer * 2.1) > 0.15 ? 1 : 0.35) : 1;
-        const darkAlpha = Math.min(0.72, k * 0.78) * flicker;
-        ctx.save();
-        const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.14, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-        vg.addColorStop(0, `rgba(20, 4, 8, ${(darkAlpha * 0.28).toFixed(3)})`);
-        vg.addColorStop(0.55, `rgba(6, 2, 6, ${(darkAlpha * 0.66).toFixed(3)})`);
-        vg.addColorStop(1, `rgba(2, 0, 4, ${(darkAlpha * 0.96).toFixed(3)})`);
-        ctx.fillStyle = vg;
-        ctx.fillRect(0, 0, w, h);
-        // Subtle crisp white/crimson impact blink in first few frames
-        if (headshotFxTimer > HEADSHOT_FX_MAX - 7) {
-          const flash = ((headshotFxTimer - (HEADSHOT_FX_MAX - 7)) / 7) * 0.22;
-          ctx.fillStyle = Math.floor(headshotFxTimer) % 2 === 0
-            ? `rgba(255, 255, 255, ${flash.toFixed(3)})`
-            : `rgba(185, 28, 28, ${(flash * 1.15).toFixed(3)})`;
-          ctx.fillRect(0, 0, w, h);
-        }
-        ctx.restore();
-      }
+      // 10. Foreground bokeh embers / snowfall & cinematic vignette
+      if (isTibet) drawTibetForegroundAtmosphere(w, h);
+      else drawForegroundAtmosphere(w, h);
 
       // 11. Touch slingshot aim overlay (above thumb)
       drawTouchAimOverlay(w, h);
@@ -6541,7 +7368,6 @@
       if (slowMoTimer > 0) { slowMoTimer -= 1; slowMoScale = 0.25; } else slowMoScale = 1;
       timeSec += FIXED_STEP_SEC * slowMoScale;
       screenShake = Math.max(0, screenShake - 0.58);
-      if (headshotFxTimer > 0) headshotFxTimer = Math.max(0, headshotFxTimer - 1);
       player.recoil = Math.max(0, player.recoil - 0.09);
       bot.recoil = Math.max(0, bot.recoil - 0.09);
       player.stringTwang = Math.max(0, player.stringTwang - 0.065);
@@ -6568,6 +7394,12 @@
             if (!activeRagdoll) spawnRagdollAt(deadTarget, 0);
             state = "DEATH"; stateTimer = 115;
           } else {
+            wind.shotsInCycle++;
+            if (wind.shotsInCycle >= 2) {
+              wind.shotsInCycle = 0;
+              rollWind(true);
+              showToast(`${t().windShift}: ${wind.dir >= 0 ? "→" : "←"} ${wind.level}`);
+            }
             roundNumber++; beginAimTurn(currentTurn === "player" ? "bot" : "player");
           }
         }
