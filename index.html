@@ -764,12 +764,14 @@
 
     /* Броня в HUD (зоны Ш/Т/Н) */
     .armor-hud-row {
-      display: none; align-items: center; gap: 4px; margin-top: 4px; flex-wrap: wrap;
+      display: none; align-items: center; justify-content: space-between; gap: 3px;
+      margin-top: 4px; flex-wrap: nowrap; width: 100%;
     }
     .armor-hud-row.show { display: flex; }
     .apill {
-      font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 6px;
-      letter-spacing: 0.3px; font-variant-numeric: tabular-nums;
+      flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap;
+      font-size: 8.5px; font-weight: 800; padding: 1px 2px; border-radius: 5px;
+      letter-spacing: 0.1px; font-variant-numeric: tabular-nums;
       border: 1px solid rgba(203, 213, 225, 0.35);
       background: rgba(203, 213, 225, 0.16); color: #e2e8f0;
     }
@@ -6252,8 +6254,8 @@
         if (bot2 && bot2.active) {
           // Place second archer cleanly spaced on the right cliff
           const spreadDir = bX > (rightMin + rightMax) * 0.5 ? -1 : 1;
-          const b2Target = Math.max(rightMin + 18, Math.min(rightMax - 18, bX + spreadDir * 145));
-          bot2.x = Math.abs(b2Target - bX) < 95 ? Math.max(rightMin + 18, Math.min(rightMax - 18, bX - spreadDir * 145)) : b2Target;
+          const b2Target = Math.max(rightMin + 18, Math.min(rightMax - 18, bX + spreadDir * 112));
+          bot2.x = Math.abs(b2Target - bX) < 82 ? Math.max(rightMin + 18, Math.min(rightMax - 18, bX - spreadDir * 112)) : b2Target;
           moved.push(bot2);
         }
       } else if (mover === "player") {
@@ -6270,7 +6272,7 @@
           if (alive.length >= 2) {
             const b1x = pickStableX(effMin, rightMax - 80, bot.x, minMove * 0.7);
             bot.x = b1x;
-            const d2 = b1x > (effMin + rightMax) * 0.5 ? -145 : 145;
+            const d2 = b1x > (effMin + rightMax) * 0.5 ? -112 : 112;
             bot2.x = Math.max(rightMin + 16, Math.min(rightMax - 16, b1x + d2));
             moved.push(bot, bot2);
           } else if (alive.length === 1) {
