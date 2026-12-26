@@ -640,13 +640,42 @@
       color: #bae6fd; border-radius: 11px; padding: 9px 4px; min-height: 40px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .slot-btn.active { background: rgba(2, 132, 199, 0.38); border-color: #38bdf8; color: #f0f9ff; }
-    .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .swatch {
       height: 42px; border-radius: 12px; border: 2px solid transparent; cursor: pointer;
-      font-size: 12px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      padding: 0 2px;
     }
-    .swatch.active { border-color: #fff; transform: scale(1.03); box-shadow: 0 0 14px rgba(255, 255, 255, 0.35); }
+    .swatch.active { border-color: #fff; transform: scale(1.04); box-shadow: 0 0 14px rgba(255, 255, 255, 0.42); }
+    .swatch.swatch-light {
+      color: #0f172a; text-shadow: none; border-color: rgba(148, 163, 184, 0.55);
+    }
+    .swatch.swatch-light.active {
+      border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), 0 0 14px rgba(248, 250, 252, 0.55);
+    }
+    .flag-emblems-wrap { display: none; flex-direction: column; gap: 6px; }
+    .flag-emblems-wrap.show { display: flex; }
+    .flag-emblems-title {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase;
+      color: rgba(186, 230, 253, 0.85); padding-left: 2px;
+    }
+    .emblem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .emblem-btn {
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      height: 36px; border-radius: 10px; cursor: pointer;
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      background: rgba(14, 165, 233, 0.08);
+      color: #dbeafe; font-size: 11px; font-weight: 800;
+      transition: transform 0.12s ease, border-color 0.2s, background 0.2s;
+    }
+    .emblem-btn:active { transform: scale(0.96); }
+    .emblem-btn.active {
+      background: rgba(2, 132, 199, 0.42);
+      border-color: #38bdf8;
+      color: #f0f9ff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+    }
     .owned-panel {
       display: none; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;
     }
@@ -1170,12 +1199,40 @@
           <button class="slot-btn" data-slot="owned" type="button" id="slotOwnedBtn">Покупки</button>
         </div>
         <div class="swatches" id="skinSwatches">
-          <button class="swatch" data-color="#2f6f4e" style="background:#2f6f4e" type="button">Лес</button>
           <button class="swatch" data-color="#dc2626" style="background:#dc2626" type="button">Кровь</button>
           <button class="swatch" data-color="#0ea5e9" style="background:#0ea5e9" type="button">Лёд</button>
           <button class="swatch" data-color="#eab308" style="background:#eab308" type="button">Золото</button>
-          <button class="swatch" data-color="#f97316" style="background:#f97316" type="button">Пламя</button>
           <button class="swatch" data-color="#a855f7" style="background:#a855f7" type="button">Тень</button>
+          <button class="swatch swatch-light" data-color="#f8fafc" style="background:#f8fafc" type="button">Белый</button>
+        </div>
+        <div id="flagEmblemsWrap" class="flag-emblems-wrap">
+          <div id="flagEmblemsTitle" class="flag-emblems-title">Эмблема флага</div>
+          <div id="flagEmblems" class="emblem-grid">
+            <button class="emblem-btn active" data-emblem="anchor" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.2"/><path d="M12 7.8V20M7.5 11.5h9M6 15.5a6.5 6.5 0 0 0 12 0"/></svg>
+              <span>Якорь</span>
+            </button>
+            <button class="emblem-btn" data-emblem="arrows" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M14 5h5v5M5 5l14 14M14 19h5v-5M5 15l4 4M9 5 5 9"/></svg>
+              <span>Стрелы</span>
+            </button>
+            <button class="emblem-btn" data-emblem="crown" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V8l4.5 4.5L12 6l3.5 6.5L20 8v10Z"/></svg>
+              <span>Корона</span>
+            </button>
+            <button class="emblem-btn" data-emblem="shield" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v6c0 4.6-2.9 7.8-7 9-4.1-1.2-7-4.4-7-9V6Z"/><path d="M12 7v9M8.5 11h7"/></svg>
+              <span>Щит</span>
+            </button>
+            <button class="emblem-btn" data-emblem="star" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 14.8 8.8 21 9.7 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.7 9.2 8.8 12 3"/></svg>
+              <span>Звезда</span>
+            </button>
+            <button class="emblem-btn" data-emblem="peaks" type="button">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18 9 7l4.2 7 2.8-4.5L21 18Z"/></svg>
+              <span>Пики</span>
+            </button>
+          </div>
         </div>
         <div id="ownedItemsPanel" class="owned-panel"></div>
       </div>
@@ -1608,7 +1665,8 @@
     const skin = {
       cape: localStorage.getItem(pKey("skin_cape")) || "#0ea5e9",
       tip:  localStorage.getItem(pKey("skin_tip"))  || "#38bdf8",
-      flag: localStorage.getItem(pKey("skin_flag")) || "#0ea5e9"
+      flag: localStorage.getItem(pKey("skin_flag")) || "#0ea5e9",
+      emblem: localStorage.getItem(pKey("skin_emblem")) || "anchor"
     };
     let activeSkinSlot = "cape";
 
@@ -4652,30 +4710,18 @@
           noise.start(now); noise.stop(now + 0.19);
         }
       } else if (type === "headshot") {
-        // Heavy cinematic sub-bass thud + crisp metallic/crystalline double harmonic chime
+        // Heavy cinematic thud + steel helmet ring
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(32, now + 0.46);
-        const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 620;
-        gain.gain.setValueAtTime(0.42, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-        osc.connect(lp); lp.connect(gain); gain.connect(audio.dryBus); gain.connect(audio.reverbSend);
-        osc.start(now); osc.stop(now + 0.5);
+        osc.frequency.setValueAtTime(250, now);
+        osc.frequency.exponentialRampToValueAtTime(34, now + 0.45);
+        gain.gain.setValueAtTime(0.38, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+        osc.connect(gain); gain.connect(audio.dryBus); gain.connect(audio.reverbSend); osc.start(now); osc.stop(now + 0.48);
 
-        const sub = ac.createOscillator(), sg = ac.createGain();
-        sub.type = "sine"; sub.frequency.setValueAtTime(98, now); sub.frequency.exponentialRampToValueAtTime(36, now + 0.32);
-        sg.gain.setValueAtTime(0.34, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-        sub.connect(sg); sg.connect(audio.dryBus); sub.start(now); sub.stop(now + 0.36);
-
-        const ring1 = ac.createOscillator(), rg1 = ac.createGain();
-        ring1.type = "sine"; ring1.frequency.setValueAtTime(1046.5, now); ring1.frequency.exponentialRampToValueAtTime(783.99, now + 0.46);
-        rg1.gain.setValueAtTime(0.18, now); rg1.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-        ring1.connect(rg1); rg1.connect(audio.reverbSend); ring1.start(now); ring1.stop(now + 0.5);
-
-        const ring2 = ac.createOscillator(), rg2 = ac.createGain();
-        ring2.type = "triangle"; ring2.frequency.setValueAtTime(1567.98, now + 0.015); ring2.frequency.exponentialRampToValueAtTime(1174.66, now + 0.38);
-        rg2.gain.setValueAtTime(0.001, now); rg2.gain.linearRampToValueAtTime(0.12, now + 0.025); rg2.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-        ring2.connect(rg2); rg2.connect(audio.dryBus); rg2.connect(audio.reverbSend); ring2.start(now); ring2.stop(now + 0.42);
+        const ring = ac.createOscillator(), rg = ac.createGain();
+        ring.type = "sine"; ring.frequency.setValueAtTime(1046, now); ring.frequency.exponentialRampToValueAtTime(587, now + 0.42);
+        rg.gain.setValueAtTime(0.2, now); rg.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+        ring.connect(rg); rg.connect(audio.reverbSend); ring.start(now); ring.stop(now + 0.46);
       } else if (type === "snow") {
         // Muffled powdery snow crunch & soft ice puff for Tibet ground hits
         osc.type = "sine";
@@ -4881,6 +4927,21 @@
       if (sbc) sbc.textContent = m.botStartBtn;
       const cbd = document.getElementById("closeBotDiffModalBtn");
       if (cbd) cbd.textContent = m.cancel;
+      const swatchLabels = lang === "ru"
+        ? { "#dc2626": "Кровь", "#0ea5e9": "Лёд", "#eab308": "Золото", "#a855f7": "Тень", "#f8fafc": "Белый" }
+        : { "#dc2626": "Blood", "#0ea5e9": "Ice", "#eab308": "Gold", "#a855f7": "Shadow", "#f8fafc": "White" };
+      document.querySelectorAll("#skinSwatches .swatch").forEach((b) => {
+        if (swatchLabels[b.dataset.color]) b.textContent = swatchLabels[b.dataset.color];
+      });
+      const embTitle = document.getElementById("flagEmblemsTitle");
+      if (embTitle) embTitle.textContent = lang === "ru" ? "Эмблема флага" : "Flag emblem";
+      const embLabels = lang === "ru"
+        ? { anchor: "Якорь", arrows: "Стрелы", crown: "Корона", shield: "Щит", star: "Звезда", peaks: "Пики" }
+        : { anchor: "Anchor", arrows: "Arrows", crown: "Crown", shield: "Shield", star: "Star", peaks: "Peaks" };
+      document.querySelectorAll("#flagEmblems .emblem-btn").forEach((b) => {
+        const sp = b.querySelector("span");
+        if (sp && embLabels[b.dataset.emblem]) sp.textContent = embLabels[b.dataset.emblem];
+      });
       syncMusicButton(); syncLivesUI(); syncWalletUI(); syncWindUI(false); updateHud(); renderLeaderboard(); renderShop(); renderOwnedItemsPanel();
     }
 
@@ -4894,15 +4955,22 @@
 
     function syncSkinSwatches() {
       const swatchGrid = document.getElementById("skinSwatches");
+      const emblemWrap = document.getElementById("flagEmblemsWrap");
       const ownedPanel = document.getElementById("ownedItemsPanel");
       const isOwnedTab = activeSkinSlot === "owned";
+      const isFlagTab = activeSkinSlot === "flag";
       if (swatchGrid) swatchGrid.style.display = isOwnedTab ? "none" : "grid";
+      if (emblemWrap) emblemWrap.classList.toggle("show", isFlagTab);
       if (ownedPanel) ownedPanel.classList.toggle("show", isOwnedTab);
       if (isOwnedTab) {
         renderOwnedItemsPanel();
       } else {
         const curColor = skin[activeSkinSlot];
         document.querySelectorAll("#skinSwatches .swatch").forEach((btn) => btn.classList.toggle("active", btn.dataset.color === curColor));
+      }
+      if (isFlagTab) {
+        const curEmb = skin.emblem || "anchor";
+        document.querySelectorAll("#flagEmblems .emblem-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.emblem === curEmb));
       }
       drawSkinPreview();
     }
@@ -5127,10 +5195,11 @@
         pctx.closePath();
       };
 
+      const lightFlag = isLightHex(skin.flag);
       const flagGrad = pctx.createLinearGradient(fx - 20, fy - 116, fx + 26, fy - 52);
       flagGrad.addColorStop(0.00, skin.flag);
       flagGrad.addColorStop(0.55, skin.flag);
-      flagGrad.addColorStop(1.00, "#0b1220");
+      flagGrad.addColorStop(1.00, lightFlag ? "#cbd5e1" : "#0b1220");
       pctx.fillStyle = flagGrad;
       traceBanner(0);
       pctx.fill();
@@ -5140,16 +5209,16 @@
       traceBanner(0);
       pctx.clip();
       const fold1 = pctx.createLinearGradient(fx - 20, 0, fx + 24, 0);
-      fold1.addColorStop(0.00, "rgba(0,0,0,0.28)");
-      fold1.addColorStop(0.28, "rgba(255,255,255,0.20)");
-      fold1.addColorStop(0.52, "rgba(0,0,0,0.22)");
-      fold1.addColorStop(0.76, "rgba(255,255,255,0.24)");
-      fold1.addColorStop(1.00, "rgba(0,0,0,0.34)");
+      fold1.addColorStop(0.00, lightFlag ? "rgba(15,23,42,0.16)" : "rgba(0,0,0,0.28)");
+      fold1.addColorStop(0.28, "rgba(255,255,255,0.22)");
+      fold1.addColorStop(0.52, lightFlag ? "rgba(15,23,42,0.12)" : "rgba(0,0,0,0.22)");
+      fold1.addColorStop(0.76, "rgba(255,255,255,0.26)");
+      fold1.addColorStop(1.00, lightFlag ? "rgba(15,23,42,0.20)" : "rgba(0,0,0,0.34)");
       pctx.fillStyle = fold1;
       pctx.fillRect(fx - 35, fy - 120, 95, 85);
 
       // Subtle diagonal sheen gliding with wind wave
-      pctx.fillStyle = "rgba(255,255,255,0.14)";
+      pctx.fillStyle = lightFlag ? "rgba(255,255,255,0.32)" : "rgba(255,255,255,0.14)";
       pctx.beginPath();
       pctx.moveTo(fx - 26, fy - 94 + w1 * 0.4);
       pctx.lineTo(fx + 38, fy - 104 - w1 * 0.3);
@@ -5159,35 +5228,26 @@
       pctx.fill();
       pctx.restore();
 
-      // Outer dark seam + stitched inner golden-white border trim
-      pctx.strokeStyle = "rgba(10, 16, 28, 0.55)";
+      // Outer dark seam + stitched inner border trim
+      pctx.strokeStyle = lightFlag ? "rgba(15, 23, 42, 0.58)" : "rgba(10, 16, 28, 0.55)";
       pctx.lineWidth = 1.4;
       traceBanner(0); pctx.stroke();
       pctx.save();
       pctx.setLineDash([2.5, 2.2]);
-      pctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      pctx.strokeStyle = lightFlag ? "rgba(15, 23, 42, 0.34)" : "rgba(255, 255, 255, 0.55)";
       pctx.lineWidth = 1.0;
       traceBanner(3.2); pctx.stroke();
       pctx.restore();
 
-      // Crisp centered vector Anchor emblem on the rippling cloth
+      // Selected crisp vector emblem on the rippling cloth
       const ex = fx + w1 * 0.42;
       const ey = fy - 92;
-      pctx.save();
-      pctx.translate(ex, ey);
-      pctx.rotate(w1 * 0.012);
-      pctx.strokeStyle = "rgba(10, 16, 28, 0.45)";
-      pctx.lineWidth = 3.2; pctx.lineCap = "round"; pctx.lineJoin = "round";
-      pctx.beginPath();
-      pctx.arc(0, -10.5, 2.8, 0, Math.PI * 2);
-      pctx.moveTo(0, -7.5); pctx.lineTo(0, 10);
-      pctx.moveTo(-6, -3.5); pctx.lineTo(6, -3.5);
-      pctx.moveTo(-8, 4.5); pctx.quadraticCurveTo(0, 13.5, 8, 4.5);
-      pctx.stroke();
-      pctx.strokeStyle = "#f8fafc";
-      pctx.lineWidth = 1.9;
-      pctx.stroke();
-      pctx.restore();
+      drawBannerEmblem(
+        pctx, skin.emblem || "anchor", ex, ey, 1.0,
+        lightFlag ? "#0f172a" : "#f8fafc",
+        lightFlag ? "rgba(255, 255, 255, 0.55)" : "rgba(10, 16, 28, 0.45)",
+        w1 * 0.012
+      );
 
       // 4. HIGH-CRAFT ANIMATED STICKMAN ARCHER (center-right hero)
       const breathe = Math.sin(tP * 2.4) * 1.4;
@@ -5196,11 +5256,12 @@
       const capeWave2 = Math.cos(tP * 4.1) * 4.0;
 
       // Rich layered flowing cloth cape/scarf (with fold shadow & bright edge trim)
+      const lightCape = isLightHex(skin.cape);
       pctx.save();
       const capeGrad = pctx.createLinearGradient(sx - 4, sy - 98 + breathe, sx - 64, sy - 28);
       capeGrad.addColorStop(0.00, skin.cape);
       capeGrad.addColorStop(0.55, skin.cape);
-      capeGrad.addColorStop(1.00, "#0b1220");
+      capeGrad.addColorStop(1.00, lightCape ? "#cbd5e1" : "#0b1220");
       pctx.fillStyle = capeGrad;
       pctx.beginPath();
       pctx.moveTo(sx - 1, sy - 98 + breathe);
@@ -5484,24 +5545,40 @@
       return bestX;
     }
 
-    function repositionFightersForRound(resetHp = false) {
-      const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;   // ~[135 .. 900] (765px wide!)
-      const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135; // ~[1300 .. 2065] (765px wide!)
-      const prevPx = resetHp ? null : player.x;
-      const prevBx = resetHp ? null : bot.x;
-      const minMove = resetHp ? 0 : REPOSITION_MIN_MOVE;
+    function repositionFightersForRound(resetHp = false, mover = null) {
+      const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;
+      const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135;
 
-      let pX = pickStableX(leftMin, leftMax, prevPx, minMove);
-      let bX = pickStableX(rightMin, rightMax, prevBx, minMove);
-      // Keep healthy chasm duel spacing while allowing wide close-to-edge & far snipe positions
-      if (Math.abs(bX - pX) < 620) {
-        if (pX > leftMax - 110) pX = Math.max(leftMin + 40, pX - 180);
-        if (bX < rightMin + 110) bX = Math.min(rightMax - 40, bX + 180);
+      const moved = [];
+      if (resetHp || !mover) {
+        const prevPx = resetHp ? null : player.x;
+        const prevBx = resetHp ? null : bot.x;
+        const minMove = resetHp ? 0 : REPOSITION_MIN_MOVE;
+
+        let pX = pickStableX(leftMin, leftMax, prevPx, minMove);
+        let bX = pickStableX(rightMin, rightMax, prevBx, minMove);
+        // Keep healthy chasm duel spacing while allowing wide close-to-edge & far snipe positions
+        if (Math.abs(bX - pX) < 620) {
+          if (pX > leftMax - 110) pX = Math.max(leftMin + 40, pX - 180);
+          if (bX < rightMin + 110) bX = Math.min(rightMax - 40, bX + 180);
+        }
+        player.x = pX; bot.x = bX;
+        moved.push(player, bot);
+      } else if (mover === "player") {
+        const effMax = Math.max(leftMin + 40, Math.min(leftMax, bot.x - 620));
+        const minMove = Math.min(REPOSITION_MIN_MOVE, Math.max(0, (effMax - leftMin) * 0.6));
+        player.x = pickStableX(leftMin, effMax, player.x, minMove);
+        moved.push(player);
+      } else if (mover === "bot") {
+        const effMin = Math.min(rightMax - 40, Math.max(rightMin, player.x + 620));
+        const minMove = Math.min(REPOSITION_MIN_MOVE, Math.max(0, (rightMax - effMin) * 0.6));
+        bot.x = pickStableX(effMin, rightMax, bot.x, minMove);
+        moved.push(bot);
       }
-      player.x = pX; bot.x = bX;
+
       player.facing = player.x <= bot.x ? 1 : -1; bot.facing = -player.facing;
       player.y = getGroundY(player.x); bot.y = getGroundY(bot.x);
-      for (const f of [player, bot]) {
+      for (const f of moved) {
         f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2); n.y = f.y - 93 + i * 7.2; });
         if (!resetHp) spawnReleaseSparks(f.x, f.y - 4, -Math.PI * 0.5, 0.55, true);
       }
@@ -5754,7 +5831,7 @@
       currentTurn = turn; state = "AIMING"; scoutOverview = false; turnTimeLeft = TURN_LIMIT_SEC; lastPeakHaptic = false; lastMidHaptic = false;
       urgentHapticFired = false; camPullBlend = 0; drag.active = false; drag.canceled = false;
       lastShotMissed = false; pruneExpiredArrows(); bannerEl.classList.remove("urgent");
-      if (roundNumber > 1) repositionFightersForRound(false);
+      if (roundNumber > 1) repositionFightersForRound(false, turn);
       (turn === "player" ? player : bot).drawProgress = 0;
       syncWindUI(false);
       if (matchMode === "pvp_local") {
@@ -6000,6 +6077,12 @@
       skin[activeSkinSlot] = b.dataset.color;
       localStorage.setItem(pKey(`skin_${activeSkinSlot}`), b.dataset.color);
       syncRegistryWithCurrentProfile(); syncSkinSwatches(); renderLeaderboard();
+    }));
+    document.querySelectorAll("#flagEmblems .emblem-btn").forEach((b) => b.addEventListener("click", () => {
+      const emb = b.dataset.emblem || "anchor";
+      skin.emblem = emb;
+      localStorage.setItem(pKey("skin_emblem"), emb);
+      syncSkinSwatches();
     }));
 
     // Music circular button 🎵
@@ -7285,14 +7368,86 @@
     /* ================================================================
        ORNATE WAR BANNERS, AIMING AIDS, ARROWS & UPGRADED ARCHERS
        ================================================================ */
+    function isLightHex(hex) {
+      const h = String(hex || "").replace("#", "");
+      if (h.length !== 6) return false;
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 175;
+    }
+
+    function drawBannerEmblem(c, emblemId, x, y, sc, ink, shadowInk, rot = 0) {
+      c.save();
+      c.translate(x, y);
+      if (rot) c.rotate(rot);
+      c.scale(sc, sc);
+      c.lineCap = "round";
+      c.lineJoin = "round";
+
+      const trace = () => {
+        c.beginPath();
+        if (emblemId === "arrows") {
+          c.moveTo(-8, 8); c.lineTo(8, -8);
+          c.moveTo(3, -8); c.lineTo(8, -8); c.lineTo(8, -3);
+          c.moveTo(-8, -8); c.lineTo(8, 8);
+          c.moveTo(3, 8); c.lineTo(8, 8); c.lineTo(8, 3);
+          c.moveTo(-8, 4); c.lineTo(-4, 8);
+          c.moveTo(-4, -8); c.lineTo(-8, -4);
+        } else if (emblemId === "crown") {
+          c.moveTo(-9, 7); c.lineTo(-9, -4); c.lineTo(-4, 1);
+          c.lineTo(0, -8); c.lineTo(4, 1); c.lineTo(9, -4);
+          c.lineTo(9, 7); c.closePath();
+        } else if (emblemId === "shield") {
+          c.moveTo(0, -9.5);
+          c.lineTo(8, -6);
+          c.lineTo(7, 1.5);
+          c.quadraticCurveTo(5, 7.5, 0, 10);
+          c.quadraticCurveTo(-5, 7.5, -7, 1.5);
+          c.lineTo(-8, -6);
+          c.closePath();
+          c.moveTo(0, -6); c.lineTo(0, 6);
+          c.moveTo(-4.5, -1); c.lineTo(4.5, -1);
+        } else if (emblemId === "star") {
+          for (let i = 0; i < 10; i++) {
+            const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+            const rad = i % 2 === 0 ? 10 : 4.3;
+            const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          }
+          c.closePath();
+        } else if (emblemId === "peaks") {
+          c.moveTo(-10, 7); c.lineTo(-3.5, -5.5); c.lineTo(1.5, 3);
+          c.lineTo(4.5, -2.5); c.lineTo(10, 7); c.closePath();
+          c.moveTo(-5.8, -1); c.lineTo(-3.5, 0.8); c.lineTo(-1.3, -1.2);
+        } else {
+          // Default: anchor
+          c.arc(0, -10.5, 2.8, 0, Math.PI * 2);
+          c.moveTo(0, -7.5); c.lineTo(0, 10);
+          c.moveTo(-6, -3.5); c.lineTo(6, -3.5);
+          c.moveTo(-8, 4.5); c.quadraticCurveTo(0, 13.5, 8, 4.5);
+        }
+      };
+
+      if (shadowInk) {
+        c.strokeStyle = shadowInk;
+        c.lineWidth = 3.2;
+        trace(); c.stroke();
+      }
+      c.strokeStyle = ink;
+      c.lineWidth = 1.9;
+      trace(); c.stroke();
+      c.restore();
+    }
+
     function drawBanners() {
       const leftEdge = ABYSS_CENTER - ABYSS_HALF_W;
       const rightEdge = ABYSS_CENTER + ABYSS_HALF_W;
       const pBannerX = Math.max(204, Math.min(leftEdge - 68, player.x - player.facing * 92));
       const bBannerX = Math.max(rightEdge + 68, Math.min(WORLD_WIDTH - 208, bot.x - bot.facing * 92));
       const specs = [
-        { x: pBannerX, color: skin.flag, flip: player.facing },
-        { x: bBannerX, color: "#ef4444", flip: bot.facing }
+        { x: pBannerX, color: skin.flag, flip: player.facing, emblem: skin.emblem || "anchor" },
+        { x: bBannerX, color: "#ef4444", flip: bot.facing, emblem: "anchor" }
       ];
       const windBias = wind.dir * (1.2 + wind.level * 1.45);
       const isTibet = currentMapId === "tibet";
@@ -7300,6 +7455,7 @@
         const gy = getGroundY(s.x);
         const w1 = windBias * 0.55 + Math.sin(timeSec * (4.0 + wind.level * 0.35) + s.x * 0.01) * (3.2 + wind.level * 0.45);
         const w2 = windBias + Math.cos(timeSec * (4.8 + wind.level * 0.38) + s.x * 0.014) * (4.2 + wind.level * 0.55);
+        const lightFlag = isLightHex(s.color);
         ctx.save(); ctx.translate(s.x, gy);
 
         // Small stone cairn base holding the flagpole
@@ -7319,7 +7475,7 @@
         const fg = ctx.createLinearGradient(-14, -110, 14, -62);
         fg.addColorStop(0, s.color);
         fg.addColorStop(0.75, s.color);
-        fg.addColorStop(1, "#0a101b");
+        fg.addColorStop(1, lightFlag ? "#cbd5e1" : "#0a101b");
         ctx.fillStyle = fg;
         ctx.beginPath();
         ctx.moveTo(-13, -110); ctx.lineTo(13, -110);
@@ -7329,13 +7485,14 @@
         ctx.quadraticCurveTo(-11 + w1 * 0.62, -90, -13, -110);
         ctx.closePath(); ctx.fill();
 
-        ctx.strokeStyle = isTibet ? "rgba(15, 23, 42, 0.45)" : "rgba(255, 255, 255, 0.36)"; ctx.lineWidth = 1.2; ctx.stroke();
-        // Minimalist anchor/chevron emblem on banner
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.72)"; ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(w1 * 0.35, -101); ctx.lineTo(w1 * 0.35, -86);
-        ctx.moveTo(-5 + w1 * 0.35, -93); ctx.quadraticCurveTo(w1 * 0.35, -83, 5 + w1 * 0.35, -93);
-        ctx.stroke();
+        ctx.strokeStyle = (isTibet || lightFlag) ? "rgba(15, 23, 42, 0.52)" : "rgba(255, 255, 255, 0.36)"; ctx.lineWidth = 1.2; ctx.stroke();
+        // Selected vector emblem on banner with auto-contrast ink
+        drawBannerEmblem(
+          ctx, s.emblem, w1 * 0.36, -92, 0.78,
+          lightFlag ? "#0f172a" : "rgba(255, 255, 255, 0.9)",
+          lightFlag ? "rgba(255, 255, 255, 0.5)" : "rgba(10, 16, 28, 0.42)",
+          w1 * 0.012
+        );
 
         ctx.restore();
       }
