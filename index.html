@@ -676,6 +676,91 @@
       color: #f0f9ff;
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
     }
+
+    /* Профиль игрока (Telegram аватарка, PvP-статистика и награды) */
+    .mini-avatar-wrap {
+      width: 20px; height: 20px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, #0284c7, #0c4a6e);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+    }
+    .mini-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mini-avatar-fb { font-size: 10px; font-weight: 900; color: #f0f9ff; line-height: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+    .profile-hero-card {
+      flex-direction: row !important; align-items: center; gap: 14px;
+      background: linear-gradient(145deg, rgba(12, 34, 62, 0.92), rgba(7, 17, 34, 0.94)) !important;
+      border-color: rgba(56, 189, 248, 0.36) !important;
+    }
+    .profile-avatar-ring {
+      width: 72px; height: 72px; border-radius: 50%; padding: 2.5px; flex-shrink: 0;
+      background: linear-gradient(145deg, #38bdf8, #0284c7 55%, #fde047);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .profile-avatar-img {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+      background: #0a162a;
+    }
+    .profile-avatar-fallback {
+      width: 100%; height: 100%; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(155deg, #0c4a6e, #0f172a);
+      color: #f0f9ff; font-size: 28px; font-weight: 900;
+    }
+    .profile-id-block { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .profile-name {
+      font-size: 20px; font-weight: 900; color: #f8fafc;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .profile-handle { font-size: 12px; color: #7dd3fc; font-weight: 700; }
+    .profile-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .profile-wallet-status { font-size: 11px; font-weight: 700; color: #94a3b8; }
+    .profile-kpi-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .profile-kpi {
+      padding: 12px; border-radius: 13px;
+      background: rgba(6, 15, 30, 0.72); border: 1px solid rgba(148, 197, 232, 0.16);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .profile-kpi-label { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #94a3b8; }
+    .profile-kpi-val { font-size: 24px; font-weight: 900; color: #f8fafc; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .profile-kpi-val.accent { color: #38bdf8; }
+    .profile-wr-track {
+      height: 7px; border-radius: 999px; overflow: hidden;
+      background: rgba(148, 163, 184, 0.18);
+    }
+    .profile-wr-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #34d399);
+      transition: width 0.3s ease;
+    }
+    .profile-wl-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .profile-wl-tile {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 12px; font-size: 12px; font-weight: 800;
+      border: 1px solid rgba(148, 197, 232, 0.14);
+    }
+    .profile-wl-tile strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+    .profile-wl-tile.win { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.32); color: #a7f3d0; }
+    .profile-wl-tile.loss { background: rgba(239, 68, 68, 0.12); border-color: rgba(248, 113, 113, 0.32); color: #fecaca; }
+    .profile-bot-card {
+      flex-direction: row !important; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px !important;
+    }
+    .profile-bot-left { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .profile-bot-title { font-size: 12px; font-weight: 800; color: #e0f2fe; }
+    .profile-bot-sub { font-size: 11px; color: #94a3b8; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .profile-rewards-card {
+      background: linear-gradient(150deg, rgba(161, 98, 7, 0.22), rgba(10, 22, 42, 0.94)) !important;
+      border-color: rgba(250, 204, 21, 0.42) !important;
+    }
+    .profile-rewards-bal {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 13px;
+      background: rgba(6, 14, 26, 0.68); border: 1px solid rgba(250, 204, 21, 0.26);
+    }
+    .profile-rewards-lbl { font-size: 12px; font-weight: 700; color: #fde68a; }
+    .profile-rewards-amt { font-size: 20px; font-weight: 900; color: #fef08a; font-variant-numeric: tabular-nums; }
+    .profile-withdraw-btn.is-empty { opacity: 0.78; }
     .owned-panel {
       display: none; flex-direction: column; gap: 8px; max-height: 180px; overflow-y: auto;
     }
@@ -995,6 +1080,10 @@
             </button>
           </div>
           <button id="profileRankPill" class="strip-pill" type="button">
+            <span class="mini-avatar-wrap">
+              <img id="menuAvatarImg" class="mini-avatar-img" alt="" style="display:none;" referrerpolicy="no-referrer" />
+              <span id="menuAvatarFallback" class="mini-avatar-fb">И</span>
+            </span>
             <span id="menuPlayerName">Игрок</span> · <strong id="menuPointsLine">0</strong> · <span id="menuRankBadge" style="color:#fde047;">#1</span>
           </button>
           <button id="menuWalletPill" class="strip-pill wallet-pill" type="button">
@@ -1048,6 +1137,81 @@
   </div>
 
   <button id="creatorCornerBtn" class="creator-corner-btn" type="button">LOG</button>
+
+  <!-- Отдельная страница: Профиль игрока (Telegram аватарка, PvP-статистика и награды) -->
+  <div id="profilePage" class="full-page">
+    <div class="page-head">
+      <div class="page-title" id="profilePageTitle">Профиль</div>
+      <button class="btn-back" data-close-page="profilePage" type="button" id="profileBackBtn">Назад</button>
+    </div>
+    <div class="page-wrap" style="overflow-y:auto;">
+      <div class="panel-card profile-hero-card">
+        <div class="profile-avatar-ring">
+          <img id="profileAvatarImg" class="profile-avatar-img" alt="Avatar" style="display:none;" referrerpolicy="no-referrer" />
+          <div id="profileAvatarFallback" class="profile-avatar-fallback">И</div>
+        </div>
+        <div class="profile-id-block">
+          <div id="profileName" class="profile-name">Игрок</div>
+          <div id="profileHandle" class="profile-handle">Гость</div>
+          <div class="profile-meta-row">
+            <span class="tag-pill amber" id="profilePageRank">#1</span>
+            <span id="profileWalletStatus" class="profile-wallet-status">Кошелёк не привязан</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>
+          <span id="profilePvpTitle">Статистика PvP</span>
+          <span class="soon-badge">SOON</span>
+        </h3>
+        <div class="profile-kpi-row">
+          <div class="profile-kpi">
+            <div class="profile-kpi-label" id="profilePvpPtsLbl">Очки PvP</div>
+            <div class="profile-kpi-val" id="profilePvpPoints">0</div>
+          </div>
+          <div class="profile-kpi">
+            <div class="profile-kpi-label" id="profilePvpWrLbl">Винрейт</div>
+            <div class="profile-kpi-val accent" id="profilePvpWinrate">0%</div>
+          </div>
+        </div>
+        <div class="profile-wr-track"><div id="profilePvpWrBar" class="profile-wr-fill" style="width:0%;"></div></div>
+        <div class="profile-wl-row">
+          <div class="profile-wl-tile win">
+            <span id="profilePvpWinsLbl">Победы</span>
+            <strong id="profilePvpWins">0</strong>
+          </div>
+          <div class="profile-wl-tile loss">
+            <span id="profilePvpLossesLbl">Поражения</span>
+            <strong id="profilePvpLosses">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card profile-bot-card">
+        <div class="profile-bot-left">
+          <div id="profileBotTitle" class="profile-bot-title">Общий рейтинг (боты)</div>
+          <div id="profileBotSummary" class="profile-bot-sub">Очки: 0 · 0W / 0L · 0%</div>
+        </div>
+        <button id="profileOpenLbBtn" class="btn-inline" type="button">Топ-100</button>
+      </div>
+
+      <div class="panel-card featured profile-rewards-card">
+        <h3>
+          <span id="profileRewardsTitle">Награды</span>
+          <button id="profileWalletBtn" class="btn-inline" type="button" style="padding:4px 10px;font-size:10px;">Кошелёк</button>
+        </h3>
+        <div class="profile-rewards-bal">
+          <span id="profileRewardsLbl" class="profile-rewards-lbl">Доступно к выводу</span>
+          <strong id="profileRewardsAmount" class="profile-rewards-amt">0.00 GRAM</strong>
+        </div>
+        <p id="profileRewardsNote" style="font-size:11px;color:#cbd5e1;line-height:1.4;">
+          Сезонные награды за победы в онлайн-PvP и сюжетном режиме будут начисляться сюда.
+        </p>
+        <button id="withdrawRewardsBtn" class="btn-amber profile-withdraw-btn" type="button">Вывести награды</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Отдельная страница: Таблица лидеров Топ-100 -->
   <div id="leaderboardPage" class="full-page">
@@ -1484,7 +1648,7 @@
     };
 
     const tg = window.Telegram && window.Telegram.WebApp;
-    let tgName = "Игрок", tgUserId = 0, tgInitData = "";
+    let tgName = "Игрок", tgUserId = 0, tgInitData = "", tgPhotoUrl = "", tgUsername = "";
     const isTouchDevice = () => ("ontouchstart" in window) || (navigator.maxTouchPoints > 0) || Math.min(window.innerWidth, window.innerHeight) <= 560;
 
     function syncMobileSafeAreas() {
@@ -1517,7 +1681,12 @@
       if (typeof tg.setBackgroundColor === "function") { try { tg.setBackgroundColor("#04070e"); } catch (_) {} }
       tgInitData = tg.initData || "";
       const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-      if (user) { if (user.first_name) tgName = user.first_name; if (user.id) tgUserId = Number(user.id) || 0; }
+      if (user) {
+        if (user.first_name) tgName = user.first_name;
+        if (user.id) tgUserId = Number(user.id) || 0;
+        if (user.photo_url && /^https?:\/\//i.test(String(user.photo_url))) tgPhotoUrl = String(user.photo_url);
+        if (user.username) tgUsername = "@" + String(user.username).replace(/^@/, "");
+      }
       if (typeof tg.onEvent === "function") {
         tg.onEvent("safeAreaChanged", syncMobileSafeAreas);
         tg.onEvent("contentSafeAreaChanged", syncMobileSafeAreas);
@@ -3033,6 +3202,36 @@
       return { points: 0, wins: 0, losses: 0 };
     }
 
+    function loadPvpStats() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(pKey("pvp_stats")) || "null");
+        if (parsed) {
+          return {
+            points: Math.max(0, Number(parsed.points) || 0),
+            wins: Math.max(0, Number(parsed.wins) || 0),
+            losses: Math.max(0, Number(parsed.losses) || 0)
+          };
+        }
+      } catch (_) {}
+      return { points: 0, wins: 0, losses: 0 };
+    }
+
+    function loadRewardsState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(pKey("rewards")) || "null");
+        if (parsed) {
+          return {
+            availableGram: Math.max(0, Number(parsed.availableGram) || 0),
+            claimedGram: Math.max(0, Number(parsed.claimedGram) || 0)
+          };
+        }
+      } catch (_) {}
+      return { availableGram: 0, claimedGram: 0 };
+    }
+
+    let pvpStats = loadPvpStats();
+    let rewardsState = loadRewardsState();
+
     function loadDeviceRegistry() {
       try {
         const parsed = JSON.parse(localStorage.getItem("anchor_profiles_registry_v232") || "{}");
@@ -3564,6 +3763,13 @@
         livesWalletBtn.textContent = linked
           ? `💎 ${shortAddr(walletAddress)}`
           : (lang === "ru" ? "💎 Привязать GRAM кошелёк" : "💎 Link GRAM Wallet");
+      }
+      const pwStatus = document.getElementById("profileWalletStatus");
+      if (pwStatus) {
+        pwStatus.textContent = linked
+          ? `${lang === "ru" ? "Кошелёк:" : "Wallet:"} ${shortAddr(walletAddress)}`
+          : (lang === "ru" ? "Кошелёк не привязан" : "Wallet not linked");
+        pwStatus.style.color = linked ? "#a7f3d0" : "#94a3b8";
       }
     }
 
@@ -4942,7 +5148,24 @@
         const sp = b.querySelector("span");
         if (sp && embLabels[b.dataset.emblem]) sp.textContent = embLabels[b.dataset.emblem];
       });
+      const pSet = (id, ru, en) => { const el = document.getElementById(id); if (el) el.textContent = lang === "ru" ? ru : en; };
+      pSet("profilePageTitle", "Профиль", "Profile");
+      pSet("profileBackBtn", "Назад", "Back");
+      pSet("profilePvpTitle", "Статистика PvP", "PvP Statistics");
+      pSet("profilePvpPtsLbl", "Очки PvP", "PvP Points");
+      pSet("profilePvpWrLbl", "Винрейт", "Winrate");
+      pSet("profilePvpWinsLbl", "Победы", "Wins");
+      pSet("profilePvpLossesLbl", "Поражения", "Losses");
+      pSet("profileBotTitle", "Общий рейтинг (боты)", "Overall rating (bots)");
+      pSet("profileOpenLbBtn", "Топ-100", "Top-100");
+      pSet("profileRewardsTitle", "Награды", "Rewards");
+      pSet("profileRewardsLbl", "Доступно к выводу", "Available to withdraw");
+      pSet("profileRewardsNote",
+        "Сезонные награды за победы в онлайн-PvP и сюжетном режиме будут начисляться сюда.",
+        "Seasonal rewards for online PvP and Story Mode victories will appear here.");
+      pSet("profileWalletBtn", "Кошелёк", "Wallet");
       syncMusicButton(); syncLivesUI(); syncWalletUI(); syncWindUI(false); updateHud(); renderLeaderboard(); renderShop(); renderOwnedItemsPanel();
+      if (typeof renderProfilePage === "function") renderProfilePage();
     }
 
     function syncDiffButtons() {
@@ -6045,7 +6268,99 @@
     const openPage = (id) => { document.getElementById(id)?.classList.add("open"); syncTelegramBackButton(); };
     document.getElementById("openPvpBtn").addEventListener("click", () => openPage("pvpPage"));
     document.getElementById("openLeaderboardBtn").addEventListener("click", () => { renderLeaderboard(); fetchRemoteLeaderboard(); openPage("leaderboardPage"); });
-    document.getElementById("profileRankPill").addEventListener("click", () => { renderLeaderboard(); fetchRemoteLeaderboard(); openPage("leaderboardPage"); });
+    function syncAvatarEl(imgId, fallbackId) {
+      const img = document.getElementById(imgId);
+      const fb = document.getElementById(fallbackId);
+      const letter = (String(tgName || "И").trim()[0] || "И").toUpperCase();
+      if (fb) fb.textContent = letter;
+      if (!img) return;
+      if (tgPhotoUrl) {
+        img.onerror = () => { img.style.display = "none"; if (fb) fb.style.display = "flex"; };
+        img.onload = () => { img.style.display = "block"; if (fb) fb.style.display = "none"; };
+        if (img.getAttribute("src") !== tgPhotoUrl) img.setAttribute("src", tgPhotoUrl);
+      } else {
+        img.style.display = "none";
+        if (fb) fb.style.display = "flex";
+      }
+    }
+
+    function renderProfilePage() {
+      syncAvatarEl("menuAvatarImg", "menuAvatarFallback");
+      syncAvatarEl("profileAvatarImg", "profileAvatarFallback");
+
+      const nameEl = document.getElementById("profileName");
+      const handleEl = document.getElementById("profileHandle");
+      const rankEl = document.getElementById("profilePageRank");
+      const rankBadge = document.getElementById("menuRankBadge");
+      if (nameEl) nameEl.textContent = tgName || (lang === "ru" ? "Игрок" : "Player");
+      if (handleEl) {
+        if (tgUsername) handleEl.textContent = tgUsername;
+        else if (tgUserId) handleEl.textContent = `ID ${tgUserId}`;
+        else handleEl.textContent = lang === "ru" ? "Гость (не в Telegram)" : "Guest (outside Telegram)";
+      }
+      if (rankEl) rankEl.textContent = rankBadge ? rankBadge.textContent : "#1";
+
+      const pPts = Math.max(0, Number(pvpStats?.points) || 0);
+      const pW = Math.max(0, Number(pvpStats?.wins) || 0);
+      const pL = Math.max(0, Number(pvpStats?.losses) || 0);
+      const pTot = pW + pL;
+      const pWr = pTot > 0 ? Math.round((pW / pTot) * 100) : 0;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt("profilePvpPoints", `${pPts}`);
+      setTxt("profilePvpWinrate", `${pWr}%`);
+      setTxt("profilePvpWins", `${pW}`);
+      setTxt("profilePvpLosses", `${pL}`);
+      const wrBar = document.getElementById("profilePvpWrBar");
+      if (wrBar) wrBar.style.width = `${pWr}%`;
+
+      const bTot = wins + losses;
+      const bWr = bTot > 0 ? Math.round((wins / bTot) * 100) : 0;
+      setTxt("profileBotSummary", lang === "ru"
+        ? `Очки: ${points} · ${wins}W / ${losses}L · ${bWr}%`
+        : `Points: ${points} · ${wins}W / ${losses}L · ${bWr}%`);
+
+      const avail = Math.max(0, Number(rewardsState?.availableGram) || 0);
+      setTxt("profileRewardsAmount", `${avail.toFixed(2)} GRAM`);
+      const wStatus = document.getElementById("profileWalletStatus");
+      if (wStatus) {
+        wStatus.textContent = walletAddress
+          ? `${lang === "ru" ? "Кошелёк:" : "Wallet:"} ${shortAddr(walletAddress)}`
+          : (lang === "ru" ? "Кошелёк не привязан" : "Wallet not linked");
+        wStatus.style.color = walletAddress ? "#a7f3d0" : "#94a3b8";
+      }
+      const btn = document.getElementById("withdrawRewardsBtn");
+      if (btn) {
+        btn.textContent = lang === "ru" ? "Вывести награды" : "Withdraw rewards";
+        btn.classList.toggle("is-empty", avail <= 0);
+      }
+    }
+
+    document.getElementById("profileRankPill").addEventListener("click", () => { renderProfilePage(); openPage("profilePage"); });
+    document.getElementById("profileOpenLbBtn")?.addEventListener("click", () => {
+      document.getElementById("profilePage")?.classList.remove("open");
+      renderLeaderboard(); fetchRemoteLeaderboard(); openPage("leaderboardPage");
+    });
+    document.getElementById("profileWalletBtn")?.addEventListener("click", () => {
+      document.getElementById("profilePage")?.classList.remove("open");
+      syncWalletUI(); openPage("walletPage");
+    });
+    document.getElementById("withdrawRewardsBtn")?.addEventListener("click", () => {
+      const avail = Math.max(0, Number(rewardsState?.availableGram) || 0);
+      if (avail <= 0) {
+        showToast(lang === "ru" ? "Пока нет доступных наград для вывода" : "No rewards available to withdraw yet", "warn");
+        return;
+      }
+      if (!walletAddress) {
+        showToast(lang === "ru" ? "Сначала привяжи GRAM кошелёк" : "Link your GRAM wallet first", "warn");
+        document.getElementById("profilePage")?.classList.remove("open");
+        syncWalletUI(); openPage("walletPage");
+        return;
+      }
+      showToast(lang === "ru"
+        ? "Вывод наград откроется вместе с запуском онлайн-PvP"
+        : "Reward withdrawals will open together with online PvP", "warn");
+    });
     document.getElementById("openShopBtn").addEventListener("click", () => { syncWalletUI(); renderShop(); openPage("shopPage"); });
     document.getElementById("arsenalToShopBtn").addEventListener("click", () => { document.getElementById("skinPage").classList.remove("open"); syncWalletUI(); renderShop(); openPage("shopPage"); });
     document.getElementById("openSkinBtn").addEventListener("click", () => { syncSkinSwatches(); openPage("skinPage"); ensureSkinPreviewLoop(); });
