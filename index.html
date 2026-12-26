@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — BLIND DUELS v28</title>
+  <title>Anchor PVP — BLIND DUELS v28.1</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -1110,7 +1110,7 @@
       <div id="playerArmorHud" class="armor-hud-row"></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v28</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v28.1</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -1151,11 +1151,11 @@
     </svg>
   </button>
 
-  <!-- Многослойное меню v28 -->
+  <!-- Многослойное меню v28.1 -->
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v28</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v28.1</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
@@ -1556,7 +1556,7 @@
   <!-- Отдельная страница: Телеметрия создателя -->
   <div id="adminPage" class="full-page">
     <div class="page-head">
-      <div class="page-title">Telemetry · v28</div>
+      <div class="page-title">Telemetry · v28.1</div>
       <button class="btn-back" data-close-page="adminPage" type="button">Back</button>
     </div>
     <div class="rules-page-card">
@@ -1605,7 +1605,7 @@
     <div class="modal">
       <h2 id="livesModalTitle">❤️ Жизни: 25/25</h2>
       <div class="lives-bar-wrap"><div id="livesBarFill" class="lives-bar-fill" style="width:100%;"></div></div>
-      <p id="livesModalSub">Чтобы никто не спамил играми и рейтингом, действует лимит 25 жизней. Бесплатное обновление через 24:00.</p>
+      <p id="livesModalSub">Лимит 25 жизней защищает рейтинг от спама. +1 жизнь восстанавливается каждые 30 минут.</p>
       <button id="refillGramModalBtn" class="btn-amber" type="button">Восстановить 25/25 · 0.3 GRAM</button>
       <button id="refillStarsModalBtn" class="btn-stars" type="button">⭐ Восстановить · 15 Stars</button>
       <button id="livesOpenWalletBtn" class="btn-secondary" type="button">💎 Привязать GRAM кошелёк</button>
@@ -1645,12 +1645,12 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v28";
+    const APP_VERSION = "v28.1";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
     const MAX_LIVES = 25;
-    const LIVES_RESET_MS = 24 * 60 * 60 * 1000;
+    const LIFE_REGEN_MS = 30 * 60 * 1000; // +1 жизнь каждые 30 минут (синхронизировано с worker.js)
     const LIVES_REFILL_GRAM = 0.3;
     const LIVES_REFILL_STARS = 15;
     const TON_CONNECT_MANIFEST_URL = "https://nepatri0t.github.io/Anchor-PVP/tonconnect-manifest.json";
@@ -1699,7 +1699,7 @@
         abyssHalfW: 132,
         nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v28", hudEn: "TIBET · v28",
+        hudRu: "ТИБЕТ · v28.1", hudEn: "TIBET · v28.1",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1709,7 +1709,7 @@
         abyssHalfW: 148,
         nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v28", hudEn: "CLIFFS · v28",
+        hudRu: "УТЁС · v28.1", hudEn: "CLIFFS · v28.1",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
       }
@@ -1724,7 +1724,7 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v28", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v28.1", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
         storyBtn: "Сюжетный режим", storySoon: "Акт 1", storyToast: "BLIND DUELS · Акт 1 открыт!",
         pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
@@ -1763,13 +1763,13 @@
           <div>• <strong>Урон:</strong> голова — 30, корпус — 20, ноги — 10.</div>
           <div>• <strong>Карты:</strong> заснеженные горы Тибета (со смещённым ущельем) и Пылающий утёс.</div>
           <div>• <strong>Рельеф:</strong> скалы и выступы блокируют стрелы — подбирай навес!</div>
-          <div>• <strong>Жизни:</strong> 25/25 в сутки (защита от спама рейтингом). Пополнение — 0.3 GRAM или 15 Stars.</div>
+          <div>• <strong>Жизни:</strong> до 25/25 (защита от спама рейтингом). +1 жизнь каждые 30 мин. Полное пополнение — 0.3 GRAM или 15 Stars.</div>
           <div>• <strong>Режимы:</strong> PvP (локальная дуэль 2 игроков + онлайн), бой с ботом (55% / 80% / 94%) и Сюжет (SOON).</div>
           <div>• <strong>Очки:</strong> победа +25, поражение −15 (минимум 0). Рейтинг показывает Топ-100 и твою позицию (100+).</div>
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v28", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v28.1", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
         storyBtn: "Story Mode", storySoon: "Act 1", storyToast: "BLIND DUELS · Act 1 is open!",
         pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
@@ -1808,7 +1808,7 @@
           <div>• <strong>Damage:</strong> head — 30, body — 20, legs — 10.</div>
           <div>• <strong>Maps:</strong> snowy Tibet Peaks (off-center chasm) and Burning Cliffs.</div>
           <div>• <strong>Terrain:</strong> crags and ridges block arrows — arc your shots!</div>
-          <div>• <strong>Lives:</strong> 25/25 per day (anti-spam protection). Full refill for 0.3 GRAM or 15 Stars.</div>
+          <div>• <strong>Lives:</strong> up to 25/25 (anti-spam protection). +1 life every 30 min. Full refill for 0.3 GRAM or 15 Stars.</div>
           <div>• <strong>Modes:</strong> PvP (local 2-player duel + online), Bot (55% / 80% / 94%), and Story (SOON).</div>
           <div>• <strong>Points:</strong> win +25, loss −15 (min 0). Leaderboard shows Top 100 plus your rank (100+).</div>
         `
@@ -3467,7 +3467,7 @@
     function renderAdminPage() {
       document.getElementById("creatorCornerBtn").classList.toggle("visible", isCreator);
       if (!isCreator) return;
-      document.getElementById("adminSummary").textContent = `v28 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
+      document.getElementById("adminSummary").textContent = `v28.1 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
       const cfgEl = document.getElementById("adminConfigStatus");
       if (cfgEl) {
         cfgEl.textContent = `TON Manifest: ${TON_CONNECT_MANIFEST_URL ? "OK" : "NOT SET"} · Recipient: ${TON_RECIPIENT_ADDRESS ? "OK" : "NOT SET"} · Shop items: ${SHOP_ITEMS.length}`;
@@ -3795,22 +3795,43 @@
     }
 
     /* ================================================================
-       v25: 25 LIVES SYSTEM (ANTI-SPAM + 0.2 GRAM REFILL)
+       v28.1: 25 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER SYNC)
        ================================================================ */
+    let livesMutationSeq = 0;
+    let lastProfileSyncMs = 0;
+    let profileSyncInFlight = false;
+    let livesTickerStarted = false;
+
+    function normalizeLivesStateObj(raw) {
+      const now = Date.now();
+      let count = Number.isFinite(Number(raw?.count)) ? Number(raw.count) : MAX_LIVES;
+      count = Math.max(0, Math.min(MAX_LIVES, Math.floor(count)));
+      // Миграция со старого формата { count, resetAt } на новый { count, lastRegen }
+      let lastRegen = Number.isFinite(Number(raw?.lastRegen)) ? Number(raw.lastRegen) : now;
+      if (count < MAX_LIVES && now > lastRegen) {
+        const gained = Math.floor((now - lastRegen) / LIFE_REGEN_MS);
+        if (gained > 0) {
+          count = Math.min(MAX_LIVES, count + gained);
+          lastRegen = count >= MAX_LIVES ? now : lastRegen + gained * LIFE_REGEN_MS;
+        }
+      } else if (count >= MAX_LIVES) {
+        lastRegen = now;
+      }
+      return { count, lastRegen };
+    }
+
     function loadLivesState() {
       try {
         const parsed = JSON.parse(localStorage.getItem(pKey("lives_state")) || "null");
-        if (parsed && typeof parsed.count === "number" && typeof parsed.resetAt === "number") {
-          if (Date.now() >= parsed.resetAt) {
-            return { count: MAX_LIVES, resetAt: Date.now() + LIVES_RESET_MS };
+        if (parsed && typeof parsed.count === "number") {
+          const normalized = normalizeLivesStateObj(parsed);
+          if (!Number.isFinite(Number(parsed.lastRegen))) {
+            localStorage.setItem(pKey("lives_state"), JSON.stringify(normalized));
           }
-          return {
-            count: Math.max(0, Math.min(MAX_LIVES, Math.floor(parsed.count))),
-            resetAt: parsed.resetAt
-          };
+          return normalized;
         }
       } catch (_) {}
-      return { count: MAX_LIVES, resetAt: Date.now() + LIVES_RESET_MS };
+      return { count: MAX_LIVES, lastRegen: Date.now() };
     }
 
     let livesState = loadLivesState();
@@ -3820,11 +3841,63 @@
     }
 
     function checkLivesAutoReset() {
-      if (Date.now() >= livesState.resetAt) {
-        livesState.count = MAX_LIVES;
-        livesState.resetAt = Date.now() + LIVES_RESET_MS;
-        saveLivesState();
+      const now = Date.now();
+      if (livesState.count < MAX_LIVES) {
+        if (!Number.isFinite(Number(livesState.lastRegen)) || livesState.lastRegen > now) {
+          livesState.lastRegen = now;
+          saveLivesState();
+          return false;
+        }
+        const gained = Math.floor((now - livesState.lastRegen) / LIFE_REGEN_MS);
+        if (gained > 0) {
+          livesState.count = Math.min(MAX_LIVES, livesState.count + gained);
+          livesState.lastRegen = livesState.count >= MAX_LIVES
+            ? now
+            : livesState.lastRegen + gained * LIFE_REGEN_MS;
+          saveLivesState();
+          return true;
+        }
+      } else {
+        livesState.lastRegen = now;
       }
+      return false;
+    }
+
+    function applyServerProfileLives(profile) {
+      if (!profile || !Number.isFinite(Number(profile.lives))) return;
+      livesState = normalizeLivesStateObj({
+        count: Number(profile.lives),
+        lastRegen: Number.isFinite(Number(profile.lastRegen)) ? Number(profile.lastRegen) : Date.now()
+      });
+      saveLivesState();
+      syncLivesUI();
+    }
+
+    async function syncProfileFromServer({ force = false } = {}) {
+      if (!LEADERBOARD_API_URL || !BACKEND_V25_ROUTES_ENABLED || !tgUserId) return false;
+      const now = Date.now();
+      if (profileSyncInFlight) return false;
+      if (!force && now - lastProfileSyncMs < 15000) return false;
+      profileSyncInFlight = true;
+      lastProfileSyncMs = now;
+      const reqSeq = livesMutationSeq;
+      try {
+        const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+        const headers = {};
+        if (tgInitData) headers["X-Telegram-Init-Data"] = tgInitData;
+        const res = await fetch(`${baseUrl}/profile?playerId=${encodeURIComponent(profileKey)}`, {
+          method: "GET",
+          headers
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.ok && data.profile && reqSeq === livesMutationSeq) {
+          applyServerProfileLives(data.profile);
+          return true;
+        }
+      } catch (_) {} finally {
+        profileSyncInFlight = false;
+      }
+      return false;
     }
 
     function formatRemainingTime(ms) {
@@ -3832,6 +3905,13 @@
       const h = Math.floor(totalSec / 3600);
       const m = Math.floor((totalSec % 3600) / 60);
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function formatCountdownMMSS(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
     function syncLivesUI() {
@@ -3847,10 +3927,27 @@
       if (bar) bar.style.width = `${Math.max(0, Math.min(100, (count / MAX_LIVES) * 100))}%`;
       const sub = document.getElementById("livesModalSub");
       if (sub) {
-        const left = formatRemainingTime(livesState.resetAt - Date.now());
-        sub.textContent = lang === "ru"
-          ? `Лимит ${MAX_LIVES} жизней защищает рейтинг от спама. Бесплатное обновление через ${left}.`
-          : `${MAX_LIVES}-life limit protects leaderboard fairness. Free refill in ${left}.`;
+        if (count >= MAX_LIVES) {
+          sub.textContent = lang === "ru"
+            ? `Все ${MAX_LIVES}/${MAX_LIVES} жизней готовы. +1 жизнь восстанавливается каждые 30 минут.`
+            : `All ${MAX_LIVES}/${MAX_LIVES} lives ready. +1 life regenerates every 30 minutes.`;
+        } else {
+          const now = Date.now();
+          const nextMs = Math.max(0, LIFE_REGEN_MS - (now - livesState.lastRegen));
+          const missing = MAX_LIVES - count;
+          const fullMs = nextMs + Math.max(0, missing - 1) * LIFE_REGEN_MS;
+          const nextStr = formatCountdownMMSS(nextMs);
+          if (missing > 1) {
+            const fullStr = formatRemainingTime(fullMs);
+            sub.textContent = lang === "ru"
+              ? `+1 жизнь через ${nextStr} · все ${MAX_LIVES} через ${fullStr} (каждые 30 мин).`
+              : `+1 life in ${nextStr} · full ${MAX_LIVES} in ${fullStr} (every 30 min).`;
+          } else {
+            sub.textContent = lang === "ru"
+              ? `+1 жизнь через ${nextStr} (до полного ${MAX_LIVES}/${MAX_LIVES}).`
+              : `+1 life in ${nextStr} (back to ${MAX_LIVES}/${MAX_LIVES}).`;
+          }
+        }
       }
       const resLine = document.getElementById("resultLivesLine");
       if (resLine) {
@@ -3860,26 +3957,50 @@
       }
     }
 
+    function ensureLivesTicker() {
+      if (livesTickerStarted) return;
+      livesTickerStarted = true;
+      setInterval(() => {
+        const gained = checkLivesAutoReset();
+        const modalOpen = document.getElementById("livesModal")?.classList.contains("show");
+        if (gained || modalOpen) syncLivesUI();
+      }, 1000);
+    }
+
     function consumeLife() {
       checkLivesAutoReset();
       if (livesState.count <= 0) return false;
+      if (livesState.count >= MAX_LIVES) {
+        livesState.lastRegen = Date.now();
+      }
       livesState.count = Math.max(0, livesState.count - 1);
+      const reqSeq = ++livesMutationSeq;
       saveLivesState();
       syncLivesUI();
-      if (LEADERBOARD_API_URL && BACKEND_V25_ROUTES_ENABLED) {
+      if (LEADERBOARD_API_URL && BACKEND_V25_ROUTES_ENABLED && tgUserId) {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+        const headers = { "Content-Type": "application/json" };
+        if (tgInitData) headers["X-Telegram-Init-Data"] = tgInitData;
         fetch(`${baseUrl}/lives/consume`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({ playerId: profileKey, initData: tgInitData })
-        }).catch(() => {});
+        })
+          .then((res) => res.json().catch(() => null))
+          .then((data) => {
+            if (data?.profile && reqSeq === livesMutationSeq) {
+              applyServerProfileLives(data.profile);
+            }
+          })
+          .catch(() => {});
       }
       return true;
     }
 
     function refillAllLives() {
+      livesMutationSeq++;
       livesState.count = MAX_LIVES;
-      livesState.resetAt = Date.now() + LIVES_RESET_MS;
+      livesState.lastRegen = Date.now();
       saveLivesState();
       syncLivesUI();
       document.getElementById("livesModal")?.classList.remove("show");
@@ -3888,7 +4009,9 @@
     }
 
     function openLivesModal() {
+      ensureLivesTicker();
       syncLivesUI();
+      syncProfileFromServer({ force: false });
       document.getElementById("livesModal")?.classList.add("show");
     }
 
@@ -4080,12 +4203,17 @@
 
     window.addEventListener("load", () => {
       try { initTonConnectIfConfigured(); } catch (_) {}
+      ensureLivesTicker();
+      syncLivesUI();
+      syncProfileFromServer({ force: true });
       syncPendingGramUI();
       if (loadPendingGramOrder()) verifyPendingGramOrder({ silent: true, maxAttempts: 1 });
     });
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && loadPendingGramOrder()) {
-        verifyPendingGramOrder({ silent: false, maxAttempts: 3 });
+      if (document.visibilityState === "visible") {
+        syncLivesUI();
+        syncProfileFromServer({ force: false });
+        if (loadPendingGramOrder()) verifyPendingGramOrder({ silent: false, maxAttempts: 3 });
       }
     });
 
@@ -6422,7 +6550,7 @@
       bannerEl.classList.remove("urgent"); syncWindUI(false);
       if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
       scoutBtnEl.classList.remove("show"); powerWrapEl.classList.remove("show"); tutorialTipEl.classList.remove("show");
-      menuLayerEl.classList.remove("hidden"); syncLivesUI(); syncWalletUI(); syncMapUI(); updateHud(); renderLeaderboard(); fetchRemoteLeaderboard(); flushPendingMatches();
+      menuLayerEl.classList.remove("hidden"); syncLivesUI(); syncProfileFromServer({ force: false }); syncWalletUI(); syncMapUI(); updateHud(); renderLeaderboard(); fetchRemoteLeaderboard(); flushPendingMatches();
     }
 
     function startMatch() {
