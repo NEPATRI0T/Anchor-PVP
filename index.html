@@ -3439,7 +3439,103 @@
     }
 
     let paymentInFlight = false;
-    window.addEventListener("load", () => { try { initTonConnectIfConfigured(); } catch (_) {} });
+    let pendingCheckActive = false;
+
+    function loadPendingGramOrder() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(pKey("pending_gram_order")) || "null");
+        if (!raw || !raw.orderId) return null;
+        if (Date.now() - Number(raw.createdAt || 0) > 60 * 60 * 1000) {
+          localStorage.removeItem(pKey("pending_gram_order"));
+          return null;
+        }
+        return raw;
+      } catch (_) { return null; }
+    }
+    function savePendingGramOrder(order) {
+      if (order) localStorage.setItem(pKey("pending_gram_order"), JSON.stringify(order));
+      else localStorage.removeItem(pKey("pending_gram_order"));
+      syncPendingGramUI();
+    }
+    function syncPendingGramUI() {
+      const btn = document.getElementById("checkPendingGramBtn");
+      if (!btn) return;
+      const pending = loadPendingGramOrder();
+      btn.style.display = pending ? "block" : "none";
+      btn.textContent = lang === "ru" ? "🔄 Проверить оплату GRAM" : "🔄 Check GRAM Payment";
+    }
+
+    async function verifyPendingGramOrder({ silent = false, maxAttempts = 1 } = {}) {
+      const pending = loadPendingGramOrder();
+      const baseUrl = (LEADERBOARD_API_URL || "").replace(/\/$/, "");
+      if (!pending || !baseUrl || !BACKEND_V25_ROUTES_ENABLED || pendingCheckActive) return false;
+      pendingCheckActive = true;
+      let lastReason = "";
+      try {
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const vRes = await fetch(`${baseUrl}/payments/gram/verify`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              playerId: profileKey,
+              orderId: pending.orderId,
+              walletAddress: pending.walletAddress || "",
+              initData: tgInitData
+            })
+          });
+          const vData = await vRes.json().catch(() => null);
+          if (vRes.ok && vData?.ok) {
+            savePendingGramOrder(null);
+            if (pending.sku === "lives_full" || !pending.sku) {
+              refillAllLives();
+            } else {
+              unlockShopItem(pending.sku);
+              showToast(lang === "ru" ? "Оплата подтверждена!" : "Payment confirmed!", "ok");
+            }
+            return true;
+          }
+          lastReason = vData?.reason || vData?.error || `HTTP ${vRes.status}`;
+          if (vRes.status === 404 || vRes.status === 400) {
+            savePendingGramOrder(null);
+            if (!silent) {
+              showToast(
+                lang === "ru" ? `Заказ не подтверждён (${lastReason})` : `Order not verified (${lastReason})`,
+                "warn"
+              );
+            }
+            return false;
+          }
+          if (attempt < maxAttempts - 1) {
+            await new Promise((r) => setTimeout(r, 4000));
+          }
+        }
+        if (!silent) {
+          showToast(
+            lang === "ru"
+              ? `Оплата ещё проверяется (${lastReason || "ожидание блока"}). Нажми «Проверить оплату GRAM» через 10 сек.`
+              : `Still confirming (${lastReason || "waiting for block"}). Tap Check GRAM Payment in 10s.`,
+            "warn"
+          );
+        }
+        return false;
+      } catch (_) {
+        if (!silent) showToast(lang === "ru" ? "Сеть временно недоступна при проверке оплаты" : "Network error checking payment", "warn");
+        return false;
+      } finally {
+        pendingCheckActive = false;
+      }
+    }
+
+    window.addEventListener("load", () => {
+      try { initTonConnectIfConfigured(); } catch (_) {}
+      syncPendingGramUI();
+      if (loadPendingGramOrder()) verifyPendingGramOrder({ silent: true, maxAttempts: 1 });
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && loadPendingGramOrder()) {
+        verifyPendingGramOrder({ silent: false, maxAttempts: 3 });
+      }
+    });
 
     async function payWithGram({ amountGram, reason, sku = null, itemId = null, onSuccess }) {
       if (paymentInFlight) return;
@@ -3511,61 +3607,33 @@
           orderId = orderData.orderId;
           if (orderData.amountNano) amountNano = String(orderData.amountNano);
           if (orderData.receiver) receiver = orderData.receiver;
+          // Persist pending order BEFORE switching to wallet app so mobile backgrounding never loses it!
+          savePendingGramOrder({ orderId, sku: resolvedSku, walletAddress: connectedAddr, createdAt: Date.now() });
         }
 
         // 2. Ask user's TON Connect wallet to sign & send the transfer
-        const tx = await tonConnectUI.sendTransaction({
+        await tonConnectUI.sendTransaction({
           validUntil: Math.floor(Date.now() / 1000) + 300,
           messages: [{ address: receiver, amount: amountNano }]
         });
 
-        // 3. Poll Worker /payments/gram/verify until TonAPI sees the finalized incoming transaction
+        // 3. Poll Worker /payments/gram/verify gently (every 4s, up to ~48s) with TonAPI + Toncenter fallback
         if (baseUrl && BACKEND_V25_ROUTES_ENABLED && orderId) {
           showToast(
-            lang === "ru" ? "Оплата отправлена, ждём подтверждения сети..." : "Sent! Waiting for blockchain confirmation...",
+            lang === "ru" ? "Оплата отправлена! Ждём подтверждения сети..." : "Sent! Waiting for blockchain confirmation...",
             "ok"
           );
-          const maxAttempts = 14;
-          for (let attempt = 0; attempt < maxAttempts; attempt++) {
-            const vRes = await fetch(`${baseUrl}/payments/gram/verify`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                playerId: profileKey,
-                orderId,
-                walletAddress: connectedAddr,
-                boc: tx?.boc || "",
-                initData: tgInitData
-              })
-            });
-            const vData = await vRes.json().catch(() => null);
-            if (vRes.ok && vData?.ok) {
-              onSuccess?.();
-              return;
-            }
-            if (vRes.status !== 202 && !vData?.pending) {
-              showToast(
-                lang === "ru"
-                  ? `Проверка оплаты не прошла (${vData?.reason || vData?.error || "HTTP " + vRes.status})`
-                  : `Payment verification failed (${vData?.reason || vData?.error || "HTTP " + vRes.status})`,
-                "warn"
-              );
-              return;
-            }
-            await new Promise((r) => setTimeout(r, 3000));
-          }
-          showToast(
-            lang === "ru"
-              ? "Сеть TON подтверждает дольше обычного — жизни начислятся после подтверждения"
-              : "TON confirmation is taking longer — check back shortly",
-            "warn"
-          );
+          await verifyPendingGramOrder({ silent: false, maxAttempts: 12 });
           return;
         }
         showToast(lang === "ru" ? "Транзакция отправлена!" : "Transaction sent!", "ok");
         onSuccess?.();
       } catch (err) {
         const msg = String(err?.message || "");
+        // User canceled in wallet -> clear pending order if not signed
+        if (/reject|cancel|decline/i.test(msg)) {
+          savePendingGramOrder(null);
+        }
         showToast(
           lang === "ru"
             ? (msg ? `Оплата отменена: ${msg.slice(0, 60)}` : "Оплата отменена")
@@ -5399,6 +5467,9 @@
     document.getElementById("walletRefillGramBtn").addEventListener("click", triggerGramRefill);
     document.getElementById("walletRefillStarsBtn").addEventListener("click", triggerStarsRefill);
     document.getElementById("refillGramModalBtn").addEventListener("click", triggerGramRefill);
+    document.getElementById("checkPendingGramBtn")?.addEventListener("click", () => {
+      verifyPendingGramOrder({ silent: false, maxAttempts: 4 });
+    });
     document.getElementById("refillStarsModalBtn").addEventListener("click", triggerStarsRefill);
     document.getElementById("livesOpenWalletBtn").addEventListener("click", () => {
       document.getElementById("livesModal").classList.remove("show");
