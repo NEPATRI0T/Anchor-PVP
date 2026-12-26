@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — Tibet Peaks v26</title>
+  <title>Anchor PVP — Tibet Peaks v27</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -555,15 +555,84 @@
     .shop-buy-btn.stars { background: rgba(251, 191, 36, 0.22); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.42); }
     .shop-buy-btn.gram { background: rgba(14, 165, 233, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.42); }
 
-    /* Арсенал */
+    /* Арсенал — HiDPI живая сцена */
     .skin-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
     .skin-preview-box {
-      flex: 1; min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      border-radius: 20px; border: 1px solid rgba(125, 211, 252, 0.28);
-      background: radial-gradient(circle at 50% 62%, rgba(234, 88, 12, 0.2), rgba(14, 165, 233, 0.12) 45%, rgba(4, 9, 18, 0.96) 100%);
+      position: relative;
+      flex: 1; min-height: 190px; display: flex; align-items: center; justify-content: center;
+      border-radius: 22px; border: 1px solid rgba(125, 211, 252, 0.34);
+      background: radial-gradient(circle at 50% 55%, rgba(14, 165, 233, 0.16), rgba(4, 9, 18, 0.96) 76%);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
       overflow: hidden;
     }
-    #skinPreviewCanvas { width: 100%; max-width: 380px; max-height: 100%; height: auto; aspect-ratio: 380 / 260; }
+    #skinPreviewCanvas { display: block; width: 100%; height: 100%; }
+
+    /* Единые векторные SVG-иконки */
+    .ico {
+      width: 15px; height: 15px; flex-shrink: 0; display: inline-block;
+      vertical-align: middle; stroke: currentColor; fill: none;
+      stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .ico-sm { width: 13px; height: 13px; }
+    .ico-lg { width: 18px; height: 18px; }
+    .ico-fill { fill: currentColor; stroke: none; }
+    .tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .map-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .btn-inline { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .lives-pill { display: inline-flex; align-items: center; gap: 5px; }
+    .music-round-btn { display: inline-flex; align-items: center; justify-content: center; }
+
+    /* Заглушки онлайн-PvP */
+    .pvp-soon-card {
+      opacity: 0.78;
+      border-style: dashed !important;
+      border-color: rgba(148, 163, 184, 0.34) !important;
+      background: rgba(12, 20, 36, 0.62) !important;
+    }
+    .pvp-soon-card .btn, .pvp-soon-card .btn-secondary, .pvp-soon-card .btn-inline {
+      background: rgba(30, 41, 59, 0.85) !important;
+      color: #cbd5e1 !important;
+      border: 1px solid rgba(148, 163, 184, 0.28) !important;
+      box-shadow: none !important;
+    }
+
+    /* Элегантный сплэш-экран загрузки v27 */
+    .splash-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: radial-gradient(circle at 50% 38%, #102a43 0%, #06101f 58%, #02060d 100%);
+      color: #f0f9ff;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s;
+    }
+    .splash-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-emblem {
+      width: 68px; height: 68px; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(145deg, rgba(14, 165, 233, 0.22), rgba(2, 132, 199, 0.08));
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      animation: splashFloat 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes splashFloat {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-4px) scale(1.03); }
+    }
+    .splash-title { font-size: 26px; font-weight: 900; letter-spacing: 1.4px; text-transform: uppercase; }
+    .splash-title span { color: #38bdf8; }
+    .splash-bar {
+      width: 148px; height: 3px; border-radius: 999px;
+      background: rgba(148, 197, 232, 0.16); overflow: hidden;
+    }
+    .splash-bar-fill {
+      width: 100%; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #e0f2fe);
+      transform-origin: left center;
+      animation: splashLoad 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashLoad {
+      from { transform: scaleX(0.08); }
+      to { transform: scaleX(1); }
+    }
     .skin-controls { display: flex; flex-direction: column; gap: 10px; max-width: 440px; width: 100%; margin: 0 auto; flex-shrink: 0; }
     .slot-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .slot-btn {
@@ -797,6 +866,16 @@
   </style>
 </head>
 <body>
+  <div id="splashScreen" class="splash-screen" aria-hidden="true">
+    <div class="splash-emblem">
+      <svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 5v22M9 12.5h14M9.5 19.5a6.5 6.5 0 0 0 13 0"/>
+        <circle cx="16" cy="5.5" r="2"/>
+      </svg>
+    </div>
+    <div class="splash-title">Anchor <span>PVP</span></div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  </div>
   <div id="hud" class="hud hidden">
     <div class="card player-card">
       <div class="name-row"><span id="playerNameHud">Игрок</span><span id="playerHpText" class="hp-num">100</span></div>
@@ -806,7 +885,7 @@
       </div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v26</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v27</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -846,16 +925,21 @@
     </svg>
   </button>
 
-  <!-- Многослойное меню v26 -->
+  <!-- Многослойное меню v27 -->
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v26</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v27</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
-        <button id="livesPillBtn" class="lives-pill" type="button" title="Жизни">❤️ <span id="livesCountText">25/25</span></button>
-        <button id="musicBtn" class="music-round-btn" type="button" aria-label="Музыка">🎵</button>
+        <button id="livesPillBtn" class="lives-pill" type="button" title="Жизни">
+          <svg class="ico ico-sm ico-fill" viewBox="0 0 24 24" style="color:#fb7185;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span id="livesCountText">25/25</span>
+        </button>
+        <button id="musicBtn" class="music-round-btn" type="button" aria-label="Музыка">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </button>
         <div class="lang-switch">
           <button class="lang-btn active" data-lang="ru" type="button">RU</button>
           <button class="lang-btn" data-lang="en" type="button">EN</button>
@@ -872,8 +956,14 @@
 
         <div class="menu-profile-strip">
           <div class="map-switch" id="mapSwitch" role="group" aria-label="Map">
-            <button type="button" class="map-btn active" data-map="tibet" id="mapBtnTibet">🏔 Тибет</button>
-            <button type="button" class="map-btn" data-map="cliffs" id="mapBtnCliffs">🔥 Утёс</button>
+            <button type="button" class="map-btn active" data-map="tibet" id="mapBtnTibet">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+              <span id="mapBtnTibetText">Тибет</span>
+            </button>
+            <button type="button" class="map-btn" data-map="cliffs" id="mapBtnCliffs">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+              <span id="mapBtnCliffsText">Утёс</span>
+            </button>
           </div>
           <button id="profileRankPill" class="strip-pill" type="button">
             <span id="menuPlayerName">Игрок</span> · <strong id="menuPointsLine">0</strong> · <span id="menuRankBadge" style="color:#fde047;">#1</span>
@@ -887,21 +977,42 @@
 
       <div class="menu-dock">
         <div class="cta-row">
-          <button id="openPvpBtn" class="btn-pvp" type="button">⚔️ <span id="pvpLabel">PvP Дуэль</span></button>
+          <button id="openPvpBtn" class="btn-pvp" type="button">
+            <svg class="ico ico-lg" viewBox="0 0 24 24"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
+            <span id="pvpLabel">PvP Дуэль</span>
+          </button>
           <button id="playBtn" class="btn-bot" type="button">
-            <span id="playBotLabel">С ботом</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <span id="playBotLabel">С ботом</span>
+            </span>
             <span class="btn-bot-sub" id="playBotSub">Medium · 80%</span>
           </button>
         </div>
         <button id="openStoryBtn" class="btn-story" type="button">
-          <span>📖 <span id="storyBtnLabel">Сюжетный режим</span></span>
+          <span style="display:inline-flex;align-items:center;gap:7px;">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span id="storyBtnLabel">Сюжетный режим</span>
+          </span>
           <span class="soon-badge" id="storySoonBadge">SOON</span>
         </button>
         <div class="sub-tabs">
-          <button id="openLeaderboardBtn" class="tab-btn" type="button">🏆 Рейтинг</button>
-          <button id="openShopBtn" class="tab-btn shop-accent" type="button">🛍 Магазин</button>
-          <button id="openSkinBtn" class="tab-btn" type="button">Арсенал</button>
-          <button id="openRulesBtn" class="tab-btn" type="button">Правила</button>
+          <button id="openLeaderboardBtn" class="tab-btn" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#fde047;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span id="tabRatingText">Рейтинг</span>
+          </button>
+          <button id="openShopBtn" class="tab-btn shop-accent" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#fde047;"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span id="tabShopText">Магазин</span>
+          </button>
+          <button id="openSkinBtn" class="tab-btn" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#7dd3fc;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span id="tabSkinText">Арсенал</span>
+          </button>
+          <button id="openRulesBtn" class="tab-btn" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#bae6fd;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span id="tabRulesText">Правила</span>
+          </button>
         </div>
       </div>
     </div>
@@ -990,14 +1101,14 @@
   <!-- Отдельная страница: Режим PvP -->
   <div id="pvpPage" class="full-page">
     <div class="page-head">
-      <div class="page-title" id="pvpPageTitle">⚔️ PvP Дуэль</div>
+      <div class="page-title" id="pvpPageTitle">PvP Дуэль</div>
       <button class="btn-back" data-close-page="pvpPage" type="button" id="pvpBackBtn">Назад</button>
     </div>
     <div class="page-wrap" style="overflow-y:auto;">
       <div class="panel-card featured">
         <h3>
           <span id="pvpLocalTitle">Локальная дуэль (2 игрока)</span>
-          <span class="tag-pill">Доступно</span>
+          <span class="tag-pill" id="pvpLocalTag">Доступно</span>
         </h3>
         <p id="pvpLocalDesc" style="color:#cbd5e1;font-size:12px;">
           Играйте вдвоём по очереди на одном экране! Без траты жизней и без влияния на рейтинг.
@@ -1006,30 +1117,30 @@
         <button id="startLocalPvpBtn" class="btn-amber" type="button">Начать PvP на одном экране</button>
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card pvp-soon-card">
         <h3>
           <span id="pvpOnlineTitle">Онлайн-матчмейкинг</span>
-          <span class="tag-pill blue">Рейтинг · −1 ❤️</span>
+          <span class="soon-badge">SOON</span>
         </h3>
         <p id="pvpOnlineDesc" style="color:#94a3b8;font-size:12px;">
-          Подбор живого соперника из сети. Победа +25, поражение −15 очков рейтинга.
+          Подбор живого соперника по рейтингу появится в следующем крупном обновлении.
         </p>
         <div id="pvpQueueStatus" style="display:none;font-size:12px;color:#fde047;font-weight:700;">
           <span class="search-pulse"></span><span id="pvpQueueText">Поиск соперника...</span>
         </div>
-        <button id="findOnlinePvpBtn" class="btn" type="button">Найти соперника</button>
+        <button id="findOnlinePvpBtn" class="btn" type="button">Скоро будет доступно</button>
       </div>
 
-      <div class="panel-card">
+      <div class="panel-card pvp-soon-card">
         <h3>
           <span id="pvpRoomTitle">Комната с другом</span>
-          <span class="tag-pill amber">Код</span>
+          <span class="soon-badge">SOON</span>
         </h3>
         <div class="input-row">
-          <input id="pvpRoomCodeInput" class="input-dark" type="text" maxlength="8" placeholder="Код комнаты (напр. A7K9M2)" style="text-transform:uppercase;" />
+          <input id="pvpRoomCodeInput" class="input-dark" type="text" maxlength="8" placeholder="Код комнаты — скоро" disabled style="text-transform:uppercase;opacity:0.58;cursor:not-allowed;" />
           <button id="joinRoomBtn" class="btn-inline" type="button">Войти</button>
         </div>
-        <button id="createRoomBtn" class="btn-secondary" type="button">Создать комнату и скопировать код</button>
+        <button id="createRoomBtn" class="btn-secondary" type="button">Создать комнату · Скоро</button>
         <div id="pvpRoomInfo" style="display:none;font-size:12px;color:#a7f3d0;text-align:center;font-weight:700;"></div>
       </div>
     </div>
@@ -1040,7 +1151,10 @@
     <div class="page-head">
       <div class="page-title" id="skinPageTitle">Арсенал</div>
       <div class="page-head-actions">
-        <button class="btn-inline" id="arsenalToShopBtn" type="button">🛍 Магазин</button>
+        <button class="btn-inline" id="arsenalToShopBtn" type="button">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#fde047;"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span id="arsenalToShopText">Магазин</span>
+        </button>
         <button class="btn-back" data-close-page="skinPage" type="button" id="skinBackBtn">Назад</button>
       </div>
     </div>
@@ -1084,7 +1198,7 @@
   <!-- Отдельная страница: Телеметрия создателя -->
   <div id="adminPage" class="full-page">
     <div class="page-head">
-      <div class="page-title">Telemetry · v26</div>
+      <div class="page-title">Telemetry · v27</div>
       <button class="btn-back" data-close-page="adminPage" type="button">Back</button>
     </div>
     <div class="rules-page-card">
@@ -1173,7 +1287,7 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v26";
+    const APP_VERSION = "v27";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
@@ -1184,7 +1298,7 @@
     const TON_CONNECT_MANIFEST_URL = "https://nepatri0t.github.io/Anchor-PVP/tonconnect-manifest.json";
     const TON_RECIPIENT_ADDRESS = "UQCUR00Gw59o470Axr2fxZtdGwbudHbVT11EY5FCWjJ-k1N3";
     const BACKEND_V25_ROUTES_ENABLED = true; // Роуты /lives/consume, /wallet/link, /payments/* активны на Worker
-    const SHOP_ITEMS = []; // Пока пусто — в v26 магазин показывает плашку SOON
+    const SHOP_ITEMS = []; // Пока пусто — в v27 магазин показывает плашку SOON
     const TURN_LIMIT_SEC = 20;
     const WIND_MIN = 3;
     const WIND_MAX = 9;
@@ -1194,9 +1308,9 @@
         id: "tibet",
         abyssCenter: 1380,
         abyssHalfW: 132,
-        nameRu: "🏔 Тибет", nameEn: "🏔 Tibet",
+        nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v26", hudEn: "TIBET · v26",
+        hudRu: "ТИБЕТ · v27", hudEn: "TIBET · v27",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1204,9 +1318,9 @@
         id: "cliffs",
         abyssCenter: 1100,
         abyssHalfW: 148,
-        nameRu: "🔥 Утёс", nameEn: "🔥 Cliffs",
+        nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v26", hudEn: "CLIFFS · v26",
+        hudRu: "УТЁС · v27", hudEn: "CLIFFS · v27",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
       }
@@ -1221,11 +1335,12 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v26", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v27", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
-        storyBtn: "Сюжетный режим", storySoon: "SOON", storyToast: "📖 Сюжетный режим скоро появится!",
-        tabRating: "🏆 Рейтинг", tabShop: "🛍 Магазин", skin: "Арсенал", rules: "Правила",
-        back: "Назад", shopTitle: "Магазин", shopSoon: "СКОРО", walletTitle: "Кошелёк и оплата", pvpTitle: "⚔️ PvP Дуэль",
+        storyBtn: "Сюжетный режим", storySoon: "SOON", storyToast: "Сюжетный режим скоро появится!",
+        pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
+        tabRating: "Рейтинг", tabShop: "Магазин", skin: "Арсенал", rules: "Правила",
+        back: "Назад", shopTitle: "Магазин", shopSoon: "СКОРО", walletTitle: "Кошелёк и оплата", pvpTitle: "PvP Дуэль",
         slotCape: "Плащ", slotTip: "Наконечник", slotFlag: "Флаг", slotOwned: "Покупки", power: "Сила",
         tipTitle: "Прицел:", tipBody: "учитывай ветер (3–9)! Тяни и отпусти (20с). Голова 30 · Тело 20 · Ноги 10",
         win: "Победа!", lose: "Поражение", rematch: "Реванш", toMenu: "В меню",
@@ -1265,11 +1380,12 @@
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v26", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v27", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
-        storyBtn: "Story Mode", storySoon: "SOON", storyToast: "📖 Story Mode is coming soon!",
-        tabRating: "🏆 Rank", tabShop: "🛍 Shop", skin: "Armory", rules: "Rules",
-        back: "Back", shopTitle: "Shop", shopSoon: "SOON", walletTitle: "Wallet & Payments", pvpTitle: "⚔️ PvP Duel",
+        storyBtn: "Story Mode", storySoon: "SOON", storyToast: "Story Mode is coming soon!",
+        pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
+        tabRating: "Rank", tabShop: "Shop", skin: "Armory", rules: "Rules",
+        back: "Back", shopTitle: "Shop", shopSoon: "SOON", walletTitle: "Wallet & Payments", pvpTitle: "PvP Duel",
         slotCape: "Cape", slotTip: "Tip", slotFlag: "Flag", slotOwned: "Owned", power: "Power",
         tipTitle: "Aim:", tipBody: "watch the wind (3–9)! Drag & release (20s). Head 30 · Body 20 · Legs 10",
         win: "Victory!", lose: "Defeat", rematch: "Rematch", toMenu: "Menu",
@@ -1414,6 +1530,7 @@
       wind.dir = nextDir;
       wind.pulseTimer = avoidSame ? 72 : 45;
       syncWindUI(avoidSame);
+      if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
     }
 
     function syncWindUI(flash = false) {
@@ -1454,10 +1571,12 @@
       const mapCfg = MAPS[currentMapId] || MAPS.tibet;
       document.body.classList.toggle("map-tibet", currentMapId === "tibet");
       document.querySelectorAll(".map-btn").forEach((b) => b.classList.toggle("active", b.dataset.map === currentMapId));
-      const tBtn = document.getElementById("mapBtnTibet");
-      const cBtn = document.getElementById("mapBtnCliffs");
-      if (tBtn) tBtn.textContent = lang === "ru" ? MAPS.tibet.nameRu : MAPS.tibet.nameEn;
-      if (cBtn) cBtn.textContent = lang === "ru" ? MAPS.cliffs.nameRu : MAPS.cliffs.nameEn;
+      const tTxt = document.getElementById("mapBtnTibetText");
+      const cTxt = document.getElementById("mapBtnCliffsText");
+      if (tTxt) tTxt.textContent = lang === "ru" ? MAPS.tibet.nameRu : MAPS.tibet.nameEn;
+      else { const tBtn = document.getElementById("mapBtnTibet"); if (tBtn) tBtn.textContent = lang === "ru" ? MAPS.tibet.nameRu : MAPS.tibet.nameEn; }
+      if (cTxt) cTxt.textContent = lang === "ru" ? MAPS.cliffs.nameRu : MAPS.cliffs.nameEn;
+      else { const cBtn = document.getElementById("mapBtnCliffs"); if (cBtn) cBtn.textContent = lang === "ru" ? MAPS.cliffs.nameRu : MAPS.cliffs.nameEn; }
       const subEl = document.getElementById("menuArenaSub");
       const hudEl = document.getElementById("hudArenaLabel");
       const hkEl = document.getElementById("heroKicker");
@@ -1472,6 +1591,7 @@
           tg.setBackgroundColor(currentMapId === "tibet" ? "#b7d3e7" : "#04070e");
         } catch (_) {}
       }
+      if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
     }
 
     function selectMap(mapId) {
@@ -2922,7 +3042,7 @@
     function renderAdminPage() {
       document.getElementById("creatorCornerBtn").classList.toggle("visible", isCreator);
       if (!isCreator) return;
-      document.getElementById("adminSummary").textContent = `v26 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
+      document.getElementById("adminSummary").textContent = `v27 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
       const cfgEl = document.getElementById("adminConfigStatus");
       if (cfgEl) {
         cfgEl.textContent = `TON Manifest: ${TON_CONNECT_MANIFEST_URL ? "OK" : "NOT SET"} · Recipient: ${TON_RECIPIENT_ADDRESS ? "OK" : "NOT SET"} · Shop items: ${SHOP_ITEMS.length}`;
@@ -4023,52 +4143,8 @@
     }
 
     async function tryFindOnlinePvp() {
-      const statusBox = document.getElementById("pvpQueueStatus");
-      const statusTxt = document.getElementById("pvpQueueText");
-      const btn = document.getElementById("findOnlinePvpBtn");
-      if (pvpQueueActive) {
-        pvpQueueActive = false;
-        statusBox.style.display = "none";
-        btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
-        return;
-      }
-      checkLivesAutoReset();
-      if (livesState.count <= 0) { openLivesModal(); return; }
-      pvpQueueActive = true;
-      statusBox.style.display = "block";
-      statusTxt.textContent = lang === "ru" ? "Подключение к серверу PvP..." : "Connecting to PvP server...";
-      btn.textContent = lang === "ru" ? "Отменить поиск" : "Cancel search";
-      try {
-        const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
-        const res = await fetch(`${baseUrl}/pvp/queue`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ playerId: profileKey, name: tgName, cape: skin.cape, initData: tgInitData })
-        });
-        if (!res.ok) {
-          pvpQueueActive = false;
-          statusBox.style.display = "none";
-          btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
-          showToast(
-            lang === "ru"
-              ? "Онлайн-сервер PvP ещё не запущен — играй в локальную дуэль выше!"
-              : "Online PvP server isn't live yet — try Local Duel above!",
-            "warn"
-          );
-          return;
-        }
-        statusTxt.textContent = lang === "ru" ? "Поиск соперника в сети..." : "Searching for opponent...";
-      } catch (_) {
-        pvpQueueActive = false;
-        statusBox.style.display = "none";
-        btn.textContent = lang === "ru" ? "Найти соперника" : "Find opponent";
-        showToast(
-          lang === "ru"
-            ? "Онлайн-матчмейкинг недоступен — попробуй локальное PvP!"
-            : "Online matchmaking unavailable — try local PvP!",
-          "warn"
-        );
-      }
+      triggerHaptic("light");
+      showToast(t().pvpOnlineSoon, "warn");
     }
 
     function generateRoomCode() {
@@ -4079,28 +4155,13 @@
     }
 
     function createPvpRoom() {
-      const code = generateRoomCode();
-      const info = document.getElementById("pvpRoomInfo");
-      info.style.display = "block";
-      info.textContent = lang === "ru"
-        ? `Код комнаты: ${code} (ожидание онлайн-сервера PvP)`
-        : `Room code: ${code} (waiting for online PvP server)`;
-      try { navigator.clipboard?.writeText(code); } catch (_) {}
-      showToast(lang === "ru" ? `Код ${code} скопирован!` : `Code ${code} copied!`, "ok");
+      triggerHaptic("light");
+      showToast(t().pvpOnlineSoon, "warn");
     }
 
     function joinPvpRoom() {
-      const code = (document.getElementById("pvpRoomCodeInput")?.value || "").trim().toUpperCase();
-      if (code.length < 4) {
-        showToast(lang === "ru" ? "Введи код комнаты" : "Enter a room code", "warn");
-        return;
-      }
-      showToast(
-        lang === "ru"
-          ? `Подключение к ${code}... онлайн-комнаты скоро на сервере!`
-          : `Joining ${code}... online rooms coming to server soon!`,
-        "warn"
-      );
+      triggerHaptic("light");
+      showToast(t().pvpOnlineSoon, "warn");
     }
 
     /* ================================================================
@@ -4235,17 +4296,24 @@
         audio.noiseBuf = ac.createBuffer(1, nLen, ac.sampleRate);
         const nd = audio.noiseBuf.getChannelData(0);
         for (let i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
+        ensureAmbientWind();
       }
-      if (audio.ctx.state === "suspended") audio.ctx.resume().catch(() => {});
+      if (audio.ctx.state === "suspended") {
+        audio.ctx.resume().then(() => { if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio(); }).catch(() => {});
+      }
+      if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
       return audio.ctx;
     }
 
     function syncMusicButton() {
       const btn = document.getElementById("musicBtn");
       if (!btn) return;
-      btn.textContent = "🎵";
+      btn.innerHTML = musicEnabled
+        ? `<svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`
+        : `<svg class="ico" viewBox="0 0 24 24" style="opacity:0.75;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
       btn.classList.toggle("muted", !musicEnabled);
       btn.setAttribute("aria-label", musicEnabled ? (lang === "ru" ? "Музыка включена" : "Music ON") : (lang === "ru" ? "Музыка выключена" : "Music OFF"));
+      if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
     }
 
     // Instrument 1: Plucked medieval lute / bardic harp
@@ -4494,7 +4562,73 @@
       audio.timer = setInterval(scheduleMedievalStep, 90);
     }
 
-    function playSfx(type) {
+    function ensureAmbientWind() {
+      if (!audio.ctx || audio.windSrc) return;
+      const ac = audio.ctx;
+      // 3-second looping pink-ish wind noise bed (smoothed random walk for organic mountain air)
+      const len = Math.floor(ac.sampleRate * 3);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + w * 0.029;
+        b1 = 0.985 * b1 + w * 0.032;
+        b2 = 0.950 * b2 + w * 0.048;
+        d[i] = (b0 + b1 + b2 + w * 0.08) * 1.45;
+      }
+      // Smooth loop seam over last 2048 samples
+      const fade = Math.min(2048, Math.floor(len * 0.05));
+      for (let i = 0; i < fade; i++) {
+        const k = i / fade;
+        d[len - fade + i] = d[len - fade + i] * (1 - k) + d[i] * k;
+      }
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filt = ac.createBiquadFilter();
+      filt.type = "bandpass";
+      filt.frequency.value = 420;
+      filt.Q.value = 1.6;
+
+      const gain = ac.createGain();
+      gain.gain.value = 0.0001;
+
+      src.connect(filt);
+      filt.connect(gain);
+      gain.connect(audio.dryBus);
+      gain.connect(audio.reverbSend);
+      src.start();
+
+      audio.windSrc = src;
+      audio.windFilt = filt;
+      audio.windGain = gain;
+    }
+
+    function syncAmbientWindAudio() {
+      if (!audio.ctx || !audio.windGain || !audio.windFilt) return;
+      const ac = audio.ctx;
+      const now = ac.currentTime;
+      const lvlNorm = Math.max(0, Math.min(1, ((wind?.level || 5) - WIND_MIN) / (WIND_MAX - WIND_MIN)));
+      if (!musicEnabled || ac.state !== "running") {
+        audio.windGain.gain.cancelScheduledValues(now);
+        audio.windGain.gain.setTargetAtTime(0.0001, now, 0.18);
+        return;
+      }
+      const isTibet = currentMapId === "tibet";
+      const inMatch = state !== "MENU";
+      const targetFreq = isTibet ? (310 + lvlNorm * 490) : (155 + lvlNorm * 210);
+      const targetQ = isTibet ? (1.45 + lvlNorm * 1.15) : (0.95 + lvlNorm * 0.45);
+      const baseVol = isTibet ? (0.042 + lvlNorm * 0.068) : (0.022 + lvlNorm * 0.032);
+      const targetGain = baseVol * (inMatch ? 1.0 : 0.42);
+      audio.windFilt.frequency.setTargetAtTime(targetFreq, now, 0.45);
+      audio.windFilt.Q.setTargetAtTime(targetQ, now, 0.45);
+      audio.windGain.gain.cancelScheduledValues(now);
+      audio.windGain.gain.setTargetAtTime(targetGain, now, 0.35);
+    }
+
+    function playSfx(type, level = 0) {
       if (!musicEnabled) return;
       const ac = ensureAudioCtx();
       if (!ac || ac.state !== "running") return;
@@ -4518,18 +4652,68 @@
           noise.start(now); noise.stop(now + 0.19);
         }
       } else if (type === "headshot") {
-        // Heavy cinematic thud + steel helmet ring
+        // Heavy cinematic sub-bass thud + crisp metallic/crystalline double harmonic chime
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(250, now);
-        osc.frequency.exponentialRampToValueAtTime(34, now + 0.45);
-        gain.gain.setValueAtTime(0.38, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
-        osc.connect(gain); gain.connect(audio.dryBus); gain.connect(audio.reverbSend); osc.start(now); osc.stop(now + 0.48);
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.46);
+        const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 620;
+        gain.gain.setValueAtTime(0.42, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.connect(lp); lp.connect(gain); gain.connect(audio.dryBus); gain.connect(audio.reverbSend);
+        osc.start(now); osc.stop(now + 0.5);
 
-        const ring = ac.createOscillator(), rg = ac.createGain();
-        ring.type = "sine"; ring.frequency.setValueAtTime(1046, now); ring.frequency.exponentialRampToValueAtTime(587, now + 0.42);
-        rg.gain.setValueAtTime(0.2, now); rg.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
-        ring.connect(rg); rg.connect(audio.reverbSend); ring.start(now); ring.stop(now + 0.46);
+        const sub = ac.createOscillator(), sg = ac.createGain();
+        sub.type = "sine"; sub.frequency.setValueAtTime(98, now); sub.frequency.exponentialRampToValueAtTime(36, now + 0.32);
+        sg.gain.setValueAtTime(0.34, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        sub.connect(sg); sg.connect(audio.dryBus); sub.start(now); sub.stop(now + 0.36);
+
+        const ring1 = ac.createOscillator(), rg1 = ac.createGain();
+        ring1.type = "sine"; ring1.frequency.setValueAtTime(1046.5, now); ring1.frequency.exponentialRampToValueAtTime(783.99, now + 0.46);
+        rg1.gain.setValueAtTime(0.18, now); rg1.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        ring1.connect(rg1); rg1.connect(audio.reverbSend); ring1.start(now); ring1.stop(now + 0.5);
+
+        const ring2 = ac.createOscillator(), rg2 = ac.createGain();
+        ring2.type = "triangle"; ring2.frequency.setValueAtTime(1567.98, now + 0.015); ring2.frequency.exponentialRampToValueAtTime(1174.66, now + 0.38);
+        rg2.gain.setValueAtTime(0.001, now); rg2.gain.linearRampToValueAtTime(0.12, now + 0.025); rg2.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        ring2.connect(rg2); rg2.connect(audio.dryBus); rg2.connect(audio.reverbSend); ring2.start(now); ring2.stop(now + 0.42);
+      } else if (type === "snow") {
+        // Muffled powdery snow crunch & soft ice puff for Tibet ground hits
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.08);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain); gain.connect(audio.dryBus); osc.start(now); osc.stop(now + 0.1);
+
+        if (audio.noiseBuf) {
+          const cr = ac.createBufferSource(); cr.buffer = audio.noiseBuf;
+          const bp = ac.createBiquadFilter(); bp.type = "bandpass";
+          bp.frequency.setValueAtTime(2200, now); bp.frequency.exponentialRampToValueAtTime(680, now + 0.14);
+          bp.Q.value = 0.85;
+          const cg = ac.createGain();
+          cg.gain.setValueAtTime(0.001, now);
+          cg.gain.linearRampToValueAtTime(0.24, now + 0.018);
+          cg.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          cr.connect(bp); bp.connect(cg); cg.connect(audio.dryBus); cg.connect(audio.reverbSend);
+          cr.start(now); cr.stop(now + 0.21);
+        }
+      } else if (type === "windshift") {
+        // Sweeping gust whoosh announcing new round wind level
+        if (audio.noiseBuf) {
+          const gSrc = ac.createBufferSource(); gSrc.buffer = audio.noiseBuf;
+          const bp = ac.createBiquadFilter(); bp.type = "bandpass";
+          const peakHz = 520 + Math.max(0, Math.min(1, ((wind?.level || 5) - WIND_MIN) / (WIND_MAX - WIND_MIN))) * 580;
+          bp.frequency.setValueAtTime(240, now);
+          bp.frequency.exponentialRampToValueAtTime(peakHz, now + 0.18);
+          bp.frequency.exponentialRampToValueAtTime(210, now + 0.44);
+          bp.Q.value = 2.1;
+          const gg = ac.createGain();
+          gg.gain.setValueAtTime(0.001, now);
+          gg.gain.linearRampToValueAtTime(0.18, now + 0.14);
+          gg.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+          gSrc.connect(bp); bp.connect(gg); gg.connect(audio.dryBus); gg.connect(audio.reverbSend);
+          gSrc.start(now); gSrc.stop(now + 0.48);
+        }
       } else if (type === "rock") {
         osc.type = "triangle";
         osc.frequency.setValueAtTime(145, now);
@@ -4538,14 +4722,15 @@
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
         osc.connect(gain); gain.connect(audio.dryBus); osc.start(now); osc.stop(now + 0.12);
       } else if (type === "draw") {
-        // Subtle bow wood creak tick on pull milestones
+        // Subtle bow wood creak tick scaling higher toward peak draw (85%)
+        const tension = level >= 0.75 ? 1.32 : 1.0;
         osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(120, now);
-        osc.frequency.linearRampToValueAtTime(165, now + 0.045);
-        const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 520; f.Q.value = 3;
-        gain.gain.setValueAtTime(0.07, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        osc.connect(f); f.connect(gain); gain.connect(audio.dryBus); osc.start(now); osc.stop(now + 0.055);
+        osc.frequency.setValueAtTime(120 * tension, now);
+        osc.frequency.linearRampToValueAtTime(168 * tension, now + 0.05);
+        const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 500 * tension; f.Q.value = level >= 0.75 ? 4.2 : 3.0;
+        gain.gain.setValueAtTime(level >= 0.75 ? 0.09 : 0.068, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.connect(f); f.connect(gain); gain.connect(audio.dryBus); osc.start(now); osc.stop(now + 0.06);
       } else if (type === "dice") {
         const ms = performance.now();
         if (ms - audio.lastDiceSoundMs < 70) return;
@@ -4579,6 +4764,7 @@
     function startMusicLoop() {
       if (!musicEnabled) return;
       ensureAudioCtx();
+      syncAmbientWindAudio();
       if (CUSTOM_MUSIC_URL && !audio.customFailed) {
         if (!audio.customEl) {
           audio.customEl = new Audio(CUSTOM_MUSIC_URL);
@@ -4594,6 +4780,7 @@
     function stopMusicLoop() {
       if (audio.timer) { clearInterval(audio.timer); audio.timer = null; }
       if (audio.customEl) audio.customEl.pause();
+      syncAmbientWindAudio();
     }
 
     /* ================================================================
@@ -4602,7 +4789,7 @@
     let state = "MENU", currentTurn = "player", roundNumber = 1, stateTimer = 0;
     let turnTimeLeft = TURN_LIMIT_SEC, flightLaunchBoost = 0, flightPeakY = BASE_GROUND_Y;
     let deadTarget = null, lastHitTarget = null, lastShotMissed = false, nextTurnAfterMiss = "bot";
-    let timeSec = 0, screenShake = 0, hitstopFrames = 0;
+    let timeSec = 0, screenShake = 0, hitstopFrames = 0, impactFlash = 0, impactFlashColor = "head";
     let slowMoTimer = 0, slowMoScale = 1, scoutOverview = false, lastFrameMs = performance.now();
     let physicsAccum = 0, camPullBlend = 0, urgentHapticFired = false, startMatchLock = false;
     const FIXED_STEP_SEC = 1 / 60;
@@ -4655,10 +4842,10 @@
       if (sbLbl) sbLbl.textContent = m.storyBtn;
       const sbBadge = document.getElementById("storySoonBadge");
       if (sbBadge) sbBadge.textContent = m.storySoon;
-      document.getElementById("openLeaderboardBtn").textContent = m.tabRating;
-      document.getElementById("openShopBtn").textContent = m.tabShop;
-      document.getElementById("openSkinBtn").textContent = m.skin;
-      document.getElementById("openRulesBtn").textContent = m.rules;
+      (document.getElementById("tabRatingText") || document.getElementById("openLeaderboardBtn")).textContent = m.tabRating;
+      (document.getElementById("tabShopText") || document.getElementById("openShopBtn")).textContent = m.tabShop;
+      (document.getElementById("tabSkinText") || document.getElementById("openSkinBtn")).textContent = m.skin;
+      (document.getElementById("tabRulesText") || document.getElementById("openRulesBtn")).textContent = m.rules;
       document.getElementById("skinPageTitle").textContent = m.skin;
       document.getElementById("rulesPageTitle").textContent = m.rules;
       document.getElementById("skinBackBtn").textContent = m.back;
@@ -4674,7 +4861,12 @@
       document.getElementById("toMenuBtn").textContent = m.toMenu;
       document.getElementById("rulesContent").innerHTML = m.rulesHtml;
       document.getElementById("replayTutorialBtn").textContent = m.tutReplay;
-      document.getElementById("arsenalToShopBtn").textContent = m.tabShop;
+      (document.getElementById("arsenalToShopText") || document.getElementById("arsenalToShopBtn")).textContent = m.tabShop;
+      const pLT = document.getElementById("pvpLocalTag"); if (pLT) pLT.textContent = lang === "ru" ? "Доступно" : "Available";
+      const fOB = document.getElementById("findOnlinePvpBtn"); if (fOB) fOB.textContent = lang === "ru" ? "Скоро будет доступно" : "Coming soon";
+      const cRB = document.getElementById("createRoomBtn"); if (cRB) cRB.textContent = lang === "ru" ? "Создать комнату · Скоро" : "Create room · Soon";
+      const rCI = document.getElementById("pvpRoomCodeInput"); if (rCI) rCI.placeholder = lang === "ru" ? "Код комнаты — скоро" : "Room code — soon";
+      const pOD = document.getElementById("pvpOnlineDesc"); if (pOD) pOD.textContent = lang === "ru" ? "Подбор живого соперника по рейтингу появится в следующем крупном обновлении." : "Ranked online matchmaking will arrive in a future major update.";
       const bmTitle = document.getElementById("botDiffModalTitle");
       if (bmTitle) bmTitle.textContent = m.botModalTitle;
       const bmSub = document.getElementById("botDiffModalSub");
@@ -4718,170 +4910,535 @@
     /* ================================================================
        SKIN PREVIEW CANVAS (MATCHING UPGRADED ARCHER & BANNER)
        ================================================================ */
-    function drawSkinPreview() {
+    let skinPreviewRaf = 0;
+    function drawSkinPreview(nowMs = performance.now()) {
       const pc = document.getElementById("skinPreviewCanvas");
       if (!pc) return;
-      const pctx = pc.getContext("2d");
-      pctx.clearRect(0, 0, pc.width, pc.height);
+      const box = pc.parentElement || pc;
+      const rect = box.getBoundingClientRect();
+      const cw = Math.max(300, Math.round(rect.width || 380));
+      const ch = Math.max(190, Math.round(rect.height || 260));
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const targetW = Math.round(cw * dpr);
+      const targetH = Math.round(ch * dpr);
+      if (pc.width !== targetW || pc.height !== targetH) {
+        pc.width = targetW;
+        pc.height = targetH;
+      }
 
-      // Sculpted rocky cliff pedestal
-      const pedGrad = pctx.createLinearGradient(0, 200, 0, 260);
-      pedGrad.addColorStop(0, "#2c445c");
-      pedGrad.addColorStop(0.3, "#142234");
-      pedGrad.addColorStop(1, "#050911");
+      const pctx = pc.getContext("2d");
+      pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pctx.clearRect(0, 0, cw, ch);
+
+      const tP = nowMs * 0.001;
+      const isTibet = currentMapId === "tibet";
+
+      // Logical virtual stage (380 x 260) scaled cleanly & centered without distortion
+      const scale = Math.min(cw / 370, ch / 248);
+      const ox = (cw - 380 * scale) * 0.5;
+      const oy = (ch - 260 * scale) * 0.5;
+
+      // 1. Full-bleed painted showcase backdrop matching active map
+      if (isTibet) {
+        const bg = pctx.createLinearGradient(0, 0, 0, ch);
+        bg.addColorStop(0.00, "#5c8cb4");
+        bg.addColorStop(0.42, "#a3c6df");
+        bg.addColorStop(0.76, "#dcebf5");
+        bg.addColorStop(1.00, "#c8dced");
+        pctx.fillStyle = bg;
+        pctx.fillRect(0, 0, cw, ch);
+
+        // Cold alpine sun glow behind right-top
+        const sg = pctx.createRadialGradient(cw * 0.78, ch * 0.22, 6, cw * 0.78, ch * 0.22, Math.max(cw, ch) * 0.45);
+        sg.addColorStop(0, "rgba(255,255,255,0.88)");
+        sg.addColorStop(0.32, "rgba(232,244,255,0.34)");
+        sg.addColorStop(1, "rgba(255,255,255,0)");
+        pctx.fillStyle = sg;
+        pctx.fillRect(0, 0, cw, ch);
+
+        // Soft distant rounded Himalayan ridge
+        pctx.fillStyle = "rgba(130, 162, 194, 0.42)";
+        pctx.beginPath();
+        pctx.moveTo(0, ch);
+        pctx.quadraticCurveTo(cw * 0.22, ch * 0.44, cw * 0.48, ch * 0.62);
+        pctx.quadraticCurveTo(cw * 0.76, ch * 0.36, cw, ch * 0.58);
+        pctx.lineTo(cw, ch); pctx.closePath(); pctx.fill();
+      } else {
+        const bg = pctx.createLinearGradient(0, 0, 0, ch);
+        bg.addColorStop(0.00, "#050b16");
+        bg.addColorStop(0.48, "#131c2e");
+        bg.addColorStop(0.84, "#2c1922");
+        bg.addColorStop(1.00, "#0c0f18");
+        pctx.fillStyle = bg;
+        pctx.fillRect(0, 0, cw, ch);
+
+        const fg = pctx.createRadialGradient(cw * 0.52, ch * 0.72, 10, cw * 0.52, ch * 0.72, Math.max(cw, ch) * 0.58);
+        fg.addColorStop(0, "rgba(234, 88, 12, 0.28)");
+        fg.addColorStop(0.5, "rgba(14, 165, 233, 0.08)");
+        fg.addColorStop(1, "rgba(0,0,0,0)");
+        pctx.fillStyle = fg;
+        pctx.fillRect(0, 0, cw, ch);
+      }
+
+      // Soft ambient drifting snow / embers inside showcase
+      for (let i = 0; i < 18; i++) {
+        const px = ((i * 53.7 + tP * (isTibet ? 24 : 10) * (0.6 + (i % 3) * 0.35)) % (cw + 20)) - 10;
+        const py = isTibet
+          ? ((i * 37.3 + tP * (22 + (i % 4) * 8)) % (ch + 16)) - 8
+          : ch - (((i * 29.1 + tP * (20 + (i % 4) * 7)) % (ch + 16)) - 8);
+        pctx.fillStyle = isTibet
+          ? `rgba(255,255,255,${(0.35 + (i % 3) * 0.16).toFixed(2)})`
+          : `rgba(253,186,116,${(0.28 + (i % 3) * 0.18).toFixed(2)})`;
+        pctx.beginPath();
+        pctx.arc(px, py, 1.0 + (i % 3) * 0.7, 0, Math.PI * 2);
+        pctx.fill();
+      }
+
+      pctx.save();
+      pctx.translate(ox, oy);
+      pctx.scale(scale, scale);
+
+      // Subtle slot focus halo behind active customization item (cape / tip / flag)
+      const spotColor = activeSkinSlot === "flag" ? skin.flag : (activeSkinSlot === "tip" ? skin.tip : skin.cape);
+      const spotX = activeSkinSlot === "flag" ? 96 : (activeSkinSlot === "tip" ? 268 : 210);
+      const spotY = activeSkinSlot === "flag" ? 128 : (activeSkinSlot === "tip" ? 116 : 138);
+      const spot = pctx.createRadialGradient(spotX, spotY, 8, spotX, spotY, 108);
+      spot.addColorStop(0, spotColor + (isTibet ? "44" : "55"));
+      spot.addColorStop(0.55, spotColor + "14");
+      spot.addColorStop(1, "rgba(0,0,0,0)");
+      pctx.fillStyle = spot;
+      pctx.beginPath(); pctx.arc(spotX, spotY, 108, 0, Math.PI * 2); pctx.fill();
+
+      // 2. Sculpted pedestal matching active map (layered snow crest vs chiseled basalt)
+      const pedGrad = pctx.createLinearGradient(0, 198, 0, 270);
+      if (isTibet) {
+        pedGrad.addColorStop(0.00, "#f5fafe");
+        pedGrad.addColorStop(0.22, "#c8dff0");
+        pedGrad.addColorStop(0.52, "#6c95be");
+        pedGrad.addColorStop(0.82, "#463c48");
+        pedGrad.addColorStop(1.00, "#24212c");
+      } else {
+        pedGrad.addColorStop(0.00, "#334d68");
+        pedGrad.addColorStop(0.28, "#162436");
+        pedGrad.addColorStop(1.00, "#050911");
+      }
       pctx.fillStyle = pedGrad;
       pctx.beginPath();
-      pctx.moveTo(22, 260); pctx.lineTo(42, 214); pctx.lineTo(116, 206); pctx.lineTo(228, 204);
-      pctx.lineTo(318, 212); pctx.lineTo(356, 260); pctx.closePath();
-      pctx.fill();
-      pctx.strokeStyle = "rgba(186, 230, 253, 0.42)"; pctx.lineWidth = 2;
-      pctx.beginPath(); pctx.moveTo(42, 214); pctx.lineTo(116, 206); pctx.lineTo(228, 204); pctx.lineTo(318, 212); pctx.stroke();
-
-      // Ornate Clan Banner on pedestal
-      const fx = 84, fy = 209;
-      pctx.strokeStyle = "#475569"; pctx.lineWidth = 3.5;
-      pctx.beginPath(); pctx.moveTo(fx, fy); pctx.lineTo(fx, fy - 128); pctx.moveTo(fx - 18, fy - 116); pctx.lineTo(fx + 18, fy - 116); pctx.stroke();
-      pctx.fillStyle = "#cbd5e1";
-      pctx.beginPath(); pctx.moveTo(fx, fy - 140); pctx.lineTo(fx - 4.5, fy - 126); pctx.lineTo(fx + 4.5, fy - 126); pctx.closePath(); pctx.fill();
-      const fGrad = pctx.createLinearGradient(fx - 15, fy - 114, fx + 15, fy - 62);
-      fGrad.addColorStop(0, skin.flag); fGrad.addColorStop(1, "#0b1220");
-      pctx.fillStyle = fGrad;
-      pctx.beginPath();
-      pctx.moveTo(fx - 14, fy - 114); pctx.lineTo(fx + 14, fy - 114);
-      pctx.quadraticCurveTo(fx + 18, fy - 92, fx + 15, fy - 66);
-      pctx.lineTo(fx, fy - 80); pctx.lineTo(fx - 13, fy - 66);
-      pctx.quadraticCurveTo(fx - 11, fy - 92, fx - 14, fy - 114);
-      pctx.closePath(); pctx.fill();
-      pctx.strokeStyle = "rgba(255,255,255,0.4)"; pctx.lineWidth = 1.2; pctx.stroke();
-
-      // Archer Preview (matches sleek in-game stickman silhouette!)
-      const sx = 212, sy = 205;
-      // Contact shadow
-      pctx.fillStyle = "rgba(0,0,0,0.52)";
-      pctx.beginPath(); pctx.ellipse(sx, sy + 2, 28, 5.5, 0, 0, Math.PI * 2); pctx.fill();
-
-      // Graceful downward-draping tapered scarf/cape
-      const cGrad = pctx.createLinearGradient(sx - 2, sy - 96, sx - 36, sy - 42);
-      cGrad.addColorStop(0, skin.cape);
-      cGrad.addColorStop(0.68, skin.cape + "cc");
-      cGrad.addColorStop(1, "rgba(10,16,28,0.22)");
-      pctx.fillStyle = cGrad;
-      pctx.beginPath();
-      pctx.moveTo(sx - 2, sy - 97);
-      pctx.bezierCurveTo(sx - 18, sy - 86, sx - 30, sy - 68, sx - 36, sy - 46);
-      pctx.lineTo(sx - 26, sy - 50);
-      pctx.bezierCurveTo(sx - 20, sy - 68, sx - 12, sy - 82, sx - 1, sy - 89);
+      pctx.moveTo(6, 270);
+      pctx.lineTo(28, 220);
+      pctx.quadraticCurveTo(105, 206, 188, 206);
+      pctx.quadraticCurveTo(286, 205, 352, 220);
+      pctx.lineTo(374, 270);
       pctx.closePath();
       pctx.fill();
-      pctx.strokeStyle = "rgba(255,255,255,0.26)"; pctx.lineWidth = 1.0;
+
+      // Crisp top snow/rim highlight on pedestal
+      pctx.strokeStyle = isTibet ? "rgba(255, 255, 255, 0.96)" : "rgba(186, 230, 253, 0.48)";
+      pctx.lineWidth = isTibet ? 2.6 : 2.0;
       pctx.beginPath();
-      pctx.moveTo(sx - 2, sy - 97);
-      pctx.bezierCurveTo(sx - 18, sy - 86, sx - 30, sy - 68, sx - 36, sy - 46);
+      pctx.moveTo(28, 220);
+      pctx.quadraticCurveTo(105, 206, 188, 206);
+      pctx.quadraticCurveTo(286, 205, 352, 220);
       pctx.stroke();
 
-      // Sleek quiver strapped behind back
-      pctx.save(); pctx.translate(sx - 6, sy - 76); pctx.rotate(-0.36);
-      pctx.fillStyle = "#141418"; pctx.beginPath(); pctx.roundRect(-4.6, -20, 9.2, 31, 2.8); pctx.fill();
-      pctx.fillStyle = "#334155"; pctx.fillRect(-4.6, -15, 9.2, 2.4);
-      pctx.strokeStyle = skin.tip; pctx.lineWidth = 1.6;
+      // Subtle contact shadow under pedestal stones
+      pctx.fillStyle = isTibet ? "rgba(38, 66, 114, 0.34)" : "rgba(0, 0, 0, 0.56)";
+      pctx.beginPath(); pctx.ellipse(98, 211, 24, 5.2, 0, 0, Math.PI * 2); pctx.fill();
+      pctx.beginPath(); pctx.ellipse(222, 209, 34, 6.2, 0, 0, Math.PI * 2); pctx.fill();
+
+      // 3. ULTRA-CRISP ANIMATED CLAN FLAG / BANNER (left side of pedestal)
+      const fx = 96, fy = 210;
+      const w1 = Math.sin(tP * 3.1) * 4.2 + 3.2;
+      const w2 = Math.cos(tP * 3.7) * 5.6 + 5.8;
+
+      // Multi-stone cairn base
+      const drawStone = (x, y, rx, ry, rot, c1, c2) => {
+        pctx.save(); pctx.translate(x, y); pctx.rotate(rot);
+        const sg = pctx.createLinearGradient(-rx, -ry, rx, ry);
+        sg.addColorStop(0, c1); sg.addColorStop(1, c2);
+        pctx.fillStyle = sg;
+        pctx.beginPath(); pctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); pctx.fill();
+        pctx.strokeStyle = "rgba(255,255,255,0.22)"; pctx.lineWidth = 0.8;
+        pctx.beginPath(); pctx.arc(0, 0, rx * 0.82, Math.PI * 1.1, Math.PI * 1.75); pctx.stroke();
+        pctx.restore();
+      };
+      drawStone(fx - 9, fy + 1, 10, 5.2, -0.1, "#4b5563", "#1e293b");
+      drawStone(fx + 9, fy + 1.5, 9, 4.8, 0.12, "#3f4b5b", "#172033");
+      drawStone(fx, fy - 2, 11, 5.6, 0.02, "#64748b", "#1e293b");
+
+      // Steel-wrapped flagpole shaft with specular strip
+      const poleGrad = pctx.createLinearGradient(fx - 3, 0, fx + 3, 0);
+      poleGrad.addColorStop(0, "#1e293b");
+      poleGrad.addColorStop(0.35, "#94a3b8");
+      poleGrad.addColorStop(0.7, "#334155");
+      poleGrad.addColorStop(1, "#0f172a");
+      pctx.fillStyle = poleGrad;
+      pctx.fillRect(fx - 2.6, fy - 134, 5.2, 134);
+      // Riveted iron rings on shaft
+      pctx.fillStyle = "#cbd5e1";
+      pctx.fillRect(fx - 3.6, fy - 122, 7.2, 3.2);
+      pctx.fillRect(fx - 3.4, fy - 34, 6.8, 2.8);
+
+      // Ornate crossbar with brass end-caps
+      pctx.strokeStyle = "#334155"; pctx.lineWidth = 4.2; pctx.lineCap = "round";
+      pctx.beginPath(); pctx.moveTo(fx - 25, fy - 119); pctx.lineTo(fx + 25, fy - 119); pctx.stroke();
+      pctx.strokeStyle = "#cbd5e1"; pctx.lineWidth = 1.1;
+      pctx.beginPath(); pctx.moveTo(fx - 24, fy - 120.2); pctx.lineTo(fx + 24, fy - 120.2); pctx.stroke();
+      pctx.fillStyle = "#eab308";
+      pctx.beginPath(); pctx.arc(fx - 26, fy - 119, 2.8, 0, Math.PI * 2); pctx.arc(fx + 26, fy - 119, 2.8, 0, Math.PI * 2); pctx.fill();
+
+      // Faceted steel spearhead finial
+      const spGrad = pctx.createLinearGradient(fx - 6, fy - 150, fx + 6, fy - 130);
+      spGrad.addColorStop(0, "#f8fafc");
+      spGrad.addColorStop(0.45, "#94a3b8");
+      spGrad.addColorStop(1, "#1e293b");
+      pctx.fillStyle = spGrad;
       pctx.beginPath();
-      pctx.moveTo(-2.2, -20); pctx.lineTo(-4.0, -30);
-      pctx.moveTo(0.2, -20); pctx.lineTo(0.6, -31);
-      pctx.moveTo(2.4, -20); pctx.lineTo(4.6, -29);
+      pctx.moveTo(fx, fy - 152);
+      pctx.lineTo(fx + 6.5, fy - 134);
+      pctx.lineTo(fx, fy - 130);
+      pctx.lineTo(fx - 6.5, fy - 134);
+      pctx.closePath();
+      pctx.fill();
+      pctx.strokeStyle = "rgba(15,23,42,0.7)"; pctx.lineWidth = 1.0; pctx.stroke();
+
+      // Hanging swaying side tassels from crossbar
+      for (const side of [-1, 1]) {
+        const tx = fx + side * 22;
+        const tTipX = tx + w1 * 0.45 + side * 1.5;
+        pctx.strokeStyle = "rgba(250, 204, 21, 0.85)"; pctx.lineWidth = 1.3;
+        pctx.beginPath(); pctx.moveTo(tx, fy - 118); pctx.quadraticCurveTo(tx + w1 * 0.2, fy - 109, tTipX, fy - 100); pctx.stroke();
+        pctx.fillStyle = "#fde047";
+        pctx.beginPath(); pctx.arc(tTipX, fy - 100, 1.9, 0, Math.PI * 2); pctx.fill();
+      }
+
+      // Multi-layer rippling cloth pennant with 3D fold shading & stitched border
+      const traceBanner = (inset = 0) => {
+        const topY = fy - 116 + inset;
+        const halfW = 20 - inset;
+        const botY = fy - 52 - inset * 0.6;
+        pctx.beginPath();
+        pctx.moveTo(fx - halfW, topY);
+        pctx.lineTo(fx + halfW, topY);
+        pctx.bezierCurveTo(fx + halfW + w1 * 0.6, fy - 96, fx + halfW + w2 * 0.72, fy - 76, fx + halfW - 1 + w2 * 0.9, botY);
+        pctx.lineTo(fx + w1 * 0.72, fy - 71 - inset * 0.5);
+        pctx.lineTo(fx - halfW + 1 + w2 * 0.78, botY);
+        pctx.bezierCurveTo(fx - halfW + w1 * 0.45, fy - 76, fx - halfW + w1 * 0.35, fy - 96, fx - halfW, topY);
+        pctx.closePath();
+      };
+
+      const flagGrad = pctx.createLinearGradient(fx - 20, fy - 116, fx + 26, fy - 52);
+      flagGrad.addColorStop(0.00, skin.flag);
+      flagGrad.addColorStop(0.55, skin.flag);
+      flagGrad.addColorStop(1.00, "#0b1220");
+      pctx.fillStyle = flagGrad;
+      traceBanner(0);
+      pctx.fill();
+
+      // Clipped realistic vertical fabric folds (highlight + shadow troughs)
+      pctx.save();
+      traceBanner(0);
+      pctx.clip();
+      const fold1 = pctx.createLinearGradient(fx - 20, 0, fx + 24, 0);
+      fold1.addColorStop(0.00, "rgba(0,0,0,0.28)");
+      fold1.addColorStop(0.28, "rgba(255,255,255,0.20)");
+      fold1.addColorStop(0.52, "rgba(0,0,0,0.22)");
+      fold1.addColorStop(0.76, "rgba(255,255,255,0.24)");
+      fold1.addColorStop(1.00, "rgba(0,0,0,0.34)");
+      pctx.fillStyle = fold1;
+      pctx.fillRect(fx - 35, fy - 120, 95, 85);
+
+      // Subtle diagonal sheen gliding with wind wave
+      pctx.fillStyle = "rgba(255,255,255,0.14)";
+      pctx.beginPath();
+      pctx.moveTo(fx - 26, fy - 94 + w1 * 0.4);
+      pctx.lineTo(fx + 38, fy - 104 - w1 * 0.3);
+      pctx.lineTo(fx + 38, fy - 90 - w1 * 0.3);
+      pctx.lineTo(fx - 26, fy - 80 + w1 * 0.4);
+      pctx.closePath();
+      pctx.fill();
+      pctx.restore();
+
+      // Outer dark seam + stitched inner golden-white border trim
+      pctx.strokeStyle = "rgba(10, 16, 28, 0.55)";
+      pctx.lineWidth = 1.4;
+      traceBanner(0); pctx.stroke();
+      pctx.save();
+      pctx.setLineDash([2.5, 2.2]);
+      pctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      pctx.lineWidth = 1.0;
+      traceBanner(3.2); pctx.stroke();
+      pctx.restore();
+
+      // Crisp centered vector Anchor emblem on the rippling cloth
+      const ex = fx + w1 * 0.42;
+      const ey = fy - 92;
+      pctx.save();
+      pctx.translate(ex, ey);
+      pctx.rotate(w1 * 0.012);
+      pctx.strokeStyle = "rgba(10, 16, 28, 0.45)";
+      pctx.lineWidth = 3.2; pctx.lineCap = "round"; pctx.lineJoin = "round";
+      pctx.beginPath();
+      pctx.arc(0, -10.5, 2.8, 0, Math.PI * 2);
+      pctx.moveTo(0, -7.5); pctx.lineTo(0, 10);
+      pctx.moveTo(-6, -3.5); pctx.lineTo(6, -3.5);
+      pctx.moveTo(-8, 4.5); pctx.quadraticCurveTo(0, 13.5, 8, 4.5);
+      pctx.stroke();
+      pctx.strokeStyle = "#f8fafc";
+      pctx.lineWidth = 1.9;
       pctx.stroke();
       pctx.restore();
 
-      // Legs with natural forward-bending knees & grounded feet
-      pctx.lineCap = "round"; pctx.lineJoin = "round";
-      pctx.strokeStyle = "#060a12";
-      // Back leg
-      pctx.lineWidth = 6.4;
-      pctx.beginPath(); pctx.moveTo(sx - 1.5, sy - 49); pctx.lineTo(sx - 4, sy - 23); pctx.stroke();
-      pctx.lineWidth = 5.2;
-      pctx.beginPath(); pctx.moveTo(sx - 4, sy - 23); pctx.lineTo(sx - 18, sy); pctx.stroke();
-      pctx.lineWidth = 4.6;
-      pctx.beginPath(); pctx.moveTo(sx - 19.5, sy); pctx.lineTo(sx - 10.5, sy); pctx.stroke();
-      // Front leg
-      pctx.lineWidth = 6.7;
-      pctx.beginPath(); pctx.moveTo(sx + 1.5, sy - 49); pctx.lineTo(sx + 17, sy - 24); pctx.stroke();
-      pctx.lineWidth = 5.4;
-      pctx.beginPath(); pctx.moveTo(sx + 17, sy - 24); pctx.lineTo(sx + 18, sy); pctx.stroke();
-      pctx.lineWidth = 4.6;
-      pctx.beginPath(); pctx.moveTo(sx + 16.5, sy); pctx.lineTo(sx + 25.5, sy); pctx.stroke();
+      // 4. HIGH-CRAFT ANIMATED STICKMAN ARCHER (center-right hero)
+      const breathe = Math.sin(tP * 2.4) * 1.4;
+      const sx = 222, sy = 207;
+      const capeWave = Math.sin(tP * 3.2) * 5.2;
+      const capeWave2 = Math.cos(tP * 4.1) * 4.0;
 
-      // Subtle moonlight sheen on front leg
-      pctx.strokeStyle = "rgba(210, 226, 244, 0.18)"; pctx.lineWidth = 1.1;
-      pctx.beginPath(); pctx.moveTo(sx + 3, sy - 49); pctx.lineTo(sx + 18, sy - 24); pctx.lineTo(sx + 19, sy); pctx.stroke();
-
-      // Sleek tapered torso
-      pctx.fillStyle = "#060a12";
+      // Rich layered flowing cloth cape/scarf (with fold shadow & bright edge trim)
+      pctx.save();
+      const capeGrad = pctx.createLinearGradient(sx - 4, sy - 98 + breathe, sx - 64, sy - 28);
+      capeGrad.addColorStop(0.00, skin.cape);
+      capeGrad.addColorStop(0.55, skin.cape);
+      capeGrad.addColorStop(1.00, "#0b1220");
+      pctx.fillStyle = capeGrad;
       pctx.beginPath();
-      pctx.moveTo(sx - 3.4, sy - 96);
-      pctx.quadraticCurveTo(sx + 2, sy - 100, sx + 7.6, sy - 96);
-      pctx.lineTo(sx + 4.2, sy - 47);
-      pctx.quadraticCurveTo(sx, sy - 44, sx - 4.4, sy - 47);
-      pctx.closePath(); pctx.fill();
+      pctx.moveTo(sx - 1, sy - 98 + breathe);
+      pctx.bezierCurveTo(
+        sx - 24, sy - 88 + breathe + capeWave * 0.4,
+        sx - 44, sy - 64 + capeWave * 0.85,
+        sx - 56 + capeWave2, sy - 34 + capeWave * 0.5
+      );
+      pctx.quadraticCurveTo(sx - 44 + capeWave2 * 0.6, sy - 42 + capeWave * 0.3, sx - 36 + capeWave2 * 0.5, sy - 38);
+      pctx.bezierCurveTo(
+        sx - 26, sy - 64 + capeWave * 0.35,
+        sx - 14, sy - 80 + breathe,
+        sx + 1, sy - 90 + breathe
+      );
+      pctx.closePath();
+      pctx.fill();
 
-      // Waist sash & neck scarf wrap
+      // Inner dark fold crease inside cape
+      pctx.strokeStyle = "rgba(8, 12, 24, 0.32)";
+      pctx.lineWidth = 2.0;
+      pctx.beginPath();
+      pctx.moveTo(sx - 3, sy - 94 + breathe);
+      pctx.bezierCurveTo(sx - 22, sy - 80 + capeWave * 0.25, sx - 34, sy - 60 + capeWave * 0.6, sx - 44 + capeWave2 * 0.8, sy - 39);
+      pctx.stroke();
+
+      // Bright top windward silk highlight edge
+      pctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+      pctx.lineWidth = 1.3;
+      pctx.beginPath();
+      pctx.moveTo(sx - 1, sy - 98 + breathe);
+      pctx.bezierCurveTo(
+        sx - 24, sy - 88 + breathe + capeWave * 0.4,
+        sx - 44, sy - 64 + capeWave * 0.85,
+        sx - 56 + capeWave2, sy - 34 + capeWave * 0.5
+      );
+      pctx.stroke();
+      pctx.restore();
+
+      // Detailed leather quiver with steel rings & fletched arrows tipped in skin.tip
+      pctx.save();
+      pctx.translate(sx - 7, sy - 76 + breathe * 0.8);
+      pctx.rotate(-0.38);
+      const qGrad = pctx.createLinearGradient(-5, -22, 5, 12);
+      qGrad.addColorStop(0, "#3b2c25");
+      qGrad.addColorStop(0.55, "#1f1c1e");
+      qGrad.addColorStop(1, "#0d111a");
+      pctx.fillStyle = qGrad;
+      pctx.beginPath(); pctx.roundRect(-5.4, -22, 10.8, 34, 3); pctx.fill();
+      pctx.strokeStyle = "rgba(255,255,255,0.18)"; pctx.lineWidth = 0.8; pctx.stroke();
+      pctx.fillStyle = "#94a3b8";
+      pctx.fillRect(-5.6, -16, 11.2, 2.6);
+      pctx.fillRect(-5.6, 2, 11.2, 2.4);
+      // 3 crisp arrows protruding with matching fletching color
+      for (const ao of [{ x: -2.8, l: -33, dx: -2.2 }, { x: 0.2, l: -35, dx: 0.3 }, { x: 3.0, l: -32, dx: 2.5 }]) {
+        pctx.strokeStyle = "#cbd5e1"; pctx.lineWidth = 1.4;
+        pctx.beginPath(); pctx.moveTo(ao.x, -21); pctx.lineTo(ao.x + ao.dx, ao.l); pctx.stroke();
+        pctx.fillStyle = skin.tip;
+        pctx.beginPath();
+        pctx.moveTo(ao.x + ao.dx, ao.l);
+        pctx.lineTo(ao.x + ao.dx - 2.6, ao.l + 5.5);
+        pctx.lineTo(ao.x + ao.dx + 2.4, ao.l + 4.5);
+        pctx.closePath(); pctx.fill();
+      }
+      pctx.restore();
+
+      // Articulated IK legs with subtle muscle taper, rim light & grounded armored boots
+      pctx.lineCap = "round"; pctx.lineJoin = "round";
+      const drawLeg = (hipX, hipY, kneeX, kneeY, footX, footY, isFront) => {
+        pctx.strokeStyle = isFront ? "#050911" : "#111827";
+        pctx.lineWidth = isFront ? 7.6 : 7.0;
+        pctx.beginPath(); pctx.moveTo(hipX, hipY); pctx.lineTo(kneeX, kneeY); pctx.stroke();
+        pctx.lineWidth = isFront ? 6.0 : 5.5;
+        pctx.beginPath(); pctx.moveTo(kneeX, kneeY); pctx.lineTo(footX, footY - 1.5); pctx.stroke();
+        // Grounded boot silhouette
+        pctx.lineWidth = 5.4;
+        pctx.beginPath(); pctx.moveTo(footX - 3, footY); pctx.lineTo(footX + 9, footY); pctx.stroke();
+        // Crisp shin/thigh rim highlight
+        pctx.strokeStyle = isFront ? "rgba(224, 242, 254, 0.34)" : "rgba(186, 224, 250, 0.16)";
+        pctx.lineWidth = 1.25;
+        pctx.beginPath(); pctx.moveTo(hipX + 1.8, hipY); pctx.lineTo(kneeX + 1.6, kneeY); pctx.lineTo(footX + 1.4, footY - 2); pctx.stroke();
+      };
+      drawLeg(sx - 2, sy - 50, sx - 6, sy - 24, sx - 21, sy, false);
+      drawLeg(sx + 2, sy - 50, sx + 18, sy - 25, sx + 19, sy, true);
+
+      // Sleek tapered heroic torso with subtle chest bevel
+      const bodyGrad = pctx.createLinearGradient(sx - 6, sy - 102, sx + 10, sy - 46);
+      bodyGrad.addColorStop(0, "#152033");
+      bodyGrad.addColorStop(0.5, "#060a12");
+      bodyGrad.addColorStop(1, "#03060c");
+      pctx.fillStyle = bodyGrad;
+      pctx.beginPath();
+      pctx.moveTo(sx - 4.5, sy - 98 + breathe);
+      pctx.quadraticCurveTo(sx + 2.5, sy - 103 + breathe, sx + 9.2, sy - 98 + breathe);
+      pctx.lineTo(sx + 5.2, sy - 47);
+      pctx.quadraticCurveTo(sx, sy - 43.5, sx - 5.2, sy - 47);
+      pctx.closePath();
+      pctx.fill();
+
+      // Sash belt & layered collar wrap in skin.cape with bright trim
       pctx.fillStyle = skin.cape;
-      pctx.beginPath(); pctx.roundRect(sx - 4.6, sy - 54.5, 9.2, 3.4, 1.5); pctx.fill();
-      pctx.beginPath(); pctx.ellipse(sx + 2, sy - 95.5, 7.8, 3.8, -0.06, 0, Math.PI * 2); pctx.fill();
+      pctx.beginPath(); pctx.roundRect(sx - 5.8, sy - 56, 11.6, 4.2, 1.8); pctx.fill();
+      pctx.fillStyle = "#fde047";
+      pctx.beginPath(); pctx.roundRect(sx + 1, sy - 56.2, 3.6, 4.6, 1); pctx.fill();
+      pctx.fillStyle = skin.cape;
+      pctx.beginPath(); pctx.ellipse(sx + 2.2, sy - 97 + breathe, 9.2, 4.4, -0.06, 0, Math.PI * 2); pctx.fill();
+      pctx.strokeStyle = "rgba(255,255,255,0.34)"; pctx.lineWidth = 1.0; pctx.stroke();
 
-      // Iconic round black stickman head + crescent sheen + sharp white eye
-      const hx = sx + 3.5, hy = sy - 116;
-      pctx.fillStyle = "#060a12";
-      pctx.beginPath(); pctx.arc(hx, hy, 18.2, 0, Math.PI * 2); pctx.fill();
-      pctx.strokeStyle = "rgba(224, 242, 254, 0.25)"; pctx.lineWidth = 1.6;
-      pctx.beginPath(); pctx.arc(hx, hy, 17.4, -Math.PI * 0.88, -Math.PI * 0.28); pctx.stroke();
+      // Iconic round obsidian head with double crescent sheen & sharp glowing eye
+      const hx = sx + 3.8, hy = sy - 118 + breathe;
+      const headGrad = pctx.createRadialGradient(hx - 4, hy - 6, 2, hx, hy, 20);
+      headGrad.addColorStop(0, "#1e293b");
+      headGrad.addColorStop(0.55, "#060a12");
+      headGrad.addColorStop(1, "#02040a");
+      pctx.fillStyle = headGrad;
+      pctx.beginPath(); pctx.arc(hx, hy, 19.2, 0, Math.PI * 2); pctx.fill();
+      pctx.strokeStyle = "rgba(224, 242, 254, 0.36)"; pctx.lineWidth = 1.7;
+      pctx.beginPath(); pctx.arc(hx, hy, 18.2, -Math.PI * 0.90, -Math.PI * 0.24); pctx.stroke();
 
-      // Sharp fierce angular white eye
-      pctx.save(); pctx.translate(hx, hy);
+      // Fierce angular white eye with faint ice-blue glow
+      pctx.save();
+      pctx.translate(hx, hy);
+      pctx.shadowColor = "rgba(224, 242, 254, 0.85)";
+      pctx.shadowBlur = 7;
       pctx.fillStyle = "#ffffff";
       pctx.beginPath();
-      pctx.moveTo(1.2, -5.8); pctx.lineTo(14.8, -2.0);
-      pctx.quadraticCurveTo(9.4, 3.6, 1.5, 0.8);
+      pctx.moveTo(1.2, -6.2);
+      pctx.lineTo(15.6, -2.0);
+      pctx.quadraticCurveTo(9.8, 3.8, 1.4, 0.8);
+      pctx.closePath();
+      pctx.fill();
+      pctx.restore();
+
+      // Frosty breath vapor puff in Tibet air
+      if (isTibet) {
+        const bc = (tP * 0.55) % 1;
+        if (bc < 0.7) {
+          const k = bc / 0.7;
+          pctx.fillStyle = `rgba(255,255,255,${(Math.sin(k * Math.PI) * 0.48).toFixed(2)})`;
+          pctx.beginPath();
+          pctx.ellipse(hx + 20 + k * 14, hy + 8 - k * 8, 3.5 + k * 6.5, 2 + k * 3.5, 0, 0, Math.PI * 2);
+          pctx.fill();
+        }
+      }
+
+      // Forward bow arm holding recurve bow
+      pctx.strokeStyle = "#060a12"; pctx.lineWidth = 5.8; pctx.lineCap = "round"; pctx.lineJoin = "round";
+      pctx.beginPath(); pctx.moveTo(sx + 3.5, sy - 92 + breathe); pctx.lineTo(sx + 23, sy - 86 + breathe); pctx.lineTo(sx + 44, sy - 92 + breathe); pctx.stroke();
+      pctx.strokeStyle = "rgba(224, 242, 254, 0.25)"; pctx.lineWidth = 1.1;
+      pctx.beginPath(); pctx.moveTo(sx + 5, sy - 93 + breathe); pctx.lineTo(sx + 23, sy - 87.2 + breathe); pctx.lineTo(sx + 42, sy - 93 + breathe); pctx.stroke();
+
+      // Horn-tipped Recurve Bow & Glowing Broadhead Arrow
+      pctx.save();
+      pctx.translate(sx + 2.5, sy - 92 + breathe);
+      const stringPull = Math.sin(tP * 1.8) * 1.5;
+      // Double-rendered taut bowstring
+      pctx.strokeStyle = "rgba(241, 245, 249, 0.9)"; pctx.lineWidth = 1.35;
+      pctx.beginPath(); pctx.moveTo(33, -36); pctx.lineTo(3 + stringPull, 0); pctx.lineTo(33, 36); pctx.stroke();
+
+      // Outer & inner sculpted recurve limbs
+      pctx.strokeStyle = "#090e18"; pctx.lineWidth = 4.6;
+      pctx.beginPath();
+      pctx.moveTo(31, -38);
+      pctx.quadraticCurveTo(36.5, -30, 41.5, -13);
+      pctx.quadraticCurveTo(45, 0, 41.5, 13);
+      pctx.quadraticCurveTo(36.5, 30, 31, 38);
+      pctx.stroke();
+      // Metallic highlight bevel on bow arc
+      pctx.strokeStyle = "rgba(203, 213, 225, 0.5)"; pctx.lineWidth = 1.2;
+      pctx.beginPath();
+      pctx.moveTo(32.5, -36);
+      pctx.quadraticCurveTo(37.5, -29, 42.5, -13);
+      pctx.quadraticCurveTo(46, 0, 42.5, 13);
+      pctx.quadraticCurveTo(37.5, 29, 32.5, 36);
+      pctx.stroke();
+      // Leather grip wrap
+      pctx.strokeStyle = skin.cape; pctx.lineWidth = 5.6;
+      pctx.beginPath(); pctx.moveTo(43.2, -6); pctx.lineTo(43.2, 6); pctx.stroke();
+      // Glowing horn tips
+      pctx.fillStyle = skin.tip;
+      pctx.beginPath(); pctx.arc(31.2, -37.2, 2.3, 0, Math.PI * 2); pctx.arc(31.2, 37.2, 2.3, 0, Math.PI * 2); pctx.fill();
+
+      // Arrow shaft with sheen
+      pctx.strokeStyle = "#0f172a"; pctx.lineWidth = 2.8;
+      pctx.beginPath(); pctx.moveTo(3 + stringPull, 0); pctx.lineTo(60, 0); pctx.stroke();
+      pctx.strokeStyle = "#e2e8f0"; pctx.lineWidth = 0.9;
+      pctx.beginPath(); pctx.moveTo(5 + stringPull, -0.6); pctx.lineTo(58, -0.6); pctx.stroke();
+
+      // Fletching feathers in skin.tip
+      pctx.fillStyle = skin.tip;
+      pctx.beginPath();
+      pctx.moveTo(11 + stringPull, -0.6); pctx.lineTo(0 + stringPull, -5.4); pctx.lineTo(4 + stringPull, -0.6);
+      pctx.moveTo(11 + stringPull, 0.6); pctx.lineTo(0 + stringPull, 5.4); pctx.lineTo(4 + stringPull, 0.6);
       pctx.closePath(); pctx.fill();
+
+      // Razor-sharp broadhead arrowhead with soft glow
+      pctx.save();
+      pctx.shadowColor = skin.tip;
+      pctx.shadowBlur = 10;
+      pctx.fillStyle = skin.tip;
+      pctx.beginPath();
+      pctx.moveTo(73, 0);
+      pctx.lineTo(56, -5.8);
+      pctx.lineTo(59.5, 0);
+      pctx.lineTo(56, 5.8);
+      pctx.closePath();
+      pctx.fill();
+      pctx.fillStyle = "rgba(255,255,255,0.68)";
+      pctx.beginPath();
+      pctx.moveTo(71, 0);
+      pctx.lineTo(58, -3.2);
+      pctx.lineTo(60, 0);
+      pctx.closePath();
+      pctx.fill();
+      pctx.restore();
       pctx.restore();
 
-      // Slender arms + drawn recurve bow & glowing arrow
-      pctx.strokeStyle = "#060a12"; pctx.lineCap = "round"; pctx.lineJoin = "round";
-      pctx.lineWidth = 5.4;
-      pctx.beginPath(); pctx.moveTo(sx + 3.5, sy - 91); pctx.lineTo(sx + 21, sy - 85); pctx.lineTo(sx + 40, sy - 91); pctx.stroke();
+      // Rear draw arm pulling taut string cleanly
+      pctx.strokeStyle = "#060a12"; pctx.lineWidth = 5.4;
+      pctx.beginPath();
+      pctx.moveTo(sx + 0.5, sy - 92 + breathe);
+      pctx.lineTo(sx - 12, sy - 97 + breathe);
+      pctx.lineTo(sx + 5.5 + stringPull, sy - 92 + breathe);
+      pctx.stroke();
 
-      pctx.save(); pctx.translate(sx + 2.5, sy - 91);
-      // String
-      pctx.strokeStyle = "rgba(226, 232, 240, 0.82)"; pctx.lineWidth = 1.25;
-      pctx.beginPath(); pctx.moveTo(31, -33); pctx.lineTo(4, 0); pctx.lineTo(31, 33); pctx.stroke();
-      // Recurve limbs
-      pctx.strokeStyle = "#080c14"; pctx.lineWidth = 3.8;
-      pctx.beginPath();
-      pctx.moveTo(29, -35);
-      pctx.quadraticCurveTo(34, -28, 39, -12);
-      pctx.quadraticCurveTo(42, 0, 39, 12);
-      pctx.quadraticCurveTo(34, 28, 29, 35);
-      pctx.stroke();
-      pctx.strokeStyle = "rgba(186, 214, 240, 0.34)"; pctx.lineWidth = 1.1;
-      pctx.beginPath();
-      pctx.moveTo(30, -34);
-      pctx.quadraticCurveTo(34.5, -28, 39.8, -12);
-      pctx.quadraticCurveTo(42.8, 0, 39.8, 12);
-      pctx.quadraticCurveTo(34.5, 28, 30, 34);
-      pctx.stroke();
-      pctx.fillStyle = skin.tip;
-      pctx.beginPath(); pctx.arc(29.8, -34, 1.6, 0, Math.PI * 2); pctx.arc(29.8, 34, 1.6, 0, Math.PI * 2); pctx.fill();
-      // Arrow
-      pctx.strokeStyle = "#0f172a"; pctx.lineWidth = 2.4;
-      pctx.beginPath(); pctx.moveTo(4, 0); pctx.lineTo(56, 0); pctx.stroke();
-      pctx.strokeStyle = "#cbd5e1"; pctx.lineWidth = 0.8;
-      pctx.beginPath(); pctx.moveTo(6, -0.5); pctx.lineTo(54, -0.5); pctx.stroke();
-      pctx.fillStyle = skin.tip;
-      pctx.beginPath(); pctx.moveTo(9, -0.5); pctx.lineTo(0, -4.6); pctx.lineTo(4, -0.5); pctx.moveTo(9, 0.5); pctx.lineTo(0, 4.6); pctx.lineTo(4, 0.5); pctx.closePath(); pctx.fill();
-      pctx.beginPath(); pctx.moveTo(66, 0); pctx.lineTo(53, -4.4); pctx.lineTo(55.5, 0); pctx.lineTo(53, 4.4); pctx.closePath(); pctx.fill();
       pctx.restore();
+    }
 
-      // Rear draw arm pulling taut string
-      pctx.strokeStyle = "#060a12"; pctx.lineWidth = 5.0;
-      pctx.beginPath(); pctx.moveTo(sx + 0.5, sy - 91); pctx.lineTo(sx - 11, sy - 96); pctx.lineTo(sx + 6.5, sy - 91); pctx.stroke();
+    function tickSkinPreviewLoop(nowMs) {
+      const page = document.getElementById("skinPage");
+      if (page && page.classList.contains("open")) {
+        drawSkinPreview(nowMs);
+        skinPreviewRaf = requestAnimationFrame(tickSkinPreviewLoop);
+      } else {
+        skinPreviewRaf = 0;
+      }
+    }
+    function ensureSkinPreviewLoop() {
+      if (!skinPreviewRaf) skinPreviewRaf = requestAnimationFrame(tickSkinPreviewLoop);
     }
 
     const isHumanTurn = () => currentTurn === "player" || (matchMode === "pvp_local" && currentTurn === "bot");
@@ -4970,6 +5527,8 @@
         cam.x = targetCam.x = WORLD_WIDTH / 2;
         cam.y = targetCam.y = BASE_GROUND_Y - (vh > vw ? 150 : 120);
       }
+      const sp = document.getElementById("skinPage");
+      if (sp && sp.classList.contains("open")) drawSkinPreview();
     }
     const viewW = () => (window.visualViewport ? window.visualViewport.width : window.innerWidth);
     const viewH = () => (window.visualViewport ? window.visualViewport.height : window.innerHeight);
@@ -5005,9 +5564,10 @@
 
     function showMenu() {
       state = "MENU"; drag.active = false; drag.canceled = false; scoutOverview = false;
-      slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; camPullBlend = 0; urgentHapticFired = false;
+      slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; impactFlash = 0; camPullBlend = 0; urgentHapticFired = false;
       clearRagdoll(); gameoverEl.classList.remove("show"); hudEl.classList.add("hidden"); bannerEl.classList.add("hidden");
       bannerEl.classList.remove("urgent"); syncWindUI(false);
+      if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
       scoutBtnEl.classList.remove("show"); powerWrapEl.classList.remove("show"); tutorialTipEl.classList.remove("show");
       menuLayerEl.classList.remove("hidden"); syncLivesUI(); syncWalletUI(); syncMapUI(); updateHud(); renderLeaderboard(); fetchRemoteLeaderboard(); flushPendingMatches();
     }
@@ -5016,10 +5576,13 @@
       if (startMatchLock || state === "DICE") return;
       startMatchLock = true;
       setTimeout(() => { startMatchLock = false; }, 350);
+      impactFlash = 0;
       startMusicLoop(); terrainSeed = Math.random() * 16; rebuildVisualCaches(); recordTelemetry("match_start");
       menuLayerEl.classList.add("hidden"); gameoverEl.classList.remove("show");
       hudEl.classList.remove("hidden"); bannerEl.classList.remove("hidden");
-      syncDiffButtons(); syncWindUI(false); updateHud(); startDiceRoll();
+      syncDiffButtons(); syncWindUI(false);
+      if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
+      updateHud(); startDiceRoll();
     }
 
     scoutBtnEl.addEventListener("click", () => { if (state === "AIMING" && isHumanTurn()) { scoutOverview = !scoutOverview; syncAimUI(); } });
@@ -5206,32 +5769,40 @@
     }
 
     function spawnReleaseSparks(x, y, angle, power, dust = false, colorOverride = null) {
-      const count = dust ? 14 : (power >= 0.85 ? 18 : 8);
+      const isTibetSnow = dust && currentMapId === "tibet";
+      const count = isTibetSnow ? 20 : (dust ? 14 : (power >= 0.85 ? 18 : 8));
       for (let i = 0; i < count; i++) {
         const spread = (Math.random() - 0.5) * (dust ? 2.4 : 0.95);
-        const spd = (dust ? 1.2 : 2.0) + Math.random() * 4.4;
-        const life = 16 + Math.floor(Math.random() * 16);
+        const spd = (isTibetSnow ? 1.0 : (dust ? 1.2 : 2.0)) + Math.random() * (isTibetSnow ? 4.8 : 4.4);
+        const life = (isTibetSnow ? 22 : 16) + Math.floor(Math.random() * (isTibetSnow ? 22 : 16));
+        const snowCol = Math.random() < 0.55
+          ? "rgba(248, 252, 255, 0.82)"
+          : (Math.random() < 0.5 ? "rgba(219, 234, 254, 0.72)" : "rgba(186, 230, 253, 0.65)");
         sparkParticles.push({
           x, y,
           vx: Math.cos(angle + Math.PI + spread) * spd,
-          vy: Math.sin(angle + Math.PI + spread) * spd - (dust ? 1.8 : 0.8),
-          r: dust ? 2.2 + Math.random() * 3.4 : 1.4 + Math.random() * 2.2,
+          vy: Math.sin(angle + Math.PI + spread) * spd - (dust ? (isTibetSnow ? 2.3 : 1.8) : 0.8),
+          r: dust ? (isTibetSnow ? 2.8 + Math.random() * 4.4 : 2.2 + Math.random() * 3.4) : 1.4 + Math.random() * 2.2,
           life, maxLife: life,
-          color: colorOverride || (dust ? "rgba(168, 198, 224, 0.55)" : (power >= 0.85 ? "#fde047" : "#7dd3fc"))
+          color: colorOverride || (isTibetSnow ? snowCol : (dust ? "rgba(168, 198, 224, 0.55)" : (power >= 0.85 ? "#fde047" : "#7dd3fc")))
         });
       }
       if (dust) {
-        for (let i = 0; i < 9; i++) {
-          const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.9;
-          const spd = 2.0 + Math.random() * 4.2;
+        const chipCount = isTibetSnow ? 12 : 9;
+        for (let i = 0; i < chipCount; i++) {
+          const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * (isTibetSnow ? 2.1 : 1.9);
+          const spd = 2.0 + Math.random() * (isTibetSnow ? 4.6 : 4.2);
           const life = 24 + Math.floor(Math.random() * 18);
           rockChips.push({
             x, y: y - 2,
-            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
-            size: 2.2 + Math.random() * 3.6,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - (isTibetSnow ? 1.5 : 1.2),
+            size: isTibetSnow ? 2.6 + Math.random() * 4.2 : 2.2 + Math.random() * 3.6,
             rot: Math.random() * Math.PI, vRot: (Math.random() - 0.5) * 0.35,
             life, maxLife: life,
-            color: Math.random() > 0.4 ? "#33485e" : "#1a2838"
+            snow: isTibetSnow,
+            color: isTibetSnow
+              ? (Math.random() > 0.45 ? "#f8fbff" : (Math.random() > 0.5 ? "#dbeafe" : "#bae6fd"))
+              : (Math.random() > 0.4 ? "#33485e" : "#1a2838")
           });
         }
       }
@@ -5328,9 +5899,9 @@
         return;
       }
       shooter.pullPower = Math.min(1, rawDist / getMaxPullPx());
-      if (shooter.pullPower >= 0.50 && !lastMidHaptic) { lastMidHaptic = true; triggerHaptic("light"); playSfx("draw"); }
+      if (shooter.pullPower >= 0.50 && !lastMidHaptic) { lastMidHaptic = true; triggerHaptic("light"); playSfx("draw", 0.5); }
       else if (shooter.pullPower < 0.42) lastMidHaptic = false;
-      if (shooter.pullPower >= 0.85 && !lastPeakHaptic) { lastPeakHaptic = true; triggerHaptic("medium"); playSfx("draw"); }
+      if (shooter.pullPower >= 0.85 && !lastPeakHaptic) { lastPeakHaptic = true; triggerHaptic("medium"); playSfx("draw", 0.85); }
       else if (shooter.pullPower < 0.75) lastPeakHaptic = false;
       shooter.aimAngle = Math.max(-1.35, Math.min(0.35, Math.atan2(dy, Math.max(6, dx))));
     }
@@ -5400,7 +5971,7 @@
     document.getElementById("profileRankPill").addEventListener("click", () => { renderLeaderboard(); fetchRemoteLeaderboard(); openPage("leaderboardPage"); });
     document.getElementById("openShopBtn").addEventListener("click", () => { syncWalletUI(); renderShop(); openPage("shopPage"); });
     document.getElementById("arsenalToShopBtn").addEventListener("click", () => { document.getElementById("skinPage").classList.remove("open"); syncWalletUI(); renderShop(); openPage("shopPage"); });
-    document.getElementById("openSkinBtn").addEventListener("click", () => { syncSkinSwatches(); openPage("skinPage"); });
+    document.getElementById("openSkinBtn").addEventListener("click", () => { syncSkinSwatches(); openPage("skinPage"); ensureSkinPreviewLoop(); });
     document.getElementById("openRulesBtn").addEventListener("click", () => openPage("rulesPage"));
     document.getElementById("menuWalletPill").addEventListener("click", () => { syncWalletUI(); openPage("walletPage"); });
     document.getElementById("shopOpenWalletBtn")?.addEventListener("click", () => { syncWalletUI(); openPage("walletPage"); });
@@ -5653,6 +6224,10 @@
         const isKill = target.hp <= 0;
         hitstopFrames = isHead || isKill ? 5 : 2;
         screenShake = isHead || isKill ? 15 : 8;
+        if (isHead || isKill) {
+          impactFlash = isKill ? 0.62 : 0.42;
+          impactFlashColor = isKill ? "kill" : "head";
+        }
         playSfx(isHead ? "headshot" : "hit");
         if (arrow.owner === "player") triggerHaptic(isHead || isKill ? "heavy" : "medium");
         updateHud();
@@ -5688,8 +6263,12 @@
             expiresRound: roundNumber + 2, swayPhase: 0
           });
           spawnReleaseSparks(stickX, stickY, -arrow.angle, 0.45, true);
-          impactRings.push({ x: stickX, y: stickY, r: 4, maxR: 26, life: 12, maxLife: 12, color: "rgba(224,242,254,0.65)" });
-          playSfx("rock");
+          impactRings.push({
+            x: stickX, y: stickY, r: 4, maxR: currentMapId === "tibet" ? 32 : 26,
+            life: 14, maxLife: 14,
+            color: currentMapId === "tibet" ? "rgba(240,249,255,0.82)" : "rgba(224,242,254,0.65)"
+          });
+          playSfx(currentMapId === "tibet" ? "snow" : "rock");
         }
         finishArrowFlight(true);
         bannerEl.textContent = lang === "ru" ? "Мимо!" : "Miss!"; state = "SWITCH"; stateTimer = 65; updateHud();
@@ -7489,10 +8068,21 @@
         ctx.restore();
       }
       for (const rc of rockChips) {
-        ctx.save(); ctx.globalAlpha = Math.max(0, rc.life / rc.maxLife);
+        const alpha = Math.max(0, rc.life / rc.maxLife);
+        ctx.save(); ctx.globalAlpha = alpha;
         ctx.translate(rc.x, rc.y); ctx.rotate(rc.rot);
         ctx.fillStyle = rc.color;
-        ctx.fillRect(-rc.size * 0.5, -rc.size * 0.5, rc.size, rc.size * 0.8);
+        if (rc.snow) {
+          ctx.beginPath();
+          ctx.moveTo(0, -rc.size * 0.65);
+          ctx.lineTo(rc.size * 0.58, 0);
+          ctx.lineTo(0, rc.size * 0.65);
+          ctx.lineTo(-rc.size * 0.58, 0);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillRect(-rc.size * 0.5, -rc.size * 0.5, rc.size, rc.size * 0.8);
+        }
         ctx.restore();
       }
       for (const bp of bloodParticles) {
@@ -7507,19 +8097,39 @@
       }
       ctx.globalAlpha = 1;
 
-      // 8. Flying arrow & tapered glowing ribbon trail
+      // 8. Flying arrow & layered glowing ribbon trail (soft outer halo + crisp bright core)
       if (arrow.active && arrow.trail.length > 2) {
         const trailColor = arrow.owner === "player" ? skin.tip : "#f87171";
-        ctx.save(); ctx.lineCap = "round";
+        const coreColor = arrow.owner === "player" ? "#f0f9ff" : "#fee2e2";
+        ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
         for (let i = 1; i < arrow.trail.length; i++) {
           const frac = i / arrow.trail.length;
+          const p0 = arrow.trail[i - 1], p1 = arrow.trail[i];
           ctx.strokeStyle = trailColor;
-          ctx.globalAlpha = frac * 0.65;
-          ctx.lineWidth = 0.8 + frac * 3.4;
+          ctx.globalAlpha = frac * frac * 0.28;
+          ctx.lineWidth = 2.6 + frac * 9.5;
           ctx.beginPath();
-          ctx.moveTo(arrow.trail[i - 1].x, arrow.trail[i - 1].y);
-          ctx.lineTo(arrow.trail[i].x, arrow.trail[i].y);
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
           ctx.stroke();
+
+          ctx.strokeStyle = trailColor;
+          ctx.globalAlpha = frac * 0.72;
+          ctx.lineWidth = 1.0 + frac * 3.4;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+
+          if (frac > 0.35) {
+            ctx.strokeStyle = coreColor;
+            ctx.globalAlpha = (frac - 0.35) * 1.1;
+            ctx.lineWidth = 0.6 + frac * 1.4;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+          }
         }
         ctx.restore();
       }
@@ -7544,6 +8154,20 @@
       if (isTibet) drawTibetForegroundAtmosphere(w, h);
       else drawForegroundAtmosphere(w, h);
 
+      // 10b. Subtle radial edge flash on headshot / kill impact
+      if (impactFlash > 0.01) {
+        ctx.save();
+        const rIn = Math.min(w, h) * 0.24;
+        const rOut = Math.hypot(w, h) * 0.62;
+        const fl = ctx.createRadialGradient(w * 0.5, h * 0.5, rIn, w * 0.5, h * 0.5, rOut);
+        fl.addColorStop(0, "rgba(255, 255, 255, 0)");
+        fl.addColorStop(0.68, impactFlashColor === "kill" ? `rgba(239, 68, 68, ${(impactFlash * 0.28).toFixed(3)})` : `rgba(253, 224, 71, ${(impactFlash * 0.22).toFixed(3)})`);
+        fl.addColorStop(1, impactFlashColor === "kill" ? `rgba(220, 38, 38, ${(impactFlash * 0.58).toFixed(3)})` : `rgba(245, 158, 11, ${(impactFlash * 0.45).toFixed(3)})`);
+        ctx.fillStyle = fl;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
       // 11. Touch slingshot aim overlay (above thumb)
       drawTouchAimOverlay(w, h);
 
@@ -7555,6 +8179,7 @@
       if (slowMoTimer > 0) { slowMoTimer -= 1; slowMoScale = 0.25; } else slowMoScale = 1;
       timeSec += FIXED_STEP_SEC * slowMoScale;
       screenShake = Math.max(0, screenShake - 0.58);
+      if (impactFlash > 0) impactFlash = Math.max(0, impactFlash - 0.032);
       player.recoil = Math.max(0, player.recoil - 0.09);
       bot.recoil = Math.max(0, bot.recoil - 0.09);
       player.stringTwang = Math.max(0, player.stringTwang - 0.065);
@@ -7585,6 +8210,7 @@
             if (wind.shotsInCycle >= 2) {
               wind.shotsInCycle = 0;
               rollWind(true);
+              playSfx("windshift");
               showToast(`${t().windShift}: ${wind.dir >= 0 ? "→" : "←"} ${wind.level}`);
             }
             roundNumber++; beginAimTurn(currentTurn === "player" ? "bot" : "player");
@@ -7652,6 +8278,14 @@
     }
 
     recordTelemetry("visit"); updateHud(); renderLeaderboard(); requestAnimationFrame(loop);
+    (() => {
+      const sp = document.getElementById("splashScreen");
+      if (!sp) return;
+      setTimeout(() => {
+        sp.classList.add("hide");
+        setTimeout(() => { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 520);
+      }, 680);
+    })();
   </script>
 </body>
 </html>
