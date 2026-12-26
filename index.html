@@ -1181,9 +1181,9 @@
     const LIVES_RESET_MS = 24 * 60 * 60 * 1000;
     const LIVES_REFILL_GRAM = 0.3;
     const LIVES_REFILL_STARS = 15;
-    const TON_CONNECT_MANIFEST_URL = ""; // TODO: укажи https URL до твоего tonconnect-manifest.json
-    const TON_RECIPIENT_ADDRESS = "";    // TODO: укажи твой TON/GRAM адрес для приёма оплаты
-    const BACKEND_V25_ROUTES_ENABLED = false; // Включи true после добавления роутов /lives/consume, /wallet/link, /payments/* на Worker
+    const TON_CONNECT_MANIFEST_URL = "https://nepatri0t.github.io/Anchor-PVP/tonconnect-manifest.json";
+    const TON_RECIPIENT_ADDRESS = "UQCUR00Gw59o470Axr2fxZtdGwbudHbVT11EY5FCWjJ-k1N3";
+    const BACKEND_V25_ROUTES_ENABLED = true; // Роуты /lives/consume, /wallet/link, /payments/* активны на Worker
     const SHOP_ITEMS = []; // Пока пусто — в v26 магазин показывает плашку SOON
     const TURN_LIMIT_SEC = 20;
     const WIND_MIN = 3;
@@ -3438,92 +3438,208 @@
       );
     }
 
-    async function payWithGram({ amountGram, reason, itemId = null, onSuccess }) {
-      if (!walletAddress) {
-        showToast(lang === "ru" ? "Сначала привяжи GRAM кошелёк" : "Link your GRAM wallet first", "warn");
-        document.getElementById("livesModal")?.classList.remove("show");
-        document.getElementById("walletPage")?.classList.add("open");
-        syncTelegramBackButton();
+    let paymentInFlight = false;
+    window.addEventListener("load", () => { try { initTonConnectIfConfigured(); } catch (_) {} });
+
+    async function payWithGram({ amountGram, reason, sku = null, itemId = null, onSuccess }) {
+      if (paymentInFlight) return;
+      if (!TON_CONNECT_MANIFEST_URL || !TON_RECIPIENT_ADDRESS) {
+        const missing = [
+          !TON_CONNECT_MANIFEST_URL ? "TON_CONNECT_MANIFEST_URL" : "",
+          !TON_RECIPIENT_ADDRESS ? "TON_RECIPIENT_ADDRESS" : ""
+        ].filter(Boolean).join(" и ");
+        showToast(
+          lang === "ru"
+            ? `Заполни ${missing} в коде игры для оплаты ${amountGram} GRAM`
+            : `Set ${missing} in the game code to pay ${amountGram} GRAM`,
+          "warn"
+        );
         return;
       }
       initTonConnectIfConfigured();
-      if (tonConnectUI && tonConnectUI.connected && TON_RECIPIENT_ADDRESS) {
-        try {
-          const nano = String(Math.round(amountGram * 1e9));
-          const tx = await tonConnectUI.sendTransaction({
-            validUntil: Math.floor(Date.now() / 1000) + 300,
-            messages: [{ address: TON_RECIPIENT_ADDRESS, amount: nano }]
+      if (!window.TON_CONNECT_UI) {
+        showToast(lang === "ru" ? "TON Connect SDK не загрузился, проверь интернет" : "TON Connect SDK failed to load", "warn");
+        return;
+      }
+      if (!tonConnectUI || !tonConnectUI.connected) {
+        showToast(
+          lang === "ru"
+            ? "Ручной адрес не подходит для оплаты — подключи кошелёк через TON Connect"
+            : "Manual address can't sign — connect your wallet via TON Connect",
+          "warn"
+        );
+        if (tonConnectUI) {
+          try { await tonConnectUI.openModal(); } catch (_) {}
+        } else {
+          document.getElementById("livesModal")?.classList.remove("show");
+          document.getElementById("walletPage")?.classList.add("open");
+          syncTelegramBackButton();
+        }
+        return;
+      }
+      paymentInFlight = true;
+      const resolvedSku = sku || (reason === "lives_refill" ? "lives_full" : itemId) || "lives_full";
+      const baseUrl = (LEADERBOARD_API_URL || "").replace(/\/$/, "");
+      const connectedAddr = tonConnectUI.account?.address || walletAddress || "";
+      try {
+        let orderId = "";
+        let amountNano = String(Math.round(amountGram * 1e9));
+        let receiver = TON_RECIPIENT_ADDRESS;
+
+        // 1. Create order on Cloudflare Worker so amount/receiver/orderId are tracked server-side
+        if (baseUrl && BACKEND_V25_ROUTES_ENABLED) {
+          const orderRes = await fetch(`${baseUrl}/payments/gram/create-order`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              playerId: profileKey,
+              walletAddress: connectedAddr,
+              sku: resolvedSku,
+              initData: tgInitData
+            })
           });
-          if (LEADERBOARD_API_URL) {
-            const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
-            const res = await fetch(`${baseUrl}/payments/gram/verify`, {
+          const orderData = await orderRes.json().catch(() => null);
+          if (!orderRes.ok || !orderData?.ok || !orderData?.orderId) {
+            showToast(
+              lang === "ru"
+                ? `Не удалось создать заказ (${orderData?.error || "HTTP " + orderRes.status})`
+                : `Failed to create order (${orderData?.error || "HTTP " + orderRes.status})`,
+              "warn"
+            );
+            return;
+          }
+          orderId = orderData.orderId;
+          if (orderData.amountNano) amountNano = String(orderData.amountNano);
+          if (orderData.receiver) receiver = orderData.receiver;
+        }
+
+        // 2. Ask user's TON Connect wallet to sign & send the transfer
+        const tx = await tonConnectUI.sendTransaction({
+          validUntil: Math.floor(Date.now() / 1000) + 300,
+          messages: [{ address: receiver, amount: amountNano }]
+        });
+
+        // 3. Poll Worker /payments/gram/verify until TonAPI sees the finalized incoming transaction
+        if (baseUrl && BACKEND_V25_ROUTES_ENABLED && orderId) {
+          showToast(
+            lang === "ru" ? "Оплата отправлена, ждём подтверждения сети..." : "Sent! Waiting for blockchain confirmation...",
+            "ok"
+          );
+          const maxAttempts = 14;
+          for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            const vRes = await fetch(`${baseUrl}/payments/gram/verify`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                playerId: profileKey, walletAddress, boc: tx?.boc || "",
-                amountGram, reason, itemId, initData: tgInitData
+                playerId: profileKey,
+                orderId,
+                walletAddress: connectedAddr,
+                boc: tx?.boc || "",
+                initData: tgInitData
               })
             });
-            if (res.ok) {
-              const data = await res.json();
-              if (data?.ok) { onSuccess?.(); return; }
+            const vData = await vRes.json().catch(() => null);
+            if (vRes.ok && vData?.ok) {
+              onSuccess?.();
+              return;
             }
+            if (vRes.status !== 202 && !vData?.pending) {
+              showToast(
+                lang === "ru"
+                  ? `Проверка оплаты не прошла (${vData?.reason || vData?.error || "HTTP " + vRes.status})`
+                  : `Payment verification failed (${vData?.reason || vData?.error || "HTTP " + vRes.status})`,
+                "warn"
+              );
+              return;
+            }
+            await new Promise((r) => setTimeout(r, 3000));
           }
-          showToast(lang === "ru" ? "Транзакция отправлена, проверяем оплату..." : "Transaction sent, verifying payment...", "ok");
-          onSuccess?.();
-          return;
-        } catch (err) {
-          showToast(lang === "ru" ? "Оплата отменена" : "Payment canceled", "warn");
+          showToast(
+            lang === "ru"
+              ? "Сеть TON подтверждает дольше обычного — жизни начислятся после подтверждения"
+              : "TON confirmation is taking longer — check back shortly",
+            "warn"
+          );
           return;
         }
+        showToast(lang === "ru" ? "Транзакция отправлена!" : "Transaction sent!", "ok");
+        onSuccess?.();
+      } catch (err) {
+        const msg = String(err?.message || "");
+        showToast(
+          lang === "ru"
+            ? (msg ? `Оплата отменена: ${msg.slice(0, 60)}` : "Оплата отменена")
+            : (msg ? `Payment canceled: ${msg.slice(0, 60)}` : "Payment canceled"),
+          "warn"
+        );
+      } finally {
+        paymentInFlight = false;
       }
-      showToast(
-        lang === "ru"
-          ? `Укажи TON_CONNECT_MANIFEST_URL и TON_RECIPIENT_ADDRESS для оплаты ${amountGram} GRAM`
-          : `Set TON_CONNECT_MANIFEST_URL and TON_RECIPIENT_ADDRESS for ${amountGram} GRAM payment`,
-        "warn"
-      );
     }
 
-    async function payWithStars({ stars, reason, itemId = null, onSuccess }) {
+    async function payWithStars({ stars, reason, sku = null, itemId = null, onSuccess }) {
+      if (paymentInFlight) return;
       if (!LEADERBOARD_API_URL) {
         showToast(lang === "ru" ? "Подключи API для оплаты Telegram Stars" : "API required for Telegram Stars payments", "warn");
         return;
       }
+      if (!tg || typeof tg.openInvoice !== "function") {
+        showToast(
+          lang === "ru"
+            ? "В этом клиенте нет tg.openInvoice — открой игру в актуальном Telegram"
+            : "tg.openInvoice is unavailable — open inside up-to-date Telegram",
+          "warn"
+        );
+        return;
+      }
+      paymentInFlight = true;
+      const resolvedSku = sku || (reason === "lives_refill" ? "lives_full" : itemId) || "lives_full";
       try {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
         const res = await fetch(`${baseUrl}/payments/stars/create-invoice`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ playerId: profileKey, stars, reason, itemId, initData: tgInitData })
+          body: JSON.stringify({ playerId: profileKey, sku: resolvedSku, stars, reason, itemId, initData: tgInitData })
         });
+        const rawText = await res.text();
+        let data = null;
+        try { data = rawText ? JSON.parse(rawText) : null; } catch (_) {}
+
         if (!res.ok) {
+          const errDetail = data?.error || data?.description || `HTTP ${res.status}`;
           showToast(
             lang === "ru"
-              ? `Оплата ⭐ ${stars} Stars ожидает включения на сервере`
-              : `⭐ ${stars} Stars invoice route not enabled on server yet`,
+              ? `Stars: сервер вернул ошибку (${errDetail})`
+              : `Stars: server error (${errDetail})`,
             "warn"
           );
           return;
         }
-        const data = await res.json();
-        if (data?.invoiceUrl && tg && typeof tg.openInvoice === "function") {
-          tg.openInvoice(data.invoiceUrl, (status) => {
-            if (status === "paid") {
-              onSuccess?.();
-              showToast(lang === "ru" ? "⭐ Оплата прошла успешно!" : "⭐ Payment successful!", "ok");
-            } else if (status === "failed") {
-              showToast(lang === "ru" ? "Ошибка оплаты Stars" : "Stars payment failed", "warn");
-            }
-          });
+        const invoiceUrl = data?.invoiceUrl || data?.invoiceLink || data?.invoice_link || data?.url || data?.link || (typeof data?.result === "string" ? data.result : "");
+        if (!invoiceUrl || !/^https:\/\/t\.me\//i.test(invoiceUrl)) {
+          const errHint = data?.error || data?.description || (data ? `ключи: ${Object.keys(data).join(", ")}` : "не JSON");
+          showToast(
+            lang === "ru"
+              ? `Stars: сервер не вернул ссылку (${errHint})`
+              : `Stars: server returned no link (${errHint})`,
+            "warn"
+          );
           return;
         }
-        showToast(
-          lang === "ru" ? "Открой игру внутри Telegram для оплаты ⭐ Stars" : "Open inside Telegram to pay with ⭐ Stars",
-          "warn"
-        );
-      } catch (_) {
+        tg.openInvoice(invoiceUrl, (status) => {
+          if (status === "paid") {
+            onSuccess?.();
+            showToast(lang === "ru" ? "⭐ Оплата прошла успешно!" : "⭐ Payment successful!", "ok");
+          } else if (status === "failed") {
+            showToast(lang === "ru" ? "Ошибка оплаты Stars" : "Stars payment failed", "warn");
+          } else if (status === "cancelled") {
+            showToast(lang === "ru" ? "Оплата Stars отменена" : "Stars payment canceled", "warn");
+          }
+        });
+      } catch (err) {
         showToast(lang === "ru" ? "Сервер оплаты временно недоступен" : "Payment server unavailable", "warn");
+      } finally {
+        paymentInFlight = false;
       }
     }
 
@@ -5278,8 +5394,8 @@
       showToast(lang === "ru" ? "Кошелёк отвязан" : "Wallet unlinked");
     });
 
-    const triggerGramRefill = () => payWithGram({ amountGram: LIVES_REFILL_GRAM, reason: "lives_refill", onSuccess: refillAllLives });
-    const triggerStarsRefill = () => payWithStars({ stars: LIVES_REFILL_STARS, reason: "lives_refill", onSuccess: refillAllLives });
+    const triggerGramRefill = () => payWithGram({ amountGram: LIVES_REFILL_GRAM, sku: "lives_full", reason: "lives_refill", onSuccess: refillAllLives });
+    const triggerStarsRefill = () => payWithStars({ stars: LIVES_REFILL_STARS, sku: "lives_full", reason: "lives_refill", onSuccess: refillAllLives });
     document.getElementById("walletRefillGramBtn").addEventListener("click", triggerGramRefill);
     document.getElementById("walletRefillStarsBtn").addEventListener("click", triggerStarsRefill);
     document.getElementById("refillGramModalBtn").addEventListener("click", triggerGramRefill);
