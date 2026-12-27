@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — BLIND DUELS v29</title>
+  <title>Anchor PVP — BLIND DUELS v30</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -762,23 +762,31 @@
     .profile-rewards-amt { font-size: 20px; font-weight: 900; color: #fef08a; font-variant-numeric: tabular-nums; }
     .profile-withdraw-btn.is-empty { opacity: 0.78; }
 
-    /* Броня в HUD (зоны Ш/Т/Н) */
+    /* Броня в HUD (3 маленькие синие полоски с эмодзи: шлем / торс / ноги) */
     .armor-hud-row {
-      display: none; align-items: center; justify-content: space-between; gap: 3px;
-      margin-top: 4px; flex-wrap: nowrap; width: 100%;
+      display: none; align-items: center; justify-content: space-between; gap: 4px;
+      margin-top: 5px; flex-wrap: nowrap; width: 100%;
     }
     .armor-hud-row.show { display: flex; }
-    .apill {
-      flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap;
-      font-size: 8.5px; font-weight: 800; padding: 1px 2px; border-radius: 5px;
-      letter-spacing: 0.1px; font-variant-numeric: tabular-nums;
-      border: 1px solid rgba(203, 213, 225, 0.35);
-      background: rgba(203, 213, 225, 0.16); color: #e2e8f0;
+    .armor-bar-item {
+      flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 2px;
     }
-    .apill.on { border-color: rgba(248, 250, 252, 0.65); background: rgba(226, 232, 240, 0.24); color: #f8fafc; }
-    .apill.broken {
-      border-color: rgba(100, 116, 139, 0.26); background: rgba(15, 23, 42, 0.55);
-      color: #64748b; text-decoration: line-through;
+    .armor-bar-ico {
+      font-size: 9px; line-height: 1; flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+    }
+    .armor-bar-item.broken .armor-bar-ico { opacity: 0.36; filter: grayscale(1); }
+    .armor-bar-track {
+      flex: 1 1 0; min-width: 14px; height: 4.5px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78); overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .armor-bar-item.broken .armor-bar-track { border-color: rgba(100, 116, 139, 0.28); }
+    .armor-bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8 65%, #bae6fd);
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.55);
+      transition: width 0.22s ease;
     }
 
     /* Активная кнопка сюжета */
@@ -816,6 +824,37 @@
       color: #a7f3d0; background: rgba(16, 185, 129, 0.18);
       border-color: rgba(52, 211, 153, 0.45);
     }
+    .story-prize-banner {
+      display: none; padding: 9px 12px; border-radius: 12px; font-size: 11.5px; font-weight: 900; text-align: center;
+      color: #fef08a;
+      background: linear-gradient(135deg, rgba(202, 138, 4, 0.28), rgba(14, 165, 233, 0.2));
+      border: 1px solid rgba(250, 204, 21, 0.55); flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.16);
+    }
+    .story-prize-banner.show { display: block; }
+    .story-gate-card {
+      padding: 12px; border-radius: 14px; display: flex; flex-direction: column; gap: 9px;
+      background: linear-gradient(160deg, rgba(14, 30, 56, 0.92), rgba(7, 15, 30, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.42); flex-shrink: 0;
+    }
+    .story-gate-title { font-size: 12.5px; font-weight: 900; color: #f0f9ff; }
+    .story-gate-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 11px; color: #e2e8f0;
+    }
+    .story-gate-row.done { border-color: rgba(52, 211, 153, 0.48); color: #a7f3d0; }
+    .story-gate-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .story-gate-btn {
+      border: 0; border-radius: 10px; padding: 9px 10px; font-size: 11.5px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      color: #f0f9ff; background: linear-gradient(180deg, #0ea5e9, #0284c7);
+    }
+    .story-gate-btn.verify { background: rgba(16, 185, 129, 0.24); border: 1px solid rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+    .story-gate-btn.gram { width: 100%; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0b1120; }
+    .story-gate-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .story-gate-note { font-size: 10px; color: #94a3b8; line-height: 1.35; }
     .story-scene-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; }
     .story-scene-card {
       display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px;
@@ -1110,7 +1149,7 @@
       <div id="playerArmorHud" class="armor-hud-row"></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v29</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v30</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -1151,11 +1190,11 @@
     </svg>
   </button>
 
-  <!-- Многослойное меню v29 -->
+  <!-- Многослойное меню v30 -->
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v29</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v30</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
@@ -1365,6 +1404,10 @@
       <div class="story-bonus-banner" id="storyBonusBanner">
         Награда за Акт 1 (10/10): +20 HP и +5 к урону навсегда
       </div>
+      <div class="story-prize-banner" id="storyPrizeBanner">
+        🏆 После прохождения Акта 2 (20/20) вы получите призы в GRAM / Stars!
+      </div>
+      <div id="storyGateBox"></div>
       <div id="storySceneList" class="story-scene-list"></div>
     </div>
   </div>
@@ -1556,7 +1599,7 @@
   <!-- Отдельная страница: Телеметрия создателя -->
   <div id="adminPage" class="full-page">
     <div class="page-head">
-      <div class="page-title">Telemetry · v29</div>
+      <div class="page-title">Telemetry · v30</div>
       <button class="btn-back" data-close-page="adminPage" type="button">Back</button>
     </div>
     <div class="rules-page-card">
@@ -1645,7 +1688,7 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v29";
+    const APP_VERSION = "v30";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
@@ -1653,6 +1696,9 @@
     const LIFE_REGEN_MS = 30 * 60 * 1000; // +1 жизнь каждые 30 минут (синхронизировано с worker.js)
     const LIVES_REFILL_GRAM = 0.3;
     const LIVES_REFILL_STARS = 15;
+    const REQUIRED_CHANNEL_HANDLE = "@archer_pvp";
+    const REQUIRED_CHANNEL_URL = "https://t.me/archer_pvp";
+    const ACT2_UNLOCK_GRAM = 3;
     const TON_CONNECT_MANIFEST_URL = "https://nepatri0t.github.io/Anchor-PVP/tonconnect-manifest.json";
     const TON_RECIPIENT_ADDRESS = "UQCUR00Gw59o470Axr2fxZtdGwbudHbVT11EY5FCWjJ-k1N3";
     const BACKEND_V25_ROUTES_ENABLED = true; // Роуты /lives/consume, /wallet/link, /payments/* активны на Worker
@@ -1699,7 +1745,7 @@
         abyssHalfW: 132,
         nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v29", hudEn: "TIBET · v29",
+        hudRu: "ТИБЕТ · v30", hudEn: "TIBET · v30",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1709,7 +1755,7 @@
         abyssHalfW: 148,
         nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v29", hudEn: "CLIFFS · v29",
+        hudRu: "УТЁС · v30", hudEn: "CLIFFS · v30",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
       }
@@ -1724,7 +1770,7 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v29", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v30", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
         storyBtn: "Сюжетный режим", storySoon: "Акт 1–2", storyToast: "BLIND DUELS & NO QUARTER!",
         pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
@@ -1769,7 +1815,7 @@
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v29", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v30", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
         storyBtn: "Story Mode", storySoon: "Acts 1–2", storyToast: "BLIND DUELS & NO QUARTER!",
         pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
@@ -3468,7 +3514,7 @@
     function renderAdminPage() {
       document.getElementById("creatorCornerBtn").classList.toggle("visible", isCreator);
       if (!isCreator) return;
-      document.getElementById("adminSummary").textContent = `v29 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
+      document.getElementById("adminSummary").textContent = `v30 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
       const cfgEl = document.getElementById("adminConfigStatus");
       if (cfgEl) {
         cfgEl.textContent = `TON Manifest: ${TON_CONNECT_MANIFEST_URL ? "OK" : "NOT SET"} · Recipient: ${TON_RECIPIENT_ADDRESS ? "OK" : "NOT SET"} · Shop items: ${SHOP_ITEMS.length}`;
@@ -3796,7 +3842,7 @@
     }
 
     /* ================================================================
-       v29: 25 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER SYNC)
+       v30: 25 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER SYNC)
        ================================================================ */
     let livesMutationSeq = 0;
     let lastProfileSyncMs = 0;
@@ -3956,9 +4002,111 @@
       syncLivesUI();
     }
 
+    let channelSubscribed = localStorage.getItem(pKey("channel_sub")) === "1";
+    let act2Unlocked = localStorage.getItem(pKey("act2_unlocked")) === "1";
+    let channelCheckInFlight = false;
+
+    function saveStoryAccessFlags() {
+      localStorage.setItem(pKey("channel_sub"), channelSubscribed ? "1" : "0");
+      localStorage.setItem(pKey("act2_unlocked"), act2Unlocked ? "1" : "0");
+    }
+
+    function openRequiredChannel() {
+      const url = REQUIRED_CHANNEL_URL;
+      if (tg && typeof tg.openTelegramLink === "function") {
+        try { tg.openTelegramLink(url); return; } catch (_) {}
+      }
+      window.open(url, "_blank", "noopener");
+    }
+
+    function unlockStoryAct2() {
+      act2Unlocked = true;
+      saveStoryAccessFlags();
+      if (typeof renderStoryPage === "function") renderStoryPage();
+      triggerNotificationHaptic("success");
+      showToast(lang === "ru" ? "Акт 2 (NO QUARTER) оплачен и открыт!" : "Act 2 (NO QUARTER) unlocked!", "ok");
+    }
+
+    async function verifyChannelSubscription({ force = true, silent = false } = {}) {
+      if (channelCheckInFlight) return channelSubscribed;
+      if (!tgUserId) {
+        if (!silent) {
+          showToast(
+            lang === "ru"
+              ? "Проверка подписки работает внутри Telegram Mini App (@anchorpvp_bot)."
+              : "Subscription check works inside Telegram Mini App (@anchorpvp_bot).",
+            "warn"
+          );
+        }
+        return false;
+      }
+      if (!LEADERBOARD_API_URL || !BACKEND_V25_ROUTES_ENABLED) return channelSubscribed;
+      channelCheckInFlight = true;
+      try {
+        const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+        const headers = {};
+        if (tgInitData) headers["X-Telegram-Init-Data"] = tgInitData;
+        const res = await fetch(`${baseUrl}/channel/status?playerId=${encodeURIComponent(profileKey)}&force=${force ? "1" : "0"}`, {
+          method: "GET",
+          headers
+        });
+        const data = await res.json().catch(() => null);
+        if (data?.profile) {
+          applyServerProfile(data.profile, { applyLives: false });
+        }
+        if (data?.ok && data.subscribed) {
+          channelSubscribed = true;
+          saveStoryAccessFlags();
+          if (typeof renderStoryPage === "function") renderStoryPage();
+          if (!silent) showToast(lang === "ru" ? "Подписка на @archer_pvp подтверждена!" : "Subscription to @archer_pvp verified!", "ok");
+          return true;
+        }
+        if (data?.reason === "bot_not_admin") {
+          if (!silent) {
+            showToast(
+              lang === "ru"
+                ? "Добавь @anchorpvp_bot администратором в канал @archer_pvp для проверки подписки."
+                : "Add @anchorpvp_bot as admin in @archer_pvp to verify subscriptions.",
+              "warn"
+            );
+          }
+          return false;
+        }
+        if (data?.ok && data.subscribed === false) {
+          channelSubscribed = false;
+          saveStoryAccessFlags();
+          if (typeof renderStoryPage === "function") renderStoryPage();
+          if (!silent) showToast(lang === "ru" ? "Подпишись на @archer_pvp и нажми «Проверить»." : "Subscribe to @archer_pvp and tap Verify.", "warn");
+          return false;
+        }
+        if (!silent) showToast(lang === "ru" ? "Не удалось проверить подписку. Попробуй позже." : "Could not check subscription right now.", "warn");
+      } catch (_) {
+        if (!silent) showToast(lang === "ru" ? "Сеть недоступна при проверке подписки." : "Network error checking subscription.", "warn");
+      } finally {
+        channelCheckInFlight = false;
+      }
+      return channelSubscribed;
+    }
+
     function applyServerProfile(profile, { applyLives = true } = {}) {
       if (!profile || typeof profile !== "object") return;
       if (applyLives) applyServerProfileLives(profile);
+      if (typeof profile.channelSubscribed === "boolean") {
+        const changedSub = channelSubscribed !== profile.channelSubscribed;
+        channelSubscribed = profile.channelSubscribed;
+        if (changedSub) {
+          saveStoryAccessFlags();
+          if (typeof renderStoryPage === "function") renderStoryPage();
+        }
+      }
+      if (typeof profile.act2Unlocked === "boolean") {
+        const nextAct2 = act2Unlocked || profile.act2Unlocked;
+        if (nextAct2 !== act2Unlocked) {
+          act2Unlocked = nextAct2;
+          saveStoryAccessFlags();
+          if (typeof renderStoryPage === "function") renderStoryPage();
+        }
+      }
       if (profile.storyProgress) {
         applyServerStoryProgress(profile.storyProgress, { allowPush: true });
       }
@@ -4277,6 +4425,8 @@
             savePendingGramOrder(null);
             if (pending.sku === "lives_full" || !pending.sku) {
               refillAllLives();
+            } else if (pending.sku === "story_act2") {
+              unlockStoryAct2();
             } else {
               unlockShopItem(pending.sku);
               showToast(lang === "ru" ? "Оплата подтверждена!" : "Payment confirmed!", "ok");
@@ -5645,10 +5795,10 @@
         tagsRu: ["1× Hard", "Рост 1.5×", "HP 150", "Урон +15%"], tagsEn: ["1× Hard", "1.5× Size", "HP 150", "Dmg +15%"],
         introRu: "Чистая дуэль на пробитие и экономию жизней.", introEn: "A pure duel of precision and survival.",
         outroRu: "Самый опасный громила пал.", outroEn: "The deadliest brute is down." },
-      { id: 17, act: 2, titleRu: "Два снайпера", titleEn: "Twin Snipers", diff: "hard", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, dual: true, fireMode: "alternating",
+      { id: 17, act: 2, titleRu: "Два снайпера", titleEn: "Twin Snipers", diff: "hard", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, dual: true, fireMode: "sync",
         enemy2: { diff: "hard", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, labelRu: "Hard #2", labelEn: "Hard #2", cape: "#991b1b", tip: "#fda4af" },
-        tagsRu: ["2× Hard", "Поочерёдный огонь"], tagsEn: ["2× Hard", "Alternating Fire"],
-        introRu: "Стреляют по очереди — между ними есть окно для ответа.", introEn: "They alternate turns, leaving a window to answer.",
+        tagsRu: ["2× Hard", "Залп синхронно"], tagsEn: ["2× Hard", "Sync Volley"],
+        introRu: "Оба снайпера стреляют каждый ход!", introEn: "Both snipers fire every turn!",
         outroRu: "Снайперская дуэль выиграна.", outroEn: "Sniper duel won." },
       { id: 18, act: 2, titleRu: "Щит и порох", titleEn: "Shield & Powder", diff: "hard", hp: 100, scale: 1, dmgMult: 1, armor: true, explosive: false, dual: true, fireMode: "staggered",
         enemy2: { diff: "low", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: true, labelRu: "Low подрывник", labelEn: "Low Sapper", cape: "#f59e0b", tip: "#e2e8f0" },
@@ -5733,6 +5883,9 @@
     function renderStoryPage() {
       const list = document.getElementById("storySceneList");
       const bonusEl = document.getElementById("storyBonusBanner");
+      const prizeEl = document.getElementById("storyPrizeBanner");
+      const gateEl = document.getElementById("storyGateBox");
+      const loreEl = document.getElementById("storyLoreStrip");
       const progressEl = document.getElementById("storyProgressBadge");
       const titleEl = document.getElementById("storyPageTitle");
       const act1Count = storyProgress.clearedScenes.filter((n) => n >= 1 && n <= 10).length;
@@ -5745,6 +5898,23 @@
       if (progressEl) {
         progressEl.textContent = activeStoryAct === 2 ? `${act2Count} / 10` : `${act1Count} / 10`;
       }
+      if (loreEl) {
+        if (activeStoryAct === 2) {
+          loreEl.textContent = lang === "ru"
+            ? "Акт 2 проходит только в заснеженных горах Тибета. Порывы ветра, холод и элитные отряды стоят на пути к городу."
+            : "Act 2 takes place exclusively in the snowy Tibet Peaks. High winds and elite squads guard the road to the city.";
+        } else {
+          loreEl.textContent = lang === "ru"
+            ? "Путь к городу лежит через утёс. В каждом бою — только дуэль; стены и панорама города откроются лишь в финале."
+            : "The road to the city crosses the cliff. Every fight stays a pure duel — streets and city panorama appear only in the finale.";
+        }
+      }
+      if (prizeEl) {
+        prizeEl.classList.toggle("show", activeStoryAct === 2);
+        prizeEl.textContent = lang === "ru"
+          ? "🏆 После прохождения Акта 2 (20/20) вы получите призы в GRAM / Stars!"
+          : "🏆 Complete Act 2 (20/20) to earn GRAM / Stars prizes!";
+      }
       if (bonusEl) {
         if (activeStoryAct === 2) {
           if (storyProgress.act2Cleared) {
@@ -5752,16 +5922,16 @@
             bonusEl.textContent = lang === "ru"
               ? "Акт 2 пройден! Палач NO QUARTER повержен!"
               : "Act 2 Complete! NO QUARTER Executioner defeated!";
-          } else if (storyProgress.act1Cleared || storyProgress.clearedScenes.includes(10)) {
-            bonusEl.classList.remove("unlocked");
+          } else if (channelSubscribed && act2Unlocked) {
+            bonusEl.classList.add("unlocked");
             bonusEl.textContent = lang === "ru"
-              ? "Акт 2 открыт · Бонус Акта 1 (+20 HP, +5 урона) активен"
-              : "Act 2 unlocked · Act 1 bonus (+20 HP, +5 dmg) active";
+              ? "Акт 2 открыт · Карта: Тибет"
+              : "Act 2 unlocked · Map: Tibet";
           } else {
             bonusEl.classList.remove("unlocked");
             bonusEl.textContent = lang === "ru"
-              ? "Пройди Акт 1 (сцена 10), чтобы открыть NO QUARTER"
-              : "Clear Act 1 (Scene 10) to unlock NO QUARTER";
+              ? `Для входа в Акт 2: подписка на ${REQUIRED_CHANNEL_HANDLE} + ${ACT2_UNLOCK_GRAM} GRAM`
+              : `To unlock Act 2: subscribe to ${REQUIRED_CHANNEL_HANDLE} + ${ACT2_UNLOCK_GRAM} GRAM`;
           }
         } else if (storyProgress.act1Cleared) {
           bonusEl.classList.add("unlocked");
@@ -5775,8 +5945,91 @@
             : "Act 1 Clear Reward (10/10): +20 HP & +5 damage permanently";
         }
       }
+
+      // Render mandatory subscription / 3 GRAM access gate card
+      if (gateEl) {
+        const needAct1Gate = activeStoryAct === 1 && !channelSubscribed;
+        const needAct2Gate = activeStoryAct === 2 && (!channelSubscribed || !act2Unlocked);
+        if (needAct1Gate || needAct2Gate) {
+          gateEl.innerHTML = "";
+          const gCard = document.createElement("div");
+          gCard.className = "story-gate-card";
+
+          const gTitle = document.createElement("div");
+          gTitle.className = "story-gate-title";
+          gTitle.textContent = activeStoryAct === 1
+            ? (lang === "ru" ? "Чтобы открыть Акт 1, подпишись на канал:" : "Subscribe to unlock Act 1:")
+            : (lang === "ru" ? "Чтобы открыть Акт 2 (NO QUARTER):" : "Complete to unlock Act 2 (NO QUARTER):");
+          gCard.appendChild(gTitle);
+
+          // Step 1: Channel subscription (@archer_pvp)
+          const subRow = document.createElement("div");
+          subRow.className = `story-gate-row ${channelSubscribed ? "done" : ""}`;
+          subRow.innerHTML = `<span>${channelSubscribed ? "✅" : "📢"} ${lang === "ru" ? `Подписка на ${REQUIRED_CHANNEL_HANDLE}` : `Subscribe to ${REQUIRED_CHANNEL_HANDLE}`}</span><span>${channelSubscribed ? (lang === "ru" ? "Готово" : "Done") : (lang === "ru" ? "Обязательно" : "Required")}</span>`;
+          gCard.appendChild(subRow);
+
+          if (!channelSubscribed) {
+            const subBtns = document.createElement("div");
+            subBtns.className = "story-gate-actions";
+            const joinBtn = document.createElement("button");
+            joinBtn.type = "button";
+            joinBtn.className = "story-gate-btn";
+            joinBtn.textContent = lang === "ru" ? "📢 Подписаться" : "📢 Subscribe";
+            joinBtn.addEventListener("click", openRequiredChannel);
+            const checkBtn = document.createElement("button");
+            checkBtn.type = "button";
+            checkBtn.className = "story-gate-btn verify";
+            checkBtn.textContent = lang === "ru" ? "✅ Проверить" : "✅ Verify";
+            checkBtn.addEventListener("click", async () => {
+              checkBtn.disabled = true;
+              await verifyChannelSubscription({ force: true, silent: false });
+              checkBtn.disabled = false;
+            });
+            subBtns.appendChild(joinBtn);
+            subBtns.appendChild(checkBtn);
+            gCard.appendChild(subBtns);
+          }
+
+          // Step 2 (Act 2 only): 3 GRAM payment
+          if (activeStoryAct === 2) {
+            const payRow = document.createElement("div");
+            payRow.className = `story-gate-row ${act2Unlocked ? "done" : ""}`;
+            payRow.innerHTML = `<span>${act2Unlocked ? "✅" : "💎"} ${lang === "ru" ? `Оплата доступа (${ACT2_UNLOCK_GRAM} GRAM)` : `Access fee (${ACT2_UNLOCK_GRAM} GRAM)`}</span><span>${act2Unlocked ? (lang === "ru" ? "Оплачено" : "Paid") : `${ACT2_UNLOCK_GRAM} GRAM`}</span>`;
+            gCard.appendChild(payRow);
+
+            if (!act2Unlocked) {
+              const payBtn = document.createElement("button");
+              payBtn.type = "button";
+              payBtn.className = "story-gate-btn gram";
+              payBtn.textContent = lang === "ru" ? `💎 Открыть Акт 2 · ${ACT2_UNLOCK_GRAM} GRAM` : `💎 Unlock Act 2 · ${ACT2_UNLOCK_GRAM} GRAM`;
+              payBtn.addEventListener("click", () => {
+                payWithGram({
+                  amountGram: ACT2_UNLOCK_GRAM,
+                  sku: "story_act2",
+                  reason: "story_act2",
+                  onSuccess: unlockStoryAct2
+                });
+              });
+              gCard.appendChild(payBtn);
+            }
+          }
+
+          const gNote = document.createElement("div");
+          gNote.className = "story-gate-note";
+          gNote.textContent = lang === "ru"
+            ? "Проверка подписки работает через Telegram-бота (бот должен быть админом @archer_pvp)."
+            : "Subscription check runs via the Telegram bot (bot must be an admin in @archer_pvp).";
+          gCard.appendChild(gNote);
+
+          gateEl.appendChild(gCard);
+        } else {
+          gateEl.innerHTML = "";
+        }
+      }
+
       if (!list) return;
       if (activeStoryAct === 3) {
+        if (gateEl) gateEl.innerHTML = "";
         list.innerHTML = `<div class="story-soon-box"><div class="shop-soon-pill">SOON</div><p>${
           lang === "ru"
             ? "Финальные 10 дуэлей — стены, улицы и панорама города — появятся в следующем обновлении."
@@ -5785,10 +6038,14 @@
         return;
       }
       const scenes = activeStoryAct === 2 ? STORY_ACT2_SCENES : STORY_ACT1_SCENES;
+      const actAllowed = activeStoryAct === 2 ? (channelSubscribed && act2Unlocked) : channelSubscribed;
       const frag = document.createDocumentFragment();
       scenes.forEach((sc) => {
         const cleared = storyProgress.clearedScenes.includes(sc.id);
-        const unlocked = sc.id === 1 || storyProgress.clearedScenes.includes(sc.id - 1) || sc.id <= storyProgress.bestScene;
+        const seqUnlocked = activeStoryAct === 2
+          ? (sc.id === 11 || storyProgress.clearedScenes.includes(sc.id - 1))
+          : (sc.id === 1 || storyProgress.clearedScenes.includes(sc.id - 1) || sc.id <= storyProgress.bestScene);
+        const unlocked = actAllowed && seqUnlocked;
         const card = document.createElement("div");
         card.className = `story-scene-card ${cleared ? "cleared" : (unlocked ? "unlocked" : "locked")}`;
 
@@ -6687,13 +6944,16 @@
       if (!el) return;
       if (!armor) { el.classList.remove("show"); el.innerHTML = ""; return; }
       el.classList.add("show");
-      const hOn = armor.head > 0, bOn = armor.body > 0, lOn = armor.legs > 0;
-      const hL = lang === "ru" ? "Ш" : "H", bL = lang === "ru" ? "Т" : "B", lL = lang === "ru" ? "Н" : "L";
-      el.innerHTML = `
-        <span class="apill ${hOn ? "on" : "broken"}">${hL}:${armor.head}</span>
-        <span class="apill ${bOn ? "on" : "broken"}">${bL}:${armor.body}</span>
-        <span class="apill ${lOn ? "on" : "broken"}">${lL}:${armor.legs}</span>
-      `;
+      const zones = [
+        { ico: "🪖", val: Math.max(0, Number(armor.head || 0)), max: Math.max(1, Number(armor.maxHead || 30)), title: lang === "ru" ? "Шлем" : "Helmet" },
+        { ico: "🛡️", val: Math.max(0, Number(armor.body || 0)), max: Math.max(1, Number(armor.maxBody || 30)), title: lang === "ru" ? "Торс" : "Body" },
+        { ico: "🦵", val: Math.max(0, Number(armor.legs || 0)), max: Math.max(1, Number(armor.maxLegs || 20)), title: lang === "ru" ? "Ноги" : "Legs" }
+      ];
+      el.innerHTML = zones.map((z) => {
+        const pct = Math.max(0, Math.min(100, (z.val / z.max) * 100)).toFixed(1);
+        const cls = z.val > 0 ? "armor-bar-item" : "armor-bar-item broken";
+        return `<div class="${cls}" title="${z.title}: ${Math.round(z.val)}/${z.max}"><span class="armor-bar-ico">${z.ico}</span><div class="armor-bar-track"><div class="armor-bar-fill" style="width:${pct}%;"></div></div></div>`;
+      }).join("");
     }
 
     function updateHud() {
@@ -6777,14 +7037,30 @@
     function startStoryScene(sceneId) {
       const sc = ALL_STORY_SCENES.find((s) => s.id === sceneId);
       if (!sc) return;
+      const isAct2 = sc.id > 10;
+      if (!channelSubscribed) {
+        activeStoryAct = isAct2 ? 2 : 1;
+        renderStoryPage();
+        openPage("storyPage");
+        showToast(lang === "ru" ? `Сначала подпишись на ${REQUIRED_CHANNEL_HANDLE}` : `Subscribe to ${REQUIRED_CHANNEL_HANDLE} first`, "warn");
+        return;
+      }
+      if (isAct2 && !act2Unlocked) {
+        activeStoryAct = 2;
+        renderStoryPage();
+        openPage("storyPage");
+        showToast(lang === "ru" ? `Для Акта 2 требуется оплата ${ACT2_UNLOCK_GRAM} GRAM` : `Act 2 requires ${ACT2_UNLOCK_GRAM} GRAM unlock`, "warn");
+        return;
+      }
       activeStorySceneId = sc.id;
-      activeStoryAct = sc.id > 10 ? 2 : 1;
+      activeStoryAct = isAct2 ? 2 : 1;
       matchMode = "story";
       botDifficulty = sc.diff || "medium";
-      // Acts 1 & 2 stay locked exclusively to Cliffs (Утёс); city panorama opens only in finale!
-      currentMapId = "cliffs";
-      ABYSS_CENTER = MAPS.cliffs.abyssCenter;
-      ABYSS_HALF_W = MAPS.cliffs.abyssHalfW;
+      // Act 1 plays on Cliffs (Утёс); Act 2 plays exclusively on Tibet (Тибет)!
+      const targetMap = isAct2 ? "tibet" : "cliffs";
+      currentMapId = targetMap;
+      ABYSS_CENTER = MAPS[targetMap].abyssCenter;
+      ABYSS_HALF_W = MAPS[targetMap].abyssHalfW;
       syncMapUI();
       startMatch();
       if (sc.introRu || sc.introEn) {
@@ -7225,6 +7501,7 @@
       renderStoryPage();
       openPage("storyPage");
       syncProfileFromServer({ force: false });
+      verifyChannelSubscription({ force: false, silent: true });
     });
     document.querySelectorAll("#storyActTabs .story-act-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -9132,14 +9409,14 @@
         ctx.save();
         ctx.globalAlpha = fade;
         // Soft contrast halo so dots read effortlessly over both fire & bright snow
-        ctx.strokeStyle = isTibet ? "rgba(255, 255, 255, 0.9)" : "rgba(4, 8, 16, 0.85)";
-        ctx.lineWidth = 4.2;
+        ctx.strokeStyle = isTibet ? "rgba(255, 255, 255, 0.9)" : "rgba(2, 6, 23, 0.88)";
+        ctx.lineWidth = 4.4;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
         ctx.stroke();
-        // Crisp dark core with bright ring
-        ctx.fillStyle = isTibet ? (isPeak ? "#ea580c" : "#0c4a6e") : "rgba(8, 12, 20, 0.96)";
-        ctx.strokeStyle = isTibet ? "#082f49" : (isPeak ? "#fef08a" : "#ffffff");
+        // На Утёсе пунктирная дуга прицела ярко-синяя; на Тибете без изменений
+        ctx.fillStyle = isTibet ? (isPeak ? "#ea580c" : "#0c4a6e") : (isPeak ? "#38bdf8" : "#2563eb");
+        ctx.strokeStyle = isTibet ? "#082f49" : (isPeak ? "#e0f2fe" : "#93c5fd");
         ctx.lineWidth = 2.0;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
@@ -10320,7 +10597,7 @@
                   ? (lang === "ru" ? "Акт 1 пройден!" : "Act 1 Complete!")
                   : (lang === "ru" ? `Сцена ${sc.id} пройдена!` : `Scene ${sc.id} Cleared!`);
               document.getElementById("resultSub").textContent = justClearedAct2
-                ? (lang === "ru" ? "NO QUARTER повержен! Впереди — финал у стен города." : "NO QUARTER defeated! The city walls await.")
+                ? (lang === "ru" ? "NO QUARTER повержен! Поздравляем — призы в GRAM / Stars ждут вас!" : "NO QUARTER defeated! Congrats — GRAM / Stars prizes await!")
                 : justClearedAct1
                   ? (lang === "ru" ? "Награда навсегда: +20 HP и +5 к урону! Акт 2 открыт." : "Permanent reward: +20 HP & +5 dmg! Act 2 unlocked.")
                   : (lang === "ru" ? (sc.outroRu || "Путь к городу открыт.") : (sc.outroEn || "The road to the city opens."));
