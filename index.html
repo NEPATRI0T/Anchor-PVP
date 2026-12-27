@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — BLIND DUELS v28.2</title>
+  <title>Anchor PVP — BLIND DUELS v29</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -1110,7 +1110,7 @@
       <div id="playerArmorHud" class="armor-hud-row"></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v28.2</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v29</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -1151,11 +1151,11 @@
     </svg>
   </button>
 
-  <!-- Многослойное меню v28.2 -->
+  <!-- Многослойное меню v29 -->
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v28.2</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v29</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
@@ -1356,7 +1356,7 @@
     <div class="page-wrap" style="overflow-y:auto;">
       <div class="story-act-tabs" id="storyActTabs">
         <button type="button" class="story-act-btn active" data-act="1">Акт 1<small>BLIND DUELS</small></button>
-        <button type="button" class="story-act-btn" data-act="2">Акт 2<small>SOON</small></button>
+        <button type="button" class="story-act-btn" data-act="2">Акт 2<small>NO QUARTER</small></button>
         <button type="button" class="story-act-btn" data-act="3">Акт 3<small>SOON</small></button>
       </div>
       <div class="story-lore-strip" id="storyLoreStrip">
@@ -1556,7 +1556,7 @@
   <!-- Отдельная страница: Телеметрия создателя -->
   <div id="adminPage" class="full-page">
     <div class="page-head">
-      <div class="page-title">Telemetry · v28.2</div>
+      <div class="page-title">Telemetry · v29</div>
       <button class="btn-back" data-close-page="adminPage" type="button">Back</button>
     </div>
     <div class="rules-page-card">
@@ -1645,7 +1645,7 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v28.2";
+    const APP_VERSION = "v29";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
@@ -1663,14 +1663,14 @@
         gearKey: "silver",
         name: "Серебряная броня",
         nameEn: "Silver Armor",
-        descRu: "Шлем + корпус + ноги. Делит входящий урон 50/50 между бронёй и HP. После обнуления зоны деталь тускнеет и перестаёт защищать.",
-        descEn: "Helmet + chest + legs. Splits incoming hits 50/50 between armor and HP. Broken zones dim and stop protecting.",
+        descRu: "Закрытый спартанский шлем + корпус + ноги. Делит входящий урон 50/50 между бронёй и HP. После обнуления зоны деталь тускнеет и перестаёт защищать.",
+        descEn: "Closed Spartan helmet + chest + legs. Splits incoming hits 50/50 between armor and HP. Broken zones dim and stop protecting.",
         statsRu: ["Голова 30", "Торс 30", "Ноги 20", "Сплит 50/50"],
         statsEn: ["Head 30", "Body 30", "Legs 20", "50/50 Split"],
         priceStars: 50,
         priceGram: 1,
         color: "#cbd5e1",
-        svg: `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5 39 11v12c0 10.5-6.6 17.6-15 20-8.4-2.4-15-9.5-15-20V11Z" fill="rgba(203,213,225,0.2)"/><path d="M24 10v27M14 20h20"/></svg>`
+        svg: `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15C13 6 24 3 34 7c5 2 8 6 9 11-5-1-8 0-11 2-2-6-9-9-17-6-2 1-4 1-5 1Z" fill="rgba(220,38,38,0.82)" stroke="#fca5a5" stroke-width="1.4"/><path d="M12 24c0-7.2 5.4-12.5 12-12.5s12 5.3 12 12.5v10.5l-5.5 7L27 40v-9.5h-6V40l-3.5 1.5L12 34.5Z" fill="rgba(203,213,225,0.28)" stroke="#e2e8f0" stroke-width="2.1"/><path d="M16 24.5h5.5l1.5 2.5h2l1.5-2.5H32v2.4l-5.5 1.2L24 33l-2.5-4.9L16 26.9Z" fill="#0b1120" stroke="#94a3b8" stroke-width="0.9"/><path d="M19 15.5c2.2-1.4 6.5-1.8 9.2-.7" stroke="#f8fafc" stroke-width="1.5" opacity="0.85"/></svg>`
       },
       {
         id: "bow_silver_explosive",
@@ -1699,7 +1699,7 @@
         abyssHalfW: 132,
         nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v28.2", hudEn: "TIBET · v28.2",
+        hudRu: "ТИБЕТ · v29", hudEn: "TIBET · v29",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1709,7 +1709,7 @@
         abyssHalfW: 148,
         nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v28.2", hudEn: "CLIFFS · v28.2",
+        hudRu: "УТЁС · v29", hudEn: "CLIFFS · v29",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
       }
@@ -1724,9 +1724,9 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v28.2", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v29", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
-        storyBtn: "Сюжетный режим", storySoon: "Акт 1", storyToast: "BLIND DUELS · Акт 1 открыт!",
+        storyBtn: "Сюжетный режим", storySoon: "Акт 1–2", storyToast: "BLIND DUELS & NO QUARTER!",
         pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
         tabRating: "Рейтинг", tabShop: "Магазин", skin: "Арсенал", rules: "Правила",
         back: "Назад", shopTitle: "Магазин", shopSoon: "СКОРО", walletTitle: "Кошелёк и оплата", pvpTitle: "PvP Дуэль",
@@ -1769,9 +1769,9 @@
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v28.2", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v29", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
-        storyBtn: "Story Mode", storySoon: "Act 1", storyToast: "BLIND DUELS · Act 1 is open!",
+        storyBtn: "Story Mode", storySoon: "Acts 1–2", storyToast: "BLIND DUELS & NO QUARTER!",
         pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
         tabRating: "Rank", tabShop: "Shop", skin: "Armory", rules: "Rules",
         back: "Back", shopTitle: "Shop", shopSoon: "SOON", walletTitle: "Wallet & Payments", pvpTitle: "PvP Duel",
@@ -2157,23 +2157,24 @@
         Composite.remove(ragdollEngine.world, activeRagdoll.groundBody);
         activeRagdoll = null;
       }
-      const x = fighter.x, y = fighter.y - 64, group = Body.nextGroup(true);
+      const sc = Math.max(1, Math.min(1.85, fighter.scale || 1));
+      const x = fighter.x, y = fighter.y - 64 * sc, group = Body.nextGroup(true);
       const partOpts = { collisionFilter: { group }, frictionAir: 0.015, restitution: 0.1 };
-      const head = Bodies.circle(x, y - 50, 17.5, { ...partOpts, density: 0.0014 });
-      const torso = Bodies.rectangle(x, y - 10, 9.5, 46, partOpts);
-      const leftArm = Bodies.rectangle(x - 12, y - 18, 6.2, 34, partOpts);
-      const rightArm = Bodies.rectangle(x + 12, y - 18, 6.2, 34, partOpts);
-      const leftLeg = Bodies.rectangle(x - 7, y + 32, 6.8, 42, partOpts);
-      const rightLeg = Bodies.rectangle(x + 7, y + 32, 6.8, 42, partOpts);
+      const head = Bodies.circle(x, y - 50 * sc, 17.5 * sc, { ...partOpts, density: 0.0014 });
+      const torso = Bodies.rectangle(x, y - 10 * sc, 9.5 * sc, 46 * sc, partOpts);
+      const leftArm = Bodies.rectangle(x - 12 * sc, y - 18 * sc, 6.2 * sc, 34 * sc, partOpts);
+      const rightArm = Bodies.rectangle(x + 12 * sc, y - 18 * sc, 6.2 * sc, 34 * sc, partOpts);
+      const leftLeg = Bodies.rectangle(x - 7 * sc, y + 32 * sc, 6.8 * sc, 42 * sc, partOpts);
+      const rightLeg = Bodies.rectangle(x + 7 * sc, y + 32 * sc, 6.8 * sc, 42 * sc, partOpts);
       const joint = (a, b, pa, pb) => Constraint.create({ bodyA: a, bodyB: b, pointA: pa, pointB: pb, stiffness: 0.88, damping: 0.06 });
       const composite = Composite.create({
         bodies: [head, torso, leftArm, rightArm, leftLeg, rightLeg],
         constraints: [
-          joint(head, torso, { x: 0, y: 17 }, { x: 0, y: -23 }),
-          joint(torso, leftArm, { x: -4.5, y: -18 }, { x: 0, y: -14 }),
-          joint(torso, rightArm, { x: 4.5, y: -18 }, { x: 0, y: -14 }),
-          joint(torso, leftLeg, { x: -3.5, y: 23 }, { x: 0, y: -18 }),
-          joint(torso, rightLeg, { x: 3.5, y: 23 }, { x: 0, y: -18 })
+          joint(head, torso, { x: 0, y: 17 * sc }, { x: 0, y: -23 * sc }),
+          joint(torso, leftArm, { x: -4.5 * sc, y: -18 * sc }, { x: 0, y: -14 * sc }),
+          joint(torso, rightArm, { x: 4.5 * sc, y: -18 * sc }, { x: 0, y: -14 * sc }),
+          joint(torso, leftLeg, { x: -3.5 * sc, y: 23 * sc }, { x: 0, y: -18 * sc }),
+          joint(torso, rightLeg, { x: 3.5 * sc, y: 23 * sc }, { x: 0, y: -18 * sc })
         ]
       });
       const slope = getGroundSlope(x);
@@ -2182,7 +2183,7 @@
       const dir = hitVx >= 0 ? 1 : -1;
       Body.setVelocity(torso, { x: dir * 7.2, y: -6.2 });
       Body.setAngularVelocity(torso, dir * 0.34);
-      activeRagdoll = { targetId: fighter.id, composite, groundBody, parts: { head, torso, leftArm, rightArm, leftLeg, rightLeg } };
+      activeRagdoll = { targetId: fighter.id, scale: sc, composite, groundBody, parts: { head, torso, leftArm, rightArm, leftLeg, rightLeg } };
     }
 
     function clearRagdoll() {
@@ -3467,7 +3468,7 @@
     function renderAdminPage() {
       document.getElementById("creatorCornerBtn").classList.toggle("visible", isCreator);
       if (!isCreator) return;
-      document.getElementById("adminSummary").textContent = `v28.2 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
+      document.getElementById("adminSummary").textContent = `v29 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
       const cfgEl = document.getElementById("adminConfigStatus");
       if (cfgEl) {
         cfgEl.textContent = `TON Manifest: ${TON_CONNECT_MANIFEST_URL ? "OK" : "NOT SET"} · Recipient: ${TON_RECIPIENT_ADDRESS ? "OK" : "NOT SET"} · Shop items: ${SHOP_ITEMS.length}`;
@@ -3795,7 +3796,7 @@
     }
 
     /* ================================================================
-       v28.2: 25 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER SYNC)
+       v29: 25 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER SYNC)
        ================================================================ */
     let livesMutationSeq = 0;
     let lastProfileSyncMs = 0;
@@ -3865,22 +3866,25 @@
 
     let storyMigrationAttempted = false;
 
+    const STORY_MAX_SCENE = 20;
+
     function normalizeStoryProgressObj(raw) {
       const src = raw && typeof raw === "object" ? raw : {};
       const clearedSet = new Set();
       if (Array.isArray(src.clearedScenes)) {
         for (const n of src.clearedScenes) {
           const id = Math.floor(Number(n));
-          if (Number.isInteger(id) && id >= 1 && id <= 10) clearedSet.add(id);
+          if (Number.isInteger(id) && id >= 1 && id <= STORY_MAX_SCENE) clearedSet.add(id);
         }
       }
       const clearedScenes = [...clearedSet].sort((a, b) => a - b);
       let nextUnlocked = 1;
-      while (clearedSet.has(nextUnlocked) && nextUnlocked < 10) nextUnlocked++;
+      while (clearedSet.has(nextUnlocked) && nextUnlocked < STORY_MAX_SCENE) nextUnlocked++;
       const rawBest = Math.floor(Number(src.bestScene) || 1);
-      const bestScene = Math.max(1, Math.min(10, Math.max(rawBest, nextUnlocked)));
+      const bestScene = Math.max(1, Math.min(STORY_MAX_SCENE, Math.max(rawBest, nextUnlocked)));
       const act1Cleared = Boolean(src.act1Cleared || clearedSet.has(10));
-      return { act1Cleared, clearedScenes, bestScene };
+      const act2Cleared = Boolean(src.act2Cleared || clearedSet.has(20));
+      return { act1Cleared, act2Cleared, clearedScenes, bestScene };
     }
 
     function mergeStoryProgressObjs(localRaw, serverRaw) {
@@ -3889,16 +3893,19 @@
       const serverSet = new Set(serverP.clearedScenes);
       const unionSet = new Set([...localP.clearedScenes, ...serverP.clearedScenes]);
       const localHasExtra = localP.clearedScenes.some((id) => !serverSet.has(id))
-        || (localP.act1Cleared && !serverP.act1Cleared);
+        || (localP.act1Cleared && !serverP.act1Cleared)
+        || (localP.act2Cleared && !serverP.act2Cleared);
       const merged = normalizeStoryProgressObj({
         clearedScenes: [...unionSet],
         bestScene: Math.max(localP.bestScene, serverP.bestScene),
-        act1Cleared: localP.act1Cleared || serverP.act1Cleared
+        act1Cleared: localP.act1Cleared || serverP.act1Cleared,
+        act2Cleared: localP.act2Cleared || serverP.act2Cleared
       });
       const localChanged =
         merged.clearedScenes.length !== localP.clearedScenes.length ||
         merged.bestScene !== localP.bestScene ||
         merged.act1Cleared !== localP.act1Cleared ||
+        merged.act2Cleared !== localP.act2Cleared ||
         merged.clearedScenes.some((id, i) => localP.clearedScenes[i] !== id);
       return { merged, localChanged, localHasExtra };
     }
@@ -5539,14 +5546,10 @@
       try {
         const parsed = JSON.parse(localStorage.getItem(pKey("story_progress")) || "null");
         if (parsed && typeof parsed === "object") {
-          return {
-            act1Cleared: Boolean(parsed.act1Cleared),
-            clearedScenes: Array.isArray(parsed.clearedScenes) ? parsed.clearedScenes.map(Number).filter(Boolean) : [],
-            bestScene: Math.max(1, Math.min(10, Number(parsed.bestScene) || 1))
-          };
+          return normalizeStoryProgressObj(parsed);
         }
       } catch (_) {}
-      return { act1Cleared: false, clearedScenes: [], bestScene: 1 };
+      return { act1Cleared: false, act2Cleared: false, clearedScenes: [], bestScene: 1 };
     }
     let storyProgress = loadStoryProgress();
     function saveStoryProgress() {
@@ -5613,9 +5616,65 @@
         introRu: "Финальный экзамен BLIND DUELS. Одолей Титана!", introEn: "Final exam of BLIND DUELS. Defeat the Titan!",
         outroRu: "Город открывается впереди. +20 HP и +5 к урону навсегда!", outroEn: "The city rises ahead. +20 HP and +5 dmg forever!" }
     ];
+    // Act 2: NO QUARTER (scenes 11–20, locked to Cliffs / Утёс; city revealed only in finale)
+    const STORY_ACT2_SCENES = [
+      { id: 11, act: 2, titleRu: "Разобщённый залп", titleEn: "Split Volley", diff: "hard", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, dual: true, fireMode: "staggered",
+        enemy2: { diff: "low", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, labelRu: "Low стрелок", labelEn: "Low Archer", cape: "#b91c1c", tip: "#fca5a5" },
+        tagsRu: ["1× Hard + 1× Low", "Разнесённый темп"], tagsEn: ["1× Hard + 1× Low", "Staggered fire"],
+        introRu: "Сразу два темпа: сначала бьёт снайпер, следом — стрелок.", introEn: "Two tempos: the sniper fires first, the Low archer follows.",
+        outroRu: "Ритм врагов прочитан.", outroEn: "Enemy rhythm broken." },
+      { id: 12, act: 2, titleRu: "Громила NO QUARTER", titleEn: "NO QUARTER Brute", diff: "medium", hp: 140, scale: 1.5, dmgMult: 1.15, armor: false, explosive: false, dual: false,
+        tagsRu: ["1× Medium", "Рост 1.5×", "HP 140", "Урон +15%"], tagsEn: ["1× Medium", "1.5× Size", "HP 140", "Dmg +15%"],
+        introRu: "Тяжёлый исполин наказывает каждый промах.", introEn: "A towering brute that punishes every miss.",
+        outroRu: "Исполин рухнул на утёсе.", outroEn: "The brute falls on the cliff." },
+      { id: 13, act: 2, titleRu: "Серебряный снайпер", titleEn: "Silver Sniper", diff: "hard", hp: 110, scale: 1, dmgMult: 1, armor: true, explosive: false, dual: false,
+        tagsRu: ["1× Hard", "HP 110", "Броня 80 (30/30/20)"], tagsEn: ["1× Hard", "HP 110", "Armor 80 (30/30/20)"],
+        introRu: "Та же серебряная броня, но под высокой точностью.", introEn: "Same silver armor, now with lethal accuracy.",
+        outroRu: "Спартанский шлем пробит.", outroEn: "Spartan helm shattered." },
+      { id: 14, act: 2, titleRu: "Парный строй", titleEn: "Twin Line", diff: "medium", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, dual: true, fireMode: "sync",
+        enemy2: { diff: "medium", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, labelRu: "Medium #2", labelEn: "Medium #2", cape: "#b91c1c", tip: "#fca5a5" },
+        tagsRu: ["2× Medium", "Залп синхронно"], tagsEn: ["2× Medium", "Sync Volley"],
+        introRu: "Оба средних лучника выпускают стрелы одновременно!", introEn: "Both Medium archers fire in full sync!",
+        outroRu: "Двойной залп выдержан.", outroEn: "Twin volley weathered." },
+      { id: 15, act: 2, titleRu: "Огонь и прикрытие", titleEn: "Blast & Cover", diff: "medium", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: true, dual: true, fireMode: "staggered",
+        enemy2: { diff: "low", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, labelRu: "Low лучник", labelEn: "Low Archer", cape: "#b91c1c", tip: "#fca5a5" },
+        tagsRu: ["1× Medium (взрыв 15)", "1× Low", "Разнесённый темп"], tagsEn: ["1× Medium (Blast 15)", "1× Low", "Staggered"],
+        introRu: "Подрывник выбивает с позиции, лучник добивает следом.", introEn: "Sapper forces you out; Low archer follows.",
+        outroRu: "Зона огня под твоим контролем.", outroEn: "Zone control reclaimed." },
+      { id: 16, act: 2, titleRu: "Яростный громила", titleEn: "Fierce Brute", diff: "hard", hp: 150, scale: 1.5, dmgMult: 1.15, armor: false, explosive: false, dual: false,
+        tagsRu: ["1× Hard", "Рост 1.5×", "HP 150", "Урон +15%"], tagsEn: ["1× Hard", "1.5× Size", "HP 150", "Dmg +15%"],
+        introRu: "Чистая дуэль на пробитие и экономию жизней.", introEn: "A pure duel of precision and survival.",
+        outroRu: "Самый опасный громила пал.", outroEn: "The deadliest brute is down." },
+      { id: 17, act: 2, titleRu: "Два снайпера", titleEn: "Twin Snipers", diff: "hard", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, dual: true, fireMode: "alternating",
+        enemy2: { diff: "hard", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, labelRu: "Hard #2", labelEn: "Hard #2", cape: "#991b1b", tip: "#fda4af" },
+        tagsRu: ["2× Hard", "Поочерёдный огонь"], tagsEn: ["2× Hard", "Alternating Fire"],
+        introRu: "Стреляют по очереди — между ними есть окно для ответа.", introEn: "They alternate turns, leaving a window to answer.",
+        outroRu: "Снайперская дуэль выиграна.", outroEn: "Sniper duel won." },
+      { id: 18, act: 2, titleRu: "Щит и порох", titleEn: "Shield & Powder", diff: "hard", hp: 100, scale: 1, dmgMult: 1, armor: true, explosive: false, dual: true, fireMode: "staggered",
+        enemy2: { diff: "low", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: true, labelRu: "Low подрывник", labelEn: "Low Sapper", cape: "#f59e0b", tip: "#e2e8f0" },
+        tagsRu: ["1× Hard (броня 80)", "1× Low (взрыв 15)"], tagsEn: ["1× Hard (Armor 80)", "1× Low (Blast 15)"],
+        introRu: "Танк держит угол, подрывник выбивает с позиции.", introEn: "The tank holds the angle; the sapper blasts you off it.",
+        outroRu: "Связка разбита!", outroEn: "Combo broken!" },
+      { id: 19, act: 2, titleRu: "Гвардия капитана", titleEn: "Captain's Guard", diff: "medium", hp: 100, scale: 1.12, dmgMult: 1, armor: true, explosive: true, dual: true, fireMode: "staggered",
+        enemy2: { diff: "low", hp: 100, scale: 1, dmgMult: 1, armor: false, explosive: false, labelRu: "Low стрелок", labelEn: "Low Archer", cape: "#b91c1c", tip: "#fca5a5" },
+        tagsRu: ["Мини-босс", "Броня 80 + Взрыв", "+ 1× Low"], tagsEn: ["Mini-Boss", "Armor 80 + Blast", "+ 1× Low"],
+        introRu: "Капитан из Акта 1 вернулся с прикрытием.", introEn: "The Act 1 Captain returns with backup.",
+        outroRu: "Впереди остался лишь Палач NO QUARTER.", outroEn: "Only the Executioner remains." },
+      { id: 20, act: 2, titleRu: "Палач NO QUARTER", titleEn: "NO QUARTER Executioner", diff: "medium", hp: 320, scale: 1.84, dmgMult: 1.15, armor: false, explosive: false, dual: false, bossRage: true,
+        tagsRu: ["Босс Акта 2", "HP 320", "Урон +15%", "Ярость <50% HP"], tagsEn: ["Act 2 Boss", "HP 320", "Dmg +15%", "Rage <50% HP"],
+        introRu: "На <50% HP Палач ускоряет темп выстрелов!", introEn: "Below 50% HP the Executioner fires much faster!",
+        outroRu: "Акт 2 пройден! NO QUARTER повержен!", outroEn: "Act 2 Complete! NO QUARTER defeated!" }
+    ];
+    const ALL_STORY_SCENES = [...STORY_ACT1_SCENES, ...STORY_ACT2_SCENES];
     let activeStorySceneId = 1;
     let activeStoryAct = 1;
-    const getCurrentStoryScene = () => STORY_ACT1_SCENES.find((s) => s.id === activeStorySceneId) || null;
+    let botAltTurnIdx = 0;
+    let botFireMode = "single";
+    let botTurnShooters = [];
+    let botStaggerQueue = [];
+    let botStaggerTimer = 0;
+    let bossEnraged = false;
+    const getCurrentStoryScene = () => ALL_STORY_SCENES.find((s) => s.id === activeStorySceneId) || null;
 
     function createFighter(id, x, facing) {
       const gy = getGroundY(x);
@@ -5639,8 +5698,8 @@
     function getAliveEnemies() { return getEnemies().filter((e) => !e.dead && e.hp > 0); }
 
     function applyStorySceneToEnemies(sc) {
-      const enemyCape = sc.armor ? "#cbd5e1" : (sc.id === 10 ? "#7c2d12" : (sc.id === 5 ? "#991b1b" : (sc.explosive ? "#f59e0b" : "#dc2626")));
-      const enemyTip = sc.explosive ? "#e2e8f0" : (sc.id === 10 ? "#fde047" : "#f87171");
+      const enemyCape = sc.armor ? "#cbd5e1" : (sc.id === 20 ? "#7f1d1d" : (sc.id === 10 ? "#7c2d12" : ((sc.scale || 1) >= 1.45 ? "#991b1b" : (sc.explosive ? "#f59e0b" : "#dc2626"))));
+      const enemyTip = sc.explosive ? "#e2e8f0" : (sc.id === 20 ? "#fb7185" : (sc.id === 10 ? "#fde047" : "#f87171"));
       bot.maxHp = sc.hp; bot.hp = sc.hp; bot.dead = false;
       bot.scale = sc.scale || 1; bot.dmgMult = sc.dmgMult || 1;
       bot.armor = sc.armor ? makeSilverArmor() : null;
@@ -5650,25 +5709,61 @@
       bot.active = true;
 
       if (sc.dual) {
-        bot2.maxHp = sc.hp; bot2.hp = sc.hp; bot2.dead = false;
-        bot2.scale = 1; bot2.dmgMult = sc.dmgMult || 1;
-        bot2.armor = null; bot2.bowType = "";
-        bot2.capeColor = "#b91c1c"; bot2.tipColor = "#fca5a5";
-        bot2.diffKey = sc.diff; bot2.label = "Low #2";
+        const e2 = sc.enemy2 || {};
+        bot2.maxHp = e2.hp || sc.hp; bot2.hp = e2.hp || sc.hp; bot2.dead = false;
+        bot2.scale = e2.scale || 1; bot2.dmgMult = e2.dmgMult || sc.dmgMult || 1;
+        bot2.armor = e2.armor ? makeSilverArmor() : null;
+        bot2.bowType = e2.explosive ? "silver_explosive" : "";
+        bot2.capeColor = e2.cape || "#b91c1c";
+        bot2.tipColor = e2.tip || (e2.explosive ? "#e2e8f0" : "#fca5a5");
+        bot2.diffKey = e2.diff || sc.diff;
+        bot2.label = (lang === "ru" ? e2.labelRu : e2.labelEn) || `${String(bot2.diffKey).toUpperCase()} #2`;
         bot2.active = true;
       } else {
         bot2.active = false; bot2.dead = true; bot2.hp = 0;
       }
+      botAltTurnIdx = 0;
+      botFireMode = sc.fireMode || (sc.dual ? "sync" : "single");
+      botTurnShooters = [];
+      botStaggerQueue = [];
+      botStaggerTimer = 0;
+      bossEnraged = false;
     }
 
     function renderStoryPage() {
       const list = document.getElementById("storySceneList");
       const bonusEl = document.getElementById("storyBonusBanner");
       const progressEl = document.getElementById("storyProgressBadge");
-      const clearedCount = storyProgress.clearedScenes.filter((n) => n >= 1 && n <= 10).length;
-      if (progressEl) progressEl.textContent = `${clearedCount} / 10`;
+      const titleEl = document.getElementById("storyPageTitle");
+      const act1Count = storyProgress.clearedScenes.filter((n) => n >= 1 && n <= 10).length;
+      const act2Count = storyProgress.clearedScenes.filter((n) => n >= 11 && n <= 20).length;
+      if (titleEl) {
+        titleEl.textContent = activeStoryAct === 2
+          ? (lang === "ru" ? "Сюжет · NO QUARTER" : "Story · NO QUARTER")
+          : (lang === "ru" ? "Сюжет · BLIND DUELS" : "Story · BLIND DUELS");
+      }
+      if (progressEl) {
+        progressEl.textContent = activeStoryAct === 2 ? `${act2Count} / 10` : `${act1Count} / 10`;
+      }
       if (bonusEl) {
-        if (storyProgress.act1Cleared) {
+        if (activeStoryAct === 2) {
+          if (storyProgress.act2Cleared) {
+            bonusEl.classList.add("unlocked");
+            bonusEl.textContent = lang === "ru"
+              ? "Акт 2 пройден! Палач NO QUARTER повержен!"
+              : "Act 2 Complete! NO QUARTER Executioner defeated!";
+          } else if (storyProgress.act1Cleared || storyProgress.clearedScenes.includes(10)) {
+            bonusEl.classList.remove("unlocked");
+            bonusEl.textContent = lang === "ru"
+              ? "Акт 2 открыт · Бонус Акта 1 (+20 HP, +5 урона) активен"
+              : "Act 2 unlocked · Act 1 bonus (+20 HP, +5 dmg) active";
+          } else {
+            bonusEl.classList.remove("unlocked");
+            bonusEl.textContent = lang === "ru"
+              ? "Пройди Акт 1 (сцена 10), чтобы открыть NO QUARTER"
+              : "Clear Act 1 (Scene 10) to unlock NO QUARTER";
+          }
+        } else if (storyProgress.act1Cleared) {
           bonusEl.classList.add("unlocked");
           bonusEl.textContent = lang === "ru"
             ? "Награда Акта 1 активна: +20 HP и +5 к урону навсегда!"
@@ -5681,16 +5776,17 @@
         }
       }
       if (!list) return;
-      if (activeStoryAct !== 1) {
+      if (activeStoryAct === 3) {
         list.innerHTML = `<div class="story-soon-box"><div class="shop-soon-pill">SOON</div><p>${
           lang === "ru"
-            ? "Следующие 10 дуэлей на пути к стенам и панораме города появятся в обновлении."
-            : "The next 10 duels on the road to the city walls and panorama will arrive in a future update."
+            ? "Финальные 10 дуэлей — стены, улицы и панорама города — появятся в следующем обновлении."
+            : "The final 10 duels — city walls, streets and panorama — will arrive in a future update."
         }</p></div>`;
         return;
       }
+      const scenes = activeStoryAct === 2 ? STORY_ACT2_SCENES : STORY_ACT1_SCENES;
       const frag = document.createDocumentFragment();
-      STORY_ACT1_SCENES.forEach((sc) => {
+      scenes.forEach((sc) => {
         const cleared = storyProgress.clearedScenes.includes(sc.id);
         const unlocked = sc.id === 1 || storyProgress.clearedScenes.includes(sc.id - 1) || sc.id <= storyProgress.bestScene;
         const card = document.createElement("div");
@@ -5861,7 +5957,7 @@
         "The road to the city crosses the cliff. Every fight stays a pure duel — streets and city panorama appear only in the finale.");
       const actBtns = document.querySelectorAll("#storyActTabs .story-act-btn");
       if (actBtns[0]) actBtns[0].innerHTML = `${lang === "ru" ? "Акт 1" : "Act 1"}<small>BLIND DUELS</small>`;
-      if (actBtns[1]) actBtns[1].innerHTML = `${lang === "ru" ? "Акт 2" : "Act 2"}<small>SOON</small>`;
+      if (actBtns[1]) actBtns[1].innerHTML = `${lang === "ru" ? "Акт 2" : "Act 2"}<small>NO QUARTER</small>`;
       if (actBtns[2]) actBtns[2].innerHTML = `${lang === "ru" ? "Акт 3" : "Act 3"}<small>SOON</small>`;
       syncMusicButton(); syncLivesUI(); syncWalletUI(); syncWindUI(false); updateHud(); renderLeaderboard(); renderShop(); renderOwnedItemsPanel();
       if (typeof renderProfilePage === "function") renderProfilePage();
@@ -6637,7 +6733,10 @@
 
       if (matchMode === "story") {
         const sc = getCurrentStoryScene();
-        document.getElementById("pointsHudText").textContent = `${lang === "ru" ? "Сцена" : "Scene"} ${sc ? sc.id : 1}/10 · ${statusTxt}`;
+        const isAct2 = sc && sc.id > 10;
+        document.getElementById("pointsHudText").textContent = isAct2
+          ? `${lang === "ru" ? "Акт 2 · Сцена" : "Act 2 · Scene"} ${sc.id}/20 · ${statusTxt}`
+          : `${lang === "ru" ? "Сцена" : "Scene"} ${sc ? sc.id : 1}/10 · ${statusTxt}`;
       } else {
         document.getElementById("pointsHudText").textContent = matchMode === "pvp_local" ? `PvP · ${statusTxt}` : `${t().points}: ${points} · ${statusTxt}`;
       }
@@ -6653,6 +6752,7 @@
       state = "MENU"; drag.active = false; drag.canceled = false; scoutOverview = false;
       slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; impactFlash = 0; camPullBlend = 0; urgentHapticFired = false;
       if (bot2) { bot2.active = false; bot2.dead = true; }
+      botStaggerQueue = []; botStaggerTimer = 0; botTurnShooters = []; bossEnraged = false;
       clearRagdoll(); gameoverEl.classList.remove("show"); hudEl.classList.add("hidden"); bannerEl.classList.add("hidden");
       bannerEl.classList.remove("urgent"); syncWindUI(false);
       if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
@@ -6675,12 +6775,13 @@
     }
 
     function startStoryScene(sceneId) {
-      const sc = STORY_ACT1_SCENES.find((s) => s.id === sceneId);
+      const sc = ALL_STORY_SCENES.find((s) => s.id === sceneId);
       if (!sc) return;
       activeStorySceneId = sc.id;
+      activeStoryAct = sc.id > 10 ? 2 : 1;
       matchMode = "story";
       botDifficulty = sc.diff || "medium";
-      // Act 1 BLIND DUELS is locked exclusively to the Cliffs (Утёс) map!
+      // Acts 1 & 2 stay locked exclusively to Cliffs (Утёс); city panorama opens only in finale!
       currentMapId = "cliffs";
       ABYSS_CENTER = MAPS.cliffs.abyssCenter;
       ABYSS_HALF_W = MAPS.cliffs.abyssHalfW;
@@ -6840,14 +6941,19 @@
       shooter.targetPower = Math.max(0.45, Math.min(1, baseShot.power));
     }
 
-    function computeBotAim() {
-      const alive = getAliveEnemies();
-      if (!alive.length) return;
-      for (const e of alive) {
+    function computeBotAim(subset = null) {
+      const shooters = Array.isArray(subset) && subset.length ? subset : getAliveEnemies();
+      if (!shooters.length) return;
+      for (const e of shooters) {
         computeBotAimFor(e, player, e.diffKey || botDifficulty);
       }
-      botTargetAngle = alive[0].targetAngle ?? -0.68;
-      botTargetPower = alive[0].targetPower ?? 0.92;
+      botTargetAngle = shooters[0].targetAngle ?? -0.68;
+      botTargetPower = shooters[0].targetPower ?? 0.92;
+    }
+
+    function isBossEnraged() {
+      const sc = matchMode === "story" ? getCurrentStoryScene() : null;
+      return Boolean(sc && sc.bossRage && bot.active && !bot.dead && bot.hp > 0 && bot.hp < bot.maxHp * 0.5);
     }
 
     function startDiceRoll() {
@@ -6855,6 +6961,7 @@
       deadTarget = null; lastHitTarget = null; lastShotMissed = false; screenShake = 0; hitstopFrames = 0; slowMoTimer = 0; slowMoScale = 1; scoutOverview = false;
       camPullBlend = 0; urgentHapticFired = false; drag.active = false; drag.canceled = false;
       activeArrows.length = 0; arrow.active = false; arrow.trail = []; lastAimTrace = null;
+      botStaggerQueue = []; botStaggerTimer = 0; botTurnShooters = []; botAltTurnIdx = 0; bossEnraged = false;
       stuckArrows.length = 0; bloodParticles.length = 0; sparkParticles.length = 0;
       rockChips.length = 0; impactRings.length = 0; floatingTexts.length = 0; groundDecals.length = 0;
       wind.shotsInCycle = 0;
@@ -6865,6 +6972,9 @@
     function beginAimTurn(turn) {
       currentTurn = turn; state = "AIMING"; scoutOverview = false; turnTimeLeft = TURN_LIMIT_SEC; lastPeakHaptic = false; lastMidHaptic = false;
       urgentHapticFired = false; camPullBlend = 0; drag.active = false; drag.canceled = false;
+      // Сбрасываем прошлую цель смерти, чтобы камера не залипала на убитом в боях 1v2!
+      deadTarget = null; lastHitTarget = null;
+      botStaggerQueue = []; botStaggerTimer = 0;
       lastShotMissed = false; pruneExpiredArrows(); bannerEl.classList.remove("urgent");
       if (roundNumber > 1) repositionFightersForRound(false, turn);
       if (turn === "player") player.drawProgress = 0;
@@ -6878,12 +6988,28 @@
         bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${TURN_LIMIT_SEC}${t().secUnit}`;
       } else {
         const alive = getAliveEnemies();
-        const lead = alive[0];
-        bannerEl.textContent = alive.length > 1
-          ? `${t().roundShort} ${roundNumber} · ${lang === "ru" ? "2× Low (залп)" : "2× Low (volley)"}`
-          : `${t().roundShort} ${roundNumber} · ${(lead && lead.label) || BOT_DIFFS[botDifficulty].label}`;
-        botThinkTimer = (BOT_DIFFS[(lead && lead.diffKey) || botDifficulty] || BOT_DIFFS.medium).think;
-        computeBotAim();
+        const sc = matchMode === "story" ? getCurrentStoryScene() : null;
+        botFireMode = (sc && sc.fireMode) || (alive.length > 1 ? "sync" : "single");
+        if (botFireMode === "alternating" && alive.length > 1) {
+          const chosen = alive[botAltTurnIdx % alive.length];
+          botAltTurnIdx++;
+          botTurnShooters = [chosen];
+        } else {
+          botTurnShooters = [...alive];
+        }
+        const lead = botTurnShooters[0] || alive[0];
+        if (botTurnShooters.length > 1) {
+          bannerEl.textContent = botFireMode === "staggered"
+            ? `${t().roundShort} ${roundNumber} · ${lang === "ru" ? "Двойной залп (по очереди)" : "Staggered volley"}`
+            : `${t().roundShort} ${roundNumber} · ${lang === "ru" ? "Синхронный залп!" : "Sync volley!"}`;
+        } else if (isBossEnraged()) {
+          bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${lang === "ru" ? "ЯРОСТЬ!" : "ENRAGED!"}`;
+        } else {
+          bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${(lead && lead.label) || BOT_DIFFS[botDifficulty].label}`;
+        }
+        const baseThink = (BOT_DIFFS[(lead && lead.diffKey) || botDifficulty] || BOT_DIFFS.medium).think;
+        botThinkTimer = isBossEnraged() ? Math.max(12, Math.round(baseThink * 0.36)) : baseThink;
+        computeBotAim(botTurnShooters);
       }
     }
 
@@ -6970,6 +7096,7 @@
 
     function shootArrow(shooter, opts = {}) {
       scoutOverview = false; drag.active = false; drag.canceled = false;
+      flightSummary = { anyHit: false, hitIsHead: false, hitIsKill: false, lastBanner: "" };
       shootArrowFrom(shooter, opts);
       syncPrimaryArrowRef();
       bannerEl.classList.remove("urgent");
@@ -7111,11 +7238,11 @@
       if (matchMode === "story") {
         const won = player.hp > 0 && getAliveEnemies().length === 0;
         const sc = getCurrentStoryScene();
-        if (won && sc && sc.id < 10) {
+        if (won && sc && sc.id < STORY_MAX_SCENE) {
           startStoryScene(sc.id + 1);
           return;
         }
-        if (won && sc && sc.id === 10) {
+        if (won && sc && sc.id === STORY_MAX_SCENE) {
           showMenu();
           renderStoryPage();
           openPage("storyPage");
@@ -7402,12 +7529,19 @@
       if (matchMode === "pvp_local" || state !== "AIMING" || currentTurn !== "bot") return;
       const alive = getAliveEnemies();
       if (!alive.length) return;
-      const lead = alive[0];
-      if (alive.some((e) => e.drawProgress < 1)) return;
-      const ease = 1 - Math.pow(1 - 0.14, frameScale);
+      let shooters = botTurnShooters.filter((e) => !e.dead && e.hp > 0);
+      if (!shooters.length) {
+        shooters = [alive[0]];
+        botTurnShooters = shooters;
+        computeBotAim(shooters);
+      }
+      const lead = shooters[0];
+      if (shooters.some((e) => e.drawProgress < 1)) return;
+      const enraged = isBossEnraged();
+      const ease = 1 - Math.pow(1 - (enraged ? 0.28 : 0.14), frameScale);
       if (botThinkTimer > 0) {
         botThinkTimer -= frameScale;
-        for (const e of alive) {
+        for (const e of shooters) {
           const ta = e.targetAngle ?? botTargetAngle;
           const tp = e.targetPower ?? botTargetPower;
           e.aimAngle += (ta - e.aimAngle) * ease;
@@ -7415,10 +7549,10 @@
         }
         return;
       }
-      const rotEase = 1 - Math.pow(1 - 0.28, frameScale);
-      const pullEase = 1 - Math.pow(1 - 0.24, frameScale);
+      const rotEase = 1 - Math.pow(1 - (enraged ? 0.48 : 0.28), frameScale);
+      const pullEase = 1 - Math.pow(1 - (enraged ? 0.44 : 0.24), frameScale);
       let allReady = true;
-      for (const e of alive) {
+      for (const e of shooters) {
         const ta = e.targetAngle ?? botTargetAngle;
         const tp = e.targetPower ?? botTargetPower;
         e.aimAngle += (ta - e.aimAngle) * rotEase;
@@ -7427,18 +7561,33 @@
       }
       if (allReady) {
         activeArrows.length = 0;
-        for (const e of alive) {
-          e.aimAngle = e.targetAngle ?? botTargetAngle;
-          e.pullPower = e.targetPower ?? botTargetPower;
-          shootArrowFrom(e, { multi: alive.length > 1 });
+        if (botFireMode === "staggered" && shooters.length > 1) {
+          const first = shooters[0];
+          first.aimAngle = first.targetAngle ?? botTargetAngle;
+          first.pullPower = first.targetPower ?? botTargetPower;
+          shootArrowFrom(first, { multi: true });
+          botStaggerQueue = shooters.slice(1);
+          botStaggerTimer = 38;
+        } else {
+          botStaggerQueue = [];
+          botStaggerTimer = 0;
+          for (const e of shooters) {
+            e.aimAngle = e.targetAngle ?? botTargetAngle;
+            e.pullPower = e.targetPower ?? botTargetPower;
+            shootArrowFrom(e, { multi: shooters.length > 1 });
+          }
         }
         if (activeArrows.length) {
           syncPrimaryArrowRef();
           state = "FLIGHT";
           bannerEl.classList.remove("urgent");
-          bannerEl.textContent = alive.length > 1
-            ? (lang === "ru" ? `${t().roundShort} ${roundNumber} · Двойной залп!` : `${t().roundShort} ${roundNumber} · Volley!`)
-            : `${t().roundShort} ${roundNumber} · ${lead.label || BOT_DIFFS[botDifficulty].label}`;
+          bannerEl.textContent = shooters.length > 1
+            ? (botFireMode === "staggered"
+              ? (lang === "ru" ? `${t().roundShort} ${roundNumber} · Разнесённый залп!` : `${t().roundShort} ${roundNumber} · Staggered volley!`)
+              : (lang === "ru" ? `${t().roundShort} ${roundNumber} · Двойной залп!` : `${t().roundShort} ${roundNumber} · Volley!`))
+            : (enraged
+              ? `${t().roundShort} ${roundNumber} · ${lang === "ru" ? "ЯРОСТЬ!" : "ENRAGED!"}`
+              : `${t().roundShort} ${roundNumber} · ${lead.label || BOT_DIFFS[botDifficulty].label}`);
           updateHud();
         }
       }
@@ -7577,8 +7726,41 @@
       return anyBlastHit;
     }
 
+    let flightSummary = { anyHit: false, hitIsHead: false, hitIsKill: false, lastBanner: "" };
+
+    function maybeTriggerBossRage() {
+      if (!bossEnraged && isBossEnraged()) {
+        bossEnraged = true;
+        screenShake = Math.max(screenShake, 16);
+        impactFlash = 0.5;
+        impactFlashColor = "kill";
+        playSfx("windshift");
+        floatingTexts.push({
+          x: bot.x, y: bot.y - 175 * (bot.scale || 1),
+          text: lang === "ru" ? "ЯРОСТЬ! ТЕМП ↑" : "ENRAGED! FASTER!",
+          isHead: true, color: "#fb7185", life: 110, maxLife: 110
+        });
+        showToast(lang === "ru" ? "Палач впал в ярость — темп выстрелов вырос!" : "Executioner enraged — faster shots!", "warn");
+      }
+    }
+
     function updateArrow() {
-      if (!activeArrows.length) return;
+      // Staggered dual-enemy fire (Act 2 scenes 11, 15, 18, 19)
+      if (botStaggerQueue.length > 0) {
+        botStaggerTimer -= slowMoScale;
+        if (botStaggerTimer <= 0) {
+          const nextE = botStaggerQueue.shift();
+          if (nextE && !nextE.dead && nextE.hp > 0) {
+            nextE.aimAngle = nextE.targetAngle ?? botTargetAngle;
+            nextE.pullPower = nextE.targetPower ?? botTargetPower;
+            shootArrowFrom(nextE, { multi: true });
+            syncPrimaryArrowRef();
+            bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${nextE.label || BOT_DIFFS[nextE.diffKey || botDifficulty].label}!`;
+          }
+          botStaggerTimer = botStaggerQueue.length > 0 ? 38 : 0;
+        }
+      }
+      if (!activeArrows.length && botStaggerQueue.length === 0) return;
       if (flightLaunchBoost > 0) flightLaunchBoost--;
       const dt = slowMoScale * (flightLaunchBoost > 0 ? 0.68 : 1);
 
@@ -7700,14 +7882,25 @@
         }
       }
 
+      if (anyHit) flightSummary.anyHit = true;
+      if (hitIsHead) flightSummary.hitIsHead = true;
+      if (hitIsKill) flightSummary.hitIsKill = true;
+      if (lastBanner) flightSummary.lastBanner = lastBanner;
+      if (anyHit) maybeTriggerBossRage();
+
       syncPrimaryArrowRef();
-      if (activeArrows.every((a) => !a.active)) {
+      if (activeArrows.every((a) => !a.active) && botStaggerQueue.length === 0) {
         const lastOwner = activeArrows.length ? activeArrows[0].owner : arrow.owner;
-        finishArrowFlight(!anyHit, lastOwner);
-        if (anyHit) {
-          bannerEl.textContent = lastBanner || (lang === "ru" ? "Попадание!" : "Hit!");
-          if (hitIsHead || hitIsKill) { slowMoTimer = hitIsHead ? 95 : 75; slowMoScale = 0.25; }
-          state = "SWITCH"; stateTimer = hitIsHead ? 130 : (hitIsKill ? 115 : 90);
+        const sAny = flightSummary.anyHit;
+        const sHead = flightSummary.hitIsHead;
+        const sKill = flightSummary.hitIsKill;
+        const sBanner = flightSummary.lastBanner;
+        flightSummary = { anyHit: false, hitIsHead: false, hitIsKill: false, lastBanner: "" };
+        finishArrowFlight(!sAny, lastOwner);
+        if (sAny) {
+          bannerEl.textContent = sBanner || (lang === "ru" ? "Попадание!" : "Hit!");
+          if (sHead || sKill) { slowMoTimer = sHead ? 95 : 75; slowMoScale = 0.25; }
+          state = "SWITCH"; stateTimer = sHead ? 130 : (sKill ? 115 : 90);
         } else {
           bannerEl.textContent = lang === "ru" ? "Мимо!" : "Miss!";
           state = "SWITCH"; stateTimer = 65;
@@ -7734,6 +7927,8 @@
       const w = viewW(), h = viewH(), portrait = h > w;
       const mapZoom = fitWholeMapZoom();
       const aimZoom = getAimZoom();
+      const aliveEnemies = getAliveEnemies();
+      const primaryEnemy = aliveEnemies[0] || bot;
 
       // Smoothly blend camera pull-out while active human player draws the bow so the opponent is revealed
       const activeSh = getActiveShooter();
@@ -7747,14 +7942,15 @@
         targetCam.y = BASE_GROUND_Y - (portrait ? 150 : 120);
         targetCam.zoom = mapZoom;
       } else if (state === "FLIGHT") {
-        const target = arrow.owner === "player" ? bot : player;
+        const target = arrow.owner === "player" ? primaryEnemy : player;
         const nearTarget = Math.hypot(target.x - arrow.x, (target.y - 88) - arrow.y) < 280;
         const apexBlend = flightLaunchBoost > 0 ? 0.28 : (arrow.vy < 0 ? 0.56 : 0.74);
         targetCam.x = nearTarget ? arrow.x * 0.32 + target.x * 0.68 : WORLD_WIDTH / 2 * (1 - apexBlend) + arrow.x * apexBlend;
         targetCam.y = nearTarget ? target.y - 102 : Math.min(BASE_GROUND_Y - 125, flightPeakY + 85);
         targetCam.zoom = nearTarget ? Math.max(aimZoom * 0.95, mapZoom * 1.55) : Math.max(mapZoom * 1.12, portrait ? 0.28 : 0.38);
       } else if (state === "AIMING") {
-        const shooter = currentTurn === "player" ? player : bot;
+        const activeBot = botTurnShooters.find((e) => !e.dead && e.hp > 0) || primaryEnemy;
+        const shooter = currentTurn === "player" ? player : activeBot;
         if (isHumanTurn() && scoutOverview) {
           targetCam.x = WORLD_WIDTH / 2;
           targetCam.y = BASE_GROUND_Y - (portrait ? 150 : 120);
@@ -7764,12 +7960,13 @@
           const closeX = shooter.x + shooter.facing * leadWorld;
           const closeY = shooter.y - (portrait ? 132 : 108);
 
-          // Wide shot comfortably framing both player and opponent (+ high-arc headroom)
-          const minX = Math.min(player.x, bot.x) - 165;
-          const maxX = Math.max(player.x, bot.x) + 165;
+          // Wide shot comfortably framing player and ALL alive enemies (+ high-arc headroom)
+          const focusList = [player, ...(aliveEnemies.length ? aliveEnemies : [bot])];
+          const minX = Math.min(...focusList.map((f) => f.x)) - 165;
+          const maxX = Math.max(...focusList.map((f) => f.x)) + 165;
           const highArcLift = Math.max(0, Math.min(115, (-shooter.aimAngle - 0.5) * 140));
-          const topY = Math.min(player.y, bot.y) - 245 - highArcLift;
-          const botY = Math.max(player.y, bot.y) + 95;
+          const topY = Math.min(...focusList.map((f) => f.y)) - 245 - highArcLift;
+          const botY = Math.max(...focusList.map((f) => f.y)) + 95;
           const wideZoomX = (w * (portrait ? 0.93 : 0.90)) / Math.max(600, maxX - minX);
           const wideZoomY = (h * (portrait ? 0.54 : 0.62)) / Math.max(300, botY - topY);
           const wideZoom = Math.max(mapZoom * 0.96, Math.min(aimZoom, Math.min(wideZoomX, wideZoomY)));
@@ -7788,10 +7985,13 @@
           targetCam.zoom = aimZoom;
         }
       } else {
-        const target = deadTarget || (lastShotMissed ? (nextTurnAfterMiss === "player" ? player : bot) : (lastHitTarget || (arrow.owner === "player" ? bot : player)));
-        targetCam.x = target.x + (lastShotMissed && !deadTarget ? target.facing * Math.min(180, (w / aimZoom) * 0.14) : 0);
+        const matchEnding = state === "DEATH" || player.hp <= 0 || aliveEnemies.length === 0;
+        const killFocus = matchEnding ? deadTarget : (deadTarget && deadTarget === lastHitTarget ? deadTarget : null);
+        const fallbackLive = arrow.owner === "player" ? primaryEnemy : player;
+        const target = killFocus || (lastShotMissed ? (nextTurnAfterMiss === "player" ? player : primaryEnemy) : (lastHitTarget || fallbackLive));
+        targetCam.x = target.x + (lastShotMissed && !killFocus ? target.facing * Math.min(180, (w / aimZoom) * 0.14) : 0);
         targetCam.y = target.y - 102;
-        targetCam.zoom = deadTarget ? (slowMoTimer > 0 ? aimZoom * 1.24 : aimZoom * 1.1) : (lastShotMissed ? aimZoom * 0.98 : aimZoom * 1.12);
+        targetCam.zoom = killFocus ? (slowMoTimer > 0 ? aimZoom * 1.24 : aimZoom * 1.1) : (lastShotMissed ? aimZoom * 0.98 : aimZoom * 1.12);
       }
       const posBase = state === "SWITCH" ? 0.14 : state === "FLIGHT" ? 0.11 : (state === "AIMING" && currentTurn === "player" && !scoutOverview ? 0.11 : 0.08);
       const zoomBase = state === "SWITCH" ? 0.1 : (state === "AIMING" && currentTurn === "player" && !scoutOverview ? 0.1 : 0.065);
@@ -8868,20 +9068,30 @@
       const endY = originY + lastAimTrace.dirY * len;
       ctx.save();
       ctx.setLineDash([7, 7]);
-      ctx.strokeStyle = isTibet
-        ? `rgba(12, 74, 110, ${Math.min(0.82, alpha + 0.12).toFixed(2)})`
-        : `rgba(125, 211, 252, ${alpha.toFixed(2)})`;
-      ctx.lineWidth = isTibet ? 2.4 : 2;
+      if (isTibet) {
+        ctx.strokeStyle = `rgba(12, 74, 110, ${Math.min(0.82, alpha + 0.12).toFixed(2)})`;
+        ctx.lineWidth = 2.4;
+      } else {
+        // На карте Утёс делаем пунктир ярко-синим с тёмным контуром, чтобы не сливался с оранжевым фоном
+        ctx.strokeStyle = `rgba(2, 6, 23, ${Math.min(0.85, alpha + 0.25).toFixed(2)})`;
+        ctx.lineWidth = 5.0;
+        ctx.beginPath();
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(59, 130, 246, ${Math.min(1, alpha + 0.38).toFixed(2)})`;
+        ctx.lineWidth = 2.8;
+      }
       ctx.beginPath();
       ctx.moveTo(originX, originY);
       ctx.lineTo(endX, endY);
       ctx.stroke();
       ctx.setLineDash([]);
       if (state === "AIMING" && currentTurn === "player" && typeof lastAimTrace.angleDeg === "number") {
-        ctx.globalAlpha = Math.min(0.88, alpha + 0.24);
+        ctx.globalAlpha = Math.min(0.95, alpha + 0.32);
         ctx.font = "800 11px system-ui, sans-serif";
-        ctx.fillStyle = isTibet ? "#0c4a6e" : "#bae6fd";
-        ctx.strokeStyle = isTibet ? "rgba(255, 255, 255, 0.92)" : "rgba(4, 10, 22, 0.85)";
+        ctx.fillStyle = isTibet ? "#0c4a6e" : "#60a5fa";
+        ctx.strokeStyle = isTibet ? "rgba(255, 255, 255, 0.92)" : "rgba(2, 6, 23, 0.92)";
         ctx.lineWidth = 3.2;
         ctx.textAlign = "left";
         const prevTxt = `${lastAimTrace.angleDeg}° · ${Math.round(lastAimTrace.power * 100)}%`;
@@ -8893,7 +9103,7 @@
 
     function drawAimArc() {
       const sh = getActiveShooter();
-      const opp = sh === player ? bot : player;
+      const opp = sh === player ? (getAliveEnemies()[0] || bot) : player;
       if (state !== "AIMING" || !isHumanTurn() || sh.pullPower <= 0.08 || sh.drawProgress < 0.99) return;
       const speed = 11.8 + sh.pullPower * 14.8;
       const launchAngle = sh.facing === 1 ? sh.aimAngle : Math.PI - sh.aimAngle;
@@ -9179,6 +9389,120 @@
       ctx.restore();
     }
 
+    // Closed Corinthian / Spartan helmet (shared by alive fighters and fallen ragdoll)
+    function drawSpartanHelmet(active, isDead = false) {
+      // Sweeping horsehair crest / plume
+      const crestGrad = ctx.createLinearGradient(-22, -38, 12, -16);
+      if (active) {
+        crestGrad.addColorStop(0.0, "#991b1b");
+        crestGrad.addColorStop(0.45, "#dc2626");
+        crestGrad.addColorStop(1.0, "#7f1d1d");
+      } else {
+        crestGrad.addColorStop(0.0, "#3b2c30");
+        crestGrad.addColorStop(0.55, "#2b262a");
+        crestGrad.addColorStop(1.0, "#1c191d");
+      }
+      ctx.fillStyle = crestGrad;
+      ctx.beginPath();
+      ctx.moveTo(-18, -14);
+      ctx.quadraticCurveTo(-24, -29, -8, -34);
+      ctx.quadraticCurveTo(6, -37, 13, -24);
+      ctx.quadraticCurveTo(6, -24, -1, -18);
+      ctx.quadraticCurveTo(-11, -16, -15, -8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = active ? "rgba(254, 202, 202, 0.55)" : "rgba(15, 23, 42, 0.72)";
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      // Metal crest ridge holder
+      ctx.strokeStyle = active ? "#e2e8f0" : "#4b5563";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(-1, -6, 17.5, -Math.PI * 0.88, -Math.PI * 0.24);
+      ctx.stroke();
+
+      // Full closed helmet shell (nape guard + dome + closed jaw/cheek guard + nose guard)
+      const hg = ctx.createLinearGradient(-18, -22, 18, 16);
+      if (active) {
+        hg.addColorStop(0.0, "#f8fafc");
+        hg.addColorStop(0.38, "#cbd5e1");
+        hg.addColorStop(0.76, "#64748b");
+        hg.addColorStop(1.0, "#334155");
+      } else {
+        hg.addColorStop(0.0, "#4b5563");
+        hg.addColorStop(0.5, "#333a47");
+        hg.addColorStop(1.0, "#1b212c");
+      }
+      ctx.fillStyle = hg;
+      ctx.beginPath();
+      // Back nape curve down behind neck
+      ctx.moveTo(-16.5, 16.5);
+      ctx.quadraticCurveTo(-20.5, 4, -19.5, -4);
+      ctx.arc(0, -1.5, 19.6, Math.PI * 1.04, Math.PI * 1.94);
+      // Brow ridge & forward nose/face mask
+      ctx.lineTo(18.5, -4.5);
+      ctx.lineTo(19.2, 2.5);
+      ctx.lineTo(18.2, 13.5);
+      // Closed angled Spartan cheek/chin plate sweeping under jaw
+      ctx.quadraticCurveTo(10.5, 18.2, 1.5, 17.4);
+      ctx.lineTo(-4.5, 15.2);
+      ctx.quadraticCurveTo(-11, 18.0, -16.5, 16.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Helmet outer bevel stroke
+      ctx.strokeStyle = active ? "rgba(255,255,255,0.88)" : "rgba(15,23,42,0.88)";
+      ctx.lineWidth = active ? 1.35 : 1.05;
+      ctx.stroke();
+
+      // Narrow horizontal Spartan T-visor eye slit (dark recessed opening)
+      ctx.fillStyle = "#050912";
+      ctx.beginPath();
+      ctx.moveTo(2.5, -4.2);
+      ctx.lineTo(18.8, -3.6);
+      ctx.lineTo(18.8, 1.2);
+      ctx.lineTo(13.2, 1.8);
+      ctx.lineTo(11.6, 13.2);
+      ctx.lineTo(8.8, 13.0);
+      ctx.lineTo(9.4, 2.0);
+      ctx.lineTo(2.2, 0.4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Faint fierce eye glint peeking through visor when alive
+      if (!isDead) {
+        ctx.fillStyle = active ? "#ffffff" : "#94a3b8";
+        ctx.beginPath();
+        ctx.moveTo(5.2, -2.5);
+        ctx.lineTo(14.5, -2.0);
+        ctx.lineTo(12.2, 0.3);
+        ctx.lineTo(5.4, -0.5);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Specular metallic highlight OR jagged broken cracks
+      if (active) {
+        ctx.fillStyle = "rgba(255,255,255,0.72)";
+        ctx.beginPath();
+        ctx.ellipse(-5.5, -11.5, 7.2, 2.1, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.5)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(1.5, 7.5); ctx.lineTo(7.2, 14.5);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = "rgba(8, 12, 20, 0.92)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-8, -17); ctx.lineTo(-2, -9.5); ctx.lineTo(-5.5, -3.5);
+        ctx.moveTo(-1, 6); ctx.lineTo(4.5, 11.5); ctx.lineTo(2, 16.5);
+        ctx.stroke();
+      }
+    }
+
     function drawArcher(p, isActiveShooter) {
       const capeColor = p.capeColor || (p.id === "player" ? skin.cape : "#dc2626");
       const tipColor = p.tipColor || (p.id === "player" ? skin.tip : "#f87171");
@@ -9188,12 +9512,14 @@
 
       if (p.dead) {
         if (activeRagdoll && activeRagdoll.targetId === p.id) {
+          const rSc = activeRagdoll.scale || sc || 1;
           const { head, torso, leftArm, rightArm, leftLeg, rightLeg } = activeRagdoll.parts;
           ctx.save();
           // Trailing scarf ribbon from fallen torso
           ctx.save();
           ctx.translate(torso.position.x, torso.position.y);
           ctx.rotate(torso.angle);
+          ctx.scale(rSc, rSc);
           ctx.fillStyle = capeColor + "cc";
           ctx.beginPath();
           ctx.moveTo(-p.facing * 2, -20);
@@ -9225,10 +9551,54 @@
             ctx.save();
             ctx.translate(b.position.x, b.position.y);
             ctx.rotate(b.angle);
+            ctx.scale(rSc, rSc);
             ctx.beginPath();
             ctx.roundRect(-w / 2, -h / 2, w, h, w / 2);
             ctx.fill();
+            // Silver armor persists on fallen ragdoll (bright when active, tarnished slate when broken)
+            if (armor && (b === leftLeg || b === rightLeg)) {
+              drawSilverArmorPiece("legs", armor, (active) => {
+                ctx.fillStyle = active ? "#cbd5e1" : "#3d4452";
+                ctx.strokeStyle = active ? "#f8fafc" : "#1f2530";
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.roundRect(-4.4, -14, 8.8, 28, 3.2);
+                ctx.fill();
+                ctx.stroke();
+                if (!active) {
+                  ctx.strokeStyle = "rgba(10,14,22,0.85)";
+                  ctx.lineWidth = 1.2;
+                  ctx.beginPath();
+                  ctx.moveTo(-3, -4); ctx.lineTo(2.5, 4);
+                  ctx.stroke();
+                }
+              });
+            }
             if (b === torso) {
+              if (armor) {
+                drawSilverArmorPiece("body", armor, (active) => {
+                  const bg = ctx.createLinearGradient(-8, -22, 8, 20);
+                  if (active) {
+                    bg.addColorStop(0.0, "#f8fafc"); bg.addColorStop(0.45, "#cbd5e1"); bg.addColorStop(1.0, "#64748b");
+                  } else {
+                    bg.addColorStop(0.0, "#4b5563"); bg.addColorStop(0.5, "#333a47"); bg.addColorStop(1.0, "#1f2530");
+                  }
+                  ctx.fillStyle = bg;
+                  ctx.beginPath();
+                  ctx.roundRect(-7.8, -20, 15.6, 36, 4);
+                  ctx.fill();
+                  ctx.strokeStyle = active ? "#f8fafc" : "rgba(15,23,42,0.8)";
+                  ctx.lineWidth = 1.1;
+                  ctx.stroke();
+                  if (!active) {
+                    ctx.strokeStyle = "rgba(10,14,22,0.88)";
+                    ctx.lineWidth = 1.3;
+                    ctx.beginPath();
+                    ctx.moveTo(-4, -9); ctx.lineTo(1.5, 2); ctx.lineTo(-1, 12);
+                    ctx.stroke();
+                  }
+                });
+              }
               ctx.fillStyle = capeColor;
               ctx.fillRect(-5, -21, 10, 4);
               ctx.fillRect(-4.8, 13, 9.6, 3.2);
@@ -9236,10 +9606,11 @@
             }
             ctx.restore();
           }
-          // Round stickman head with faded eye
+          // Round stickman head with faded eye + persistent Spartan helmet
           ctx.save();
           ctx.translate(head.position.x, head.position.y);
           ctx.rotate(head.angle);
+          ctx.scale(rSc, rSc);
           ctx.fillStyle = "#060a12";
           ctx.beginPath();
           ctx.arc(0, 0, 17.5, 0, Math.PI * 2);
@@ -9247,6 +9618,9 @@
           ctx.save();
           ctx.scale(p.facing, 1);
           drawStickEye(0, -1, false, null, true);
+          drawSilverArmorPiece("head", armor, (active) => {
+            drawSpartanHelmet(active, true);
+          });
           ctx.restore();
           ctx.restore();
           ctx.restore();
@@ -9285,6 +9659,17 @@
       ctx.save();
       ctx.translate(p.x - p.recoil * 6.5 * p.facing, p.y);
       ctx.scale(p.facing * sc, sc);
+      if (p.id === "bot" && isBossEnraged()) {
+        const pulse = 0.24 + 0.14 * Math.sin(timeSec * 8.5);
+        const rg = ctx.createRadialGradient(0, -64, 10, 0, -64, 62);
+        rg.addColorStop(0, `rgba(239, 68, 68, ${pulse.toFixed(2)})`);
+        rg.addColorStop(0.55, `rgba(185, 28, 28, ${(pulse * 0.45).toFixed(2)})`);
+        rg.addColorStop(1, "rgba(185, 28, 28, 0)");
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.arc(0, -64, 62, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // 3. Quiver tucked neatly behind back shoulder with fletched arrows
       ctx.save();
@@ -9439,42 +9824,9 @@
       // Sharp fierce white warrior eye
       drawStickEye(0, 0, isPeakDraw);
 
-      // Silver Armor: Helmet dome & cheek rim (stays on model when broken, dims when inactive)
+      // Silver Armor: Closed Spartan helmet (stays on model when broken, dims when inactive)
       drawSilverArmorPiece("head", armor, (active) => {
-        const hg = ctx.createLinearGradient(-18, -20, 18, 4);
-        if (active) {
-          hg.addColorStop(0.0, "#f8fafc");
-          hg.addColorStop(0.45, "#cbd5e1");
-          hg.addColorStop(1.0, "#64748b");
-        } else {
-          hg.addColorStop(0.0, "#4b5563");
-          hg.addColorStop(0.55, "#333a47");
-          hg.addColorStop(1.0, "#1d232e");
-        }
-        ctx.fillStyle = hg;
-        ctx.beginPath();
-        ctx.arc(0, -1, 19.6, Math.PI * 0.96, Math.PI * 2.02);
-        ctx.lineTo(15, -6);
-        ctx.lineTo(6, -10);
-        ctx.lineTo(-4, -5);
-        ctx.lineTo(-14, 1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = active ? "rgba(255,255,255,0.85)" : "rgba(15,23,42,0.8)";
-        ctx.lineWidth = active ? 1.3 : 1.0;
-        ctx.stroke();
-        if (active) {
-          ctx.fillStyle = "rgba(255,255,255,0.75)";
-          ctx.beginPath();
-          ctx.ellipse(-4, -12, 7.5, 2.2, -0.35, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.strokeStyle = "rgba(10,14,22,0.9)";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(-6, -18); ctx.lineTo(-1, -10); ctx.lineTo(-4, -5);
-          ctx.stroke();
-        }
+        drawSpartanHelmet(active, false);
       });
       ctx.restore();
 
@@ -9899,7 +10251,8 @@
         if (currentTurn === "player") {
           if (player.drawProgress < 1) player.drawProgress = Math.min(1, player.drawProgress + 0.05);
         } else {
-          if (!bot.dead && bot.drawProgress < 1) bot.drawProgress = Math.min(1, bot.drawProgress + 0.05);
+          const bossDrawStep = isBossEnraged() ? 0.115 : 0.05;
+          if (!bot.dead && bot.drawProgress < 1) bot.drawProgress = Math.min(1, bot.drawProgress + bossDrawStep);
           if (bot2 && bot2.active && !bot2.dead && bot2.drawProgress < 1) bot2.drawProgress = Math.min(1, bot2.drawProgress + 0.05);
         }
         updatePlayerTimer(FIXED_STEP_SEC); updateBot(1);
@@ -9936,15 +10289,21 @@
             if (won && sc) {
               const firstClear = !storyProgress.clearedScenes.includes(sc.id);
               const act1WasCleared = Boolean(storyProgress.act1Cleared);
+              const act2WasCleared = Boolean(storyProgress.act2Cleared);
               if (firstClear) storyProgress.clearedScenes.push(sc.id);
-              if (sc.id >= storyProgress.bestScene && sc.id < 10) storyProgress.bestScene = sc.id + 1;
+              if (sc.id >= storyProgress.bestScene && sc.id < STORY_MAX_SCENE) storyProgress.bestScene = sc.id + 1;
               let justClearedAct1 = false;
+              let justClearedAct2 = false;
               if (sc.id === 10 && !act1WasCleared) {
                 storyProgress.act1Cleared = true;
                 justClearedAct1 = true;
               }
+              if (sc.id === 20 && !act2WasCleared) {
+                storyProgress.act2Cleared = true;
+                justClearedAct2 = true;
+              }
               saveStoryProgress();
-              if (firstClear || justClearedAct1) {
+              if (firstClear || justClearedAct1 || justClearedAct2) {
                 syncStoryProgressToServer({ clearedScenes: storyProgress.clearedScenes });
               }
               if (firstClear) {
@@ -9955,13 +10314,25 @@
               recordTelemetry(`story_clear_${sc.id}`);
               triggerNotificationHaptic("success");
               playSfx("victory");
-              document.getElementById("resultTitle").textContent = justClearedAct1
-                ? (lang === "ru" ? "Акт 1 пройден!" : "Act 1 Complete!")
-                : (lang === "ru" ? `Сцена ${sc.id} пройдена!` : `Scene ${sc.id} Cleared!`);
-              document.getElementById("resultSub").textContent = justClearedAct1
-                ? (lang === "ru" ? "Награда навсегда: +20 HP и +5 к урону!" : "Permanent reward: +20 HP and +5 damage!")
-                : (lang === "ru" ? (sc.outroRu || "Путь к городу открыт.") : (sc.outroEn || "The road to the city opens."));
-              if (nextBtn) nextBtn.textContent = sc.id < 10 ? (lang === "ru" ? `Сцена ${sc.id + 1}` : `Scene ${sc.id + 1}`) : (lang === "ru" ? "К сюжету" : "Story Menu");
+              document.getElementById("resultTitle").textContent = justClearedAct2
+                ? (lang === "ru" ? "Акт 2 пройден!" : "Act 2 Complete!")
+                : justClearedAct1
+                  ? (lang === "ru" ? "Акт 1 пройден!" : "Act 1 Complete!")
+                  : (lang === "ru" ? `Сцена ${sc.id} пройдена!` : `Scene ${sc.id} Cleared!`);
+              document.getElementById("resultSub").textContent = justClearedAct2
+                ? (lang === "ru" ? "NO QUARTER повержен! Впереди — финал у стен города." : "NO QUARTER defeated! The city walls await.")
+                : justClearedAct1
+                  ? (lang === "ru" ? "Награда навсегда: +20 HP и +5 к урону! Акт 2 открыт." : "Permanent reward: +20 HP & +5 dmg! Act 2 unlocked.")
+                  : (lang === "ru" ? (sc.outroRu || "Путь к городу открыт.") : (sc.outroEn || "The road to the city opens."));
+              if (nextBtn) {
+                if (sc.id === 10) {
+                  nextBtn.textContent = lang === "ru" ? "Акт 2 · Сцена 11" : "Act 2 · Scene 11";
+                } else if (sc.id < STORY_MAX_SCENE) {
+                  nextBtn.textContent = lang === "ru" ? `Сцена ${sc.id + 1}` : `Scene ${sc.id + 1}`;
+                } else {
+                  nextBtn.textContent = lang === "ru" ? "К сюжету" : "Story Menu";
+                }
+              }
             } else {
               recordTelemetry(`story_fail_${sc ? sc.id : 0}`);
               triggerNotificationHaptic("error");
