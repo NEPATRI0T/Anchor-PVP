@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — BLIND DUELS v30</title>
+  <title>Anchor PVP — BLIND DUELS v31</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -855,6 +855,36 @@
     .story-gate-btn.gram { width: 100%; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0b1120; }
     .story-gate-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .story-gate-note { font-size: 10px; color: #94a3b8; line-height: 1.35; }
+    /* Переключатель стрелы во время боя (внизу слева, не мешает Scout и силе) */
+    .arrow-switch-wrap {
+      position: fixed; left: 12px; bottom: calc(var(--safe-bottom, 0px) + 18px);
+      z-index: 25; display: none; gap: 6px; align-items: center;
+    }
+    .arrow-switch-wrap.show { display: flex; }
+    .arrow-switch-btn {
+      border: 1px solid rgba(148, 197, 232, 0.35); border-radius: 999px;
+      padding: 7px 11px; font-size: 11px; font-weight: 900; cursor: pointer;
+      color: #e2e8f0; background: rgba(7, 15, 30, 0.86);
+      backdrop-filter: blur(8px); display: inline-flex; align-items: center; gap: 5px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .arrow-switch-btn.active {
+      border-color: #38bdf8; background: rgba(14, 165, 233, 0.32); color: #f0f9ff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+    .arrow-switch-btn.ruby {
+      border-color: rgba(244, 63, 94, 0.45); color: #fecdd3;
+    }
+    .arrow-switch-btn.ruby.active {
+      border-color: #fb7185;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.48), rgba(136, 19, 55, 0.72));
+      color: #fff1f2;
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.65);
+      transform: translateY(-1px);
+    }
+    .arrow-switch-btn:disabled {
+      opacity: 0.42; cursor: not-allowed; filter: grayscale(0.75);
+    }
     .story-scene-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; }
     .story-scene-card {
       display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px;
@@ -1149,7 +1179,7 @@
       <div id="playerArmorHud" class="armor-hud-row"></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v30</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v31</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -1190,11 +1220,16 @@
     </svg>
   </button>
 
-  <!-- Многослойное меню v30 -->
+  <div id="arrowSwitchWrap" class="arrow-switch-wrap" role="group" aria-label="Arrow selector">
+    <button id="arrowBtnBase" class="arrow-switch-btn active" type="button">🏹 <span id="arrowBtnBaseTxt">Обычная</span></button>
+    <button id="arrowBtnRuby" class="arrow-switch-btn ruby" type="button">💎 <span id="arrowBtnRubyTxt">Рубин (1)</span></button>
+  </div>
+
+  <!-- Многослойное меню v31 -->
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v30</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v31</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
@@ -1396,7 +1431,7 @@
       <div class="story-act-tabs" id="storyActTabs">
         <button type="button" class="story-act-btn active" data-act="1">Акт 1<small>BLIND DUELS</small></button>
         <button type="button" class="story-act-btn" data-act="2">Акт 2<small>NO QUARTER</small></button>
-        <button type="button" class="story-act-btn" data-act="3">Акт 3<small>SOON</small></button>
+        <button type="button" class="story-act-btn" data-act="3">Акт 3<small>CITY GATES</small></button>
       </div>
       <div class="story-lore-strip" id="storyLoreStrip">
         Путь к городу лежит через утёс. В каждом бою — только дуэль; стены и панорама города откроются лишь в финале.
@@ -1599,7 +1634,7 @@
   <!-- Отдельная страница: Телеметрия создателя -->
   <div id="adminPage" class="full-page">
     <div class="page-head">
-      <div class="page-title">Telemetry · v30</div>
+      <div class="page-title">Telemetry · v31</div>
       <button class="btn-back" data-close-page="adminPage" type="button">Back</button>
     </div>
     <div class="rules-page-card">
@@ -1688,7 +1723,7 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v30";
+    const APP_VERSION = "v31";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
@@ -1699,6 +1734,7 @@
     const REQUIRED_CHANNEL_HANDLE = "@archer_pvp";
     const REQUIRED_CHANNEL_URL = "https://t.me/archer_pvp";
     const ACT2_UNLOCK_GRAM = 3;
+    const ACT3_UNLOCK_GRAM = 3;
     const TON_CONNECT_MANIFEST_URL = "https://nepatri0t.github.io/Anchor-PVP/tonconnect-manifest.json";
     const TON_RECIPIENT_ADDRESS = "UQCUR00Gw59o470Axr2fxZtdGwbudHbVT11EY5FCWjJ-k1N3";
     const BACKEND_V25_ROUTES_ENABLED = true; // Роуты /lives/consume, /wallet/link, /payments/* активны на Worker
@@ -1732,6 +1768,21 @@
         priceGram: 1,
         color: "#e2e8f0",
         svg: `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#f8fafc" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6c11 4 14 10 14 18s-3 14-14 18"/><line x1="16" y1="6" x2="16" y2="42" stroke="#cbd5e1" stroke-width="1.3"/><line x1="10" y1="24" x2="36" y2="24" stroke="#e2e8f0"/><circle cx="38" cy="24" r="4.5" fill="rgba(251,146,60,0.45)" stroke="#fb923c" stroke-width="1.8"/><path d="M38 15v3M38 30v3M44 24h2" stroke="#fde047" stroke-width="1.6"/></svg>`
+      },
+      {
+        id: "arrow_ruby_glow",
+        slot: "arrow",
+        gearKey: "ruby_glow",
+        name: "Рубиновая светящаяся стрела",
+        nameEn: "Ruby Glowing Arrow",
+        descRu: "1 выстрел за матч! При попадании сносит часть щита в зоне удара и снимает 30% от макс. HP цели. Переключается прямо во время боя.",
+        descEn: "1 shot per match! Breaks part of the hit zone's shield and deals 30% of target's max HP. Switchable mid-match.",
+        statsRu: ["1 / матч", "Ломает щит", "30% макс. HP"],
+        statsEn: ["1 / match", "Breaks shield", "30% max HP"],
+        priceStars: 50,
+        priceGram: 1,
+        color: "#f43f5e",
+        svg: `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="33" cy="15" r="10" fill="rgba(244,63,94,0.28)"/><line x1="9" y1="39" x2="32" y2="16" stroke="#fda4af" stroke-width="2.4"/><path d="M12 30l-3 9 9-3" stroke="#f43f5e" stroke-width="2"/><polygon points="39,9 26,13 31,17 35,22" fill="#f43f5e" stroke="#fff1f2" stroke-width="1.4"/><circle cx="33" cy="15" r="2" fill="#ffffff"/></svg>`
       }
     ];
     const TURN_LIMIT_SEC = 20;
@@ -1745,7 +1796,7 @@
         abyssHalfW: 132,
         nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v30", hudEn: "TIBET · v30",
+        hudRu: "ТИБЕТ · v31", hudEn: "TIBET · v31",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1755,7 +1806,7 @@
         abyssHalfW: 148,
         nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v30", hudEn: "CLIFFS · v30",
+        hudRu: "УТЁС · v31", hudEn: "CLIFFS · v31",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
       }
@@ -1770,9 +1821,9 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v30", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v31", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
-        storyBtn: "Сюжетный режим", storySoon: "Акт 1–2", storyToast: "BLIND DUELS & NO QUARTER!",
+        storyBtn: "Сюжетный режим", storySoon: "Акт 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
         tabRating: "Рейтинг", tabShop: "Магазин", skin: "Арсенал", rules: "Правила",
         back: "Назад", shopTitle: "Магазин", shopSoon: "СКОРО", walletTitle: "Кошелёк и оплата", pvpTitle: "PvP Дуэль",
@@ -1815,9 +1866,9 @@
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v30", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v31", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
-        storyBtn: "Story Mode", storySoon: "Acts 1–2", storyToast: "BLIND DUELS & NO QUARTER!",
+        storyBtn: "Story Mode", storySoon: "Acts 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
         tabRating: "Rank", tabShop: "Shop", skin: "Armory", rules: "Rules",
         back: "Back", shopTitle: "Shop", shopSoon: "SOON", walletTitle: "Wallet & Payments", pvpTitle: "PvP Duel",
@@ -3514,7 +3565,7 @@
     function renderAdminPage() {
       document.getElementById("creatorCornerBtn").classList.toggle("visible", isCreator);
       if (!isCreator) return;
-      document.getElementById("adminSummary").textContent = `v30 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
+      document.getElementById("adminSummary").textContent = `v31 · Players: ${telemetry.players.length} · Matches: ${telemetry.matches} · Queue: ${pendingMatches.length}`;
       const cfgEl = document.getElementById("adminConfigStatus");
       if (cfgEl) {
         cfgEl.textContent = `TON Manifest: ${TON_CONNECT_MANIFEST_URL ? "OK" : "NOT SET"} · Recipient: ${TON_RECIPIENT_ADDRESS ? "OK" : "NOT SET"} · Shop items: ${SHOP_ITEMS.length}`;
@@ -3842,7 +3893,7 @@
     }
 
     /* ================================================================
-       v30: 25 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER SYNC)
+       v31: 25 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER SYNC)
        ================================================================ */
     let livesMutationSeq = 0;
     let lastProfileSyncMs = 0;
@@ -3912,7 +3963,7 @@
 
     let storyMigrationAttempted = false;
 
-    const STORY_MAX_SCENE = 20;
+    const STORY_MAX_SCENE = 30;
 
     function normalizeStoryProgressObj(raw) {
       const src = raw && typeof raw === "object" ? raw : {};
@@ -3930,7 +3981,8 @@
       const bestScene = Math.max(1, Math.min(STORY_MAX_SCENE, Math.max(rawBest, nextUnlocked)));
       const act1Cleared = Boolean(src.act1Cleared || clearedSet.has(10));
       const act2Cleared = Boolean(src.act2Cleared || clearedSet.has(20));
-      return { act1Cleared, act2Cleared, clearedScenes, bestScene };
+      const act3Cleared = Boolean(src.act3Cleared || clearedSet.has(30));
+      return { act1Cleared, act2Cleared, act3Cleared, clearedScenes, bestScene };
     }
 
     function mergeStoryProgressObjs(localRaw, serverRaw) {
@@ -3940,18 +3992,21 @@
       const unionSet = new Set([...localP.clearedScenes, ...serverP.clearedScenes]);
       const localHasExtra = localP.clearedScenes.some((id) => !serverSet.has(id))
         || (localP.act1Cleared && !serverP.act1Cleared)
-        || (localP.act2Cleared && !serverP.act2Cleared);
+        || (localP.act2Cleared && !serverP.act2Cleared)
+        || (localP.act3Cleared && !serverP.act3Cleared);
       const merged = normalizeStoryProgressObj({
         clearedScenes: [...unionSet],
         bestScene: Math.max(localP.bestScene, serverP.bestScene),
         act1Cleared: localP.act1Cleared || serverP.act1Cleared,
-        act2Cleared: localP.act2Cleared || serverP.act2Cleared
+        act2Cleared: localP.act2Cleared || serverP.act2Cleared,
+        act3Cleared: localP.act3Cleared || serverP.act3Cleared
       });
       const localChanged =
         merged.clearedScenes.length !== localP.clearedScenes.length ||
         merged.bestScene !== localP.bestScene ||
         merged.act1Cleared !== localP.act1Cleared ||
         merged.act2Cleared !== localP.act2Cleared ||
+        merged.act3Cleared !== localP.act3Cleared ||
         merged.clearedScenes.some((id, i) => localP.clearedScenes[i] !== id);
       return { merged, localChanged, localHasExtra };
     }
@@ -4004,11 +4059,13 @@
 
     let channelSubscribed = localStorage.getItem(pKey("channel_sub")) === "1";
     let act2Unlocked = localStorage.getItem(pKey("act2_unlocked")) === "1";
+    let act3Unlocked = localStorage.getItem(pKey("act3_unlocked")) === "1";
     let channelCheckInFlight = false;
 
     function saveStoryAccessFlags() {
       localStorage.setItem(pKey("channel_sub"), channelSubscribed ? "1" : "0");
       localStorage.setItem(pKey("act2_unlocked"), act2Unlocked ? "1" : "0");
+      localStorage.setItem(pKey("act3_unlocked"), act3Unlocked ? "1" : "0");
     }
 
     function openRequiredChannel() {
@@ -4025,6 +4082,14 @@
       if (typeof renderStoryPage === "function") renderStoryPage();
       triggerNotificationHaptic("success");
       showToast(lang === "ru" ? "Акт 2 (NO QUARTER) оплачен и открыт!" : "Act 2 (NO QUARTER) unlocked!", "ok");
+    }
+
+    function unlockStoryAct3() {
+      act3Unlocked = true;
+      saveStoryAccessFlags();
+      if (typeof renderStoryPage === "function") renderStoryPage();
+      triggerNotificationHaptic("success");
+      showToast(lang === "ru" ? "Акт 3 (CITY GATES) оплачен и открыт!" : "Act 3 (CITY GATES) unlocked!", "ok");
     }
 
     async function verifyChannelSubscription({ force = true, silent = false } = {}) {
@@ -4103,6 +4168,14 @@
         const nextAct2 = act2Unlocked || profile.act2Unlocked;
         if (nextAct2 !== act2Unlocked) {
           act2Unlocked = nextAct2;
+          saveStoryAccessFlags();
+          if (typeof renderStoryPage === "function") renderStoryPage();
+        }
+      }
+      if (typeof profile.act3Unlocked === "boolean") {
+        const nextAct3 = act3Unlocked || profile.act3Unlocked;
+        if (nextAct3 !== act3Unlocked) {
+          act3Unlocked = nextAct3;
           saveStoryAccessFlags();
           if (typeof renderStoryPage === "function") renderStoryPage();
         }
@@ -4427,6 +4500,8 @@
               refillAllLives();
             } else if (pending.sku === "story_act2") {
               unlockStoryAct2();
+            } else if (pending.sku === "story_act3") {
+              unlockStoryAct3();
             } else {
               unlockShopItem(pending.sku);
               showToast(lang === "ru" ? "Оплата подтверждена!" : "Payment confirmed!", "ok");
@@ -4608,9 +4683,11 @@
       const resolvedSku = sku || (reason === "lives_refill" ? "lives_full" : itemId) || "lives_full";
       try {
         const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+        const headers = { "Content-Type": "application/json" };
+        if (tgInitData) headers["X-Telegram-Init-Data"] = tgInitData;
         const res = await fetch(`${baseUrl}/payments/stars/create-invoice`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({ playerId: profileKey, sku: resolvedSku, stars, reason, itemId, initData: tgInitData })
         });
         const rawText = await res.text();
@@ -4618,32 +4695,53 @@
         try { data = rawText ? JSON.parse(rawText) : null; } catch (_) {}
 
         if (!res.ok) {
-          const errDetail = data?.error || data?.description || `HTTP ${res.status}`;
+          const errDetail = data?.description || data?.details?.description || data?.error || `HTTP ${res.status}`;
           showToast(
             lang === "ru"
-              ? `Stars: сервер вернул ошибку (${errDetail})`
-              : `Stars: server error (${errDetail})`,
+              ? `Stars: ошибка (${errDetail})`
+              : `Stars: error (${errDetail})`,
             "warn"
           );
           return;
         }
+        const orderId = data?.orderId || "";
         const invoiceUrl = data?.invoiceUrl || data?.invoiceLink || data?.invoice_link || data?.url || data?.link || (typeof data?.result === "string" ? data.result : "");
         if (!invoiceUrl || !/^https:\/\/t\.me\//i.test(invoiceUrl)) {
-          const errHint = data?.error || data?.description || (data ? `ключи: ${Object.keys(data).join(", ")}` : "не JSON");
+          const errHint = data?.description || data?.error || (data ? `ключи: ${Object.keys(data).join(", ")}` : "не JSON");
           showToast(
             lang === "ru"
-              ? `Stars: сервер не вернул ссылку (${errHint})`
-              : `Stars: server returned no link (${errHint})`,
+              ? `Stars: нет ссылки на оплату (${errHint})`
+              : `Stars: no invoice link (${errHint})`,
             "warn"
           );
           return;
         }
-        tg.openInvoice(invoiceUrl, (status) => {
+        tg.openInvoice(invoiceUrl, async (status) => {
           if (status === "paid") {
             onSuccess?.();
-            showToast(lang === "ru" ? "⭐ Оплата прошла успешно!" : "⭐ Payment successful!", "ok");
+            showToast(lang === "ru" ? "⭐ Оплата Stars прошла успешно!" : "⭐ Stars payment successful!", "ok");
+            if (orderId) {
+              try {
+                const stHeaders = {};
+                if (tgInitData) stHeaders["X-Telegram-Init-Data"] = tgInitData;
+                for (let i = 0; i < 3; i++) {
+                  const stRes = await fetch(`${baseUrl}/payments/stars/status?orderId=${encodeURIComponent(orderId)}&playerId=${encodeURIComponent(profileKey)}`, { headers: stHeaders });
+                  const stData = await stRes.json().catch(() => null);
+                  if (stRes.ok && stData?.profile) {
+                    applyServerProfile(stData.profile, { applyLives: stData.status === "fulfilled" });
+                    if (stData.status === "fulfilled") break;
+                  }
+                  await new Promise((r) => setTimeout(r, 1500));
+                }
+              } catch (_) {}
+            }
           } else if (status === "failed") {
-            showToast(lang === "ru" ? "Ошибка оплаты Stars" : "Stars payment failed", "warn");
+            showToast(
+              lang === "ru"
+                ? "Ошибка оплаты Stars. Проверь webhook /webhook/telegram у бота."
+                : "Stars payment failed. Check the bot's /webhook/telegram setting.",
+              "warn"
+            );
           } else if (status === "cancelled") {
             showToast(lang === "ru" ? "Оплата Stars отменена" : "Stars payment canceled", "warn");
           }
@@ -4679,6 +4777,7 @@
       if (!item) return false;
       if (item.slot === "armor") return gear.armor === item.gearKey;
       if (item.slot === "bow") return gear.bow === item.gearKey;
+      if (item.slot === "arrow") return gear.arrow === item.gearKey;
       return skin[item.slot] === item.color;
     }
 
@@ -4699,6 +4798,15 @@
         renderOwnedItemsPanel(); renderShop();
         showToast(gear.bow
           ? (lang === "ru" ? `Надето: ${item.name}` : `Equipped: ${item.nameEn || item.name}`)
+          : (lang === "ru" ? `Снято: ${item.name}` : `Unequipped: ${item.nameEn || item.name}`), "ok");
+        return;
+      }
+      if (item.slot === "arrow") {
+        gear.arrow = gear.arrow === item.gearKey ? "" : item.gearKey;
+        saveGear();
+        renderOwnedItemsPanel(); renderShop();
+        showToast(gear.arrow
+          ? (lang === "ru" ? `Взято в бой: ${item.name}` : `Equipped: ${item.nameEn || item.name}`)
           : (lang === "ru" ? `Снято: ${item.name}` : `Unequipped: ${item.nameEn || item.name}`), "ok");
         return;
       }
@@ -4725,6 +4833,7 @@
       const it = SHOP_ITEMS.find((x) => x.id === itemId);
       if (it && it.slot === "armor") { gear.armor = it.gearKey; saveGear(); }
       if (it && it.slot === "bow") { gear.bow = it.gearKey; saveGear(); }
+      if (it && it.slot === "arrow") { gear.arrow = it.gearKey; saveGear(); }
       renderShop();
       renderOwnedItemsPanel();
     }
@@ -5699,7 +5808,7 @@
           return normalizeStoryProgressObj(parsed);
         }
       } catch (_) {}
-      return { act1Cleared: false, act2Cleared: false, clearedScenes: [], bestScene: 1 };
+      return { act1Cleared: false, act2Cleared: false, act3Cleared: false, clearedScenes: [], bestScene: 1 };
     }
     let storyProgress = loadStoryProgress();
     function saveStoryProgress() {
@@ -5710,18 +5819,20 @@
       try {
         const parsed = JSON.parse(localStorage.getItem(pKey("gear")) || "null");
         if (parsed && typeof parsed === "object") {
-          return { armor: String(parsed.armor || ""), bow: String(parsed.bow || "") };
+          return { armor: String(parsed.armor || ""), bow: String(parsed.bow || ""), arrow: String(parsed.arrow || "") };
         }
       } catch (_) {}
-      return { armor: "", bow: "" };
+      return { armor: "", bow: "", arrow: "" };
     }
     let gear = loadGear();
     function saveGear() {
       localStorage.setItem(pKey("gear"), JSON.stringify(gear));
     }
 
-    const getPlayerMaxHp = () => storyProgress.act1Cleared ? 120 : 100;
-    const getPlayerDmgBonus = () => storyProgress.act1Cleared ? 5 : 0;
+    const getPlayerMaxHp = () => 100 + (storyProgress.act1Cleared ? 20 : 0) + (storyProgress.act2Cleared ? 20 : 0);
+    const getPlayerDmgBonus = () => (storyProgress.act1Cleared ? 5 : 0) + (storyProgress.act2Cleared ? 5 : 0);
+    const hasPlayerVampirism = () => Boolean(storyProgress.act2Cleared);
+    let selectedArrowType = "base"; // "base" | "ruby"
 
     // Act 1: BLIND DUELS (10 scenes, locked exclusively to Cliffs / Утёс)
     const STORY_ACT1_SCENES = [
@@ -5813,9 +5924,58 @@
       { id: 20, act: 2, titleRu: "Палач NO QUARTER", titleEn: "NO QUARTER Executioner", diff: "medium", hp: 320, scale: 1.84, dmgMult: 1.15, armor: false, explosive: false, dual: false, bossRage: true,
         tagsRu: ["Босс Акта 2", "HP 320", "Урон +15%", "Ярость <50% HP"], tagsEn: ["Act 2 Boss", "HP 320", "Dmg +15%", "Rage <50% HP"],
         introRu: "На <50% HP Палач ускоряет темп выстрелов!", introEn: "Below 50% HP the Executioner fires much faster!",
-        outroRu: "Акт 2 пройден! NO QUARTER повержен!", outroEn: "Act 2 Complete! NO QUARTER defeated!" }
+        outroRu: "Акт 2 пройден! Вампиризм 5%, +20 HP и +5 к урону навсегда!", outroEn: "Act 2 Complete! 5% Vampirism, +20 HP & +5 dmg forever!" }
     ];
-    const ALL_STORY_SCENES = [...STORY_ACT1_SCENES, ...STORY_ACT2_SCENES];
+    // Act 3: CITY GATES (scenes 21–30, +10% stronger than Act 2, map alternates Cliffs ↔ Tibet every round)
+    const STORY_ACT3_SCENES = [
+      { id: 21, act: 3, switchMapEachRound: true, titleRu: "Авангард стен", titleEn: "Wall Vanguard", diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, dual: true, fireMode: "staggered",
+        enemy2: { diff: "low", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, labelRu: "Low стрелок", labelEn: "Low Archer", cape: "#b91c1c", tip: "#fca5a5" },
+        tagsRu: ["1× Hard + 1× Low", "HP 110 · Урон +10%", "Утёс ↔ Тибет"], tagsEn: ["1× Hard + 1× Low", "HP 110 · Dmg +10%", "Cliffs ↔ Tibet"],
+        introRu: "Каждый раунд локация меняется: Утёс ↔ Тибет!", introEn: "The map swaps every round: Cliffs ↔ Tibet!",
+        outroRu: "Авангард смещён с позиций.", outroEn: "The vanguard is driven back." },
+      { id: 22, act: 3, switchMapEachRound: true, titleRu: "Каменный колосс", titleEn: "Stone Colossus", diff: "medium", hp: 155, scale: 1.52, dmgMult: 1.26, armor: false, explosive: false, dual: false,
+        tagsRu: ["1× Medium", "HP 155", "Урон +26%", "Утёс ↔ Тибет"], tagsEn: ["1× Medium", "HP 155", "Dmg +26%", "Cliffs ↔ Tibet"],
+        introRu: "Усиленный исполин у первых башен города.", introEn: "A reinforced giant guarding the outer towers.",
+        outroRu: "Колосс повержен.", outroEn: "The colossus falls." },
+      { id: 23, act: 3, switchMapEachRound: true, titleRu: "Серебряный центурион", titleEn: "Silver Centurion", diff: "hard", hp: 121, scale: 1.05, dmgMult: 1.10, armor: true, explosive: false, dual: false,
+        tagsRu: ["1× Hard", "HP 121", "Броня 80 · Урон +10%"], tagsEn: ["1× Hard", "HP 121", "Armor 80 · Dmg +10%"],
+        introRu: "Элитный офицер в серебряной броне.", introEn: "An elite officer clad in Silver Armor.",
+        outroRu: "Броня центуриона расколота.", outroEn: "Centurion armor shattered." },
+      { id: 24, act: 3, switchMapEachRound: true, titleRu: "Штурмовой залп", titleEn: "Storm Volley", diff: "medium", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, dual: true, fireMode: "sync",
+        enemy2: { diff: "medium", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, labelRu: "Medium #2", labelEn: "Medium #2", cape: "#991b1b", tip: "#fca5a5" },
+        tagsRu: ["2× Medium", "HP 110 · Залп синхронно"], tagsEn: ["2× Medium", "HP 110 · Sync Volley"],
+        introRu: "Синхронный залп с меняющихся высот!", introEn: "Synchronized volley across shifting terrain!",
+        outroRu: "Штурм отбит.", outroEn: "The storm volley is broken." },
+      { id: 25, act: 3, switchMapEachRound: true, titleRu: "Осадный расчёт", titleEn: "Siege Crew", diff: "medium", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: true, dual: true, fireMode: "staggered",
+        enemy2: { diff: "low", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, labelRu: "Low стрелок", labelEn: "Low Archer", cape: "#b91c1c", tip: "#fca5a5" },
+        tagsRu: ["1× Medium (взрыв 15)", "1× Low", "HP 110 · Урон +10%"], tagsEn: ["1× Medium (Blast 15)", "1× Low", "HP 110 · Dmg +10%"],
+        introRu: "Подрывник и стрелок прижимают к обрыву.", introEn: "Sapper and marksman pin you to the ledge.",
+        outroRu: "Осадный расчёт уничтожен.", outroEn: "Siege crew eliminated." },
+      { id: 26, act: 3, switchMapEachRound: true, titleRu: "Титан бастиона", titleEn: "Bastion Titan", diff: "hard", hp: 165, scale: 1.55, dmgMult: 1.27, armor: false, explosive: false, dual: false,
+        tagsRu: ["1× Hard", "HP 165", "Рост 1.55× · Урон +27%"], tagsEn: ["1× Hard", "HP 165", "1.55× Size · Dmg +27%"],
+        introRu: "Несокрушимый страж главного бастиона.", introEn: "The relentless guardian of the bastion.",
+        outroRu: "Бастион открыт.", outroEn: "The bastion falls." },
+      { id: 27, act: 3, switchMapEachRound: true, titleRu: "Элитные снайперы", titleEn: "Elite Snipers", diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, dual: true, fireMode: "sync",
+        enemy2: { diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, labelRu: "Hard #2", labelEn: "Hard #2", cape: "#7f1d1d", tip: "#fda4af" },
+        tagsRu: ["2× Hard", "HP 110 · Урон +10%", "Залп синхронно"], tagsEn: ["2× Hard", "HP 110 · Dmg +10%", "Sync Volley"],
+        introRu: "Оба элитных снайпера бьют одновременно!", introEn: "Both elite snipers fire simultaneously!",
+        outroRu: "Снайперская линия подавлена.", outroEn: "Sniper line silenced." },
+      { id: 28, act: 3, switchMapEachRound: true, titleRu: "Броня и пламя", titleEn: "Steel & Fire", diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: true, explosive: false, dual: true, fireMode: "staggered",
+        enemy2: { diff: "low", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: true, labelRu: "Low подрывник", labelEn: "Low Sapper", cape: "#f59e0b", tip: "#e2e8f0" },
+        tagsRu: ["1× Hard (броня 80)", "1× Low (взрыв 15)", "HP 110"], tagsEn: ["1× Hard (Armor 80)", "1× Low (Blast 15)", "HP 110"],
+        introRu: "Тяжёлый танк и взрывные стрелы с разных сторон.", introEn: "Heavy armor paired with explosive arrows.",
+        outroRu: "Стена пала — остались врата!", outroEn: "The wall is breached — the gates await!" },
+      { id: 29, act: 3, switchMapEachRound: true, titleRu: "Комендант врат", titleEn: "Gate Commandant", diff: "medium", hp: 115, scale: 1.15, dmgMult: 1.10, armor: true, explosive: true, dual: true, fireMode: "staggered",
+        enemy2: { diff: "low", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, labelRu: "Low стрелок", labelEn: "Low Archer", cape: "#b91c1c", tip: "#fca5a5" },
+        tagsRu: ["Мини-босс", "Броня 80 + Взрыв", "+ 1× Low · HP 115"], tagsEn: ["Mini-Boss", "Armor 80 + Blast", "+ 1× Low · HP 115"],
+        introRu: "Последний рубеж перед Повелителем Пепла.", introEn: "Final defense before the Ash Sovereign.",
+        outroRu: "Врата распахнуты!", outroEn: "The gates swing open!" },
+      { id: 30, act: 3, switchMapEachRound: true, titleRu: "Повелитель Пепла", titleEn: "Ash Sovereign", diff: "medium", hp: 355, scale: 1.88, dmgMult: 1.27, armor: true, explosive: false, dual: false, bossRage: true, hasRubyArrow: true,
+        tagsRu: ["Финальный босс", "HP 355 · Броня 80", "💎 Рубин (1 выстрел)"], tagsEn: ["Final Boss", "HP 355 · Armor 80", "💎 Ruby Arrow (1×)"],
+        introRu: "Осторожно! В руках у босса Рубиновая стрела (1 выстрел — ломает щит и -30% HP)!", introEn: "Beware! The boss carries a Ruby Glowing Arrow (1 shot — breaks shield & -30% HP)!",
+        outroRu: "Город покорён! Вы прошли все 30 сцен Anchor PVP!", outroEn: "The city is conquered! All 30 Anchor PVP scenes cleared!" }
+    ];
+    const ALL_STORY_SCENES = [...STORY_ACT1_SCENES, ...STORY_ACT2_SCENES, ...STORY_ACT3_SCENES];
     let activeStorySceneId = 1;
     let activeStoryAct = 1;
     let botAltTurnIdx = 0;
@@ -5831,6 +5991,7 @@
       return {
         id, x, y: gy, hp: 100, maxHp: 100, facing,
         scale: 1, dmgMult: 1, armor: null, bowType: "",
+        rubyArrowAvailable: false, rubyArrowUsed: false,
         capeColor: null, tipColor: null, diffKey: "medium", label: "",
         active: id !== "bot2",
         targetAngle: -0.68, targetPower: 0.92,
@@ -5848,12 +6009,14 @@
     function getAliveEnemies() { return getEnemies().filter((e) => !e.dead && e.hp > 0); }
 
     function applyStorySceneToEnemies(sc) {
-      const enemyCape = sc.armor ? "#cbd5e1" : (sc.id === 20 ? "#7f1d1d" : (sc.id === 10 ? "#7c2d12" : ((sc.scale || 1) >= 1.45 ? "#991b1b" : (sc.explosive ? "#f59e0b" : "#dc2626"))));
-      const enemyTip = sc.explosive ? "#e2e8f0" : (sc.id === 20 ? "#fb7185" : (sc.id === 10 ? "#fde047" : "#f87171"));
+      const enemyCape = sc.id === 30 ? "#be123c" : (sc.armor ? "#cbd5e1" : (sc.id === 20 ? "#7f1d1d" : (sc.id === 10 ? "#7c2d12" : ((sc.scale || 1) >= 1.45 ? "#991b1b" : (sc.explosive ? "#f59e0b" : "#dc2626")))));
+      const enemyTip = sc.hasRubyArrow ? "#f43f5e" : (sc.explosive ? "#e2e8f0" : (sc.id === 20 ? "#fb7185" : (sc.id === 10 ? "#fde047" : "#f87171")));
       bot.maxHp = sc.hp; bot.hp = sc.hp; bot.dead = false;
       bot.scale = sc.scale || 1; bot.dmgMult = sc.dmgMult || 1;
       bot.armor = sc.armor ? makeSilverArmor() : null;
       bot.bowType = sc.explosive ? "silver_explosive" : "";
+      bot.rubyArrowAvailable = Boolean(sc.hasRubyArrow);
+      bot.rubyArrowUsed = false;
       bot.capeColor = enemyCape; bot.tipColor = enemyTip;
       bot.diffKey = sc.diff; bot.label = lang === "ru" ? sc.titleRu : sc.titleEn;
       bot.active = true;
@@ -5864,6 +6027,8 @@
         bot2.scale = e2.scale || 1; bot2.dmgMult = e2.dmgMult || sc.dmgMult || 1;
         bot2.armor = e2.armor ? makeSilverArmor() : null;
         bot2.bowType = e2.explosive ? "silver_explosive" : "";
+        bot2.rubyArrowAvailable = false;
+        bot2.rubyArrowUsed = false;
         bot2.capeColor = e2.cape || "#b91c1c";
         bot2.tipColor = e2.tip || (e2.explosive ? "#e2e8f0" : "#fca5a5");
         bot2.diffKey = e2.diff || sc.diff;
@@ -5871,6 +6036,7 @@
         bot2.active = true;
       } else {
         bot2.active = false; bot2.dead = true; bot2.hp = 0;
+        bot2.rubyArrowAvailable = false; bot2.rubyArrowUsed = false;
       }
       botAltTurnIdx = 0;
       botFireMode = sc.fireMode || (sc.dual ? "sync" : "single");
@@ -5890,16 +6056,23 @@
       const titleEl = document.getElementById("storyPageTitle");
       const act1Count = storyProgress.clearedScenes.filter((n) => n >= 1 && n <= 10).length;
       const act2Count = storyProgress.clearedScenes.filter((n) => n >= 11 && n <= 20).length;
+      const act3Count = storyProgress.clearedScenes.filter((n) => n >= 21 && n <= 30).length;
       if (titleEl) {
-        titleEl.textContent = activeStoryAct === 2
-          ? (lang === "ru" ? "Сюжет · NO QUARTER" : "Story · NO QUARTER")
-          : (lang === "ru" ? "Сюжет · BLIND DUELS" : "Story · BLIND DUELS");
+        titleEl.textContent = activeStoryAct === 3
+          ? (lang === "ru" ? "Сюжет · CITY GATES" : "Story · CITY GATES")
+          : activeStoryAct === 2
+            ? (lang === "ru" ? "Сюжет · NO QUARTER" : "Story · NO QUARTER")
+            : (lang === "ru" ? "Сюжет · BLIND DUELS" : "Story · BLIND DUELS");
       }
       if (progressEl) {
-        progressEl.textContent = activeStoryAct === 2 ? `${act2Count} / 10` : `${act1Count} / 10`;
+        progressEl.textContent = activeStoryAct === 3 ? `${act3Count} / 10` : (activeStoryAct === 2 ? `${act2Count} / 10` : `${act1Count} / 10`);
       }
       if (loreEl) {
-        if (activeStoryAct === 2) {
+        if (activeStoryAct === 3) {
+          loreEl.textContent = lang === "ru"
+            ? "Акт 3 — финальный штурм врат города. Враги на 10% сильнее, а локация меняется каждый раунд: Утёс ↔ Тибет! Босс 30-й сцены вооружён Рубиновой стрелой."
+            : "Act 3 is the final assault on the City Gates. Enemies are 10% stronger and the map swaps every round: Cliffs ↔ Tibet! The Scene 30 boss wields a Ruby Arrow.";
+        } else if (activeStoryAct === 2) {
           loreEl.textContent = lang === "ru"
             ? "Акт 2 проходит только в заснеженных горах Тибета. Порывы ветра, холод и элитные отряды стоят на пути к городу."
             : "Act 2 takes place exclusively in the snowy Tibet Peaks. High winds and elite squads guard the road to the city.";
@@ -5910,28 +6083,44 @@
         }
       }
       if (prizeEl) {
-        prizeEl.classList.toggle("show", activeStoryAct === 2);
-        prizeEl.textContent = lang === "ru"
-          ? "🏆 После прохождения Акта 2 (20/20) вы получите призы в GRAM / Stars!"
-          : "🏆 Complete Act 2 (20/20) to earn GRAM / Stars prizes!";
+        prizeEl.classList.toggle("show", activeStoryAct === 2 || activeStoryAct === 3);
+        prizeEl.textContent = activeStoryAct === 3
+          ? (lang === "ru"
+            ? "🏆 Покори все 30 сцен — за победу можно выигрывать GRAM и другие призы!"
+            : "🏆 Conquer all 30 scenes — win GRAM and other prizes!")
+          : (lang === "ru"
+            ? "🏆 Вы можете выигрывать GRAM и другие призы за прохождение Акта 2!"
+            : "🏆 You can win GRAM and other prizes for completing Act 2!");
       }
       if (bonusEl) {
-        if (activeStoryAct === 2) {
-          if (storyProgress.act2Cleared) {
+        if (activeStoryAct === 3) {
+          if (storyProgress.act3Cleared) {
             bonusEl.classList.add("unlocked");
             bonusEl.textContent = lang === "ru"
-              ? "Акт 2 пройден! Палач NO QUARTER повержен!"
-              : "Act 2 Complete! NO QUARTER Executioner defeated!";
-          } else if (channelSubscribed && act2Unlocked) {
+              ? "Акт 3 пройден! Повелитель Пепла повержен, город покорён!"
+              : "Act 3 Complete! Ash Sovereign defeated, city conquered!";
+          } else if (channelSubscribed && act3Unlocked) {
             bonusEl.classList.add("unlocked");
             bonusEl.textContent = lang === "ru"
-              ? "Акт 2 открыт · Карта: Тибет"
-              : "Act 2 unlocked · Map: Tibet";
+              ? "Акт 3 открыт · Карта меняется: Утёс ↔ Тибет"
+              : "Act 3 unlocked · Rotating maps: Cliffs ↔ Tibet";
           } else {
             bonusEl.classList.remove("unlocked");
             bonusEl.textContent = lang === "ru"
-              ? `Для входа в Акт 2: подписка на ${REQUIRED_CHANNEL_HANDLE} + ${ACT2_UNLOCK_GRAM} GRAM`
-              : `To unlock Act 2: subscribe to ${REQUIRED_CHANNEL_HANDLE} + ${ACT2_UNLOCK_GRAM} GRAM`;
+              ? `Для входа в Акт 3: подписка на ${REQUIRED_CHANNEL_HANDLE} + ${ACT3_UNLOCK_GRAM} GRAM`
+              : `To unlock Act 3: subscribe to ${REQUIRED_CHANNEL_HANDLE} + ${ACT3_UNLOCK_GRAM} GRAM`;
+          }
+        } else if (activeStoryAct === 2) {
+          if (storyProgress.act2Cleared) {
+            bonusEl.classList.add("unlocked");
+            bonusEl.textContent = lang === "ru"
+              ? "Награда Акта 2 активна: вампиризм 5%, +20 HP и +5 к урону навсегда!"
+              : "Act 2 Reward Active: 5% vampirism, +20 HP & +5 dmg permanently!";
+          } else {
+            bonusEl.classList.toggle("unlocked", channelSubscribed && act2Unlocked);
+            bonusEl.textContent = lang === "ru"
+              ? "Награда за Акт 2 (20/20): навсегда вампиризм 5% (отхил при каждом попадании), +20 HP и +5 к урону!"
+              : "Act 2 Reward (20/20): permanent 5% vampirism (heal on hit), +20 HP & +5 damage!";
           }
         } else if (storyProgress.act1Cleared) {
           bonusEl.classList.add("unlocked");
@@ -5950,7 +6139,8 @@
       if (gateEl) {
         const needAct1Gate = activeStoryAct === 1 && !channelSubscribed;
         const needAct2Gate = activeStoryAct === 2 && (!channelSubscribed || !act2Unlocked);
-        if (needAct1Gate || needAct2Gate) {
+        const needAct3Gate = activeStoryAct === 3 && (!channelSubscribed || !act3Unlocked);
+        if (needAct1Gate || needAct2Gate || needAct3Gate) {
           gateEl.innerHTML = "";
           const gCard = document.createElement("div");
           gCard.className = "story-gate-card";
@@ -5959,7 +6149,9 @@
           gTitle.className = "story-gate-title";
           gTitle.textContent = activeStoryAct === 1
             ? (lang === "ru" ? "Чтобы открыть Акт 1, подпишись на канал:" : "Subscribe to unlock Act 1:")
-            : (lang === "ru" ? "Чтобы открыть Акт 2 (NO QUARTER):" : "Complete to unlock Act 2 (NO QUARTER):");
+            : activeStoryAct === 2
+              ? (lang === "ru" ? "Чтобы открыть Акт 2 (NO QUARTER):" : "Complete to unlock Act 2 (NO QUARTER):")
+              : (lang === "ru" ? "Чтобы открыть Акт 3 (CITY GATES):" : "Complete to unlock Act 3 (CITY GATES):");
           gCard.appendChild(gTitle);
 
           // Step 1: Channel subscription (@archer_pvp)
@@ -5990,24 +6182,29 @@
             gCard.appendChild(subBtns);
           }
 
-          // Step 2 (Act 2 only): 3 GRAM payment
-          if (activeStoryAct === 2) {
+          // Step 2 (Act 2 & Act 3): 3 GRAM payment
+          if (activeStoryAct === 2 || activeStoryAct === 3) {
+            const isAct3 = activeStoryAct === 3;
+            const unlockedFlag = isAct3 ? act3Unlocked : act2Unlocked;
+            const gramPrice = isAct3 ? ACT3_UNLOCK_GRAM : ACT2_UNLOCK_GRAM;
             const payRow = document.createElement("div");
-            payRow.className = `story-gate-row ${act2Unlocked ? "done" : ""}`;
-            payRow.innerHTML = `<span>${act2Unlocked ? "✅" : "💎"} ${lang === "ru" ? `Оплата доступа (${ACT2_UNLOCK_GRAM} GRAM)` : `Access fee (${ACT2_UNLOCK_GRAM} GRAM)`}</span><span>${act2Unlocked ? (lang === "ru" ? "Оплачено" : "Paid") : `${ACT2_UNLOCK_GRAM} GRAM`}</span>`;
+            payRow.className = `story-gate-row ${unlockedFlag ? "done" : ""}`;
+            payRow.innerHTML = `<span>${unlockedFlag ? "✅" : "💎"} ${lang === "ru" ? `Оплата доступа (${gramPrice} GRAM)` : `Access fee (${gramPrice} GRAM)`}</span><span>${unlockedFlag ? (lang === "ru" ? "Оплачено" : "Paid") : `${gramPrice} GRAM`}</span>`;
             gCard.appendChild(payRow);
 
-            if (!act2Unlocked) {
+            if (!unlockedFlag) {
               const payBtn = document.createElement("button");
               payBtn.type = "button";
               payBtn.className = "story-gate-btn gram";
-              payBtn.textContent = lang === "ru" ? `💎 Открыть Акт 2 · ${ACT2_UNLOCK_GRAM} GRAM` : `💎 Unlock Act 2 · ${ACT2_UNLOCK_GRAM} GRAM`;
+              payBtn.textContent = lang === "ru"
+                ? `💎 Открыть Акт ${isAct3 ? 3 : 2} · ${gramPrice} GRAM`
+                : `💎 Unlock Act ${isAct3 ? 3 : 2} · ${gramPrice} GRAM`;
               payBtn.addEventListener("click", () => {
                 payWithGram({
-                  amountGram: ACT2_UNLOCK_GRAM,
-                  sku: "story_act2",
-                  reason: "story_act2",
-                  onSuccess: unlockStoryAct2
+                  amountGram: gramPrice,
+                  sku: isAct3 ? "story_act3" : "story_act2",
+                  reason: isAct3 ? "story_act3" : "story_act2",
+                  onSuccess: isAct3 ? unlockStoryAct3 : unlockStoryAct2
                 });
               });
               gCard.appendChild(payBtn);
@@ -6028,23 +6225,20 @@
       }
 
       if (!list) return;
-      if (activeStoryAct === 3) {
-        if (gateEl) gateEl.innerHTML = "";
-        list.innerHTML = `<div class="story-soon-box"><div class="shop-soon-pill">SOON</div><p>${
-          lang === "ru"
-            ? "Финальные 10 дуэлей — стены, улицы и панорама города — появятся в следующем обновлении."
-            : "The final 10 duels — city walls, streets and panorama — will arrive in a future update."
-        }</p></div>`;
-        return;
-      }
-      const scenes = activeStoryAct === 2 ? STORY_ACT2_SCENES : STORY_ACT1_SCENES;
-      const actAllowed = activeStoryAct === 2 ? (channelSubscribed && act2Unlocked) : channelSubscribed;
+      const scenes = activeStoryAct === 3
+        ? STORY_ACT3_SCENES
+        : (activeStoryAct === 2 ? STORY_ACT2_SCENES : STORY_ACT1_SCENES);
+      const actAllowed = activeStoryAct === 3
+        ? (channelSubscribed && act3Unlocked)
+        : (activeStoryAct === 2 ? (channelSubscribed && act2Unlocked) : channelSubscribed);
       const frag = document.createDocumentFragment();
       scenes.forEach((sc) => {
         const cleared = storyProgress.clearedScenes.includes(sc.id);
-        const seqUnlocked = activeStoryAct === 2
-          ? (sc.id === 11 || storyProgress.clearedScenes.includes(sc.id - 1))
-          : (sc.id === 1 || storyProgress.clearedScenes.includes(sc.id - 1) || sc.id <= storyProgress.bestScene);
+        const seqUnlocked = activeStoryAct === 3
+          ? (sc.id === 21 || storyProgress.clearedScenes.includes(sc.id - 1))
+          : activeStoryAct === 2
+            ? (sc.id === 11 || storyProgress.clearedScenes.includes(sc.id - 1))
+            : (sc.id === 1 || storyProgress.clearedScenes.includes(sc.id - 1) || sc.id <= storyProgress.bestScene);
         const unlocked = actAllowed && seqUnlocked;
         const card = document.createElement("div");
         card.className = `story-scene-card ${cleared ? "cleared" : (unlocked ? "unlocked" : "locked")}`;
@@ -6215,7 +6409,7 @@
       const actBtns = document.querySelectorAll("#storyActTabs .story-act-btn");
       if (actBtns[0]) actBtns[0].innerHTML = `${lang === "ru" ? "Акт 1" : "Act 1"}<small>BLIND DUELS</small>`;
       if (actBtns[1]) actBtns[1].innerHTML = `${lang === "ru" ? "Акт 2" : "Act 2"}<small>NO QUARTER</small>`;
-      if (actBtns[2]) actBtns[2].innerHTML = `${lang === "ru" ? "Акт 3" : "Act 3"}<small>SOON</small>`;
+      if (actBtns[2]) actBtns[2].innerHTML = `${lang === "ru" ? "Акт 3" : "Act 3"}<small>CITY GATES</small>`;
       syncMusicButton(); syncLivesUI(); syncWalletUI(); syncWindUI(false); updateHud(); renderLeaderboard(); renderShop(); renderOwnedItemsPanel();
       if (typeof renderProfilePage === "function") renderProfilePage();
       if (typeof renderStoryPage === "function") renderStoryPage();
@@ -6786,6 +6980,26 @@
       const sh = getActiveShooter();
       scoutBtnEl.classList.toggle("show", isAim);
       scoutBtnEl.classList.toggle("active", scoutOverview && isAim);
+      const arrowWrap = document.getElementById("arrowSwitchWrap");
+      const canUseRuby = isItemOwned("arrow_ruby_glow") && gear.arrow === "ruby_glow";
+      const showArrowSwitch = isAim && currentTurn === "player" && canUseRuby;
+      if (arrowWrap) arrowWrap.classList.toggle("show", showArrowSwitch);
+      if (showArrowSwitch) {
+        const bBase = document.getElementById("arrowBtnBase");
+        const bRuby = document.getElementById("arrowBtnRuby");
+        const tBase = document.getElementById("arrowBtnBaseTxt");
+        const tRuby = document.getElementById("arrowBtnRubyTxt");
+        const hasExp = isItemOwned("bow_silver_explosive") && gear.bow === "silver_explosive";
+        if (tBase) tBase.textContent = hasExp ? (lang === "ru" ? "Взрывная" : "Explosive") : (lang === "ru" ? "Обычная" : "Regular");
+        const left = player.rubyArrowUsed ? 0 : 1;
+        if (tRuby) tRuby.textContent = lang === "ru" ? `Рубин (${left})` : `Ruby (${left})`;
+        if (left === 0 && selectedArrowType === "ruby") selectedArrowType = "base";
+        if (bBase) bBase.classList.toggle("active", selectedArrowType !== "ruby");
+        if (bRuby) {
+          bRuby.classList.toggle("active", selectedArrowType === "ruby" && left > 0);
+          bRuby.disabled = left === 0;
+        }
+      }
       const pct = Math.round(sh.pullPower * 100);
       powerWrapEl.classList.toggle("show", isAim && (drag.active || pct > 0));
       powerWrapEl.classList.toggle("peak", pct >= 85);
@@ -6822,8 +7036,34 @@
     }
 
     function repositionFightersForRound(resetHp = false, mover = null) {
+      // Initialize story/match fighter state FIRST so bot2 is active and positioned on the actual ground!
+      if (resetHp) {
+        clearRagdoll();
+        const pMax = getPlayerMaxHp();
+        player.maxHp = pMax; player.hp = pMax; player.dead = false;
+        player.armor = (isItemOwned("armor_silver") && gear.armor === "silver") ? makeSilverArmor() : null;
+        player.bowType = (isItemOwned("bow_silver_explosive") && gear.bow === "silver_explosive") ? "silver_explosive" : "";
+        player.rubyArrowAvailable = isItemOwned("arrow_ruby_glow") && gear.arrow === "ruby_glow";
+        player.rubyArrowUsed = false;
+        selectedArrowType = "base";
+        player.scale = 1; player.dmgMult = 1; player.capeColor = null; player.tipColor = null;
+
+        if (matchMode === "story") {
+          const sc = getCurrentStoryScene();
+          if (sc) applyStorySceneToEnemies(sc);
+        } else {
+          bot.maxHp = 100; bot.hp = 100; bot.dead = false; bot.armor = null; bot.bowType = "";
+          bot.rubyArrowAvailable = false; bot.rubyArrowUsed = false;
+          bot.scale = 1; bot.dmgMult = 1; bot.capeColor = null; bot.tipColor = null;
+          bot.diffKey = botDifficulty; bot.label = "";
+          if (bot2) { bot2.active = false; bot2.dead = true; bot2.hp = 0; bot2.rubyArrowAvailable = false; bot2.rubyArrowUsed = false; }
+        }
+        lastAimTrace = null; groundDecals.length = 0;
+      }
+
       const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;
       const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135;
+      const b2Min = ABYSS_CENTER + ABYSS_HALF_W + 76, b2Max = WORLD_WIDTH - 140;
 
       const moved = [];
       if (resetHp || !mover) {
@@ -6840,10 +7080,12 @@
         player.x = pX; bot.x = bX;
         moved.push(player, bot);
         if (bot2 && bot2.active) {
-          // Place second archer cleanly spaced on the right cliff
-          const spreadDir = bX > (rightMin + rightMax) * 0.5 ? -1 : 1;
-          const b2Target = Math.max(rightMin + 18, Math.min(rightMax - 18, bX + spreadDir * 112));
-          bot2.x = Math.abs(b2Target - bX) < 82 ? Math.max(rightMin + 18, Math.min(rightMax - 18, bX - spreadDir * 112)) : b2Target;
+          // Place second archer cleanly spaced and grounded on the right cliff
+          const spreadDir = bX > (b2Min + b2Max) * 0.5 ? -1 : 1;
+          const b2Target = Math.max(b2Min, Math.min(b2Max, bX + spreadDir * 116));
+          bot2.x = Math.abs(b2Target - bX) < 86
+            ? Math.max(b2Min, Math.min(b2Max, bX - spreadDir * 116))
+            : b2Target;
           moved.push(bot2);
         }
       } else if (mover === "player") {
@@ -6860,12 +7102,12 @@
           if (alive.length >= 2) {
             const b1x = pickStableX(effMin, rightMax - 80, bot.x, minMove * 0.7);
             bot.x = b1x;
-            const d2 = b1x > (effMin + rightMax) * 0.5 ? -112 : 112;
-            bot2.x = Math.max(rightMin + 16, Math.min(rightMax - 16, b1x + d2));
+            const d2 = b1x > (effMin + rightMax) * 0.5 ? -116 : 116;
+            bot2.x = Math.max(b2Min, Math.min(b2Max, b1x + d2));
             moved.push(bot, bot2);
           } else if (alive.length === 1) {
             const solo = alive[0];
-            solo.x = pickStableX(effMin, rightMax, solo.x, minMove);
+            solo.x = pickStableX(Math.max(b2Min, effMin), b2Max, solo.x, minMove);
             moved.push(solo);
           }
         } else {
@@ -6879,6 +7121,7 @@
       player.y = getGroundY(player.x);
       bot.y = getGroundY(bot.x);
       if (bot2 && bot2.active) {
+        bot2.x = Math.max(b2Min, Math.min(b2Max, bot2.x));
         bot2.facing = player.x <= bot2.x ? -1 : 1;
         bot2.y = getGroundY(bot2.x);
       }
@@ -6887,25 +7130,6 @@
         const sc = f.scale || 1;
         f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2) * sc; n.y = f.y - (93 - i * 7.2) * sc; });
         if (!resetHp) spawnReleaseSparks(f.x, f.y - 4, -Math.PI * 0.5, 0.55, true);
-      }
-      if (resetHp) {
-        clearRagdoll();
-        const pMax = getPlayerMaxHp();
-        player.maxHp = pMax; player.hp = pMax; player.dead = false;
-        player.armor = (isItemOwned("armor_silver") && gear.armor === "silver") ? makeSilverArmor() : null;
-        player.bowType = (isItemOwned("bow_silver_explosive") && gear.bow === "silver_explosive") ? "silver_explosive" : "";
-        player.scale = 1; player.dmgMult = 1; player.capeColor = null; player.tipColor = null;
-
-        if (matchMode === "story") {
-          const sc = getCurrentStoryScene();
-          if (sc) applyStorySceneToEnemies(sc);
-        } else {
-          bot.maxHp = 100; bot.hp = 100; bot.dead = false; bot.armor = null; bot.bowType = "";
-          bot.scale = 1; bot.dmgMult = 1; bot.capeColor = null; bot.tipColor = null;
-          bot.diffKey = botDifficulty; bot.label = "";
-          if (bot2) { bot2.active = false; bot2.dead = true; bot2.hp = 0; }
-        }
-        lastAimTrace = null; groundDecals.length = 0;
       }
       player.pullPower = 0; bot.pullPower = 0; player.drawProgress = 0; bot.drawProgress = 0;
       if (bot2) { bot2.pullPower = 0; bot2.drawProgress = 0; }
@@ -6993,10 +7217,13 @@
 
       if (matchMode === "story") {
         const sc = getCurrentStoryScene();
-        const isAct2 = sc && sc.id > 10;
-        document.getElementById("pointsHudText").textContent = isAct2
-          ? `${lang === "ru" ? "Акт 2 · Сцена" : "Act 2 · Scene"} ${sc.id}/20 · ${statusTxt}`
-          : `${lang === "ru" ? "Сцена" : "Scene"} ${sc ? sc.id : 1}/10 · ${statusTxt}`;
+        const isAct3 = sc && sc.id > 20;
+        const isAct2 = sc && sc.id > 10 && sc.id <= 20;
+        document.getElementById("pointsHudText").textContent = isAct3
+          ? `${lang === "ru" ? "Акт 3 · Сцена" : "Act 3 · Scene"} ${sc.id}/30 · ${statusTxt}`
+          : isAct2
+            ? `${lang === "ru" ? "Акт 2 · Сцена" : "Act 2 · Scene"} ${sc.id}/20 · ${statusTxt}`
+            : `${lang === "ru" ? "Сцена" : "Scene"} ${sc ? sc.id : 1}/10 · ${statusTxt}`;
       } else {
         document.getElementById("pointsHudText").textContent = matchMode === "pvp_local" ? `PvP · ${statusTxt}` : `${t().points}: ${points} · ${statusTxt}`;
       }
@@ -7010,6 +7237,7 @@
 
     function showMenu() {
       state = "MENU"; drag.active = false; drag.canceled = false; scoutOverview = false;
+      selectedArrowType = "base";
       slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; impactFlash = 0; camPullBlend = 0; urgentHapticFired = false;
       if (bot2) { bot2.active = false; bot2.dead = true; }
       botStaggerQueue = []; botStaggerTimer = 0; botTurnShooters = []; bossEnraged = false;
@@ -7017,6 +7245,7 @@
       bannerEl.classList.remove("urgent"); syncWindUI(false);
       if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
       scoutBtnEl.classList.remove("show"); powerWrapEl.classList.remove("show"); tutorialTipEl.classList.remove("show");
+      document.getElementById("arrowSwitchWrap")?.classList.remove("show");
       menuLayerEl.classList.remove("hidden"); syncLivesUI(); syncProfileFromServer({ force: false }); syncWalletUI(); syncMapUI(); updateHud(); renderLeaderboard(); fetchRemoteLeaderboard(); flushPendingMatches();
     }
 
@@ -7037,9 +7266,11 @@
     function startStoryScene(sceneId) {
       const sc = ALL_STORY_SCENES.find((s) => s.id === sceneId);
       if (!sc) return;
-      const isAct2 = sc.id > 10;
+      const isAct3 = sc.id > 20;
+      const isAct2 = sc.id > 10 && sc.id <= 20;
+      const targetAct = isAct3 ? 3 : (isAct2 ? 2 : 1);
       if (!channelSubscribed) {
-        activeStoryAct = isAct2 ? 2 : 1;
+        activeStoryAct = targetAct;
         renderStoryPage();
         openPage("storyPage");
         showToast(lang === "ru" ? `Сначала подпишись на ${REQUIRED_CHANNEL_HANDLE}` : `Subscribe to ${REQUIRED_CHANNEL_HANDLE} first`, "warn");
@@ -7052,11 +7283,19 @@
         showToast(lang === "ru" ? `Для Акта 2 требуется оплата ${ACT2_UNLOCK_GRAM} GRAM` : `Act 2 requires ${ACT2_UNLOCK_GRAM} GRAM unlock`, "warn");
         return;
       }
+      if (isAct3 && !act3Unlocked) {
+        activeStoryAct = 3;
+        renderStoryPage();
+        openPage("storyPage");
+        showToast(lang === "ru" ? `Для Акта 3 требуется оплата ${ACT3_UNLOCK_GRAM} GRAM` : `Act 3 requires ${ACT3_UNLOCK_GRAM} GRAM unlock`, "warn");
+        return;
+      }
       activeStorySceneId = sc.id;
-      activeStoryAct = isAct2 ? 2 : 1;
+      activeStoryAct = targetAct;
+      document.querySelectorAll("#storyActTabs .story-act-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.act) === targetAct));
       matchMode = "story";
       botDifficulty = sc.diff || "medium";
-      // Act 1 plays on Cliffs (Утёс); Act 2 plays exclusively on Tibet (Тибет)!
+      // Act 1 plays on Cliffs; Act 2 plays exclusively on Tibet; Act 3 starts on Cliffs and swaps every round!
       const targetMap = isAct2 ? "tibet" : "cliffs";
       currentMapId = targetMap;
       ABYSS_CENTER = MAPS[targetMap].abyssCenter;
@@ -7069,6 +7308,20 @@
     }
 
     scoutBtnEl.addEventListener("click", () => { if (state === "AIMING" && isHumanTurn()) { scoutOverview = !scoutOverview; syncAimUI(); } });
+    document.getElementById("arrowBtnBase")?.addEventListener("click", () => {
+      if (state !== "AIMING" || currentTurn !== "player") return;
+      selectedArrowType = "base";
+      triggerHaptic("light");
+      syncAimUI();
+    });
+    document.getElementById("arrowBtnRuby")?.addEventListener("click", () => {
+      if (state !== "AIMING" || currentTurn !== "player") return;
+      if (!isItemOwned("arrow_ruby_glow") || gear.arrow !== "ruby_glow" || player.rubyArrowUsed) return;
+      selectedArrowType = "ruby";
+      triggerHaptic("medium");
+      showToast(lang === "ru" ? "💎 Выбрана Рубиновая стрела (1 выстрел)" : "💎 Ruby Glowing Arrow selected (1 shot)", "ok");
+      syncAimUI();
+    });
 
     function solveTwoBoneIK(rx, ry, tx, ty, l1, l2, bendDir) {
       const dx = tx - rx, dy = ty - ry, d = Math.max(Math.abs(l1 - l2) + 0.001, Math.min((l1 + l2) * 0.992, Math.hypot(dx, dy)));
@@ -7252,6 +7505,42 @@
       deadTarget = null; lastHitTarget = null;
       botStaggerQueue = []; botStaggerTimer = 0;
       lastShotMissed = false; pruneExpiredArrows(); bannerEl.classList.remove("urgent");
+      const activeSc = matchMode === "story" ? getCurrentStoryScene() : null;
+      if (activeSc && activeSc.switchMapEachRound) {
+        const nextMap = roundNumber % 2 === 1 ? "cliffs" : "tibet";
+        if (nextMap !== currentMapId) {
+          currentMapId = nextMap;
+          ABYSS_CENTER = MAPS[nextMap].abyssCenter;
+          ABYSS_HALF_W = MAPS[nextMap].abyssHalfW;
+          rebuildVisualCaches();
+          for (let i = stuckArrows.length - 1; i >= 0; i--) {
+            if (!stuckArrows[i].targetId) stuckArrows.splice(i, 1);
+          }
+          syncMapUI();
+          if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
+          // Re-ground all fighters safely on the new map's cliffs
+          const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;
+          const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135;
+          const b2Min = ABYSS_CENTER + ABYSS_HALF_W + 76, b2Max = WORLD_WIDTH - 140;
+          player.x = Math.max(leftMin, Math.min(leftMax, player.x));
+          bot.x = Math.max(rightMin, Math.min(rightMax, bot.x));
+          player.y = getGroundY(player.x);
+          bot.y = getGroundY(bot.x);
+          const groundList = [player, bot];
+          if (bot2 && bot2.active) {
+            bot2.x = Math.max(b2Min, Math.min(b2Max, bot2.x));
+            bot2.y = getGroundY(bot2.x);
+            groundList.push(bot2);
+          }
+          for (const f of groundList) {
+            const fsc = f.scale || 1;
+            f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2) * fsc; n.y = f.y - (93 - i * 7.2) * fsc; });
+          }
+          showToast(lang === "ru"
+            ? `Локация: ${nextMap === "tibet" ? "Тибет" : "Утёс"}`
+            : `Map: ${nextMap === "tibet" ? "Tibet" : "Cliffs"}`, "ok");
+        }
+      }
       if (roundNumber > 1) repositionFightersForRound(false, turn);
       if (turn === "player") player.drawProgress = 0;
       else {
@@ -7338,12 +7627,24 @@
       const speed = 11.8 + power * 14.8, launchAngle = shooter.facing === 1 ? aimAngle : Math.PI - aimAngle;
       const sx = shooter.x + shooter.facing * 36 * sc;
       const sy = shooter.y - 88 * sc;
+      const isRuby = shooter.id === "player"
+        ? (selectedArrowType === "ruby" && isItemOwned("arrow_ruby_glow") && gear.arrow === "ruby_glow" && !shooter.rubyArrowUsed)
+        : Boolean(shooter.rubyArrowAvailable && !shooter.rubyArrowUsed);
+      if (isRuby) {
+        shooter.rubyArrowUsed = true;
+        if (shooter.id === "player") {
+          selectedArrowType = "base";
+        } else {
+          showToast(lang === "ru" ? "💎 Босс выпустил Рубиновую стрелу!" : "💎 Boss fired the Ruby Glowing Arrow!", "warn");
+        }
+      }
       const newAr = {
         active: true,
         owner: shooter.id === "player" ? "player" : "bot",
         shooterId: shooter.id,
         power,
-        explosive: shooter.bowType === "silver_explosive",
+        explosive: !isRuby && shooter.bowType === "silver_explosive",
+        rubyGlow: isRuby,
         dmgMult: shooter.dmgMult || 1,
         x: sx, y: sy, prevX: sx, prevY: sy,
         vx: Math.cos(launchAngle) * speed, vy: Math.sin(launchAngle) * speed,
@@ -7365,9 +7666,9 @@
 
       shooter.pullPower = 0; shooter.recoil = power >= 0.85 ? 1.7 : 1.25; shooter.stringTwang = 1.0;
       shooter.capeNodes.forEach((n, i) => { n.x -= shooter.facing * (18 - i * 2.2) * Math.min(1.4, sc); });
-      screenShake = Math.max(screenShake, power >= 0.85 ? 9.0 : 5.2);
-      spawnReleaseSparks(sx, sy, launchAngle, power, false, newAr.explosive ? "#e2e8f0" : (shooter.id === "player" ? skin.tip : "#fca5a5"));
-      playSfx("shoot"); if (shooter.id === "player") triggerHaptic(power >= 0.85 ? "heavy" : "medium");
+      screenShake = Math.max(screenShake, isRuby ? 11.5 : (power >= 0.85 ? 9.0 : 5.2));
+      spawnReleaseSparks(sx, sy, launchAngle, isRuby ? 1 : power, false, isRuby ? "#f43f5e" : (newAr.explosive ? "#e2e8f0" : (shooter.id === "player" ? skin.tip : "#fca5a5")));
+      playSfx("shoot"); if (shooter.id === "player") triggerHaptic(power >= 0.85 || isRuby ? "heavy" : "medium");
     }
 
     function shootArrow(shooter, opts = {}) {
@@ -7932,6 +8233,61 @@
       arrow.active = false; arrow.trail = []; flightLaunchBoost = 0;
     }
 
+    function applyPlayerVampirism() {
+      if (!hasPlayerVampirism() || player.dead || player.hp <= 0) return 0;
+      const pMax = player.maxHp || getPlayerMaxHp();
+      if (player.hp >= pMax) return 0;
+      const heal = Math.max(1, Math.round(pMax * 0.05));
+      const actual = Math.min(heal, pMax - player.hp);
+      if (actual <= 0) return 0;
+      player.hp = Math.min(pMax, player.hp + actual);
+      floatingTexts.push({
+        x: player.x,
+        y: player.y - 148 * (player.scale || 1),
+        text: `+${actual} HP`,
+        isHead: false, small: true, color: "#4ade80", life: 88, maxLife: 88
+      });
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 2.2;
+        const spd = 1.2 + Math.random() * 2.8;
+        sparkParticles.push({
+          x: player.x + (Math.random() - 0.5) * 24,
+          y: player.y - 68 + (Math.random() - 0.5) * 32,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8,
+          r: 1.8 + Math.random() * 2.2, life: 22, maxLife: 22,
+          color: i % 2 === 0 ? "#4ade80" : "#bbf7d0"
+        });
+      }
+      return actual;
+    }
+
+    function applyRubyArrowHit(target, zone, hitX, hitY) {
+      let armorDmg = 0;
+      let armorBroke = false;
+      if (target.armor && Number(target.armor[zone] || 0) > 0) {
+        const maxKey = zone === "head" ? "maxHead" : (zone === "body" ? "maxBody" : "maxLegs");
+        const maxZone = Number(target.armor[maxKey] || (zone === "legs" ? 20 : 30));
+        const breakAmt = Math.ceil(maxZone * 0.5);
+        armorDmg = Math.min(target.armor[zone], breakAmt);
+        target.armor[zone] = Math.max(0, target.armor[zone] - armorDmg);
+        armorBroke = target.armor[zone] === 0;
+        playSfx("armor");
+      }
+      const hpDmg = Math.max(1, Math.round((target.maxHp || 100) * 0.30));
+      target.hp = Math.max(0, target.hp - hpDmg);
+      impactRings.push({ x: hitX, y: hitY, r: 8, maxR: 92, life: 24, maxLife: 24, color: "#f43f5e", bold: true, fill: true });
+      for (let i = 0; i < 28; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.2 + Math.random() * 6.8;
+        sparkParticles.push({
+          x: hitX, y: hitY, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.6,
+          r: 1.8 + Math.random() * 3.0, life: 20 + Math.floor(Math.random() * 16), maxLife: 36,
+          color: i % 3 === 0 ? "#fff1f2" : (i % 3 === 1 ? "#f43f5e" : "#fb7185")
+        });
+      }
+      return { hpDmg, armorDmg, armorBroke };
+    }
+
     function applyZoneDamage(target, zone, rawDmg, hitX, hitY) {
       if (target.armor && Number(target.armor[zone] || 0) > 0) {
         const halfArmor = Math.ceil(rawDmg * 0.5);
@@ -7999,6 +8355,7 @@
           }
         }
       }
+      if (anyBlastHit && ownerId === "player" && !directTarget) applyPlayerVampirism();
       updateHud();
       return anyBlastHit;
     }
@@ -8012,17 +8369,19 @@
         impactFlash = 0.5;
         impactFlashColor = "kill";
         playSfx("windshift");
+        const sc = getCurrentStoryScene();
+        const bName = sc ? (lang === "ru" ? sc.titleRu : sc.titleEn) : (lang === "ru" ? "Босс" : "Boss");
         floatingTexts.push({
           x: bot.x, y: bot.y - 175 * (bot.scale || 1),
           text: lang === "ru" ? "ЯРОСТЬ! ТЕМП ↑" : "ENRAGED! FASTER!",
           isHead: true, color: "#fb7185", life: 110, maxLife: 110
         });
-        showToast(lang === "ru" ? "Палач впал в ярость — темп выстрелов вырос!" : "Executioner enraged — faster shots!", "warn");
+        showToast(lang === "ru" ? `${bName} впал в ярость — темп выстрелов вырос!` : `${bName} enraged — faster shots!`, "warn");
       }
     }
 
     function updateArrow() {
-      // Staggered dual-enemy fire (Act 2 scenes 11, 15, 18, 19)
+      // Staggered dual-enemy fire (Act 2 & Act 3)
       if (botStaggerQueue.length > 0) {
         botStaggerTimer -= slowMoScale;
         if (botStaggerTimer <= 0) {
@@ -8055,13 +8414,15 @@
         ar.vy += GRAVITY * dt; ar.x += ar.vx * dt; ar.y += ar.vy * dt;
         ar.angle = Math.atan2(ar.vy, ar.vx);
 
-        if (ar.power >= 0.75 && Math.random() < 0.48) {
+        if ((ar.rubyGlow || ar.power >= 0.75) && Math.random() < (ar.rubyGlow ? 0.85 : 0.48)) {
           sparkParticles.push({
             x: ar.x - Math.cos(ar.angle) * 14,
             y: ar.y - Math.sin(ar.angle) * 14,
-            vx: (Math.random() - 0.5) * 0.9, vy: (Math.random() - 0.5) * 0.9,
-            r: 1.1 + Math.random() * 1.4, life: 14, maxLife: 14,
-            color: ar.explosive ? "#fde68a" : (ar.owner === "player" ? skin.tip : "#f87171")
+            vx: (Math.random() - 0.5) * (ar.rubyGlow ? 1.8 : 0.9),
+            vy: (Math.random() - 0.5) * (ar.rubyGlow ? 1.8 : 0.9),
+            r: ar.rubyGlow ? (1.8 + Math.random() * 2.2) : (1.1 + Math.random() * 1.4),
+            life: ar.rubyGlow ? 20 : 14, maxLife: ar.rubyGlow ? 20 : 14,
+            color: ar.rubyGlow ? (Math.random() < 0.4 ? "#fff1f2" : "#f43f5e") : (ar.explosive ? "#fde68a" : (ar.owner === "player" ? skin.tip : "#f87171"))
           });
         }
 
@@ -8073,9 +8434,12 @@
         }
 
         if (hit && hitTarget) {
+          const isRuby = Boolean(ar.rubyGlow);
           const baseDmg = ar.owner === "player" ? (DMG[hit.zone] + getPlayerDmgBonus()) : Math.round(DMG[hit.zone] * (ar.dmgMult || 1));
-          const res = applyZoneDamage(hitTarget, hit.zone, baseDmg, hit.hitX, hit.hitY);
-          hitTarget.recoil = 1.45; lastHitTarget = hitTarget;
+          const res = isRuby
+            ? applyRubyArrowHit(hitTarget, hit.zone, hit.hitX, hit.hitY)
+            : applyZoneDamage(hitTarget, hit.zone, baseDmg, hit.hitX, hit.hitY);
+          hitTarget.recoil = isRuby ? 1.75 : 1.45; lastHitTarget = hitTarget;
           const isHead = hit.zone === "head";
           if (isHead) hitIsHead = true;
           anyHit = true;
@@ -8085,16 +8449,19 @@
             dx: hit.hitX + Math.cos(ar.angle) * 5 - hitTarget.x,
             dy: hit.hitY + Math.sin(ar.angle) * 5 - hitTarget.y,
             angle: ar.angle,
-            tipColor: ar.explosive ? "#e2e8f0" : (ar.owner === "player" ? skin.tip : "#f87171"),
+            tipColor: isRuby ? "#f43f5e" : (ar.explosive ? "#e2e8f0" : (ar.owner === "player" ? skin.tip : "#f87171")),
+            rubyGlow: isRuby,
             expiresRound: roundNumber + 2,
             swayPhase: Math.random() * Math.PI * 2
           });
-          spawnBlood(hit.hitX, hit.hitY, ar.vx, ar.vy, hit.zone);
+          spawnBlood(hit.hitX, hit.hitY, ar.vx, ar.vy, isRuby ? "head" : hit.zone);
 
-          const labelTxt = res.armorDmg > 0
-            ? `${t().zones[hit.zone]} -${res.hpDmg} (${lang === "ru" ? "броня" : "armor"} -${res.armorDmg})`
-            : `${t().zones[hit.zone]} -${res.hpDmg}`;
-          floatingTexts.push({ x: hit.hitX, y: hit.hitY - 22, text: labelTxt, isHead: isHead || hitTarget.hp <= 0, life: 86, maxLife: 86 });
+          const labelTxt = isRuby
+            ? `${lang === "ru" ? "РУБИН" : "RUBY"} -${res.hpDmg} (30%)${res.armorDmg > 0 ? ` · ${lang === "ru" ? "щит" : "shield"} -${res.armorDmg}` : ""}`
+            : res.armorDmg > 0
+              ? `${t().zones[hit.zone]} -${res.hpDmg} (${lang === "ru" ? "броня" : "armor"} -${res.armorDmg})`
+              : `${t().zones[hit.zone]} -${res.hpDmg}`;
+          floatingTexts.push({ x: hit.hitX, y: hit.hitY - 22, text: labelTxt, isHead: isRuby || isHead || hitTarget.hp <= 0, color: isRuby ? "#fda4af" : undefined, life: 92, maxLife: 92 });
           if (res.armorBroke) {
             floatingTexts.push({
               x: hit.hitX, y: hit.hitY - 48,
@@ -8102,6 +8469,7 @@
               isHead: false, small: true, color: "#cbd5e1", life: 92, maxLife: 92
             });
           }
+          if (ar.owner === "player") applyPlayerVampirism();
           if (hitTarget.hp <= 0) {
             hitTarget.dead = true; deadTarget = hitTarget; spawnRagdollAt(hitTarget, ar.vx);
             hitIsKill = true;
@@ -8112,16 +8480,16 @@
           }
           ar.active = false;
           lastBanner = labelTxt + (ar.explosive ? " · +15" : "");
-          if (isHead || hitTarget.hp <= 0) {
-            hitstopFrames = 5; screenShake = 15;
-            impactFlash = hitTarget.hp <= 0 ? 0.62 : 0.42;
-            impactFlashColor = hitTarget.hp <= 0 ? "kill" : "head";
-            playSfx(isHead ? "headshot" : "hit");
+          if (isRuby || isHead || hitTarget.hp <= 0) {
+            hitstopFrames = isRuby ? 6 : 5; screenShake = isRuby ? 18 : 15;
+            impactFlash = hitTarget.hp <= 0 ? 0.62 : (isRuby ? 0.55 : 0.42);
+            impactFlashColor = hitTarget.hp <= 0 || isRuby ? "kill" : "head";
+            playSfx(isHead ? "headshot" : (isRuby ? "explode" : "hit"));
           } else {
             hitstopFrames = 2; screenShake = Math.max(screenShake, 8);
             playSfx("hit");
           }
-          if (ar.owner === "player") triggerHaptic(isHead || hitTarget.hp <= 0 ? "heavy" : "medium");
+          if (ar.owner === "player") triggerHaptic(isRuby || isHead || hitTarget.hp <= 0 ? "heavy" : "medium");
           updateHud();
           continue;
         }
@@ -8135,7 +8503,8 @@
             const stickY = hitWallSide ? ar.y : gy;
             stuckArrows.push({
               targetId: null, dx: stickX, dy: stickY, angle: ar.angle,
-              tipColor: ar.explosive ? "#e2e8f0" : (ar.owner === "player" ? skin.tip : "#f87171"),
+              tipColor: ar.rubyGlow ? "#f43f5e" : (ar.explosive ? "#e2e8f0" : (ar.owner === "player" ? skin.tip : "#f87171")),
+              rubyGlow: Boolean(ar.rubyGlow),
               expiresRound: roundNumber + 2, swayPhase: 0
             });
             if (ar.explosive) {
@@ -8146,11 +8515,11 @@
                 if (player.hp <= 0 || getAliveEnemies().length === 0) hitIsKill = true;
               }
             } else {
-              spawnReleaseSparks(stickX, stickY, -ar.angle, 0.45, true);
+              spawnReleaseSparks(stickX, stickY, -ar.angle, 0.45, true, ar.rubyGlow ? "#f43f5e" : null);
               impactRings.push({
-                x: stickX, y: stickY, r: 4, maxR: currentMapId === "tibet" ? 32 : 26,
+                x: stickX, y: stickY, r: 4, maxR: ar.rubyGlow ? 42 : (currentMapId === "tibet" ? 32 : 26),
                 life: 14, maxLife: 14,
-                color: currentMapId === "tibet" ? "rgba(240,249,255,0.82)" : "rgba(224,242,254,0.65)"
+                color: ar.rubyGlow ? "rgba(244,63,94,0.88)" : (currentMapId === "tibet" ? "rgba(240,249,255,0.82)" : "rgba(224,242,254,0.65)")
               });
               playSfx(currentMapId === "tibet" ? "snow" : "rock");
             }
@@ -9507,7 +9876,7 @@
       ctx.restore();
     }
 
-    function drawBowWithString(pullAmount, showArrow, tipColor, twang = 0, isPeak = false, isSilverExplosive = false) {
+    function drawBowWithString(pullAmount, showArrow, tipColor, twang = 0, isPeak = false, isSilverExplosive = false, isRubyArrow = false) {
       const pull = Math.max(0, Math.min(24, pullAmount));
       const flex = pull * 0.22;
       const lenBonus = isSilverExplosive ? 8.5 : 0;
@@ -9518,8 +9887,8 @@
       const nockX = 24 - pull * 1.15 + vib;
 
       // Thin crisp taut bowstring
-      ctx.strokeStyle = isSilverExplosive ? (isPeak ? "#fde68a" : "#e2e8f0") : (isPeak ? "#fef08a" : "rgba(226, 232, 240, 0.78)");
-      ctx.lineWidth = isSilverExplosive ? 1.45 : 1.2;
+      ctx.strokeStyle = isRubyArrow ? "#fda4af" : (isSilverExplosive ? (isPeak ? "#fde68a" : "#e2e8f0") : (isPeak ? "#fef08a" : "rgba(226, 232, 240, 0.78)"));
+      ctx.lineWidth = isSilverExplosive || isRubyArrow ? 1.45 : 1.2;
       ctx.beginPath();
       ctx.moveTo(tipX, -tipY);
       ctx.lineTo(nockX, 0);
@@ -9580,7 +9949,7 @@
       }
 
       // Tip finials
-      ctx.fillStyle = isSilverExplosive ? "#f8fafc" : tipColor;
+      ctx.fillStyle = isRubyArrow ? "#f43f5e" : (isSilverExplosive ? "#f8fafc" : tipColor);
       ctx.beginPath();
       ctx.arc(tipX - (isSilverExplosive ? 3 : 1.2), -tipY - (isSilverExplosive ? 2 : 1), isSilverExplosive ? 2.4 : 1.5, 0, Math.PI * 2);
       ctx.arc(tipX - (isSilverExplosive ? 3 : 1.2), tipY + (isSilverExplosive ? 2 : 1), isSilverExplosive ? 2.4 : 1.5, 0, Math.PI * 2);
@@ -9588,7 +9957,17 @@
 
       if (showArrow) {
         const ax = nockX + 27;
-        if (isPeak || isSilverExplosive) {
+        if (isRubyArrow) {
+          const pulse = 15 + Math.sin(timeSec * 14) * 3.5;
+          const glow = ctx.createRadialGradient(ax + 22, 0, 1, ax + 22, 0, pulse);
+          glow.addColorStop(0, "rgba(255, 241, 242, 0.96)");
+          glow.addColorStop(0.45, "rgba(244, 63, 94, 0.72)");
+          glow.addColorStop(1, "rgba(244, 63, 94, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(ax + 22, 0, pulse, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (isPeak || isSilverExplosive) {
           const glow = ctx.createRadialGradient(ax + 24, 0, 0.5, ax + 24, 0, isSilverExplosive ? 13 : 10);
           glow.addColorStop(0, isSilverExplosive ? "rgba(255, 255, 255, 0.92)" : "rgba(254, 240, 138, 0.72)");
           glow.addColorStop(0.5, isSilverExplosive ? "rgba(251, 146, 60, 0.45)" : "rgba(251, 146, 60, 0.22)");
@@ -9598,7 +9977,7 @@
           ctx.arc(ax + 24, 0, isSilverExplosive ? 13 : 10, 0, Math.PI * 2);
           ctx.fill();
         }
-        drawArrowShape(ax, 0, 0, isSilverExplosive ? "#e2e8f0" : tipColor);
+        drawArrowShape(ax, 0, 0, isRubyArrow ? "#f43f5e" : (isSilverExplosive ? "#e2e8f0" : tipColor));
       }
     }
 
@@ -9785,6 +10164,9 @@
       const tipColor = p.tipColor || (p.id === "player" ? skin.tip : "#f87171");
       const sc = p.scale || 1;
       const isSilverBow = p.bowType === "silver_explosive";
+      const isHoldingRuby = p.id === "player"
+        ? (selectedArrowType === "ruby" && isItemOwned("arrow_ruby_glow") && gear.arrow === "ruby_glow" && !p.rubyArrowUsed)
+        : Boolean(p.rubyArrowAvailable && !p.rubyArrowUsed);
       const armor = p.armor || null;
 
       if (p.dead) {
@@ -10118,7 +10500,7 @@
         ctx.save();
         ctx.translate(bowHand.ex - 12, bowHand.ey - 22);
         ctx.rotate(0.76);
-        drawBowWithString(0, false, tipColor, p.stringTwang, false, isSilverBow);
+        drawBowWithString(0, isHoldingRuby && p.id === "bot", tipColor, p.stringTwang, false, isSilverBow, isHoldingRuby);
         ctx.restore();
       } else {
         const pull = Math.min(p.pullPower * 24, 24);
@@ -10136,7 +10518,7 @@
         ctx.save();
         ctx.translate(pivotX, pivotY);
         ctx.rotate(p.aimAngle);
-        drawBowWithString(pull, true, tipColor, p.stringTwang, isPeakDraw, isSilverBow);
+        drawBowWithString(pull, true, tipColor, p.stringTwang, isPeakDraw, isSilverBow, isHoldingRuby);
         ctx.restore();
         drawStickLimb(pivotX - 1.5, pivotY, drawArmIK.jx, drawArmIK.jy, drawArmIK.ex, drawArmIK.ey, 5.1, 4.3, 0.14);
       }
@@ -10427,35 +10809,46 @@
       // 8. Flying arrows & layered glowing ribbon trails (supports synchronized 2-arrow volley!)
       for (const ar of activeArrows) {
         if (!ar.active) continue;
-        const isExp = Boolean(ar.explosive);
-        const trailColor = isExp ? "#e2e8f0" : (ar.owner === "player" ? skin.tip : "#f87171");
-        const coreColor = isExp ? "#fde68a" : (ar.owner === "player" ? "#f0f9ff" : "#fee2e2");
+        const isRuby = Boolean(ar.rubyGlow);
+        const isExp = !isRuby && Boolean(ar.explosive);
+        const trailColor = isRuby ? "#f43f5e" : (isExp ? "#e2e8f0" : (ar.owner === "player" ? skin.tip : "#f87171"));
+        const coreColor = isRuby ? "#fff1f2" : (isExp ? "#fde68a" : (ar.owner === "player" ? "#f0f9ff" : "#fee2e2"));
         if (ar.trail.length > 2) {
           ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
           for (let i = 1; i < ar.trail.length; i++) {
             const frac = i / ar.trail.length;
             const p0 = ar.trail[i - 1], p1 = ar.trail[i];
-            ctx.strokeStyle = isExp ? "#fb923c" : trailColor;
-            ctx.globalAlpha = frac * frac * (isExp ? 0.36 : 0.28);
-            ctx.lineWidth = (isExp ? 3.4 : 2.6) + frac * (isExp ? 11.5 : 9.5);
+            ctx.strokeStyle = isRuby ? "#e11d48" : (isExp ? "#fb923c" : trailColor);
+            ctx.globalAlpha = frac * frac * (isRuby ? 0.48 : (isExp ? 0.36 : 0.28));
+            ctx.lineWidth = (isRuby ? 4.4 : (isExp ? 3.4 : 2.6)) + frac * (isRuby ? 14 : (isExp ? 11.5 : 9.5));
             ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
 
             ctx.strokeStyle = trailColor;
-            ctx.globalAlpha = frac * 0.78;
-            ctx.lineWidth = 1.0 + frac * 3.4;
+            ctx.globalAlpha = frac * (isRuby ? 0.92 : 0.78);
+            ctx.lineWidth = (isRuby ? 1.5 : 1.0) + frac * (isRuby ? 4.2 : 3.4);
             ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
 
             if (frac > 0.35) {
               ctx.strokeStyle = coreColor;
               ctx.globalAlpha = (frac - 0.35) * 1.1;
-              ctx.lineWidth = 0.6 + frac * 1.4;
+              ctx.lineWidth = (isRuby ? 1.0 : 0.6) + frac * (isRuby ? 1.8 : 1.4);
               ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
             }
           }
           ctx.restore();
         }
-        drawArrowShape(ar.x, ar.y, ar.angle, isExp ? "#e2e8f0" : trailColor);
-        if (isExp) {
+        drawArrowShape(ar.x, ar.y, ar.angle, isRuby ? "#f43f5e" : (isExp ? "#e2e8f0" : trailColor));
+        if (isRuby) {
+          ctx.save();
+          const tx = ar.x + Math.cos(ar.angle) * 20, ty = ar.y + Math.sin(ar.angle) * 20;
+          const rg = ctx.createRadialGradient(tx, ty, 1, tx, ty, 14 + Math.sin(timeSec * 30) * 3);
+          rg.addColorStop(0, "rgba(255, 241, 242, 0.98)");
+          rg.addColorStop(0.5, "rgba(244, 63, 94, 0.72)");
+          rg.addColorStop(1, "rgba(244, 63, 94, 0)");
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.arc(tx, ty, 14 + Math.sin(timeSec * 30) * 3, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else if (isExp) {
           ctx.save();
           const tx = ar.x + Math.cos(ar.angle) * 20, ty = ar.y + Math.sin(ar.angle) * 20;
           ctx.fillStyle = "rgba(251, 146, 60, 0.75)";
@@ -10567,10 +10960,12 @@
               const firstClear = !storyProgress.clearedScenes.includes(sc.id);
               const act1WasCleared = Boolean(storyProgress.act1Cleared);
               const act2WasCleared = Boolean(storyProgress.act2Cleared);
+              const act3WasCleared = Boolean(storyProgress.act3Cleared);
               if (firstClear) storyProgress.clearedScenes.push(sc.id);
               if (sc.id >= storyProgress.bestScene && sc.id < STORY_MAX_SCENE) storyProgress.bestScene = sc.id + 1;
               let justClearedAct1 = false;
               let justClearedAct2 = false;
+              let justClearedAct3 = false;
               if (sc.id === 10 && !act1WasCleared) {
                 storyProgress.act1Cleared = true;
                 justClearedAct1 = true;
@@ -10579,8 +10974,12 @@
                 storyProgress.act2Cleared = true;
                 justClearedAct2 = true;
               }
+              if (sc.id === 30 && !act3WasCleared) {
+                storyProgress.act3Cleared = true;
+                justClearedAct3 = true;
+              }
               saveStoryProgress();
-              if (firstClear || justClearedAct1 || justClearedAct2) {
+              if (firstClear || justClearedAct1 || justClearedAct2 || justClearedAct3) {
                 syncStoryProgressToServer({ clearedScenes: storyProgress.clearedScenes });
               }
               if (firstClear) {
@@ -10591,19 +10990,25 @@
               recordTelemetry(`story_clear_${sc.id}`);
               triggerNotificationHaptic("success");
               playSfx("victory");
-              document.getElementById("resultTitle").textContent = justClearedAct2
-                ? (lang === "ru" ? "Акт 2 пройден!" : "Act 2 Complete!")
-                : justClearedAct1
-                  ? (lang === "ru" ? "Акт 1 пройден!" : "Act 1 Complete!")
-                  : (lang === "ru" ? `Сцена ${sc.id} пройдена!` : `Scene ${sc.id} Cleared!`);
-              document.getElementById("resultSub").textContent = justClearedAct2
-                ? (lang === "ru" ? "NO QUARTER повержен! Поздравляем — призы в GRAM / Stars ждут вас!" : "NO QUARTER defeated! Congrats — GRAM / Stars prizes await!")
-                : justClearedAct1
-                  ? (lang === "ru" ? "Награда навсегда: +20 HP и +5 к урону! Акт 2 открыт." : "Permanent reward: +20 HP & +5 dmg! Act 2 unlocked.")
-                  : (lang === "ru" ? (sc.outroRu || "Путь к городу открыт.") : (sc.outroEn || "The road to the city opens."));
+              document.getElementById("resultTitle").textContent = justClearedAct3
+                ? (lang === "ru" ? "Акт 3 пройден! Город покорён!" : "Act 3 Complete! City Conquered!")
+                : justClearedAct2
+                  ? (lang === "ru" ? "Акт 2 пройден!" : "Act 2 Complete!")
+                  : justClearedAct1
+                    ? (lang === "ru" ? "Акт 1 пройден!" : "Act 1 Complete!")
+                    : (lang === "ru" ? `Сцена ${sc.id} пройдена!` : `Scene ${sc.id} Cleared!`);
+              document.getElementById("resultSub").textContent = justClearedAct3
+                ? (lang === "ru" ? "Повелитель Пепла повержен! Все 30 сцен Anchor PVP пройдены!" : "Ash Sovereign defeated! All 30 Anchor PVP scenes cleared!")
+                : justClearedAct2
+                  ? (lang === "ru" ? "Награда навсегда: вампиризм 5%, +20 HP и +5 к урону! Вы можете выигрывать GRAM и другие призы!" : "Permanent reward: 5% vampirism, +20 HP & +5 dmg! You can win GRAM and other prizes!")
+                  : justClearedAct1
+                    ? (lang === "ru" ? "Награда навсегда: +20 HP и +5 к урону! Акт 2 открыт." : "Permanent reward: +20 HP & +5 dmg! Act 2 unlocked.")
+                    : (lang === "ru" ? (sc.outroRu || "Путь к городу открыт.") : (sc.outroEn || "The road to the city opens."));
               if (nextBtn) {
                 if (sc.id === 10) {
                   nextBtn.textContent = lang === "ru" ? "Акт 2 · Сцена 11" : "Act 2 · Scene 11";
+                } else if (sc.id === 20) {
+                  nextBtn.textContent = lang === "ru" ? "Акт 3 · Сцена 21" : "Act 3 · Scene 21";
                 } else if (sc.id < STORY_MAX_SCENE) {
                   nextBtn.textContent = lang === "ru" ? `Сцена ${sc.id + 1}` : `Scene ${sc.id + 1}`;
                 } else {
