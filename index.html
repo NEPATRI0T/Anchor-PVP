@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — BLIND DUELS v31.5</title>
+  <title>Anchor PVP — BLIND DUELS v32</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -1256,7 +1256,7 @@
       <div id="playerArmorHud" class="armor-hud-row"></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v31.5</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v32</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -1301,12 +1301,13 @@
     <button id="arrowBtnBase" class="arrow-switch-btn active" type="button">🏹 <span id="arrowBtnBaseTxt">Обычная</span></button>
     <button id="arrowBtnRuby" class="arrow-switch-btn ruby" type="button">💎 <span id="arrowBtnRubyTxt">Рубин (1)</span></button>
   </div>
+  <button id="pvpTimeoutBtn" type="button" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 18px);z-index:26;padding:10px 16px;border-radius:999px;border:1px solid rgba(52,211,153,0.6);background:rgba(6,78,59,0.94);color:#d1fae5;font-size:12px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,0.45);cursor:pointer;">⏱ Соперник не ходит · Засчитать победу</button>
 
   <!-- Многослойное меню v31 -->
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v31.5</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v32</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
@@ -1382,12 +1383,8 @@
           <span class="tag-pill" id="storySoonBadge">Акт 1</span>
         </button>
         <div class="sub-tabs">
-          <button id="openProfileBtn" class="tab-btn profile-accent" type="button">
-            <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#7dd3fc;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span id="tabProfileText">Профиль</span>
-          </button>
           <button id="openLeaderboardBtn" class="tab-btn" type="button">
-            <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#fde047;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#fde047;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             <span id="tabRatingText">Рейтинг</span>
           </button>
           <button id="openShopBtn" class="tab-btn shop-accent" type="button">
@@ -1401,6 +1398,10 @@
           <button id="openRulesBtn" class="tab-btn" type="button">
             <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#bae6fd;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             <span id="tabRulesText">Правила</span>
+          </button>
+          <button id="openProfileBtn" class="tab-btn profile-accent" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#7dd3fc;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span id="tabProfileText">Профиль</span>
           </button>
         </div>
       </div>
@@ -1434,7 +1435,7 @@
       <div class="panel-card">
         <h3>
           <span id="profilePvpTitle">Статистика PvP</span>
-          <span class="soon-badge">SOON</span>
+          <span class="tag-pill" style="background:rgba(16,185,129,0.2);border-color:rgba(52,211,153,0.5);color:#6ee7b7;">LIVE</span>
         </h3>
         <div class="profile-kpi-row">
           <div class="profile-kpi">
@@ -1636,41 +1637,56 @@
     <div class="page-wrap" style="overflow-y:auto;">
       <div class="panel-card featured">
         <h3>
-          <span id="pvpLocalTitle">Локальная дуэль (2 игрока)</span>
-          <span class="tag-pill" id="pvpLocalTag">Доступно</span>
+          <span id="pvpOnlineTitle">Онлайн-матчмейкинг</span>
+          <span class="tag-pill" style="background:rgba(16,185,129,0.2);border-color:rgba(52,211,153,0.5);color:#6ee7b7;">LIVE</span>
         </h3>
-        <p id="pvpLocalDesc" style="color:#cbd5e1;font-size:12px;">
+        <p id="pvpOnlineDesc" style="color:#cbd5e1;font-size:12px;">
+          Рейтинговая дуэль 1×1 с живым игроком! Победа +30 очков PvP, поражение −15. Карта выбирается по твоему выбору в меню.
+        </p>
+        <div id="pvpQueueStatus" style="display:none;align-items:center;gap:8px;font-size:12px;color:#fde047;font-weight:800;padding:8px 10px;border-radius:10px;background:rgba(250,204,21,0.1);border:1px solid rgba(250,204,21,0.35);">
+          <span class="search-pulse"></span><span id="pvpQueueText">Поиск соперника...</span>
+        </div>
+        <button id="findOnlinePvpBtn" class="btn-amber" type="button">⚔️ Найти соперника</button>
+      </div>
+
+      <div class="panel-card">
+        <h3>
+          <span id="pvpRoomTitle">Комната с другом</span>
+          <span class="tag-pill" style="background:rgba(56,189,248,0.18);border-color:rgba(56,189,248,0.45);color:#7dd3fc;">LIVE</span>
+        </h3>
+        <p id="pvpRoomDesc" style="color:#94a3b8;font-size:11.5px;">
+          Создай комнату и отправь другу код или ссылку — дуэль запустится автоматически!
+        </p>
+        <div class="input-row">
+          <input id="pvpRoomCodeInput" class="input-dark" type="text" maxlength="8" placeholder="Код комнаты (напр. AB12CD)" style="text-transform:uppercase;" autocomplete="off" />
+          <button id="joinRoomBtn" class="btn-inline" type="button">Войти</button>
+        </div>
+        <button id="createRoomBtn" class="btn" type="button">🏠 Создать комнату</button>
+        <div id="pvpRoomInfo" style="display:none;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(6,22,40,0.82);border:1px solid rgba(56,189,248,0.35);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span style="font-size:11px;color:#94a3b8;font-weight:700;" id="pvpRoomCodeLbl">Код комнаты:</span>
+            <strong id="pvpRoomCodeVal" style="font-size:19px;letter-spacing:3px;color:#7dd3fc;font-variant-numeric:tabular-nums;">------</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#fde047;font-weight:700;">
+            <span class="search-pulse"></span><span id="pvpRoomWaitText">Ждём подключения друга...</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button id="copyRoomCodeBtn" class="btn-inline" type="button">📋 Копировать</button>
+            <button id="shareRoomBtn" class="btn-inline" type="button" style="background:linear-gradient(135deg,#0284c7,#38bdf8);border-color:rgba(186,230,253,0.45);color:#04101e;">📤 Позвать</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>
+          <span id="pvpLocalTitle">Локальная дуэль (2 игрока)</span>
+          <span class="tag-pill" id="pvpLocalTag">Оффлайн</span>
+        </h3>
+        <p id="pvpLocalDesc" style="color:#94a3b8;font-size:12px;">
           Играйте вдвоём по очереди на одном экране! Без траты жизней и без влияния на рейтинг.
         </p>
         <input id="pvpP2NameInput" class="input-dark" type="text" maxlength="20" placeholder="Имя второго игрока (Игрок 2)" />
-        <button id="startLocalPvpBtn" class="btn-amber" type="button">Начать PvP на одном экране</button>
-      </div>
-
-      <div class="panel-card pvp-soon-card">
-        <h3>
-          <span id="pvpOnlineTitle">Онлайн-матчмейкинг</span>
-          <span class="soon-badge">SOON</span>
-        </h3>
-        <p id="pvpOnlineDesc" style="color:#94a3b8;font-size:12px;">
-          Подбор живого соперника по рейтингу появится в следующем крупном обновлении.
-        </p>
-        <div id="pvpQueueStatus" style="display:none;font-size:12px;color:#fde047;font-weight:700;">
-          <span class="search-pulse"></span><span id="pvpQueueText">Поиск соперника...</span>
-        </div>
-        <button id="findOnlinePvpBtn" class="btn" type="button">Скоро будет доступно</button>
-      </div>
-
-      <div class="panel-card pvp-soon-card">
-        <h3>
-          <span id="pvpRoomTitle">Комната с другом</span>
-          <span class="soon-badge">SOON</span>
-        </h3>
-        <div class="input-row">
-          <input id="pvpRoomCodeInput" class="input-dark" type="text" maxlength="8" placeholder="Код комнаты — скоро" disabled style="text-transform:uppercase;opacity:0.58;cursor:not-allowed;" />
-          <button id="joinRoomBtn" class="btn-inline" type="button">Войти</button>
-        </div>
-        <button id="createRoomBtn" class="btn-secondary" type="button">Создать комнату · Скоро</button>
-        <div id="pvpRoomInfo" style="display:none;font-size:12px;color:#a7f3d0;text-align:center;font-weight:700;"></div>
+        <button id="startLocalPvpBtn" class="btn-secondary" type="button">Начать PvP на одном экране</button>
       </div>
     </div>
   </div>
@@ -1844,7 +1860,7 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v31.5";
+    const APP_VERSION = "v32";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
@@ -1919,7 +1935,7 @@
         abyssHalfW: 132,
         nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v31.5", hudEn: "TIBET · v31.5",
+        hudRu: "ТИБЕТ · v32", hudEn: "TIBET · v32",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1929,7 +1945,7 @@
         abyssHalfW: 148,
         nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v31.5", hudEn: "CLIFFS · v31.5",
+        hudRu: "УТЁС · v32", hudEn: "CLIFFS · v32",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
       },
@@ -1939,7 +1955,7 @@
         abyssHalfW: 152,
         nameRu: "Цитадель", nameEn: "Citadel",
         arenaSubRu: "Арена · Крепостные стены", arenaSubEn: "Arena · Citadel Walls",
-        hudRu: "ЦИТАДЕЛЬ · v31.5", hudEn: "CITADEL · v31.5",
+        hudRu: "ЦИТАДЕЛЬ · v32", hudEn: "CITADEL · v32",
         kickerRu: "Бастион над крепостным рвом", kickerEn: "Bastion over the siege moat",
         headlineRu: "ЦИТАДЕЛЬ", headlineEn: "CITADEL"
       }
@@ -1954,7 +1970,7 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v31.5", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v32", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
         storyBtn: "Сюжетный режим", storySoon: "Акт 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
@@ -1999,7 +2015,7 @@
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v31.5", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v32", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
         storyBtn: "Story Mode", storySoon: "Acts 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
@@ -4398,7 +4414,7 @@
     }
 
     /* ================================================================
-       v31.5: 15 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER SYNC)
+       v32: 15 LIVES SYSTEM (+1 LIFE EVERY 30 MIN + SERVER SYNC)
        ================================================================ */
     let livesMutationSeq = 0;
     let lastProfileSyncMs = 0;
@@ -4739,6 +4755,16 @@
         }
         if (refChanged) {
           if (typeof saveReferralState === "function") saveReferralState();
+          if (typeof renderProfilePage === "function") renderProfilePage();
+        }
+      }
+      if (profile.pvpStats && typeof profile.pvpStats === "object" && typeof pvpStats !== "undefined") {
+        const nextP = Math.max(0, Math.floor(Number(profile.pvpStats.points) || 0));
+        const nextW = Math.max(0, Math.floor(Number(profile.pvpStats.wins) || 0));
+        const nextL = Math.max(0, Math.floor(Number(profile.pvpStats.losses) || 0));
+        if (nextP !== pvpStats.points || nextW !== pvpStats.wins || nextL !== pvpStats.losses) {
+          pvpStats = { points: nextP, wins: nextW, losses: nextL };
+          try { localStorage.setItem(pKey("pvp_stats"), JSON.stringify(pvpStats)); } catch (_) {}
           if (typeof renderProfilePage === "function") renderProfilePage();
         }
       }
@@ -5677,9 +5703,146 @@
       });
     }
 
+    /* ================================================================
+       v32: ONLINE PVP ENGINE (Matchmaking + Private Rooms + Turn Sync)
+       ================================================================ */
+    let pvpQueuePollTimer = null;
+    let pvpRoomPollTimer = null;
+    let pvpActiveRoomCode = "";
+    let pvpActiveRoomShareUrl = "";
+    const pvpOnline = {
+      active: false,
+      matchId: "",
+      mySeat: 0,
+      opponentName: "Соперник",
+      turnSeq: 0,
+      activeTurnSeat: 0,
+      lastPlayedShotSeq: 0,
+      lastAdvancedSeq: 0,
+      pollTimer: null,
+      matchData: null,
+      finishShown: false,
+      advancing: false,
+      waitingAdvance: false,
+      turnStartedAt: 0,
+      turnTimeoutMs: 45000,
+      diceTimer: 0
+    };
+
+    function getMyPvpFighter() {
+      return matchMode === "pvp_online" ? (pvpOnline.mySeat === 0 ? player : bot) : player;
+    }
+    function getOppPvpFighter() {
+      return matchMode === "pvp_online" ? (pvpOnline.mySeat === 0 ? bot : player) : bot;
+    }
+    function getPvpTurnKey(seat) {
+      return seat === 0 ? "player" : "bot";
+    }
+    function hidePvpTimeoutBtn() {
+      const btn = document.getElementById("pvpTimeoutBtn");
+      if (btn) btn.style.display = "none";
+    }
+    function stopAllPvpTimers() {
+      if (pvpQueuePollTimer) { clearInterval(pvpQueuePollTimer); pvpQueuePollTimer = null; }
+      if (pvpRoomPollTimer) { clearInterval(pvpRoomPollTimer); pvpRoomPollTimer = null; }
+      if (pvpOnline.pollTimer) { clearInterval(pvpOnline.pollTimer); pvpOnline.pollTimer = null; }
+      pvpQueueActive = false;
+      hidePvpTimeoutBtn();
+      syncPvpLobbyButtons();
+    }
+    function syncPvpLobbyButtons() {
+      const qBtn = document.getElementById("findOnlinePvpBtn");
+      const qBox = document.getElementById("pvpQueueStatus");
+      if (qBtn) {
+        qBtn.textContent = pvpQueueActive
+          ? (lang === "ru" ? "✖ Отменить поиск" : "✖ Cancel search")
+          : (lang === "ru" ? "⚔️ Найти соперника" : "⚔️ Find opponent");
+        qBtn.className = pvpQueueActive ? "btn-secondary" : "btn-amber";
+      }
+      if (qBox) qBox.style.display = pvpQueueActive ? "flex" : "none";
+    }
+    function buildMyPvpLoadout() {
+      return {
+        capeColor: skin?.cape || "#38bdf8",
+        tipColor: skin?.tip || "#e2e8f0",
+        flagColor: skin?.flag || "#38bdf8",
+        armorSilver: isItemOwned("armor_silver") && gear?.armor === "silver",
+        explosiveBow: isItemOwned("bow_silver_explosive") && gear?.bow === "silver_explosive",
+        rubyArrow: isItemOwned("arrow_ruby_glow") && gear?.arrow === "ruby_glow"
+      };
+    }
+    async function apiPvpRequest(path, method = "GET", body = null) {
+      if (!LEADERBOARD_API_URL) return { ok: false, status: 0, data: { error: "API URL missing" } };
+      const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+      const headers = {};
+      if (tgInitData) headers["X-Telegram-Init-Data"] = tgInitData;
+      const init = { method, headers };
+      if (method !== "GET" && body) {
+        headers["Content-Type"] = "application/json";
+        init.body = JSON.stringify({ playerId: profileKey, name: tgName || "Player", ...body });
+      }
+      try {
+        const res = await fetch(`${baseUrl}${path}`, init);
+        const data = await res.json().catch(() => ({}));
+        return { ok: res.ok, status: res.status, data };
+      } catch (e) {
+        return { ok: false, status: 0, data: { error: String(e?.message || "Network error") } };
+      }
+    }
+
+    async function cancelOnlinePvpQueue(silent = false) {
+      if (pvpQueuePollTimer) { clearInterval(pvpQueuePollTimer); pvpQueuePollTimer = null; }
+      pvpQueueActive = false;
+      syncPvpLobbyButtons();
+      await apiPvpRequest("/pvp/queue/cancel", "POST", {});
+      if (!silent) showToast(lang === "ru" ? "Поиск отменён" : "Search canceled");
+    }
+
     async function tryFindOnlinePvp() {
       triggerHaptic("light");
-      showToast(t().pvpOnlineSoon, "warn");
+      if (pvpQueueActive) {
+        await cancelOnlinePvpQueue(false);
+        return;
+      }
+      checkLivesAutoReset();
+      if (livesState.count <= 0) {
+        openLivesModal();
+        return;
+      }
+      if (pvpRoomPollTimer) { clearInterval(pvpRoomPollTimer); pvpRoomPollTimer = null; }
+      pvpQueueActive = true;
+      syncPvpLobbyButtons();
+      const qTxt = document.getElementById("pvpQueueText");
+      if (qTxt) qTxt.textContent = lang === "ru" ? "Поиск живого соперника..." : "Searching for opponent...";
+      const res = await apiPvpRequest("/pvp/queue", "POST", {
+        mapId: currentMapId,
+        loadout: buildMyPvpLoadout()
+      });
+      if (!res.ok || !res.data?.ok) {
+        pvpQueueActive = false;
+        syncPvpLobbyButtons();
+        if (res.status === 409) { openLivesModal(); return; }
+        showToast(res.data?.error || (lang === "ru" ? "Ошибка сети PvP" : "PvP network error"), "warn");
+        return;
+      }
+      if (res.data.matched && res.data.match) {
+        pvpQueueActive = false;
+        syncPvpLobbyButtons();
+        launchOnlinePvpMatch(res.data.match, Number(res.data.seat ?? 1));
+        return;
+      }
+      if (pvpQueuePollTimer) clearInterval(pvpQueuePollTimer);
+      pvpQueuePollTimer = setInterval(async () => {
+        if (!pvpQueueActive) { clearInterval(pvpQueuePollTimer); pvpQueuePollTimer = null; return; }
+        const st = await apiPvpRequest(`/pvp/status?playerId=${encodeURIComponent(profileKey)}`, "GET");
+        if (st.ok && st.data?.ticket?.matchId && st.data?.match && st.data.match.status === "active") {
+          const seat = Number(st.data.ticket.seat ?? (st.data.match.players[0]?.id === profileKey ? 0 : 1));
+          clearInterval(pvpQueuePollTimer); pvpQueuePollTimer = null;
+          pvpQueueActive = false;
+          syncPvpLobbyButtons();
+          launchOnlinePvpMatch(st.data.match, seat);
+        }
+      }, 1500);
     }
 
     function generateRoomCode() {
@@ -5689,14 +5852,368 @@
       return out;
     }
 
-    function createPvpRoom() {
+    async function createPvpRoom() {
       triggerHaptic("light");
-      showToast(t().pvpOnlineSoon, "warn");
+      checkLivesAutoReset();
+      if (livesState.count <= 0) { openLivesModal(); return; }
+      if (pvpQueueActive) await cancelOnlinePvpQueue(true);
+      const res = await apiPvpRequest("/pvp/room/create", "POST", {
+        mapId: currentMapId,
+        loadout: buildMyPvpLoadout()
+      });
+      if (!res.ok || !res.data?.ok) {
+        if (res.status === 409) { openLivesModal(); return; }
+        showToast(res.data?.error || (lang === "ru" ? "Не удалось создать комнату" : "Failed to create room"), "warn");
+        return;
+      }
+      pvpActiveRoomCode = String(res.data.roomCode || "");
+      pvpActiveRoomShareUrl = String(res.data.shareUrl || `https://t.me/${BOT_USERNAME}?startapp=room_${pvpActiveRoomCode}`);
+      const info = document.getElementById("pvpRoomInfo");
+      const val = document.getElementById("pvpRoomCodeVal");
+      if (val) val.textContent = pvpActiveRoomCode;
+      if (info) info.style.display = "flex";
+      showToast(lang === "ru" ? `Комната ${pvpActiveRoomCode} создана!` : `Room ${pvpActiveRoomCode} created!`, "ok");
+
+      if (pvpRoomPollTimer) clearInterval(pvpRoomPollTimer);
+      pvpRoomPollTimer = setInterval(async () => {
+        if (!pvpActiveRoomCode) { clearInterval(pvpRoomPollTimer); pvpRoomPollTimer = null; return; }
+        const st = await apiPvpRequest(`/pvp/room/status?roomCode=${encodeURIComponent(pvpActiveRoomCode)}`, "GET");
+        if (st.ok && st.data?.status === "matched" && st.data?.match) {
+          clearInterval(pvpRoomPollTimer); pvpRoomPollTimer = null;
+          if (info) info.style.display = "none";
+          pvpActiveRoomCode = "";
+          launchOnlinePvpMatch(st.data.match, 0);
+        }
+      }, 1500);
     }
 
-    function joinPvpRoom() {
+    async function joinPvpRoom(explicitCode = "") {
       triggerHaptic("light");
-      showToast(t().pvpOnlineSoon, "warn");
+      checkLivesAutoReset();
+      if (livesState.count <= 0) { openLivesModal(); return; }
+      const inp = document.getElementById("pvpRoomCodeInput");
+      const code = String(explicitCode || inp?.value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!code) {
+        showToast(lang === "ru" ? "Введи код комнаты" : "Enter a room code", "warn");
+        return;
+      }
+      if (inp) inp.value = code;
+      if (pvpQueueActive) await cancelOnlinePvpQueue(true);
+      const res = await apiPvpRequest("/pvp/room/join", "POST", {
+        roomCode: code,
+        loadout: buildMyPvpLoadout()
+      });
+      if (!res.ok || !res.data?.ok || !res.data?.match) {
+        if (res.status === 409 && res.data?.error === "No lives left") { openLivesModal(); return; }
+        showToast(res.data?.error || (lang === "ru" ? "Не удалось войти в комнату" : "Failed to join room"), "warn");
+        return;
+      }
+      launchOnlinePvpMatch(res.data.match, Number(res.data.seat ?? 1));
+    }
+
+    function readStartParamRoom() {
+      try {
+        let raw = String(tg?.initDataUnsafe?.start_param || "").trim();
+        if (!raw) {
+          const qs = new URLSearchParams(window.location.search || "");
+          raw = String(qs.get("tgWebAppStartParam") || qs.get("startapp") || qs.get("room") || "").trim();
+        }
+        if (/^room_[A-Za-z0-9]{4,8}$/i.test(raw)) return raw.slice(5).toUpperCase();
+        return "";
+      } catch (_) { return ""; }
+    }
+
+    function applyPvpFighterState(f, pData, hp, armor, rubyUsed, posX) {
+      f.maxHp = 100;
+      f.hp = Math.max(0, Math.min(100, Number(hp ?? 100)));
+      f.dead = f.hp <= 0;
+      f.armor = armor ? { head: Math.max(0, Number(armor.head) || 0), body: Math.max(0, Number(armor.body) || 0), legs: Math.max(0, Number(armor.legs) || 0) } : null;
+      f.bowType = pData?.explosiveBow ? "silver_explosive" : "";
+      f.rubyArrowAvailable = Boolean(pData?.rubyArrow);
+      f.rubyArrowUsed = Boolean(rubyUsed);
+      f.capeColor = pData?.capeColor || null;
+      f.tipColor = pData?.tipColor || null;
+      f.flagColor = pData?.flagColor || null;
+      f.scale = 1;
+      f.dmgMult = 1;
+      if (Number.isFinite(Number(posX))) f.x = Number(posX);
+      f.y = getGroundY(f.x);
+    }
+
+    function launchOnlinePvpMatch(match, mySeat) {
+      stopAllPvpTimers();
+      if (document.getElementById("pvpRoomInfo")) document.getElementById("pvpRoomInfo").style.display = "none";
+      document.getElementById("pvpPage")?.classList.remove("open");
+      gameoverEl.classList.remove("show");
+      syncTelegramBackButton();
+
+      const seat = mySeat === 1 ? 1 : 0;
+      matchMode = "pvp_online";
+      consumeLife();
+
+      pvpOnline.active = true;
+      pvpOnline.matchId = match.matchId;
+      pvpOnline.mySeat = seat;
+      pvpOnline.opponentName = (match.players[1 - seat]?.name) || (lang === "ru" ? "Соперник" : "Opponent");
+      pvpOnline.turnSeq = Number(match.turnSeq || 1);
+      pvpOnline.activeTurnSeat = Number(match.activeTurnSeat || 0);
+      pvpOnline.lastPlayedShotSeq = 0;
+      pvpOnline.lastAdvancedSeq = 0;
+      pvpOnline.matchData = match;
+      pvpOnline.finishShown = false;
+      pvpOnline.advancing = false;
+      pvpOnline.waitingAdvance = false;
+      pvpOnline.turnStartedAt = Number(match.turnStartedAt || Date.now());
+      pvpOnline.turnTimeoutMs = 45000;
+
+      if (match.mapId && MAPS[match.mapId]) {
+        currentMapId = match.mapId;
+        ABYSS_CENTER = MAPS[match.mapId].abyssCenter;
+        ABYSS_HALF_W = MAPS[match.mapId].abyssHalfW;
+        syncMapUI();
+      }
+      clearRagdoll();
+      if (bot2) { bot2.active = false; bot2.dead = true; bot2.hp = 0; bot2.rubyArrowAvailable = false; }
+      selectedArrowType = "base";
+      applyPvpFighterState(player, match.players[0], match.hp[0], match.armor[0], match.rubyUsed?.[0], match.positions[0]);
+      applyPvpFighterState(bot, match.players[1], match.hp[1], match.armor[1], match.rubyUsed?.[1], match.positions[1]);
+      player.facing = 1; bot.facing = -1;
+      for (const f of [player, bot]) {
+        f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2); n.y = f.y - (93 - i * 7.2); });
+        f.pullPower = 0; f.drawProgress = 0;
+      }
+
+      activeArrows.length = 0; arrow.active = false; arrow.trail = []; stuckArrows.length = 0;
+      bloodParticles.length = 0; sparkParticles.length = 0; rockChips.length = 0;
+      impactRings.length = 0; floatingTexts.length = 0; groundDecals.length = 0;
+      deadTarget = null; lastHitTarget = null; lastShotMissed = false; lastAimTrace = null;
+      scoutOverview = false; drag.active = false; drag.canceled = false;
+      roundNumber = Number(match.roundNumber || 1);
+
+      if (match.wind) {
+        wind.level = Math.max(WIND_MIN, Math.min(WIND_MAX, Number(match.wind.level) || 5));
+        wind.dir = Number(match.wind.dir) >= 0 ? 1 : -1;
+        wind.shotsInCycle = Number(match.shotsInCycle || 0);
+        syncWindUI(false);
+      }
+
+      dice.pVal = Number(match.dice?.[0] || 4);
+      dice.bVal = Number(match.dice?.[1] || 3);
+      dice.rolling = false;
+      menuLayerEl.classList.add("hidden");
+      hudEl.classList.remove("hidden");
+      bannerEl.classList.remove("hidden");
+      syncLivesUI();
+      updateHud();
+
+      if (match.lastShot && Number(match.lastShot.turnSeq) === pvpOnline.turnSeq) {
+        pvpOnline.lastPlayedShotSeq = pvpOnline.turnSeq;
+      }
+      beginOnlineTurn(pvpOnline.activeTurnSeat, { isInitial: true });
+      startOnlineMatchPolling();
+      showToast(lang === "ru"
+        ? `⚔️ Дуэль против ${pvpOnline.opponentName}!`
+        : `⚔️ Duel vs ${pvpOnline.opponentName}!`, "ok");
+    }
+
+    function beginOnlineTurn(activeSeat, { isInitial = false } = {}) {
+      currentTurn = getPvpTurnKey(activeSeat);
+      state = "AIMING";
+      scoutOverview = false;
+      turnTimeLeft = TURN_LIMIT_SEC;
+      lastPeakHaptic = false; lastMidHaptic = false; urgentHapticFired = false;
+      camPullBlend = 0; drag.active = false; drag.canceled = false;
+      deadTarget = null; lastHitTarget = null; lastShotMissed = false;
+      pvpOnline.waitingAdvance = false;
+      pvpOnline.advancing = false;
+      pruneExpiredArrows();
+      bannerEl.classList.remove("urgent");
+      const sh = getActiveShooter();
+      if (sh) sh.drawProgress = 0;
+      const myTurn = activeSeat === pvpOnline.mySeat;
+      if (myTurn) {
+        selectedArrowType = "base";
+        hidePvpTimeoutBtn();
+        bannerEl.textContent = lang === "ru" ? `Твой ход · ${TURN_LIMIT_SEC}с` : `Your turn · ${TURN_LIMIT_SEC}s`;
+        if (!isInitial) triggerNotificationHaptic("warning");
+      } else {
+        bannerEl.textContent = lang === "ru" ? `Ход: ${pvpOnline.opponentName}...` : `Turn: ${pvpOnline.opponentName}...`;
+      }
+      syncAimUI();
+      updateHud();
+    }
+
+    async function submitOnlineShot(shooter, aimAngle, pullPower, isRuby, autoLow) {
+      if (matchMode !== "pvp_online" || !pvpOnline.active) return;
+      pvpOnline.lastPlayedShotSeq = pvpOnline.turnSeq;
+      const res = await apiPvpRequest("/pvp/match/shot", "POST", {
+        matchId: pvpOnline.matchId,
+        turnSeq: pvpOnline.turnSeq,
+        aimAngle, pullPower, isRuby, autoLow
+      });
+      if (res.ok && res.data?.match) {
+        pvpOnline.matchData = res.data.match;
+      }
+    }
+
+    async function advanceOnlineTurnAfterFlight() {
+      if (matchMode !== "pvp_online" || !pvpOnline.active || pvpOnline.advancing) return;
+      if (pvpOnline.activeTurnSeat !== pvpOnline.mySeat) {
+        // Если это был повтор выстрела соперника — просто ждём server advance через polling
+        pvpOnline.waitingAdvance = true;
+        return;
+      }
+      pvpOnline.advancing = true;
+      pvpOnline.lastAdvancedSeq = pvpOnline.turnSeq;
+      const res = await apiPvpRequest("/pvp/match/advance", "POST", {
+        matchId: pvpOnline.matchId,
+        turnSeq: pvpOnline.turnSeq,
+        p1Hp: Math.round(player.hp),
+        p2Hp: Math.round(bot.hp),
+        p1Armor: player.armor ? { ...player.armor } : null,
+        p2Armor: bot.armor ? { ...bot.armor } : null
+      });
+      pvpOnline.advancing = false;
+      if (res.ok && res.data?.match) {
+        syncFromServerMatchState(res.data.match);
+      } else {
+        pvpOnline.waitingAdvance = true;
+      }
+    }
+
+    function finishOnlineMatchUI(match) {
+      if (pvpOnline.finishShown) return;
+      pvpOnline.finishShown = true;
+      pvpOnline.active = false;
+      if (pvpOnline.pollTimer) { clearInterval(pvpOnline.pollTimer); pvpOnline.pollTimer = null; }
+      hidePvpTimeoutBtn();
+      state = "GAMEOVER";
+      const won = Number(match.winnerSeat) === pvpOnline.mySeat;
+      const delta = Number(match.scoreDeltas?.[pvpOnline.mySeat] ?? (won ? 30 : -15));
+      recordTelemetry("pvp_online_end");
+      triggerNotificationHaptic(won ? "success" : "error");
+      playSfx(won ? "victory" : "defeat");
+      const reasonTxt = match.finishReason === "forfeit"
+        ? (won ? (lang === "ru" ? "Соперник сдался" : "Opponent forfeited") : (lang === "ru" ? "Вы сдались" : "You forfeited"))
+        : match.finishReason === "timeout"
+          ? (won ? (lang === "ru" ? "Победа по таймауту" : "Timeout victory") : (lang === "ru" ? "Поражение по таймауту" : "Timeout defeat"))
+          : (lang === "ru" ? `Против ${pvpOnline.opponentName}` : `vs ${pvpOnline.opponentName}`);
+      document.getElementById("resultTitle").textContent = won
+        ? (lang === "ru" ? "Победа в PvP!" : "PvP Victory!")
+        : (lang === "ru" ? "Поражение в PvP" : "PvP Defeat");
+      document.getElementById("resultSub").textContent = `${reasonTxt} · ${delta >= 0 ? "+" : ""}${delta} PvP`;
+      const nextBtn = document.getElementById("restartBtn");
+      if (nextBtn) nextBtn.textContent = lang === "ru" ? "В лобби PvP" : "PvP Lobby";
+      syncProfileFromServer({ force: true });
+      syncLivesUI();
+      gameoverEl.classList.add("show");
+    }
+
+    function syncFromServerMatchState(match) {
+      if (!match || !pvpOnline.active) return;
+      pvpOnline.matchData = match;
+      pvpOnline.turnTimeoutMs = 45000;
+
+      if (match.status === "finished") {
+        // Не перебиваем красивую анимацию полёта/падения соперника
+        if (state === "FLIGHT" || state === "SWITCH" || state === "DEATH") return;
+        finishOnlineMatchUI(match);
+        return;
+      }
+
+      const srvSeq = Number(match.turnSeq || 1);
+      const srvSeat = Number(match.activeTurnSeat || 0);
+
+      // 1) Воспроизвести выстрел соперника, если он уже выстрелил в текущем turnSeq
+      if (match.lastShot && Number(match.lastShot.turnSeq) === pvpOnline.turnSeq &&
+          Number(match.lastShot.seat) !== pvpOnline.mySeat &&
+          pvpOnline.lastPlayedShotSeq < pvpOnline.turnSeq &&
+          state === "AIMING") {
+        pvpOnline.lastPlayedShotSeq = pvpOnline.turnSeq;
+        hidePvpTimeoutBtn();
+        const oppShooter = getPvpTurnKey(match.lastShot.seat) === "player" ? player : bot;
+        oppShooter.aimAngle = Number(match.lastShot.aimAngle) || -0.5;
+        oppShooter.pullPower = Number(match.lastShot.pullPower) || 0.55;
+        oppShooter.drawProgress = 1;
+        if (match.lastShot.isRuby) {
+          oppShooter.rubyArrowAvailable = true;
+          oppShooter.rubyArrowUsed = false;
+        }
+        shootArrow(oppShooter, { remoteShot: true, forceRuby: Boolean(match.lastShot.isRuby) });
+        return;
+      }
+
+      // 2) Перейти к следующему ходу, когда сервер увеличил turnSeq
+      if (srvSeq > pvpOnline.turnSeq && (state === "AIMING" || pvpOnline.waitingAdvance)) {
+        const prevWindLvl = wind.level, prevWindDir = wind.dir;
+        pvpOnline.turnSeq = srvSeq;
+        pvpOnline.activeTurnSeat = srvSeat;
+        pvpOnline.turnStartedAt = Number(match.turnStartedAt || Date.now());
+        roundNumber = Number(match.roundNumber || roundNumber + 1);
+
+        applyPvpFighterState(player, match.players[0], match.hp[0], match.armor[0], match.rubyUsed?.[0], match.positions[0]);
+        applyPvpFighterState(bot, match.players[1], match.hp[1], match.armor[1], match.rubyUsed?.[1], match.positions[1]);
+        for (const f of [player, bot]) {
+          f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2); n.y = f.y - (93 - i * 7.2); });
+        }
+        if (match.wind) {
+          wind.level = Math.max(WIND_MIN, Math.min(WIND_MAX, Number(match.wind.level) || 5));
+          wind.dir = Number(match.wind.dir) >= 0 ? 1 : -1;
+          wind.shotsInCycle = Number(match.shotsInCycle || 0);
+          if (wind.level !== prevWindLvl || wind.dir !== prevWindDir) {
+            playSfx("windshift");
+            showToast(`${t().windShift}: ${wind.dir >= 0 ? "→" : "←"} ${wind.level}`);
+          }
+          syncWindUI(false);
+        }
+        beginOnlineTurn(srvSeat);
+      }
+    }
+
+    function startOnlineMatchPolling() {
+      if (pvpOnline.pollTimer) clearInterval(pvpOnline.pollTimer);
+      pvpOnline.pollTimer = setInterval(async () => {
+        if (matchMode !== "pvp_online" || !pvpOnline.active || !pvpOnline.matchId) {
+          clearInterval(pvpOnline.pollTimer); pvpOnline.pollTimer = null;
+          return;
+        }
+        // Показываем кнопку победы по таймауту, если соперник молчит >= 45с
+        if (pvpOnline.activeTurnSeat !== pvpOnline.mySeat && state === "AIMING") {
+          const elapsed = Date.now() - Number(pvpOnline.turnStartedAt || Date.now());
+          const tBtn = document.getElementById("pvpTimeoutBtn");
+          if (tBtn) {
+            tBtn.style.display = elapsed >= pvpOnline.turnTimeoutMs ? "inline-flex" : "none";
+            tBtn.textContent = lang === "ru" ? "⏱ Соперник не ходит · Засчитать победу" : "⏱ Opponent AFK · Claim Win";
+          }
+        } else {
+          hidePvpTimeoutBtn();
+        }
+        // Не опрашиваем сервер во время собственного хода прицеливания
+        if (pvpOnline.activeTurnSeat === pvpOnline.mySeat && state === "AIMING") return;
+
+        const res = await apiPvpRequest(`/pvp/match?matchId=${encodeURIComponent(pvpOnline.matchId)}&playerId=${encodeURIComponent(profileKey)}`, "GET");
+        if (res.ok && res.data?.match) {
+          syncFromServerMatchState(res.data.match);
+        }
+      }, 1500);
+    }
+
+    async function claimOnlineTimeoutWin() {
+      if (!pvpOnline.active || !pvpOnline.matchId) return;
+      const res = await apiPvpRequest("/pvp/match/claim-timeout", "POST", { matchId: pvpOnline.matchId });
+      if (res.ok && res.data?.match) {
+        finishOnlineMatchUI(res.data.match);
+      } else {
+        showToast(res.data?.error || (lang === "ru" ? "Таймаут ещё не истёк" : "Timeout not reached yet"), "warn");
+      }
+    }
+
+    async function forfeitOnlinePvpMatch() {
+      if (!pvpOnline.active || !pvpOnline.matchId) return;
+      const id = pvpOnline.matchId;
+      pvpOnline.active = false;
+      stopAllPvpTimers();
+      await apiPvpRequest("/pvp/match/forfeit", "POST", { matchId: id });
     }
 
     /* ================================================================
@@ -6900,11 +7417,17 @@
       document.getElementById("rulesContent").innerHTML = m.rulesHtml;
       document.getElementById("replayTutorialBtn").textContent = m.tutReplay;
       (document.getElementById("arsenalToShopText") || document.getElementById("arsenalToShopBtn")).textContent = m.tabShop;
-      const pLT = document.getElementById("pvpLocalTag"); if (pLT) pLT.textContent = lang === "ru" ? "Доступно" : "Available";
-      const fOB = document.getElementById("findOnlinePvpBtn"); if (fOB) fOB.textContent = lang === "ru" ? "Скоро будет доступно" : "Coming soon";
-      const cRB = document.getElementById("createRoomBtn"); if (cRB) cRB.textContent = lang === "ru" ? "Создать комнату · Скоро" : "Create room · Soon";
-      const rCI = document.getElementById("pvpRoomCodeInput"); if (rCI) rCI.placeholder = lang === "ru" ? "Код комнаты — скоро" : "Room code — soon";
-      const pOD = document.getElementById("pvpOnlineDesc"); if (pOD) pOD.textContent = lang === "ru" ? "Подбор живого соперника по рейтингу появится в следующем крупном обновлении." : "Ranked online matchmaking will arrive in a future major update.";
+      const pLT = document.getElementById("pvpLocalTag"); if (pLT) pLT.textContent = lang === "ru" ? "Оффлайн" : "Offline";
+      syncPvpLobbyButtons();
+      const cRB = document.getElementById("createRoomBtn"); if (cRB) cRB.textContent = lang === "ru" ? "🏠 Создать комнату" : "🏠 Create room";
+      const rCI = document.getElementById("pvpRoomCodeInput"); if (rCI) rCI.placeholder = lang === "ru" ? "Код комнаты (напр. AB12CD)" : "Room code (e.g. AB12CD)";
+      const pOD = document.getElementById("pvpOnlineDesc"); if (pOD) pOD.textContent = lang === "ru"
+        ? "Рейтинговая дуэль 1×1 с живым игроком! Победа +30 очков PvP, поражение −15. Карта выбирается по твоему выбору в меню."
+        : "Ranked 1v1 duel against a live player! Win +30 PvP pts, loss −15. Uses your selected map from the menu.";
+      const pRD = document.getElementById("pvpRoomDesc"); if (pRD) pRD.textContent = lang === "ru"
+        ? "Создай комнату и отправь другу код или ссылку — дуэль запустится автоматически!"
+        : "Create a room and share the code or link with a friend — the duel starts automatically!";
+      const pRW = document.getElementById("pvpRoomWaitText"); if (pRW) pRW.textContent = lang === "ru" ? "Ждём подключения друга..." : "Waiting for friend to join...";
       const bmTitle = document.getElementById("botDiffModalTitle");
       if (bmTitle) bmTitle.textContent = m.botModalTitle;
       const bmSub = document.getElementById("botDiffModalSub");
@@ -7725,7 +8248,10 @@
       if (!skinPreviewRaf) skinPreviewRaf = requestAnimationFrame(tickSkinPreviewLoop);
     }
 
-    const isHumanTurn = () => currentTurn === "player" || (matchMode === "pvp_local" && currentTurn === "bot");
+    const isHumanTurn = () => {
+      if (matchMode === "pvp_online") return pvpOnline.active && pvpOnline.activeTurnSeat === pvpOnline.mySeat && currentTurn === getPvpTurnKey(pvpOnline.mySeat);
+      return currentTurn === "player" || (matchMode === "pvp_local" && currentTurn === "bot");
+    };
     const getActiveShooter = () => currentTurn === "player" ? player : bot;
 
     function syncAimUI() {
@@ -7734,8 +8260,10 @@
       scoutBtnEl.classList.toggle("show", isAim);
       scoutBtnEl.classList.toggle("active", scoutOverview && isAim);
       const arrowWrap = document.getElementById("arrowSwitchWrap");
-      const canUseRuby = isItemOwned("arrow_ruby_glow") && gear.arrow === "ruby_glow";
-      const showArrowSwitch = isAim && currentTurn === "player" && canUseRuby;
+      const rubyOwner = matchMode === "pvp_online" ? getMyPvpFighter() : player;
+      const canUseRuby = isItemOwned("arrow_ruby_glow") && gear.arrow === "ruby_glow" && Boolean(rubyOwner.rubyArrowAvailable);
+      const isMyArrowTurn = matchMode === "pvp_online" ? isAim : (isAim && currentTurn === "player");
+      const showArrowSwitch = isMyArrowTurn && canUseRuby;
       if (arrowWrap) arrowWrap.classList.toggle("show", showArrowSwitch);
       if (showArrowSwitch) {
         const bBase = document.getElementById("arrowBtnBase");
@@ -7744,7 +8272,7 @@
         const tRuby = document.getElementById("arrowBtnRubyTxt");
         const hasExp = isItemOwned("bow_silver_explosive") && gear.bow === "silver_explosive";
         if (tBase) tBase.textContent = hasExp ? (lang === "ru" ? "Взрывная" : "Explosive") : (lang === "ru" ? "Обычная" : "Regular");
-        const left = player.rubyArrowUsed ? 0 : 1;
+        const left = rubyOwner.rubyArrowUsed ? 0 : 1;
         if (tRuby) tRuby.textContent = lang === "ru" ? `Рубин (${left})` : `Ruby (${left})`;
         if (left === 0 && selectedArrowType === "ruby") selectedArrowType = "base";
         if (bBase) bBase.classList.toggle("active", selectedArrowType !== "ruby");
@@ -7951,7 +8479,10 @@
       document.getElementById("botHpText").textContent = `${Math.round(eHp)}`;
 
       let enemyLabel = BOT_DIFFS[botDifficulty]?.label || "Bot";
-      if (matchMode === "pvp_local") enemyLabel = pvpP2Name;
+      if (matchMode === "pvp_online" && pvpOnline.matchData) {
+        document.getElementById("playerNameHud").textContent = pvpOnline.matchData.players?.[0]?.name || "P1";
+        enemyLabel = pvpOnline.matchData.players?.[1]?.name || "P2";
+      } else if (matchMode === "pvp_local") enemyLabel = pvpP2Name;
       else if (matchMode === "story") {
         const sc = getCurrentStoryScene();
         enemyLabel = sc ? (lang === "ru" ? sc.titleRu : sc.titleEn) : enemyLabel;
@@ -7964,7 +8495,11 @@
       const sec = Math.max(0, Math.ceil(turnTimeLeft));
       let statusTxt = `${sec}${t().secUnit}`;
       if (state === "DICE") statusTxt = t().diceShort;
-      else if (state === "AIMING" && currentTurn === "bot" && matchMode !== "pvp_local") statusTxt = t().botTurn;
+      else if (matchMode === "pvp_online" && state === "AIMING") {
+        statusTxt = isHumanTurn()
+          ? (lang === "ru" ? `Твой ход · ${sec}с` : `Your turn · ${sec}s`)
+          : (lang === "ru" ? `Ждём ${pvpOnline.opponentName}` : `Waiting ${pvpOnline.opponentName}`);
+      } else if (state === "AIMING" && currentTurn === "bot" && matchMode !== "pvp_local") statusTxt = t().botTurn;
       else if (state === "AIMING" && matchMode === "pvp_local") statusTxt = `${currentTurn === "player" ? tgName : pvpP2Name} · ${sec}${t().secUnit}`;
       else if (state !== "AIMING" && state !== "MENU") statusTxt = `${t().roundShort} ${roundNumber}`;
 
@@ -7978,7 +8513,7 @@
             ? `${lang === "ru" ? "Акт 2 · Сцена" : "Act 2 · Scene"} ${sc.id}/20 · ${statusTxt}`
             : `${lang === "ru" ? "Сцена" : "Scene"} ${sc ? sc.id : 1}/10 · ${statusTxt}`;
       } else {
-        document.getElementById("pointsHudText").textContent = matchMode === "pvp_local" ? `PvP · ${statusTxt}` : `${t().points}: ${points} · ${statusTxt}`;
+        document.getElementById("pointsHudText").textContent = (matchMode === "pvp_local" || matchMode === "pvp_online") ? `PvP · ${statusTxt}` : `${t().points}: ${points} · ${statusTxt}`;
       }
       document.getElementById("menuPointsLine").textContent = `${points} ${lang === "ru" ? "очк." : "pts"} · ${wins}W/${losses}L`;
     }
@@ -7989,6 +8524,10 @@
     }
 
     function showMenu() {
+      if (matchMode === "pvp_online" && pvpOnline.active) {
+        forfeitOnlinePvpMatch();
+      }
+      stopAllPvpTimers();
       state = "MENU"; drag.active = false; drag.canceled = false; scoutOverview = false;
       selectedArrowType = "base";
       slowMoTimer = 0; slowMoScale = 1; hitstopFrames = 0; impactFlash = 0; camPullBlend = 0; urgentHapticFired = false;
@@ -8062,14 +8601,15 @@
 
     scoutBtnEl.addEventListener("click", () => { if (state === "AIMING" && isHumanTurn()) { scoutOverview = !scoutOverview; syncAimUI(); } });
     document.getElementById("arrowBtnBase")?.addEventListener("click", () => {
-      if (state !== "AIMING" || currentTurn !== "player") return;
+      if (state !== "AIMING" || (matchMode === "pvp_online" ? !isHumanTurn() : currentTurn !== "player")) return;
       selectedArrowType = "base";
       triggerHaptic("light");
       syncAimUI();
     });
     document.getElementById("arrowBtnRuby")?.addEventListener("click", () => {
-      if (state !== "AIMING" || currentTurn !== "player") return;
-      if (!isItemOwned("arrow_ruby_glow") || gear.arrow !== "ruby_glow" || player.rubyArrowUsed) return;
+      if (state !== "AIMING" || (matchMode === "pvp_online" ? !isHumanTurn() : currentTurn !== "player")) return;
+      const owner = matchMode === "pvp_online" ? getMyPvpFighter() : player;
+      if (!isItemOwned("arrow_ruby_glow") || gear.arrow !== "ruby_glow" || owner.rubyArrowUsed) return;
       selectedArrowType = "ruby";
       triggerHaptic("medium");
       showToast(lang === "ru" ? "💎 Выбрана Рубиновая стрела (1 выстрел)" : "💎 Ruby Glowing Arrow selected (1 shot)", "ok");
@@ -8338,22 +8878,37 @@
     function shootArrowFrom(shooter, opts = {}) {
       const isAuto = Boolean(opts.autoLowAccuracy);
       const isMulti = Boolean(opts.multi);
+      const isRemote = Boolean(opts.remoteShot);
       const sc = shooter.scale || 1;
       let power = Math.max(0.25, Math.min(1, shooter.pullPower || 0.55)), aimAngle = shooter.aimAngle;
-      if (isAuto) { aimAngle = -0.35 + (Math.random() - 0.5) * 1.35; power = 0.25 + Math.random() * 0.75; }
+      if (isAuto && !isRemote) { aimAngle = -0.35 + (Math.random() - 0.5) * 1.35; power = 0.25 + Math.random() * 0.75; }
       const speed = 11.8 + power * 14.8, launchAngle = shooter.facing === 1 ? aimAngle : Math.PI - aimAngle;
       const sx = shooter.x + shooter.facing * 36 * sc;
       const sy = shooter.y - 88 * sc;
-      const isRuby = shooter.id === "player"
-        ? (selectedArrowType === "ruby" && isItemOwned("arrow_ruby_glow") && gear.arrow === "ruby_glow" && !shooter.rubyArrowUsed)
-        : Boolean(shooter.rubyArrowAvailable && !shooter.rubyArrowUsed);
+      let isRuby = false;
+      if (matchMode === "pvp_online") {
+        if (isRemote) {
+          isRuby = Boolean(opts.forceRuby && !shooter.rubyArrowUsed);
+        } else {
+          isRuby = selectedArrowType === "ruby" && Boolean(shooter.rubyArrowAvailable) && !shooter.rubyArrowUsed;
+        }
+      } else {
+        isRuby = shooter.id === "player"
+          ? (selectedArrowType === "ruby" && isItemOwned("arrow_ruby_glow") && gear.arrow === "ruby_glow" && !shooter.rubyArrowUsed)
+          : Boolean(shooter.rubyArrowAvailable && !shooter.rubyArrowUsed);
+      }
       if (isRuby) {
         shooter.rubyArrowUsed = true;
-        if (shooter.id === "player") {
+        if (!isRemote && shooter === getMyPvpFighter()) {
           selectedArrowType = "base";
+        } else if (matchMode === "pvp_online") {
+          showToast(lang === "ru" ? `💎 ${pvpOnline.opponentName} выпустил Рубиновую стрелу!` : `💎 ${pvpOnline.opponentName} fired a Ruby Arrow!`, "warn");
         } else {
           showToast(lang === "ru" ? "💎 Босс выпустил Рубиновую стрелу!" : "💎 Boss fired the Ruby Glowing Arrow!", "warn");
         }
+      }
+      if (matchMode === "pvp_online" && !isRemote && shooter === getMyPvpFighter()) {
+        submitOnlineShot(shooter, aimAngle, power, isRuby, isAuto);
       }
       const newAr = {
         active: true,
@@ -8374,7 +8929,7 @@
       else flightPeakY = Math.min(flightPeakY, sy);
       lastShotMissed = false;
 
-      if (shooter.id === "player") {
+      if (shooter === (matchMode === "pvp_online" ? getMyPvpFighter() : player)) {
         lastAimTrace = {
           dirX: Math.cos(launchAngle), dirY: Math.sin(launchAngle),
           power, angleDeg: Math.round((-aimAngle * 180) / Math.PI), round: roundNumber
@@ -8384,8 +8939,8 @@
       shooter.pullPower = 0; shooter.recoil = power >= 0.85 ? 1.7 : 1.25; shooter.stringTwang = 1.0;
       shooter.capeNodes.forEach((n, i) => { n.x -= shooter.facing * (18 - i * 2.2) * Math.min(1.4, sc); });
       screenShake = Math.max(screenShake, isRuby ? 11.5 : (power >= 0.85 ? 9.0 : 5.2));
-      spawnReleaseSparks(sx, sy, launchAngle, isRuby ? 1 : power, false, isRuby ? "#f43f5e" : (newAr.explosive ? "#e2e8f0" : (shooter.id === "player" ? skin.tip : "#fca5a5")));
-      playSfx("shoot"); if (shooter.id === "player") triggerHaptic(power >= 0.85 || isRuby ? "heavy" : "medium");
+      spawnReleaseSparks(sx, sy, launchAngle, isRuby ? 1 : power, false, isRuby ? "#f43f5e" : (newAr.explosive ? "#e2e8f0" : (shooter.tipColor || (shooter.id === "player" ? skin.tip : "#fca5a5"))));
+      playSfx("shoot"); if (!isRemote) triggerHaptic(power >= 0.85 || isRuby ? "heavy" : "medium");
     }
 
     function shootArrow(shooter, opts = {}) {
@@ -8395,7 +8950,10 @@
       syncPrimaryArrowRef();
       bannerEl.classList.remove("urgent");
       state = "FLIGHT";
-      bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${shooter.id === "player" ? (lang === "ru" ? "Выстрел!" : "Shot!") : (shooter.label || BOT_DIFFS[botDifficulty].label)}`;
+      const shotLbl = matchMode === "pvp_online"
+        ? (shooter === getMyPvpFighter() ? (lang === "ru" ? "Выстрел!" : "Shot!") : pvpOnline.opponentName)
+        : (shooter.id === "player" ? (lang === "ru" ? "Выстрел!" : "Shot!") : (shooter.label || BOT_DIFFS[botDifficulty].label));
+      bannerEl.textContent = `${t().roundShort} ${roundNumber} · ${shotLbl}`;
       updateHud();
     }
 
@@ -8529,6 +9087,12 @@
       });
     });
     document.getElementById("restartBtn").addEventListener("click", () => {
+      if (matchMode === "pvp_online") {
+        gameoverEl.classList.remove("show");
+        showMenu();
+        openPage("pvpPage");
+        return;
+      }
       if (matchMode === "pvp_local") { startMatch(); return; }
       if (matchMode === "story") {
         const won = player.hp > 0 && getAliveEnemies().length === 0;
@@ -8843,7 +9407,36 @@
     document.getElementById("startLocalPvpBtn").addEventListener("click", startLocalPvpMatch);
     document.getElementById("findOnlinePvpBtn").addEventListener("click", tryFindOnlinePvp);
     document.getElementById("createRoomBtn").addEventListener("click", createPvpRoom);
-    document.getElementById("joinRoomBtn").addEventListener("click", joinPvpRoom);
+    document.getElementById("joinRoomBtn").addEventListener("click", () => joinPvpRoom(""));
+    document.getElementById("pvpBackBtn")?.addEventListener("click", () => {
+      if (pvpQueueActive) cancelOnlinePvpQueue(true);
+      if (pvpRoomPollTimer) { clearInterval(pvpRoomPollTimer); pvpRoomPollTimer = null; }
+      pvpActiveRoomCode = "";
+      const info = document.getElementById("pvpRoomInfo");
+      if (info) info.style.display = "none";
+    });
+    document.getElementById("copyRoomCodeBtn")?.addEventListener("click", async () => {
+      if (!pvpActiveRoomCode) return;
+      try {
+        await navigator.clipboard.writeText(pvpActiveRoomCode);
+        showToast(lang === "ru" ? `Код ${pvpActiveRoomCode} скопирован!` : `Code ${pvpActiveRoomCode} copied!`, "ok");
+      } catch (_) {
+        showToast(pvpActiveRoomCode, "ok");
+      }
+    });
+    document.getElementById("shareRoomBtn")?.addEventListener("click", () => {
+      if (!pvpActiveRoomCode) return;
+      const url = pvpActiveRoomShareUrl || `https://t.me/${BOT_USERNAME}?startapp=room_${pvpActiveRoomCode}`;
+      const text = lang === "ru"
+        ? `Залетай в PvP-дуэль Anchor PVP! Код комнаты: ${pvpActiveRoomCode} 🏹`
+        : `Join my Anchor PVP duel! Room code: ${pvpActiveRoomCode} 🏹`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+      try {
+        if (tg && typeof tg.openTelegramLink === "function") { tg.openTelegramLink(shareUrl); return; }
+      } catch (_) {}
+      try { navigator.clipboard.writeText(url); showToast(lang === "ru" ? "Ссылка на комнату скопирована!" : "Room link copied!", "ok"); } catch (_) {}
+    });
+    document.getElementById("pvpTimeoutBtn")?.addEventListener("click", claimOnlineTimeoutWin);
 
     // Onboarding mini-slideshow
     document.getElementById("replayTutorialBtn").addEventListener("click", () => openTutorial(null));
@@ -8913,13 +9506,15 @@
       const urgent = sec <= 5 && sec > 0;
       if (urgent && !urgentHapticFired) { urgentHapticFired = true; triggerNotificationHaptic("warning"); }
       bannerEl.classList.toggle("urgent", urgent);
-      const who = matchMode === "pvp_local" ? (currentTurn === "player" ? tgName : pvpP2Name) : `${t().roundShort} ${roundNumber}`;
+      const who = matchMode === "pvp_online"
+        ? (lang === "ru" ? "Твой ход" : "Your turn")
+        : (matchMode === "pvp_local" ? (currentTurn === "player" ? tgName : pvpP2Name) : `${t().roundShort} ${roundNumber}`);
       bannerEl.textContent = urgent ? `AUTO ${sec}${t().secUnit}` : `${who} · ${sec}${t().secUnit}`;
       if (turnTimeLeft <= 0) shootArrow(getActiveShooter(), { autoLowAccuracy: true });
     }
 
     function updateBot(frameScale = 1) {
-      if (matchMode === "pvp_local" || state !== "AIMING" || currentTurn !== "bot") return;
+      if (matchMode === "pvp_local" || matchMode === "pvp_online" || state !== "AIMING" || currentTurn !== "bot") return;
       const alive = getAliveEnemies();
       if (!alive.length) return;
       let shooters = botTurnShooters.filter((e) => !e.dead && e.hp > 0);
@@ -12270,7 +12865,23 @@
         stateTimer -= 1;
         if (stateTimer <= 0) {
           const allEnemiesDead = getAliveEnemies().length === 0;
-          if (player.hp <= 0 || allEnemiesDead) {
+          if (matchMode === "pvp_online") {
+            if (player.hp <= 0 || bot.hp <= 0) {
+              deadTarget = player.hp <= 0 ? player : bot;
+              deadTarget.dead = true;
+              if (!activeRagdoll) spawnRagdollAt(deadTarget, 0);
+              state = "DEATH"; stateTimer = 105;
+              advanceOnlineTurnAfterFlight();
+            } else {
+              pvpOnline.waitingAdvance = true;
+              bannerEl.textContent = lang === "ru" ? "Синхронизация хода..." : "Syncing turn...";
+              if (pvpOnline.activeTurnSeat === pvpOnline.mySeat && !pvpOnline.advancing && pvpOnline.lastAdvancedSeq < pvpOnline.turnSeq) {
+                advanceOnlineTurnAfterFlight();
+              } else if (pvpOnline.matchData && Number(pvpOnline.matchData.turnSeq) > pvpOnline.turnSeq) {
+                syncFromServerMatchState(pvpOnline.matchData);
+              }
+            }
+          } else if (player.hp <= 0 || allEnemiesDead) {
             deadTarget = player.hp <= 0 ? player : (lastHitTarget || bot);
             deadTarget.dead = true;
             if (!activeRagdoll) spawnRagdollAt(deadTarget, 0);
@@ -12289,6 +12900,20 @@
       } else if (state === "DEATH") {
         stateTimer -= 1;
         if (stateTimer <= 0) {
+          if (matchMode === "pvp_online") {
+            if (pvpOnline.matchData && pvpOnline.matchData.status === "finished") {
+              finishOnlineMatchUI(pvpOnline.matchData);
+            } else {
+              const fallbackWinSeat = player.hp > 0 ? 0 : 1;
+              finishOnlineMatchUI({
+                status: "finished",
+                winnerSeat: fallbackWinSeat,
+                finishReason: "ko",
+                scoreDeltas: fallbackWinSeat === 0 ? [30, -15] : [-15, 30]
+              });
+            }
+            return;
+          }
           state = "GAMEOVER";
           const won = player.hp > 0 && getAliveEnemies().length === 0;
           const nextBtn = document.getElementById("restartBtn");
@@ -12426,6 +13051,15 @@
 
     recordTelemetry("visit"); updateHud(); renderLeaderboard(); requestAnimationFrame(loop);
     captureAndBindReferral().catch(() => {});
+    (() => {
+      const inviteRoom = readStartParamRoom();
+      if (inviteRoom) {
+        setTimeout(() => {
+          openPage("pvpPage");
+          joinPvpRoom(inviteRoom);
+        }, 850);
+      }
+    })();
     (() => {
       const sp = document.getElementById("splashScreen");
       if (!sp) return;
