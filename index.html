@@ -1775,14 +1775,14 @@
         gearKey: "ruby_glow",
         name: "Рубиновая светящаяся стрела",
         nameEn: "Ruby Glowing Arrow",
-        descRu: "1 выстрел за матч! При попадании сносит часть щита в зоне удара и снимает 30% от макс. HP цели. Переключается прямо во время боя.",
-        descEn: "1 shot per match! Breaks part of the hit zone's shield and deals 30% of target's max HP. Switchable mid-match.",
-        statsRu: ["1 / матч", "Ломает щит", "30% макс. HP"],
-        statsEn: ["1 / match", "Breaks shield", "30% max HP"],
+        descRu: "1 выстрел за матч! Стрела целиком из рубина размером с бомбу: полностью отключает щит в зоне удара (деталь тускнеет) и снимает 30% макс. HP.",
+        descEn: "1 shot per match! Solid bomb-sized ruby arrow: completely disables the hit zone's shield (piece dims) and deals 30% of max HP.",
+        statsRu: ["1 / матч", "Выключает щит", "30% макс. HP"],
+        statsEn: ["1 / match", "Disables shield", "30% max HP"],
         priceStars: 50,
         priceGram: 1,
         color: "#f43f5e",
-        svg: `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="33" cy="15" r="10" fill="rgba(244,63,94,0.28)"/><line x1="9" y1="39" x2="32" y2="16" stroke="#fda4af" stroke-width="2.4"/><path d="M12 30l-3 9 9-3" stroke="#f43f5e" stroke-width="2"/><polygon points="39,9 26,13 31,17 35,22" fill="#f43f5e" stroke="#fff1f2" stroke-width="1.4"/><circle cx="33" cy="15" r="2" fill="#ffffff"/></svg>`
+        svg: `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="33" cy="15" r="13" fill="rgba(244,63,94,0.34)"/><line x1="8" y1="40" x2="29" y2="19" stroke="#e11d48" stroke-width="5.2"/><line x1="9" y1="39" x2="28" y2="20" stroke="#fb7185" stroke-width="2.2"/><polygon points="5,43 8,32 13,35 16,40" fill="#f43f5e" stroke="#fecdd3" stroke-width="0.9"/><circle cx="33" cy="15" r="9.2" fill="#be123c" stroke="#fda4af" stroke-width="1.6"/><polygon points="43,5 25,11 30,18 37,23" fill="#f43f5e" stroke="#fff1f2" stroke-width="1.3"/><circle cx="32" cy="15" r="3.4" fill="#fff1f2"/></svg>`
       }
     ];
     const TURN_LIMIT_SEC = 20;
@@ -5849,8 +5849,8 @@
       localStorage.setItem(pKey("gear"), JSON.stringify(gear));
     }
 
-    const getPlayerMaxHp = () => 100 + (storyProgress.act1Cleared ? 20 : 0) + (storyProgress.act2Cleared ? 20 : 0);
-    const getPlayerDmgBonus = () => (storyProgress.act1Cleared ? 5 : 0) + (storyProgress.act2Cleared ? 5 : 0);
+    const getPlayerMaxHp = () => 100 + (storyProgress.act1Cleared ? 20 : 0) + (storyProgress.act2Cleared ? 20 : 0) + (storyProgress.act3Cleared ? 20 : 0);
+    const getPlayerDmgBonus = () => (storyProgress.act1Cleared ? 5 : 0) + (storyProgress.act2Cleared ? 5 : 0) + (storyProgress.act3Cleared ? 5 : 0);
     const hasPlayerVampirism = () => Boolean(storyProgress.act2Cleared);
     let selectedArrowType = "base"; // "base" | "ruby"
 
@@ -5946,54 +5946,54 @@
         introRu: "На <50% HP Палач ускоряет темп выстрелов!", introEn: "Below 50% HP the Executioner fires much faster!",
         outroRu: "Акт 2 пройден! Вампиризм 5%, +20 HP и +5 к урону навсегда!", outroEn: "Act 2 Complete! 5% Vampirism, +20 HP & +5 dmg forever!" }
     ];
-    // Act 3: CITY GATES (scenes 21–30, +10% stronger than Act 2, map alternates Cliffs ↔ Tibet every round)
+    // Act 3: CITY GATES (scenes 21–30, +10% stronger than Act 2, map alternates Cliffs / Tibet every scene)
     const STORY_ACT3_SCENES = [
-      { id: 21, act: 3, switchMapEachRound: true, titleRu: "Авангард стен", titleEn: "Wall Vanguard", diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, dual: true, fireMode: "staggered",
+      { id: 21, act: 3, map: "cliffs", titleRu: "Авангард стен", titleEn: "Wall Vanguard", diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, dual: true, fireMode: "staggered",
         enemy2: { diff: "low", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, labelRu: "Low стрелок", labelEn: "Low Archer", cape: "#b91c1c", tip: "#fca5a5" },
-        tagsRu: ["1× Hard + 1× Low", "HP 110 · Урон +10%", "Утёс ↔ Тибет"], tagsEn: ["1× Hard + 1× Low", "HP 110 · Dmg +10%", "Cliffs ↔ Tibet"],
-        introRu: "Каждый раунд локация меняется: Утёс ↔ Тибет!", introEn: "The map swaps every round: Cliffs ↔ Tibet!",
+        tagsRu: ["1× Hard + 1× Low", "HP 110 · Урон +10%", "Утёс"], tagsEn: ["1× Hard + 1× Low", "HP 110 · Dmg +10%", "Cliffs"],
+        introRu: "В Акте 3 локация чередуется каждую сцену: Утёс / Тибет!", introEn: "In Act 3 the map alternates every scene: Cliffs / Tibet!",
         outroRu: "Авангард смещён с позиций.", outroEn: "The vanguard is driven back." },
-      { id: 22, act: 3, switchMapEachRound: true, titleRu: "Каменный колосс", titleEn: "Stone Colossus", diff: "medium", hp: 155, scale: 1.52, dmgMult: 1.26, armor: false, explosive: false, dual: false,
-        tagsRu: ["1× Medium", "HP 155", "Урон +26%", "Утёс ↔ Тибет"], tagsEn: ["1× Medium", "HP 155", "Dmg +26%", "Cliffs ↔ Tibet"],
-        introRu: "Усиленный исполин у первых башен города.", introEn: "A reinforced giant guarding the outer towers.",
+      { id: 22, act: 3, map: "tibet", titleRu: "Каменный колосс", titleEn: "Stone Colossus", diff: "medium", hp: 155, scale: 1.52, dmgMult: 1.26, armor: false, explosive: false, dual: false,
+        tagsRu: ["1× Medium", "HP 155", "Урон +26%", "Тибет"], tagsEn: ["1× Medium", "HP 155", "Dmg +26%", "Tibet"],
+        introRu: "Усиленный исполин на заснеженном Тибете.", introEn: "A reinforced giant in the snowy Tibet Peaks.",
         outroRu: "Колосс повержен.", outroEn: "The colossus falls." },
-      { id: 23, act: 3, switchMapEachRound: true, titleRu: "Серебряный центурион", titleEn: "Silver Centurion", diff: "hard", hp: 121, scale: 1.05, dmgMult: 1.10, armor: true, explosive: false, dual: false,
-        tagsRu: ["1× Hard", "HP 121", "Броня 80 · Урон +10%"], tagsEn: ["1× Hard", "HP 121", "Armor 80 · Dmg +10%"],
+      { id: 23, act: 3, map: "cliffs", titleRu: "Серебряный центурион", titleEn: "Silver Centurion", diff: "hard", hp: 121, scale: 1.05, dmgMult: 1.10, armor: true, explosive: false, dual: false,
+        tagsRu: ["1× Hard", "HP 121", "Броня 80 · Утёс"], tagsEn: ["1× Hard", "HP 121", "Armor 80 · Cliffs"],
         introRu: "Элитный офицер в серебряной броне.", introEn: "An elite officer clad in Silver Armor.",
         outroRu: "Броня центуриона расколота.", outroEn: "Centurion armor shattered." },
-      { id: 24, act: 3, switchMapEachRound: true, titleRu: "Штурмовой залп", titleEn: "Storm Volley", diff: "medium", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, dual: true, fireMode: "sync",
+      { id: 24, act: 3, map: "tibet", titleRu: "Штурмовой залп", titleEn: "Storm Volley", diff: "medium", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, dual: true, fireMode: "sync",
         enemy2: { diff: "medium", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, labelRu: "Medium #2", labelEn: "Medium #2", cape: "#991b1b", tip: "#fca5a5" },
-        tagsRu: ["2× Medium", "HP 110 · Залп синхронно"], tagsEn: ["2× Medium", "HP 110 · Sync Volley"],
-        introRu: "Синхронный залп с меняющихся высот!", introEn: "Synchronized volley across shifting terrain!",
+        tagsRu: ["2× Medium", "HP 110 · Залп", "Тибет"], tagsEn: ["2× Medium", "HP 110 · Sync", "Tibet"],
+        introRu: "Синхронный залп в горах Тибета!", introEn: "Synchronized volley in the Tibet Peaks!",
         outroRu: "Штурм отбит.", outroEn: "The storm volley is broken." },
-      { id: 25, act: 3, switchMapEachRound: true, titleRu: "Осадный расчёт", titleEn: "Siege Crew", diff: "medium", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: true, dual: true, fireMode: "staggered",
+      { id: 25, act: 3, map: "cliffs", titleRu: "Осадный расчёт", titleEn: "Siege Crew", diff: "medium", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: true, dual: true, fireMode: "staggered",
         enemy2: { diff: "low", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, labelRu: "Low стрелок", labelEn: "Low Archer", cape: "#b91c1c", tip: "#fca5a5" },
-        tagsRu: ["1× Medium (взрыв 15)", "1× Low", "HP 110 · Урон +10%"], tagsEn: ["1× Medium (Blast 15)", "1× Low", "HP 110 · Dmg +10%"],
+        tagsRu: ["1× Medium (взрыв)", "1× Low", "Утёс"], tagsEn: ["1× Medium (Blast)", "1× Low", "Cliffs"],
         introRu: "Подрывник и стрелок прижимают к обрыву.", introEn: "Sapper and marksman pin you to the ledge.",
         outroRu: "Осадный расчёт уничтожен.", outroEn: "Siege crew eliminated." },
-      { id: 26, act: 3, switchMapEachRound: true, titleRu: "Титан бастиона", titleEn: "Bastion Titan", diff: "hard", hp: 165, scale: 1.55, dmgMult: 1.27, armor: false, explosive: false, dual: false,
-        tagsRu: ["1× Hard", "HP 165", "Рост 1.55× · Урон +27%"], tagsEn: ["1× Hard", "HP 165", "1.55× Size · Dmg +27%"],
+      { id: 26, act: 3, map: "tibet", titleRu: "Титан бастиона", titleEn: "Bastion Titan", diff: "hard", hp: 165, scale: 1.55, dmgMult: 1.27, armor: false, explosive: false, dual: false,
+        tagsRu: ["1× Hard", "HP 165", "Урон +27% · Тибет"], tagsEn: ["1× Hard", "HP 165", "Dmg +27% · Tibet"],
         introRu: "Несокрушимый страж главного бастиона.", introEn: "The relentless guardian of the bastion.",
         outroRu: "Бастион открыт.", outroEn: "The bastion falls." },
-      { id: 27, act: 3, switchMapEachRound: true, titleRu: "Элитные снайперы", titleEn: "Elite Snipers", diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, dual: true, fireMode: "sync",
+      { id: 27, act: 3, map: "cliffs", titleRu: "Элитные снайперы", titleEn: "Elite Snipers", diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, dual: true, fireMode: "sync",
         enemy2: { diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, labelRu: "Hard #2", labelEn: "Hard #2", cape: "#7f1d1d", tip: "#fda4af" },
-        tagsRu: ["2× Hard", "HP 110 · Урон +10%", "Залп синхронно"], tagsEn: ["2× Hard", "HP 110 · Dmg +10%", "Sync Volley"],
+        tagsRu: ["2× Hard", "HP 110 · Залп", "Утёс"], tagsEn: ["2× Hard", "HP 110 · Sync", "Cliffs"],
         introRu: "Оба элитных снайпера бьют одновременно!", introEn: "Both elite snipers fire simultaneously!",
         outroRu: "Снайперская линия подавлена.", outroEn: "Sniper line silenced." },
-      { id: 28, act: 3, switchMapEachRound: true, titleRu: "Броня и пламя", titleEn: "Steel & Fire", diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: true, explosive: false, dual: true, fireMode: "staggered",
+      { id: 28, act: 3, map: "tibet", titleRu: "Броня и пламя", titleEn: "Steel & Fire", diff: "hard", hp: 110, scale: 1, dmgMult: 1.10, armor: true, explosive: false, dual: true, fireMode: "staggered",
         enemy2: { diff: "low", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: true, labelRu: "Low подрывник", labelEn: "Low Sapper", cape: "#f59e0b", tip: "#e2e8f0" },
-        tagsRu: ["1× Hard (броня 80)", "1× Low (взрыв 15)", "HP 110"], tagsEn: ["1× Hard (Armor 80)", "1× Low (Blast 15)", "HP 110"],
+        tagsRu: ["1× Hard (броня 80)", "1× Low (взрыв)", "Тибет"], tagsEn: ["1× Hard (Armor 80)", "1× Low (Blast)", "Tibet"],
         introRu: "Тяжёлый танк и взрывные стрелы с разных сторон.", introEn: "Heavy armor paired with explosive arrows.",
         outroRu: "Стена пала — остались врата!", outroEn: "The wall is breached — the gates await!" },
-      { id: 29, act: 3, switchMapEachRound: true, titleRu: "Комендант врат", titleEn: "Gate Commandant", diff: "medium", hp: 115, scale: 1.15, dmgMult: 1.10, armor: true, explosive: true, dual: true, fireMode: "staggered",
+      { id: 29, act: 3, map: "cliffs", titleRu: "Комендант врат", titleEn: "Gate Commandant", diff: "medium", hp: 115, scale: 1.15, dmgMult: 1.10, armor: true, explosive: true, dual: true, fireMode: "staggered",
         enemy2: { diff: "low", hp: 110, scale: 1, dmgMult: 1.10, armor: false, explosive: false, labelRu: "Low стрелок", labelEn: "Low Archer", cape: "#b91c1c", tip: "#fca5a5" },
-        tagsRu: ["Мини-босс", "Броня 80 + Взрыв", "+ 1× Low · HP 115"], tagsEn: ["Mini-Boss", "Armor 80 + Blast", "+ 1× Low · HP 115"],
+        tagsRu: ["Мини-босс", "Броня 80 + Взрыв", "Утёс"], tagsEn: ["Mini-Boss", "Armor 80 + Blast", "Cliffs"],
         introRu: "Последний рубеж перед Повелителем Пепла.", introEn: "Final defense before the Ash Sovereign.",
         outroRu: "Врата распахнуты!", outroEn: "The gates swing open!" },
-      { id: 30, act: 3, switchMapEachRound: true, titleRu: "Повелитель Пепла", titleEn: "Ash Sovereign", diff: "medium", hp: 355, scale: 1.88, dmgMult: 1.27, armor: true, explosive: false, dual: false, bossRage: true, hasRubyArrow: true,
-        tagsRu: ["Финальный босс", "HP 355 · Броня 80", "💎 Рубин (1 выстрел)"], tagsEn: ["Final Boss", "HP 355 · Armor 80", "💎 Ruby Arrow (1×)"],
-        introRu: "Осторожно! В руках у босса Рубиновая стрела (1 выстрел — ломает щит и -30% HP)!", introEn: "Beware! The boss carries a Ruby Glowing Arrow (1 shot — breaks shield & -30% HP)!",
-        outroRu: "Город покорён! Вы прошли все 30 сцен Anchor PVP!", outroEn: "The city is conquered! All 30 Anchor PVP scenes cleared!" }
+      { id: 30, act: 3, map: "tibet", titleRu: "Повелитель Пепла", titleEn: "Ash Sovereign", diff: "medium", hp: 355, scale: 1.88, dmgMult: 1.27, armor: true, explosive: false, dual: false, bossRage: true, hasRubyArrow: true,
+        tagsRu: ["Финальный босс", "HP 355 · Броня 80", "💎 Рубин (1×) · Тибет"], tagsEn: ["Final Boss", "HP 355 · Armor 80", "💎 Ruby (1×) · Tibet"],
+        introRu: "Осторожно! В руках у босса Рубиновая стрела (1 выстрел — полностью выключает щит зоны и -30% HP)!", introEn: "Beware! The boss carries a Ruby Arrow (1 shot — disables hit zone shield & -30% HP)!",
+        outroRu: "Город покорён! +20 HP и +5 к урону навсегда!", outroEn: "The city is conquered! +20 HP & +5 dmg forever!" }
     ];
     const ALL_STORY_SCENES = [...STORY_ACT1_SCENES, ...STORY_ACT2_SCENES, ...STORY_ACT3_SCENES];
     let activeStorySceneId = 1;
@@ -6090,8 +6090,8 @@
       if (loreEl) {
         if (activeStoryAct === 3) {
           loreEl.textContent = lang === "ru"
-            ? "Акт 3 — финальный штурм врат города. Враги на 10% сильнее, а локация меняется каждый раунд: Утёс ↔ Тибет! Босс 30-й сцены вооружён Рубиновой стрелой."
-            : "Act 3 is the final assault on the City Gates. Enemies are 10% stronger and the map swaps every round: Cliffs ↔ Tibet! The Scene 30 boss wields a Ruby Arrow.";
+            ? "Акт 3 — финальный штурм врат города. Враги на 10% сильнее, а локация чередуется каждую сцену: Утёс / Тибет! Босс 30-й сцены вооружён Рубиновой стрелой."
+            : "Act 3 is the final assault on the City Gates. Enemies are 10% stronger and the map alternates every scene: Cliffs / Tibet! The Scene 30 boss wields a Ruby Arrow.";
         } else if (activeStoryAct === 2) {
           loreEl.textContent = lang === "ru"
             ? "Акт 2 проходит только в заснеженных горах Тибета. Порывы ветра, холод и элитные отряды стоят на пути к городу."
@@ -6117,18 +6117,18 @@
           if (storyProgress.act3Cleared) {
             bonusEl.classList.add("unlocked");
             bonusEl.textContent = lang === "ru"
-              ? "Акт 3 пройден! Повелитель Пепла повержен, город покорён!"
-              : "Act 3 Complete! Ash Sovereign defeated, city conquered!";
+              ? "Награда Акта 3 активна: ещё +20 HP и +5 к урону навсегда (всего +60 HP, +15 урон)!"
+              : "Act 3 Reward Active: +20 HP & +5 dmg forever (total +60 HP, +15 dmg)!";
           } else if (channelSubscribed && act3Unlocked) {
             bonusEl.classList.add("unlocked");
             bonusEl.textContent = lang === "ru"
-              ? "Акт 3 открыт · Карта меняется: Утёс ↔ Тибет"
-              : "Act 3 unlocked · Rotating maps: Cliffs ↔ Tibet";
+              ? "Награда за Акт 3 (30/30): ещё +20 HP и +5 к урону навсегда! · Карта меняется каждую сцену"
+              : "Act 3 Reward (30/30): +20 HP & +5 dmg forever! · Map swaps every scene";
           } else {
             bonusEl.classList.remove("unlocked");
             bonusEl.textContent = lang === "ru"
-              ? `Для входа в Акт 3: подписка на ${REQUIRED_CHANNEL_HANDLE} + ${ACT3_UNLOCK_GRAM} GRAM`
-              : `To unlock Act 3: subscribe to ${REQUIRED_CHANNEL_HANDLE} + ${ACT3_UNLOCK_GRAM} GRAM`;
+              ? `Награда за Акт 3: +20 HP и +5 к урону · Вход: ${REQUIRED_CHANNEL_HANDLE} + ${ACT3_UNLOCK_GRAM} GRAM`
+              : `Act 3 Reward: +20 HP & +5 dmg · Entry: ${REQUIRED_CHANNEL_HANDLE} + ${ACT3_UNLOCK_GRAM} GRAM`;
           }
         } else if (activeStoryAct === 2) {
           if (storyProgress.act2Cleared) {
@@ -6804,15 +6804,19 @@
       pctx.fillStyle = "#94a3b8";
       pctx.fillRect(-5.6, -16, 11.2, 2.6);
       pctx.fillRect(-5.6, 2, 11.2, 2.4);
-      // 3 crisp arrows protruding with matching fletching color
+      const hasSilverArmor = isItemOwned("armor_silver") && gear.armor === "silver";
+      const hasSilverBow = isItemOwned("bow_silver_explosive") && gear.bow === "silver_explosive";
+      const hasRubyArrow = isItemOwned("arrow_ruby_glow") && gear.arrow === "ruby_glow";
+
+      // 3 arrows protruding with matching fletching color (ruby glowing when Ruby Arrow equipped!)
       for (const ao of [{ x: -2.8, l: -33, dx: -2.2 }, { x: 0.2, l: -35, dx: 0.3 }, { x: 3.0, l: -32, dx: 2.5 }]) {
-        pctx.strokeStyle = "#cbd5e1"; pctx.lineWidth = 1.4;
+        pctx.strokeStyle = hasRubyArrow ? "#f43f5e" : "#cbd5e1"; pctx.lineWidth = hasRubyArrow ? 2.0 : 1.4;
         pctx.beginPath(); pctx.moveTo(ao.x, -21); pctx.lineTo(ao.x + ao.dx, ao.l); pctx.stroke();
-        pctx.fillStyle = skin.tip;
+        pctx.fillStyle = hasRubyArrow ? "#fb7185" : skin.tip;
         pctx.beginPath();
         pctx.moveTo(ao.x + ao.dx, ao.l);
-        pctx.lineTo(ao.x + ao.dx - 2.6, ao.l + 5.5);
-        pctx.lineTo(ao.x + ao.dx + 2.4, ao.l + 4.5);
+        pctx.lineTo(ao.x + ao.dx - (hasRubyArrow ? 3.2 : 2.6), ao.l + 6);
+        pctx.lineTo(ao.x + ao.dx + (hasRubyArrow ? 3.0 : 2.4), ao.l + 4.8);
         pctx.closePath(); pctx.fill();
       }
       pctx.restore();
@@ -6832,6 +6836,17 @@
         pctx.strokeStyle = isFront ? "rgba(224, 242, 254, 0.34)" : "rgba(186, 224, 250, 0.16)";
         pctx.lineWidth = 1.25;
         pctx.beginPath(); pctx.moveTo(hipX + 1.8, hipY); pctx.lineTo(kneeX + 1.6, kneeY); pctx.lineTo(footX + 1.4, footY - 2); pctx.stroke();
+
+        // Silver Armor Greaves preview
+        if (hasSilverArmor) {
+          const midTx = (hipX + kneeX) * 0.5, midTy = (hipY + kneeY) * 0.5;
+          const midSx = (kneeX + footX) * 0.52, midSy = (kneeY + footY) * 0.52;
+          pctx.strokeStyle = "#475569"; pctx.lineWidth = 9.0;
+          pctx.beginPath(); pctx.moveTo(midTx, midTy); pctx.lineTo(kneeX, kneeY); pctx.lineTo(midSx, midSy); pctx.stroke();
+          pctx.strokeStyle = "#cbd5e1"; pctx.lineWidth = 6.8; pctx.stroke();
+          pctx.strokeStyle = "#f8fafc"; pctx.lineWidth = 1.8;
+          pctx.beginPath(); pctx.moveTo(kneeX + 1.6, kneeY - 2); pctx.lineTo(midSx + 1.6, midSy); pctx.stroke();
+        }
       };
       drawLeg(sx - 2, sy - 50, sx - 6, sy - 24, sx - 21, sy, false);
       drawLeg(sx + 2, sy - 50, sx + 18, sy - 25, sx + 19, sy, true);
@@ -6849,6 +6864,25 @@
       pctx.quadraticCurveTo(sx, sy - 43.5, sx - 5.2, sy - 47);
       pctx.closePath();
       pctx.fill();
+
+      // Silver Armor Chest Cuirass preview
+      if (hasSilverArmor) {
+        const cg = pctx.createLinearGradient(sx - 9, sy - 100 + breathe, sx + 11, sy - 50);
+        cg.addColorStop(0.0, "#f8fafc");
+        cg.addColorStop(0.45, "#cbd5e1");
+        cg.addColorStop(1.0, "#64748b");
+        pctx.fillStyle = cg;
+        pctx.beginPath();
+        pctx.moveTo(sx - 8.2, sy - 96 + breathe);
+        pctx.quadraticCurveTo(sx + 2.4, sy - 104 + breathe, sx + 11.4, sy - 96 + breathe);
+        pctx.lineTo(sx + 8.0, sy - 51);
+        pctx.quadraticCurveTo(sx + 1, sy - 46.5, sx - 6.8, sy - 51);
+        pctx.closePath();
+        pctx.fill();
+        pctx.strokeStyle = "#f8fafc"; pctx.lineWidth = 1.3; pctx.stroke();
+        pctx.strokeStyle = "rgba(255,255,255,0.86)"; pctx.lineWidth = 1.5;
+        pctx.beginPath(); pctx.moveTo(sx + 5.2, sy - 92 + breathe); pctx.lineTo(sx + 3.8, sy - 56); pctx.stroke();
+      }
 
       // Sash belt & layered collar wrap in skin.cape with bright trim
       pctx.fillStyle = skin.cape;
@@ -6884,6 +6918,47 @@
       pctx.fill();
       pctx.restore();
 
+      // Silver Armor Closed Spartan Helmet preview
+      if (hasSilverArmor) {
+        pctx.save();
+        pctx.translate(hx, hy);
+        const crestG = pctx.createLinearGradient(-22, -38, 12, -16);
+        crestG.addColorStop(0.0, "#991b1b");
+        crestG.addColorStop(0.45, "#dc2626");
+        crestG.addColorStop(1.0, "#7f1d1d");
+        pctx.fillStyle = crestG;
+        pctx.beginPath();
+        pctx.moveTo(-18, -14); pctx.quadraticCurveTo(-24, -29, -8, -34); pctx.quadraticCurveTo(6, -37, 13, -24);
+        pctx.quadraticCurveTo(6, -24, -1, -18); pctx.quadraticCurveTo(-11, -16, -15, -8); pctx.closePath(); pctx.fill();
+        pctx.strokeStyle = "rgba(254,202,202,0.55)"; pctx.lineWidth = 1.1; pctx.stroke();
+
+        const hg = pctx.createLinearGradient(-18, -22, 18, 16);
+        hg.addColorStop(0.0, "#f8fafc");
+        hg.addColorStop(0.38, "#cbd5e1");
+        hg.addColorStop(0.76, "#64748b");
+        hg.addColorStop(1.0, "#334155");
+        pctx.fillStyle = hg;
+        pctx.beginPath();
+        pctx.moveTo(-16.5, 16.5);
+        pctx.quadraticCurveTo(-20.5, 4, -19.5, -4);
+        pctx.arc(0, -1.5, 19.8, Math.PI * 1.04, Math.PI * 1.94);
+        pctx.lineTo(18.5, -4.5);
+        pctx.lineTo(18.2, 6.2);
+        pctx.quadraticCurveTo(16, 15.8, 7, 18.8);
+        pctx.lineTo(-10, 18.5);
+        pctx.closePath();
+        pctx.fill();
+        pctx.strokeStyle = "#f8fafc"; pctx.lineWidth = 1.25; pctx.stroke();
+        // Spartan T-visor slit
+        pctx.fillStyle = "#080c14";
+        pctx.beginPath();
+        pctx.moveTo(1.5, -4.2); pctx.lineTo(15.2, -3.2); pctx.lineTo(15.2, 0.2);
+        pctx.lineTo(10.5, 0.8); pctx.lineTo(10.2, 14.5); pctx.lineTo(6.2, 14.5);
+        pctx.lineTo(6.5, 1.0); pctx.lineTo(1.5, 0.6); pctx.closePath();
+        pctx.fill();
+        pctx.restore();
+      }
+
       // Frosty breath vapor puff in Tibet air
       if (isTibet) {
         const bc = (tP * 0.55) % 1;
@@ -6902,70 +6977,128 @@
       pctx.strokeStyle = "rgba(224, 242, 254, 0.25)"; pctx.lineWidth = 1.1;
       pctx.beginPath(); pctx.moveTo(sx + 5, sy - 93 + breathe); pctx.lineTo(sx + 23, sy - 87.2 + breathe); pctx.lineTo(sx + 42, sy - 93 + breathe); pctx.stroke();
 
-      // Horn-tipped Recurve Bow & Glowing Broadhead Arrow
+      // Horn-tipped Recurve Bow (or Silver Explosive Bow!) & Broadhead Arrow (or Full-Ruby Bomb Arrow!)
       pctx.save();
       pctx.translate(sx + 2.5, sy - 92 + breathe);
       const stringPull = Math.sin(tP * 1.8) * 1.5;
-      // Double-rendered taut bowstring
-      pctx.strokeStyle = "rgba(241, 245, 249, 0.9)"; pctx.lineWidth = 1.35;
-      pctx.beginPath(); pctx.moveTo(33, -36); pctx.lineTo(3 + stringPull, 0); pctx.lineTo(33, 36); pctx.stroke();
+      const bowTipY = hasSilverBow ? 44 : 36;
+      pctx.strokeStyle = hasRubyArrow ? "#fda4af" : (hasSilverBow ? "#e2e8f0" : "rgba(241, 245, 249, 0.9)");
+      pctx.lineWidth = hasSilverBow || hasRubyArrow ? 1.55 : 1.35;
+      pctx.beginPath(); pctx.moveTo(33, -bowTipY); pctx.lineTo(3 + stringPull, 0); pctx.lineTo(33, bowTipY); pctx.stroke();
 
-      // Outer & inner sculpted recurve limbs
-      pctx.strokeStyle = "#090e18"; pctx.lineWidth = 4.6;
-      pctx.beginPath();
-      pctx.moveTo(31, -38);
-      pctx.quadraticCurveTo(36.5, -30, 41.5, -13);
-      pctx.quadraticCurveTo(45, 0, 41.5, 13);
-      pctx.quadraticCurveTo(36.5, 30, 31, 38);
-      pctx.stroke();
-      // Metallic highlight bevel on bow arc
-      pctx.strokeStyle = "rgba(203, 213, 225, 0.5)"; pctx.lineWidth = 1.2;
-      pctx.beginPath();
-      pctx.moveTo(32.5, -36);
-      pctx.quadraticCurveTo(37.5, -29, 42.5, -13);
-      pctx.quadraticCurveTo(46, 0, 42.5, 13);
-      pctx.quadraticCurveTo(37.5, 29, 32.5, 36);
-      pctx.stroke();
-      // Leather grip wrap
-      pctx.strokeStyle = skin.cape; pctx.lineWidth = 5.6;
-      pctx.beginPath(); pctx.moveTo(43.2, -6); pctx.lineTo(43.2, 6); pctx.stroke();
+      if (hasSilverBow) {
+        pctx.strokeStyle = "#334155"; pctx.lineWidth = 6.4;
+        pctx.beginPath();
+        pctx.moveTo(30, -bowTipY - 2); pctx.quadraticCurveTo(38, -32, 43.5, -14);
+        pctx.quadraticCurveTo(47, 0, 43.5, 14); pctx.quadraticCurveTo(38, 32, 30, bowTipY + 2);
+        pctx.stroke();
+        pctx.strokeStyle = "#cbd5e1"; pctx.lineWidth = 4.0; pctx.stroke();
+        pctx.strokeStyle = "#f8fafc"; pctx.lineWidth = 1.6; pctx.stroke();
+        pctx.strokeStyle = "#f8fafc"; pctx.lineWidth = 5.4;
+        pctx.beginPath(); pctx.moveTo(45.2, -6); pctx.lineTo(45.2, 6); pctx.stroke();
+      } else {
+        pctx.strokeStyle = "#090e18"; pctx.lineWidth = 4.6;
+        pctx.beginPath();
+        pctx.moveTo(31, -38);
+        pctx.quadraticCurveTo(36.5, -30, 41.5, -13);
+        pctx.quadraticCurveTo(45, 0, 41.5, 13);
+        pctx.quadraticCurveTo(36.5, 30, 31, 38);
+        pctx.stroke();
+        pctx.strokeStyle = "rgba(203, 213, 225, 0.5)"; pctx.lineWidth = 1.2;
+        pctx.beginPath();
+        pctx.moveTo(32.5, -36);
+        pctx.quadraticCurveTo(37.5, -29, 42.5, -13);
+        pctx.quadraticCurveTo(46, 0, 42.5, 13);
+        pctx.quadraticCurveTo(37.5, 29, 32.5, 36);
+        pctx.stroke();
+        pctx.strokeStyle = skin.cape; pctx.lineWidth = 5.6;
+        pctx.beginPath(); pctx.moveTo(43.2, -6); pctx.lineTo(43.2, 6); pctx.stroke();
+      }
       // Glowing horn tips
-      pctx.fillStyle = skin.tip;
-      pctx.beginPath(); pctx.arc(31.2, -37.2, 2.3, 0, Math.PI * 2); pctx.arc(31.2, 37.2, 2.3, 0, Math.PI * 2); pctx.fill();
+      pctx.fillStyle = hasRubyArrow ? "#f43f5e" : (hasSilverBow ? "#f8fafc" : skin.tip);
+      pctx.beginPath(); pctx.arc(31.2, -(bowTipY + 1.2), 2.5, 0, Math.PI * 2); pctx.arc(31.2, bowTipY + 1.2, 2.5, 0, Math.PI * 2); pctx.fill();
 
-      // Arrow shaft with sheen
-      pctx.strokeStyle = "#0f172a"; pctx.lineWidth = 2.8;
-      pctx.beginPath(); pctx.moveTo(3 + stringPull, 0); pctx.lineTo(60, 0); pctx.stroke();
-      pctx.strokeStyle = "#e2e8f0"; pctx.lineWidth = 0.9;
-      pctx.beginPath(); pctx.moveTo(5 + stringPull, -0.6); pctx.lineTo(58, -0.6); pctx.stroke();
+      if (hasRubyArrow) {
+        const pulse = 1 + Math.sin(tP * 9) * 0.12;
+        // Full glowing ruby arrow with oversized bomb-sized ruby head
+        const aura = pctx.createLinearGradient(0, 0, 74, 0);
+        aura.addColorStop(0.0, "rgba(225,29,72,0.28)");
+        aura.addColorStop(0.65, "rgba(244,63,94,0.58)");
+        aura.addColorStop(1.0, "rgba(255,241,242,0.78)");
+        pctx.strokeStyle = aura; pctx.lineWidth = 11.5; pctx.lineCap = "round";
+        pctx.beginPath(); pctx.moveTo(3 + stringPull, 0); pctx.lineTo(62, 0); pctx.stroke();
 
-      // Fletching feathers in skin.tip
-      pctx.fillStyle = skin.tip;
-      pctx.beginPath();
-      pctx.moveTo(11 + stringPull, -0.6); pctx.lineTo(0 + stringPull, -5.4); pctx.lineTo(4 + stringPull, -0.6);
-      pctx.moveTo(11 + stringPull, 0.6); pctx.lineTo(0 + stringPull, 5.4); pctx.lineTo(4 + stringPull, 0.6);
-      pctx.closePath(); pctx.fill();
+        pctx.strokeStyle = "#881337"; pctx.lineWidth = 5.6;
+        pctx.beginPath(); pctx.moveTo(3 + stringPull, 0); pctx.lineTo(58, 0); pctx.stroke();
+        pctx.strokeStyle = "#f43f5e"; pctx.lineWidth = 3.6; pctx.stroke();
+        pctx.strokeStyle = "#ffe4e6"; pctx.lineWidth = 1.4;
+        pctx.beginPath(); pctx.moveTo(5 + stringPull, -0.8); pctx.lineTo(57, -0.8); pctx.stroke();
 
-      // Razor-sharp broadhead arrowhead with soft glow
-      pctx.save();
-      pctx.shadowColor = skin.tip;
-      pctx.shadowBlur = 10;
-      pctx.fillStyle = skin.tip;
-      pctx.beginPath();
-      pctx.moveTo(73, 0);
-      pctx.lineTo(56, -5.8);
-      pctx.lineTo(59.5, 0);
-      pctx.lineTo(56, 5.8);
-      pctx.closePath();
-      pctx.fill();
-      pctx.fillStyle = "rgba(255,255,255,0.68)";
-      pctx.beginPath();
-      pctx.moveTo(71, 0);
-      pctx.lineTo(58, -3.2);
-      pctx.lineTo(60, 0);
-      pctx.closePath();
-      pctx.fill();
-      pctx.restore();
+        pctx.fillStyle = "#e11d48";
+        pctx.beginPath();
+        pctx.moveTo(12 + stringPull, -0.8); pctx.lineTo(-4 + stringPull, -8.5); pctx.lineTo(3 + stringPull, -0.8);
+        pctx.moveTo(12 + stringPull, 0.8); pctx.lineTo(-4 + stringPull, 8.5); pctx.lineTo(3 + stringPull, 0.8);
+        pctx.closePath(); pctx.fill();
+        pctx.strokeStyle = "#fecdd3"; pctx.lineWidth = 1.0; pctx.stroke();
+
+        const hg = pctx.createRadialGradient(61, 0, 2, 61, 0, 23 * pulse);
+        hg.addColorStop(0.0, "rgba(255,241,242,0.96)");
+        hg.addColorStop(0.42, "rgba(244,63,94,0.84)");
+        hg.addColorStop(1.0, "rgba(225,29,72,0)");
+        pctx.fillStyle = hg;
+        pctx.beginPath(); pctx.arc(61, 0, 23 * pulse, 0, Math.PI * 2); pctx.fill();
+
+        const og = pctx.createRadialGradient(58, -2.5, 1, 60, 0, 10.6);
+        og.addColorStop(0.0, "#fff1f2"); og.addColorStop(0.42, "#fb7185");
+        og.addColorStop(0.8, "#e11d48"); og.addColorStop(1.0, "#881337");
+        pctx.fillStyle = og;
+        pctx.beginPath(); pctx.arc(60, 0, 9.8, 0, Math.PI * 2); pctx.fill();
+        pctx.strokeStyle = "#fecdd3"; pctx.lineWidth = 1.5; pctx.stroke();
+
+        pctx.fillStyle = "#f43f5e";
+        pctx.beginPath(); pctx.moveTo(80, 0); pctx.lineTo(56, -8.2); pctx.lineTo(60, 0); pctx.lineTo(56, 8.2); pctx.closePath(); pctx.fill();
+        pctx.strokeStyle = "#fff1f2"; pctx.lineWidth = 1.2; pctx.stroke();
+        pctx.fillStyle = "rgba(255,255,255,0.88)";
+        pctx.beginPath(); pctx.moveTo(77, 0); pctx.lineTo(61, -3.5); pctx.lineTo(62.5, 0); pctx.closePath(); pctx.fill();
+      } else {
+        // Arrow shaft with sheen
+        pctx.strokeStyle = "#0f172a"; pctx.lineWidth = 2.8;
+        pctx.beginPath(); pctx.moveTo(3 + stringPull, 0); pctx.lineTo(60, 0); pctx.stroke();
+        pctx.strokeStyle = "#e2e8f0"; pctx.lineWidth = 0.9;
+        pctx.beginPath(); pctx.moveTo(5 + stringPull, -0.6); pctx.lineTo(58, -0.6); pctx.stroke();
+
+        // Fletching feathers in skin.tip
+        pctx.fillStyle = hasSilverBow ? "#e2e8f0" : skin.tip;
+        pctx.beginPath();
+        pctx.moveTo(11 + stringPull, -0.6); pctx.lineTo(0 + stringPull, -5.4); pctx.lineTo(4 + stringPull, -0.6);
+        pctx.moveTo(11 + stringPull, 0.6); pctx.lineTo(0 + stringPull, 5.4); pctx.lineTo(4 + stringPull, 0.6);
+        pctx.closePath(); pctx.fill();
+
+        // Razor-sharp broadhead arrowhead with soft glow
+        pctx.save();
+        pctx.shadowColor = hasSilverBow ? "#fb923c" : skin.tip;
+        pctx.shadowBlur = hasSilverBow ? 14 : 10;
+        pctx.fillStyle = hasSilverBow ? "#f8fafc" : skin.tip;
+        pctx.beginPath();
+        pctx.moveTo(73, 0);
+        pctx.lineTo(56, -5.8);
+        pctx.lineTo(59.5, 0);
+        pctx.lineTo(56, 5.8);
+        pctx.closePath();
+        pctx.fill();
+        if (hasSilverBow) {
+          pctx.fillStyle = "rgba(251,146,60,0.72)";
+          pctx.beginPath(); pctx.arc(68, 0, 5.2, 0, Math.PI * 2); pctx.fill();
+        }
+        pctx.fillStyle = "rgba(255,255,255,0.68)";
+        pctx.beginPath();
+        pctx.moveTo(71, 0);
+        pctx.lineTo(58, -3.2);
+        pctx.lineTo(60, 0);
+        pctx.closePath();
+        pctx.fill();
+        pctx.restore();
+      }
       pctx.restore();
 
       // Rear draw arm pulling taut string cleanly
@@ -6975,6 +7108,28 @@
       pctx.lineTo(sx - 12, sy - 97 + breathe);
       pctx.lineTo(sx + 5.5 + stringPull, sy - 92 + breathe);
       pctx.stroke();
+
+      // Compact equipped-gear status pills in top-left of Armory showcase
+      const badges = [];
+      if (hasSilverArmor) badges.push(lang === "ru" ? "🪖 Броня" : "🪖 Armor");
+      if (hasSilverBow) badges.push(lang === "ru" ? "🏹 Взрывной" : "🏹 Blast Bow");
+      if (hasRubyArrow) badges.push(lang === "ru" ? "💎 Рубин" : "💎 Ruby");
+      if (badges.length) {
+        pctx.save();
+        pctx.font = "800 10px system-ui, sans-serif";
+        let bx = 12;
+        for (const bTxt of badges) {
+          const tw = Math.ceil(pctx.measureText(bTxt).width) + 14;
+          pctx.fillStyle = "rgba(2, 6, 23, 0.72)";
+          pctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+          pctx.lineWidth = 1;
+          pctx.beginPath(); pctx.roundRect(bx, 12, tw, 20, 10); pctx.fill(); pctx.stroke();
+          pctx.fillStyle = "#f8fafc";
+          pctx.fillText(bTxt, bx + 7, 25.5);
+          bx += tw + 6;
+        }
+        pctx.restore();
+      }
 
       pctx.restore();
     }
@@ -7315,8 +7470,8 @@
       document.querySelectorAll("#storyActTabs .story-act-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.act) === targetAct));
       matchMode = "story";
       botDifficulty = sc.diff || "medium";
-      // Act 1 plays on Cliffs; Act 2 plays exclusively on Tibet; Act 3 starts on Cliffs and swaps every round!
-      const targetMap = isAct2 ? "tibet" : "cliffs";
+      // Act 1 plays on Cliffs; Act 2 plays on Tibet; Act 3 alternates Cliffs / Tibet every scene!
+      const targetMap = sc.map || (isAct3 ? (sc.id % 2 === 1 ? "cliffs" : "tibet") : (isAct2 ? "tibet" : "cliffs"));
       currentMapId = targetMap;
       ABYSS_CENTER = MAPS[targetMap].abyssCenter;
       ABYSS_HALF_W = MAPS[targetMap].abyssHalfW;
@@ -7525,42 +7680,6 @@
       deadTarget = null; lastHitTarget = null;
       botStaggerQueue = []; botStaggerTimer = 0;
       lastShotMissed = false; pruneExpiredArrows(); bannerEl.classList.remove("urgent");
-      const activeSc = matchMode === "story" ? getCurrentStoryScene() : null;
-      if (activeSc && activeSc.switchMapEachRound) {
-        const nextMap = roundNumber % 2 === 1 ? "cliffs" : "tibet";
-        if (nextMap !== currentMapId) {
-          currentMapId = nextMap;
-          ABYSS_CENTER = MAPS[nextMap].abyssCenter;
-          ABYSS_HALF_W = MAPS[nextMap].abyssHalfW;
-          rebuildVisualCaches();
-          for (let i = stuckArrows.length - 1; i >= 0; i--) {
-            if (!stuckArrows[i].targetId) stuckArrows.splice(i, 1);
-          }
-          syncMapUI();
-          if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
-          // Re-ground all fighters safely on the new map's cliffs
-          const leftMin = 135, leftMax = ABYSS_CENTER - ABYSS_HALF_W - 52;
-          const rightMin = ABYSS_CENTER + ABYSS_HALF_W + 52, rightMax = WORLD_WIDTH - 135;
-          const b2Min = ABYSS_CENTER + ABYSS_HALF_W + 76, b2Max = WORLD_WIDTH - 140;
-          player.x = Math.max(leftMin, Math.min(leftMax, player.x));
-          bot.x = Math.max(rightMin, Math.min(rightMax, bot.x));
-          player.y = getGroundY(player.x);
-          bot.y = getGroundY(bot.x);
-          const groundList = [player, bot];
-          if (bot2 && bot2.active) {
-            bot2.x = Math.max(b2Min, Math.min(b2Max, bot2.x));
-            bot2.y = getGroundY(bot2.x);
-            groundList.push(bot2);
-          }
-          for (const f of groundList) {
-            const fsc = f.scale || 1;
-            f.capeNodes.forEach((n, i) => { n.x = f.x - f.facing * (4 + i * 5.2) * fsc; n.y = f.y - (93 - i * 7.2) * fsc; });
-          }
-          showToast(lang === "ru"
-            ? `Локация: ${nextMap === "tibet" ? "Тибет" : "Утёс"}`
-            : `Map: ${nextMap === "tibet" ? "Tibet" : "Cliffs"}`, "ok");
-        }
-      }
       if (roundNumber > 1) repositionFightersForRound(false, turn);
       if (turn === "player") player.drawProgress = 0;
       else {
@@ -8285,23 +8404,21 @@
       let armorDmg = 0;
       let armorBroke = false;
       if (target.armor && Number(target.armor[zone] || 0) > 0) {
-        const maxKey = zone === "head" ? "maxHead" : (zone === "body" ? "maxBody" : "maxLegs");
-        const maxZone = Number(target.armor[maxKey] || (zone === "legs" ? 20 : 30));
-        const breakAmt = Math.ceil(maxZone * 0.5);
-        armorDmg = Math.min(target.armor[zone], breakAmt);
-        target.armor[zone] = Math.max(0, target.armor[zone] - armorDmg);
-        armorBroke = target.armor[zone] === 0;
+        armorDmg = Number(target.armor[zone] || 0);
+        target.armor[zone] = 0;
+        armorBroke = true;
         playSfx("armor");
       }
       const hpDmg = Math.max(1, Math.round((target.maxHp || 100) * 0.30));
       target.hp = Math.max(0, target.hp - hpDmg);
-      impactRings.push({ x: hitX, y: hitY, r: 8, maxR: 92, life: 24, maxLife: 24, color: "#f43f5e", bold: true, fill: true });
-      for (let i = 0; i < 28; i++) {
+      impactRings.push({ x: hitX, y: hitY, r: 10, maxR: 112, life: 26, maxLife: 26, color: "#f43f5e", bold: true, fill: true });
+      impactRings.push({ x: hitX, y: hitY, r: 6, maxR: 72, life: 18, maxLife: 18, color: "#fff1f2", bold: false });
+      for (let i = 0; i < 34; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 2.2 + Math.random() * 6.8;
+        const spd = 2.4 + Math.random() * 7.4;
         sparkParticles.push({
-          x: hitX, y: hitY, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.6,
-          r: 1.8 + Math.random() * 3.0, life: 20 + Math.floor(Math.random() * 16), maxLife: 36,
+          x: hitX, y: hitY, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.8,
+          r: 2.0 + Math.random() * 3.4, life: 22 + Math.floor(Math.random() * 18), maxLife: 40,
           color: i % 3 === 0 ? "#fff1f2" : (i % 3 === 1 ? "#f43f5e" : "#fb7185")
         });
       }
@@ -9815,8 +9932,65 @@
       }
     }
 
-    function drawArrowShape(x, y, angle, tipColor = skin.tip) {
+    function drawArrowShape(x, y, angle, tipColor = skin.tip, isRuby = false) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+      if (isRuby) {
+        // Full-ruby crystal arrow (~bomb-sized glowing silhouette)
+        const pulse = 1 + Math.sin(timeSec * 15) * 0.12;
+        const bodyAura = ctx.createLinearGradient(-34, 0, 32, 0);
+        bodyAura.addColorStop(0.0, "rgba(225, 29, 72, 0.25)");
+        bodyAura.addColorStop(0.65, "rgba(244, 63, 94, 0.52)");
+        bodyAura.addColorStop(1.0, "rgba(255, 241, 242, 0.72)");
+        ctx.strokeStyle = bodyAura; ctx.lineWidth = 10.5; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-31, 0); ctx.lineTo(20, 0); ctx.stroke();
+
+        // Solid glowing ruby shaft (no wood/iron!)
+        ctx.strokeStyle = "#881337"; ctx.lineWidth = 5.4;
+        ctx.beginPath(); ctx.moveTo(-32, 0); ctx.lineTo(14, 0); ctx.stroke();
+        ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.moveTo(-31, 0); ctx.lineTo(14, 0); ctx.stroke();
+        ctx.strokeStyle = "#ffe4e6"; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(-29, -0.7); ctx.lineTo(13, -0.7); ctx.stroke();
+
+        // Glowing ruby crystal fletching
+        ctx.fillStyle = "#e11d48";
+        ctx.beginPath();
+        ctx.moveTo(-20, -0.8); ctx.lineTo(-37, -8.5); ctx.lineTo(-30, -0.8);
+        ctx.moveTo(-20, 0.8); ctx.lineTo(-37, 8.5); ctx.lineTo(-30, 0.8);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#fecdd3"; ctx.lineWidth = 1.0; ctx.stroke();
+
+        // Bomb-sized pulsing ruby orb + faceted crystal blade head
+        const headGlow = ctx.createRadialGradient(20, 0, 1.5, 20, 0, 22 * pulse);
+        headGlow.addColorStop(0.0, "rgba(255, 241, 242, 0.96)");
+        headGlow.addColorStop(0.38, "rgba(244, 63, 94, 0.82)");
+        headGlow.addColorStop(1.0, "rgba(225, 29, 72, 0)");
+        ctx.fillStyle = headGlow;
+        ctx.beginPath(); ctx.arc(20, 0, 22 * pulse, 0, Math.PI * 2); ctx.fill();
+
+        // Heavy bomb-like faceted ruby core
+        const orbGrad = ctx.createRadialGradient(17, -2.2, 1, 18, 0, 10.2);
+        orbGrad.addColorStop(0.0, "#fff1f2");
+        orbGrad.addColorStop(0.4, "#fb7185");
+        orbGrad.addColorStop(0.78, "#e11d48");
+        orbGrad.addColorStop(1.0, "#881337");
+        ctx.fillStyle = orbGrad;
+        ctx.beginPath(); ctx.arc(18, 0, 9.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fecdd3"; ctx.lineWidth = 1.4; ctx.stroke();
+
+        // Oversized faceted ruby crystal spike protruding forward
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.moveTo(36, 0); ctx.lineTo(14, -7.8); ctx.lineTo(18, 0); ctx.lineTo(14, 7.8);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#fff1f2"; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+        ctx.beginPath();
+        ctx.moveTo(33, 0); ctx.lineTo(19, -3.4); ctx.lineTo(20.5, 0);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+        return;
+      }
       // Shaft (dark ironwood + pale highlight)
       ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-27, 0); ctx.lineTo(16, 0); ctx.stroke();
       ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-25, -0.5); ctx.lineTo(14, -0.5); ctx.stroke();
@@ -9977,17 +10151,7 @@
 
       if (showArrow) {
         const ax = nockX + 27;
-        if (isRubyArrow) {
-          const pulse = 15 + Math.sin(timeSec * 14) * 3.5;
-          const glow = ctx.createRadialGradient(ax + 22, 0, 1, ax + 22, 0, pulse);
-          glow.addColorStop(0, "rgba(255, 241, 242, 0.96)");
-          glow.addColorStop(0.45, "rgba(244, 63, 94, 0.72)");
-          glow.addColorStop(1, "rgba(244, 63, 94, 0)");
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(ax + 22, 0, pulse, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (isPeak || isSilverExplosive) {
+        if (!isRubyArrow && (isPeak || isSilverExplosive)) {
           const glow = ctx.createRadialGradient(ax + 24, 0, 0.5, ax + 24, 0, isSilverExplosive ? 13 : 10);
           glow.addColorStop(0, isSilverExplosive ? "rgba(255, 255, 255, 0.92)" : "rgba(254, 240, 138, 0.72)");
           glow.addColorStop(0.5, isSilverExplosive ? "rgba(251, 146, 60, 0.45)" : "rgba(251, 146, 60, 0.22)");
@@ -9997,7 +10161,7 @@
           ctx.arc(ax + 24, 0, isSilverExplosive ? 13 : 10, 0, Math.PI * 2);
           ctx.fill();
         }
-        drawArrowShape(ax, 0, 0, isRubyArrow ? "#f43f5e" : (isSilverExplosive ? "#e2e8f0" : tipColor));
+        drawArrowShape(ax, 0, 0, isRubyArrow ? "#f43f5e" : (isSilverExplosive ? "#e2e8f0" : tipColor), isRubyArrow);
       }
     }
 
@@ -10775,11 +10939,12 @@
       // 6. Stuck arrows
       for (const sa of stuckArrows) {
         const col = sa.tipColor || skin.tip;
+        const isRubyStuck = Boolean(sa.rubyGlow);
         if (sa.targetId === "player" || sa.targetId === "bot" || sa.targetId === "bot2") {
           const target = sa.targetId === "player" ? player : (sa.targetId === "bot2" ? bot2 : bot);
-          if (target && !target.dead) drawArrowShape(target.x + sa.dx, target.y + sa.dy, sa.angle, col);
+          if (target && !target.dead) drawArrowShape(target.x + sa.dx, target.y + sa.dy, sa.angle, col, isRubyStuck);
         } else {
-          drawArrowShape(sa.dx, sa.dy, sa.angle, col);
+          drawArrowShape(sa.dx, sa.dy, sa.angle, col, isRubyStuck);
         }
       }
 
@@ -10857,18 +11022,8 @@
           }
           ctx.restore();
         }
-        drawArrowShape(ar.x, ar.y, ar.angle, isRuby ? "#f43f5e" : (isExp ? "#e2e8f0" : trailColor));
-        if (isRuby) {
-          ctx.save();
-          const tx = ar.x + Math.cos(ar.angle) * 20, ty = ar.y + Math.sin(ar.angle) * 20;
-          const rg = ctx.createRadialGradient(tx, ty, 1, tx, ty, 14 + Math.sin(timeSec * 30) * 3);
-          rg.addColorStop(0, "rgba(255, 241, 242, 0.98)");
-          rg.addColorStop(0.5, "rgba(244, 63, 94, 0.72)");
-          rg.addColorStop(1, "rgba(244, 63, 94, 0)");
-          ctx.fillStyle = rg;
-          ctx.beginPath(); ctx.arc(tx, ty, 14 + Math.sin(timeSec * 30) * 3, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        } else if (isExp) {
+        drawArrowShape(ar.x, ar.y, ar.angle, isRuby ? "#f43f5e" : (isExp ? "#e2e8f0" : trailColor), isRuby);
+        if (isExp) {
           ctx.save();
           const tx = ar.x + Math.cos(ar.angle) * 20, ty = ar.y + Math.sin(ar.angle) * 20;
           ctx.fillStyle = "rgba(251, 146, 60, 0.75)";
@@ -11018,7 +11173,7 @@
                     ? (lang === "ru" ? "Акт 1 пройден!" : "Act 1 Complete!")
                     : (lang === "ru" ? `Сцена ${sc.id} пройдена!` : `Scene ${sc.id} Cleared!`);
               document.getElementById("resultSub").textContent = justClearedAct3
-                ? (lang === "ru" ? "Повелитель Пепла повержен! Все 30 сцен Anchor PVP пройдены!" : "Ash Sovereign defeated! All 30 Anchor PVP scenes cleared!")
+                ? (lang === "ru" ? "Повелитель Пепла повержен! Награда навсегда: +20 HP и +5 к урону! Все 30 сцен пройдены!" : "Ash Sovereign defeated! Permanent reward: +20 HP & +5 dmg! All 30 scenes cleared!")
                 : justClearedAct2
                   ? (lang === "ru" ? "Награда навсегда: вампиризм 5%, +20 HP и +5 к урону! Вы можете выигрывать GRAM и другие призы!" : "Permanent reward: 5% vampirism, +20 HP & +5 dmg! You can win GRAM and other prizes!")
                   : justClearedAct1
