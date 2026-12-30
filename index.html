@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — BLIND DUELS v31.4</title>
+  <title>Anchor PVP — BLIND DUELS v31</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -355,9 +355,8 @@
     }
     .map-btn {
       border: 0; background: transparent; color: #94a3b8;
-      border-radius: 999px; padding: 4px 8px; font-size: 10.5px; font-weight: 800;
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800;
       cursor: pointer; transition: background 0.16s, color 0.16s;
-      white-space: nowrap;
     }
     .map-btn.active {
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.38), rgba(56, 189, 248, 0.25));
@@ -430,42 +429,16 @@
     body.map-tibet .card.center { border-color: rgba(125, 211, 252, 0.45); }
     body.map-tibet .mode-label { color: #bae6fd; }
 
-    /* Warm dusk fortress theme for Citadel (Цитадель) */
-    body.map-citadel .hero-kicker {
-      color: #fef3c7;
-      background: rgba(38, 22, 24, 0.72);
-      border: 1px solid rgba(251, 191, 36, 0.42);
-      padding: 4px 12px;
-      border-radius: 999px;
-      display: inline-block;
-      backdrop-filter: blur(8px);
-      text-shadow: none;
-    }
-    body.map-citadel .hero-headline {
-      color: #fde68a;
-      background: none;
-      -webkit-text-fill-color: #fde68a;
-      text-shadow: 0 2px 18px rgba(154, 52, 18, 0.85), 0 1px 0 rgba(15, 10, 14, 0.92);
-    }
-    body.map-citadel .map-btn.active[data-map="citadel"] {
-      background: linear-gradient(135deg, rgba(217, 119, 6, 0.48), rgba(180, 83, 9, 0.34));
-      color: #fef3c7;
-      box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.35);
-    }
-    body.map-citadel .card.center { border-color: rgba(251, 191, 36, 0.42); }
-    body.map-citadel .mode-label { color: #fde68a; }
-
-    .sub-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .tab-btn {
       border: 1px solid rgba(125, 211, 252, 0.28); background: rgba(8, 20, 40, 0.84);
       backdrop-filter: blur(10px); color: #e0f2fe; border-radius: 12px;
-      padding: 9px 3px; font-size: 11px; font-weight: 700; cursor: pointer;
+      padding: 9px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       transition: background 0.15s, transform 0.12s, border-color 0.15s;
     }
     .tab-btn:active { transform: scale(0.96); }
     .tab-btn.shop-accent { border-color: rgba(251, 191, 36, 0.36); color: #fef08a; }
-    .tab-btn.profile-accent { border-color: rgba(56, 189, 248, 0.42); color: #bae6fd; background: rgba(10, 28, 52, 0.88); }
 
     /* Полноценные экраны (Рейтинг, Магазин, Арсенал, Кошелёк, PvP, Правила) */
     .full-page {
@@ -785,58 +758,9 @@
       padding: 12px 14px; border-radius: 13px;
       background: rgba(6, 14, 26, 0.68); border: 1px solid rgba(250, 204, 21, 0.26);
     }
-    .profile-rewards-lbl { font-size: 11.5px; font-weight: 700; color: #fde68a; line-height: 1.2; }
-    .profile-rewards-amt { font-size: 18px; font-weight: 900; color: #fef08a; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+    .profile-rewards-lbl { font-size: 12px; font-weight: 700; color: #fde68a; }
+    .profile-rewards-amt { font-size: 20px; font-weight: 900; color: #fef08a; font-variant-numeric: tabular-nums; }
     .profile-withdraw-btn.is-empty { opacity: 0.78; }
-    /* Реферальная система 5% */
-    .profile-ref-card {
-      background: linear-gradient(150deg, rgba(14, 116, 144, 0.22), rgba(10, 22, 42, 0.94)) !important;
-      border-color: rgba(56, 189, 248, 0.4) !important;
-    }
-    .ref-badge-pill {
-      font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.44);
-      color: #7dd3fc; letter-spacing: 0.02em;
-    }
-    .ref-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .ref-kpi {
-      background: rgba(6, 14, 26, 0.68);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      border-radius: 11px; padding: 8px 6px; text-align: center;
-      display: flex; flex-direction: column; gap: 2px; min-width: 0;
-    }
-    .ref-kpi-label { font-size: 9px; font-weight: 700; color: #94a3b8; line-height: 1.15; }
-    .ref-kpi-val { font-size: 13px; font-weight: 900; color: #e0f2fe; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .ref-kpi-val.gold { color: #fde68a; }
-    .ref-kpi-val.sky { color: #7dd3fc; }
-    .ref-link-box {
-      display: flex; align-items: center; gap: 6px;
-      padding: 9px 10px; border-radius: 11px;
-      background: rgba(4, 10, 20, 0.82);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-    }
-    .ref-link-input {
-      flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent;
-      color: #bae6fd; font-size: 10px; font-weight: 700; font-family: inherit;
-    }
-    .ref-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .ref-actions .btn-inline {
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      padding: 9px 10px; font-size: 11.5px; font-weight: 800; border-radius: 11px;
-    }
-    .ref-actions .btn-ref-share {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      border-color: rgba(186, 230, 253, 0.45); color: #04101e;
-    }
-    .ref-note { font-size: 10.5px; color: #cbd5e1; line-height: 1.38; margin: 0; }
-    .ref-bound-note { font-size: 10px; font-weight: 700; color: #86efac; margin: 0; display: none; }
-    .ref-bound-note.show { display: block; }
-    .profile-rewards-stars {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 7px 12px; border-radius: 10px; font-size: 11px; font-weight: 800;
-      color: #bae6fd; background: rgba(6, 14, 26, 0.56);
-      border: 1px solid rgba(56, 189, 248, 0.22); font-variant-numeric: tabular-nums;
-    }
 
     /* Броня в HUD (3 маленькие синие полоски с эмодзи: шлем / торс / ноги) */
     .armor-hud-row {
@@ -1175,8 +1099,7 @@
       .diff-chip { padding: 8px 4px; font-size: 10.5px; min-height: 36px; }
       .btn-pvp { padding: 13px 14px; font-size: 16px; min-height: 52px; }
       .btn-bot { min-height: 52px; font-size: 12.5px; }
-      .tab-btn { flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 9.5px; line-height: 1.05; min-height: 46px; border-radius: 11px; }
-      .tab-btn .ico-sm { width: 15px; height: 15px; }
+      .tab-btn { padding: 10px 3px; font-size: 10.5px; min-height: 40px; }
       .tutorial-tip { font-size: 11px; padding: 7px 11px; bottom: calc(var(--safe-bottom) + 78px); }
     }
 
@@ -1256,7 +1179,7 @@
       <div id="playerArmorHud" class="armor-hud-row"></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v31.4</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v31</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -1306,7 +1229,7 @@
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v31.4</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v31</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
@@ -1340,10 +1263,6 @@
             <button type="button" class="map-btn" data-map="cliffs" id="mapBtnCliffs">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
               <span id="mapBtnCliffsText">Утёс</span>
-            </button>
-            <button type="button" class="map-btn" data-map="citadel" id="mapBtnCitadel">
-              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 21V9l2-1V4h2v2h2V4h4v2h2V4h2v4l2 1v12h-6v-5a2 2 0 0 0-4 0v5H4z"/></svg>
-              <span id="mapBtnCitadelText">Цитадель</span>
             </button>
           </div>
           <button id="profileRankPill" class="strip-pill" type="button">
@@ -1382,10 +1301,6 @@
           <span class="tag-pill" id="storySoonBadge">Акт 1</span>
         </button>
         <div class="sub-tabs">
-          <button id="openProfileBtn" class="tab-btn profile-accent" type="button">
-            <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#7dd3fc;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span id="tabProfileText">Профиль</span>
-          </button>
           <button id="openLeaderboardBtn" class="tab-btn" type="button">
             <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#fde047;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             <span id="tabRatingText">Рейтинг</span>
@@ -1467,38 +1382,6 @@
         <button id="profileOpenLbBtn" class="btn-inline" type="button">Топ-100</button>
       </div>
 
-      <div class="panel-card profile-ref-card">
-        <h3>
-          <span id="profileRefTitle">Пригласить друзей</span>
-          <span class="ref-badge-pill">5%</span>
-        </h3>
-        <div class="ref-kpi-row">
-          <div class="ref-kpi">
-            <div class="ref-kpi-label" id="profileRefCountLbl">Приглашено</div>
-            <div class="ref-kpi-val" id="profileRefCount">0</div>
-          </div>
-          <div class="ref-kpi">
-            <div class="ref-kpi-label" id="profileRefGramLbl">GRAM (5%)</div>
-            <div class="ref-kpi-val gold" id="profileRefGram">0.00</div>
-          </div>
-          <div class="ref-kpi">
-            <div class="ref-kpi-label" id="profileRefStarsLbl">Stars (5%)</div>
-            <div class="ref-kpi-val sky" id="profileRefStars">0.00</div>
-          </div>
-        </div>
-        <div class="ref-link-box">
-          <input id="profileRefLink" class="ref-link-input" type="text" readonly aria-label="Invite link" value="https://t.me/anchorpvp_bot" />
-        </div>
-        <div class="ref-actions">
-          <button id="copyRefLinkBtn" class="btn-inline" type="button">📋 Копировать</button>
-          <button id="shareRefLinkBtn" class="btn-inline btn-ref-share" type="button">📤 Поделиться</button>
-        </div>
-        <p id="profileRefNote" class="ref-note">
-          Делись своей ссылкой и получай 5% с каждого доната приглашённых друзей в GRAM и Telegram Stars.
-        </p>
-        <p id="profileRefBoundNote" class="ref-bound-note"></p>
-      </div>
-
       <div class="panel-card featured profile-rewards-card">
         <h3>
           <span id="profileRewardsTitle">Награды</span>
@@ -1508,12 +1391,8 @@
           <span id="profileRewardsLbl" class="profile-rewards-lbl">Доступно к выводу</span>
           <strong id="profileRewardsAmount" class="profile-rewards-amt">0.00 GRAM</strong>
         </div>
-        <div class="profile-rewards-stars">
-          <span id="profileRewardsStarsLbl">Реферальный бонус Stars</span>
-          <strong id="profileRewardsStars">0.00 ⭐</strong>
-        </div>
         <p id="profileRewardsNote" style="font-size:11px;color:#cbd5e1;line-height:1.4;">
-          Сюда автоматически начисляются 5% с донатов друзей (GRAM и Stars), а также сезонные награды за PvP и сюжет.
+          Сезонные награды за победы в онлайн-PvP и сюжетном режиме будут начисляться сюда.
         </p>
         <button id="withdrawRewardsBtn" class="btn-amber profile-withdraw-btn" type="button">Вывести награды</button>
       </div>
@@ -1844,7 +1723,7 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v31.4";
+    const APP_VERSION = "v31";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
@@ -1854,8 +1733,6 @@
     const LIVES_REFILL_STARS = 15;
     const REQUIRED_CHANNEL_HANDLE = "@archer_pvp";
     const REQUIRED_CHANNEL_URL = "https://t.me/archer_pvp";
-    const BOT_USERNAME = "anchorpvp_bot";
-    const REFERRAL_RATE = 0.05;
     const ACT2_UNLOCK_GRAM = 3;
     const ACT3_UNLOCK_GRAM = 3;
     const TON_CONNECT_MANIFEST_URL = "https://nepatri0t.github.io/Anchor-PVP/tonconnect-manifest.json";
@@ -1919,7 +1796,7 @@
         abyssHalfW: 132,
         nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v31.4", hudEn: "TIBET · v31.4",
+        hudRu: "ТИБЕТ · v31", hudEn: "TIBET · v31",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1929,19 +1806,9 @@
         abyssHalfW: 148,
         nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v31.4", hudEn: "CLIFFS · v31.4",
+        hudRu: "УТЁС · v31", hudEn: "CLIFFS · v31",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
-      },
-      citadel: {
-        id: "citadel",
-        abyssCenter: 1160,
-        abyssHalfW: 152,
-        nameRu: "Цитадель", nameEn: "Citadel",
-        arenaSubRu: "Арена · Крепостные стены", arenaSubEn: "Arena · Citadel Walls",
-        hudRu: "ЦИТАДЕЛЬ · v31.4", hudEn: "CITADEL · v31.4",
-        kickerRu: "Бастион над крепостным рвом", kickerEn: "Bastion over the siege moat",
-        headlineRu: "ЦИТАДЕЛЬ", headlineEn: "CITADEL"
       }
     };
     let currentMapId = "tibet";
@@ -1954,11 +1821,11 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v31.4", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v31", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
         storyBtn: "Сюжетный режим", storySoon: "Акт 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
-        tabProfile: "Профиль", tabRating: "Рейтинг", tabShop: "Магазин", skin: "Арсенал", rules: "Правила",
+        tabRating: "Рейтинг", tabShop: "Магазин", skin: "Арсенал", rules: "Правила",
         back: "Назад", shopTitle: "Магазин", shopSoon: "СКОРО", walletTitle: "Кошелёк и оплата", pvpTitle: "PvP Дуэль",
         slotCape: "Плащ", slotTip: "Наконечник", slotFlag: "Флаг", slotOwned: "Покупки", power: "Сила",
         tipTitle: "Прицел:", tipBody: "учитывай ветер (3–9)! Тяни и отпусти (20с). Голова 30 · Тело 20 · Ноги 10",
@@ -1999,11 +1866,11 @@
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v31.4", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v31", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
         storyBtn: "Story Mode", storySoon: "Acts 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
-        tabProfile: "Profile", tabRating: "Rank", tabShop: "Shop", skin: "Armory", rules: "Rules",
+        tabRating: "Rank", tabShop: "Shop", skin: "Armory", rules: "Rules",
         back: "Back", shopTitle: "Shop", shopSoon: "SOON", walletTitle: "Wallet & Payments", pvpTitle: "PvP Duel",
         slotCape: "Cape", slotTip: "Tip", slotFlag: "Flag", slotOwned: "Owned", power: "Power",
         tipTitle: "Aim:", tipBody: "watch the wind (3–9)! Drag & release (20s). Head 30 · Body 20 · Legs 10",
@@ -2194,17 +2061,13 @@
     function syncMapUI() {
       const mapCfg = MAPS[currentMapId] || MAPS.tibet;
       document.body.classList.toggle("map-tibet", currentMapId === "tibet");
-      document.body.classList.toggle("map-citadel", currentMapId === "citadel");
       document.querySelectorAll(".map-btn").forEach((b) => b.classList.toggle("active", b.dataset.map === currentMapId));
       const tTxt = document.getElementById("mapBtnTibetText");
       const cTxt = document.getElementById("mapBtnCliffsText");
-      const kTxt = document.getElementById("mapBtnCitadelText");
       if (tTxt) tTxt.textContent = lang === "ru" ? MAPS.tibet.nameRu : MAPS.tibet.nameEn;
       else { const tBtn = document.getElementById("mapBtnTibet"); if (tBtn) tBtn.textContent = lang === "ru" ? MAPS.tibet.nameRu : MAPS.tibet.nameEn; }
       if (cTxt) cTxt.textContent = lang === "ru" ? MAPS.cliffs.nameRu : MAPS.cliffs.nameEn;
       else { const cBtn = document.getElementById("mapBtnCliffs"); if (cBtn) cBtn.textContent = lang === "ru" ? MAPS.cliffs.nameRu : MAPS.cliffs.nameEn; }
-      if (kTxt) kTxt.textContent = lang === "ru" ? MAPS.citadel.nameRu : MAPS.citadel.nameEn;
-      else { const kBtn = document.getElementById("mapBtnCitadel"); if (kBtn) kBtn.textContent = lang === "ru" ? MAPS.citadel.nameRu : MAPS.citadel.nameEn; }
       const subEl = document.getElementById("menuArenaSub");
       const hudEl = document.getElementById("hudArenaLabel");
       const hkEl = document.getElementById("heroKicker");
@@ -2215,8 +2078,8 @@
       if (hhEl) hhEl.textContent = lang === "ru" ? mapCfg.headlineRu : mapCfg.headlineEn;
       if (tg && typeof tg.setHeaderColor === "function") {
         try {
-          tg.setHeaderColor(currentMapId === "tibet" ? "#6c9bbf" : (currentMapId === "citadel" ? "#1e1624" : "#04070e"));
-          tg.setBackgroundColor(currentMapId === "tibet" ? "#b7d3e7" : (currentMapId === "citadel" ? "#14101a" : "#04070e"));
+          tg.setHeaderColor(currentMapId === "tibet" ? "#6c9bbf" : "#04070e");
+          tg.setBackgroundColor(currentMapId === "tibet" ? "#b7d3e7" : "#04070e");
         } catch (_) {}
       }
       if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
@@ -2274,41 +2137,6 @@
 
     function buildTerrainProfile() {
       const rng = mulberry32(1337 + Math.floor(terrainSeed * 997));
-      if (currentMapId === "citadel") {
-        // Noble stepped castle ramparts / battlements flanking a deep siege moat
-        terrainProfile = {
-          isTibet: false,
-          isCitadel: true,
-          leftHighY: -52 - rng() * 24,
-          leftDropX: 540 + rng() * 140,
-          leftDropW: 90 + rng() * 40,
-          leftMidY: -6 + rng() * 14,
-          leftCragX: 820 + rng() * 80,
-          leftCragH: -(10 + rng() * 12),
-          leftCragW: 65 + rng() * 25,
-          leftBackPeakX: 170 + rng() * 60,
-          leftBackPeakH: -(24 + rng() * 18),
-
-          rightHighY: -46 - rng() * 26,
-          rightRiseX: 1620 + rng() * 110,
-          rightRiseW: 90 + rng() * 40,
-          rightMidY: -4 + rng() * 14,
-          rightCragX: 1470 + rng() * 75,
-          rightCragH: -(10 + rng() * 12),
-          rightCragW: 65 + rng() * 25,
-          rightBackPeakX: 2020 + rng() * 60,
-          rightBackPeakH: -(26 + rng() * 20),
-
-          p1: rng() * Math.PI * 2,
-          p2: rng() * Math.PI * 2,
-          p3: rng() * Math.PI * 2,
-          p4: rng() * Math.PI * 2,
-          a1: 4 + rng() * 2.5,
-          a2: 1.8 + rng() * 1.2,
-          a3: 0.7 + rng() * 0.5
-        };
-        return;
-      }
       if (currentMapId === "tibet") {
         // Vast rolling Tibetan high plateau (left ~1250px) with off-center glacial gorge (right side)
         terrainProfile = {
@@ -3467,237 +3295,9 @@
       terrainCanvas = { canvas: off, padX, topY };
     }
 
-    let citadelSkyTowersFar = [], citadelSkyTowersNear = [];
-    let citadelEmbers = [], citadelPennants = [], citadelBraziers = [], citadelClouds = [];
-
-    function bakeCitadelBuffer() {
-      const padX = 240, topY = BASE_GROUND_Y - 260, botY = BASE_GROUND_Y + 620;
-      const bw = WORLD_WIDTH + padX * 2, bh = botY - topY;
-      const off = document.createElement("canvas");
-      off.width = bw; off.height = bh;
-      const octx = off.getContext("2d");
-      octx.translate(padX, -topY);
-      const rng = mulberry32(7731 + Math.floor(terrainSeed * 613));
-
-      const leftEdgeX = ABYSS_CENTER - ABYSS_HALF_W;
-      const rightEdgeX = ABYSS_CENTER + ABYSS_HALF_W;
-
-      cliffWallLeft = [];
-      cliffWallRight = [];
-      for (let y = getGroundY(leftEdgeX); y <= botY; y += 22) {
-        cliffWallLeft.push({ x: leftEdgeX + (rng() - 0.5) * 6, y });
-      }
-      for (let y = getGroundY(rightEdgeX); y <= botY; y += 22) {
-        cliffWallRight.push({ x: rightEdgeX + (rng() - 0.5) * 6, y });
-      }
-
-      const drawBastionSide = (xStart, xEnd, isLeft) => {
-        const minX = Math.min(xStart, xEnd), maxX = Math.max(xStart, xEnd);
-        octx.save();
-        octx.beginPath();
-        octx.moveTo(xStart, botY);
-        const step = 14;
-        for (let x = xStart; isLeft ? x <= xEnd : x >= xEnd; x += isLeft ? step : -step) {
-          octx.lineTo(x, getGroundY(x));
-        }
-        octx.lineTo(xEnd, getGroundY(xEnd));
-        const wallPts = isLeft ? cliffWallLeft : cliffWallRight;
-        for (const pt of wallPts) octx.lineTo(pt.x, pt.y);
-        octx.lineTo(xEnd, botY);
-        octx.closePath();
-
-        // Warm weathered castle limestone-to-slate vertical gradient
-        const g = octx.createLinearGradient(0, BASE_GROUND_Y - 70, 0, botY);
-        g.addColorStop(0.00, "#5c534c");
-        g.addColorStop(0.14, "#453e3b");
-        g.addColorStop(0.38, "#2e292b");
-        g.addColorStop(0.72, "#1b181d");
-        g.addColorStop(1.00, "#0e0c11");
-        octx.fillStyle = g;
-        octx.fill();
-
-        // Clip inside fortress mass to paint ashlar stone courses & blind arches
-        octx.clip();
-
-        // Horizontal ashlar stone masonry courses
-        const courseH = 26;
-        for (let ry = BASE_GROUND_Y - 90; ry < botY; ry += courseH) {
-          const rowIdx = Math.floor((ry - (BASE_GROUND_Y - 90)) / courseH);
-          const offX = (rowIdx % 2) * 32;
-          octx.strokeStyle = "rgba(10, 8, 12, 0.55)";
-          octx.lineWidth = 1.6;
-          octx.beginPath(); octx.moveTo(minX - 10, ry); octx.lineTo(maxX + 10, ry); octx.stroke();
-          octx.strokeStyle = "rgba(253, 224, 171, 0.08)";
-          octx.lineWidth = 1.0;
-          octx.beginPath(); octx.moveTo(minX - 10, ry + 1.8); octx.lineTo(maxX + 10, ry + 1.8); octx.stroke();
-
-          for (let rx = minX - 40 + offX; rx < maxX + 40; rx += 64) {
-            const jitterW = (rng() - 0.5) * 14;
-            const bx = rx + jitterW;
-            const shade = rng();
-            if (shade > 0.72) {
-              octx.fillStyle = `rgba(254, 215, 170, ${(0.04 + rng() * 0.06).toFixed(3)})`;
-              octx.fillRect(bx + 2, ry + 2, 58, courseH - 4);
-            } else if (shade < 0.24) {
-              octx.fillStyle = `rgba(8, 6, 12, ${(0.12 + rng() * 0.14).toFixed(3)})`;
-              octx.fillRect(bx + 2, ry + 2, 58, courseH - 4);
-            }
-            octx.strokeStyle = "rgba(10, 8, 12, 0.52)";
-            octx.lineWidth = 1.3;
-            octx.beginPath(); octx.moveTo(bx, ry); octx.lineTo(bx, ry + courseH); octx.stroke();
-          }
-        }
-
-        // Dramatic recessed stone blind arches along lower bastion facade
-        const archSpacing = 172;
-        const archBaseY = BASE_GROUND_Y + 132;
-        const startA = isLeft ? 160 : rightEdgeX + 120;
-        const endA = isLeft ? leftEdgeX - 95 : WORLD_WIDTH - 120;
-        for (let ax = startA; ax <= endA; ax += archSpacing) {
-          const gy = getGroundY(ax);
-          const ay = Math.max(gy + 84, archBaseY);
-          const aw = 46, ah = 86;
-          octx.fillStyle = "rgba(8, 6, 12, 0.56)";
-          octx.beginPath();
-          octx.moveTo(ax - aw * 0.5, ay + ah);
-          octx.lineTo(ax - aw * 0.5, ay + aw * 0.45);
-          octx.arc(ax, ay + aw * 0.45, aw * 0.5, Math.PI, 0, false);
-          octx.lineTo(ax + aw * 0.5, ay + ah);
-          octx.closePath(); octx.fill();
-          octx.strokeStyle = "rgba(217, 165, 110, 0.22)";
-          octx.lineWidth = 2.0;
-          octx.stroke();
-          // Tiny warm arrow-slit lantern glow inside occasional arches
-          if (rng() > 0.35) {
-            const lg = octx.createRadialGradient(ax, ay + 42, 1, ax, ay + 42, 18);
-            lg.addColorStop(0, "rgba(253, 186, 116, 0.58)");
-            lg.addColorStop(1, "rgba(234, 88, 12, 0)");
-            octx.fillStyle = lg;
-            octx.beginPath(); octx.arc(ax, ay + 42, 18, 0, Math.PI * 2); octx.fill();
-            octx.fillStyle = "#fde68a";
-            octx.fillRect(ax - 2, ay + 34, 4, 15);
-          }
-        }
-
-        // Subtle weathering moss tufts along upper stone joints
-        for (let mx = minX + 20; mx < maxX - 20; mx += 78) {
-          if (rng() < 0.48) {
-            const my = getGroundY(mx) + 12 + rng() * 14;
-            octx.fillStyle = "rgba(63, 98, 52, 0.34)";
-            octx.beginPath(); octx.ellipse(mx, my, 12 + rng() * 14, 4 + rng() * 3, 0, 0, Math.PI * 2); octx.fill();
-          }
-        }
-
-        // Warm vertical moat edge highlight facing sunset chasm glow
-        const edgeX = isLeft ? leftEdgeX : rightEdgeX;
-        const eg = octx.createLinearGradient(edgeX + (isLeft ? -36 : 36), 0, edgeX, 0);
-        eg.addColorStop(0, "rgba(251, 146, 60, 0)");
-        eg.addColorStop(1, "rgba(251, 191, 36, 0.24)");
-        octx.fillStyle = eg;
-        octx.fillRect(edgeX - (isLeft ? 36 : 0), topY, 36, bh);
-        octx.restore();
-
-        // Crisp flagstone rampart coping deck + golden dusk rim-light
-        octx.save();
-        octx.strokeStyle = "#262122"; octx.lineWidth = 13; octx.lineJoin = "round"; octx.lineCap = "round";
-        octx.beginPath();
-        octx.moveTo(xStart, getGroundY(xStart) + 4);
-        for (let x = xStart; isLeft ? x <= xEnd : x >= xEnd; x += isLeft ? 10 : -10) {
-          octx.lineTo(x, getGroundY(x) + 4);
-        }
-        octx.lineTo(xEnd, getGroundY(xEnd) + 4);
-        octx.stroke();
-
-        octx.strokeStyle = "#8a7b6c"; octx.lineWidth = 5.5;
-        octx.beginPath();
-        octx.moveTo(xStart, getGroundY(xStart) + 1.5);
-        for (let x = xStart; isLeft ? x <= xEnd : x >= xEnd; x += isLeft ? 10 : -10) {
-          octx.lineTo(x, getGroundY(x) + 1.5);
-        }
-        octx.lineTo(xEnd, getGroundY(xEnd) + 1.5);
-        octx.stroke();
-
-        octx.strokeStyle = "rgba(254, 215, 170, 0.72)"; octx.lineWidth = 1.9;
-        octx.beginPath();
-        octx.moveTo(xStart, getGroundY(xStart) - 0.5);
-        for (let x = xStart; isLeft ? x <= xEnd : x >= xEnd; x += isLeft ? 10 : -10) {
-          octx.lineTo(x, getGroundY(x) - 0.5);
-        }
-        octx.lineTo(xEnd, getGroundY(xEnd) - 0.5);
-        octx.stroke();
-
-        // Decorative low rear parapet merlons (behind feet, subtle depth silhouette)
-        const merlonStart = isLeft ? -160 : rightEdgeX + 26;
-        const merlonEnd = isLeft ? leftEdgeX - 42 : WORLD_WIDTH + 160;
-        for (let bx = merlonStart; bx < merlonEnd; bx += 54) {
-          if (rng() < 0.14) continue; // occasional battle-worn gap
-          const by = getGroundY(bx);
-          octx.fillStyle = "rgba(38, 32, 34, 0.62)";
-          octx.fillRect(bx, by - 12, 26, 13);
-          octx.fillStyle = "rgba(253, 224, 171, 0.22)";
-          octx.fillRect(bx, by - 12, 26, 2);
-        }
-        octx.restore();
-      };
-
-      drawBastionSide(-padX, leftEdgeX, true);
-      drawBastionSide(WORLD_WIDTH + padX, rightEdgeX, false);
-
-      // Fixed iron braziers flanking the broken moat bridge
-      citadelBraziers = [
-        { x: leftEdgeX - 28, y: getGroundY(leftEdgeX - 28), phase: rng() * Math.PI * 2 },
-        { x: rightEdgeX + 28, y: getGroundY(rightEdgeX + 28), phase: rng() * Math.PI * 2 }
-      ];
-      citadelPennants = [
-        { x: leftEdgeX - 96, y: getGroundY(leftEdgeX - 96), h: 52, color: "#991b1b", trim: "#fde047", phase: rng() * Math.PI * 2 },
-        { x: rightEdgeX + 96, y: getGroundY(rightEdgeX + 96), h: 52, color: "#1d4ed8", trim: "#fde047", phase: rng() * Math.PI * 2 }
-      ];
-
-      terrainCanvas = { canvas: off, padX, topY };
-    }
-
     function rebuildVisualCaches() {
       buildTerrainProfile();
       const mobileLight = isTouchDevice();
-
-      if (currentMapId === "citadel") {
-        const rngC = mulberry32(5521 + Math.floor(terrainSeed * 97));
-        const makeCityRow = (count, minH, maxH, minW, maxW) => Array.from({ length: count }, (_, i) => {
-          const w = minW + rngC() * (maxW - minW);
-          const h = minH + rngC() * (maxH - minH);
-          const kindRoll = rngC();
-          const kind = kindRoll < 0.34 ? "spire" : (kindRoll < 0.68 ? "tower" : "wall");
-          const wins = [];
-          const rows = Math.max(1, Math.floor(h / 34));
-          const cols = Math.max(1, Math.floor(w / 18));
-          for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              if (rngC() > 0.62) wins.push({ rx: (c + 0.5) / cols, ry: 0.2 + (r / rows) * 0.55, phase: rngC() * Math.PI * 2 });
-            }
-          }
-          return { xNorm: i / Math.max(1, count - 1), w, h, kind, wins, phase: rngC() * Math.PI * 2 };
-        });
-        citadelSkyTowersFar = makeCityRow(18, 95, 225, 34, 62);
-        citadelSkyTowersNear = makeCityRow(22, 62, 165, 30, 56);
-        citadelClouds = Array.from({ length: mobileLight ? 7 : 12 }, (_, i) => ({
-          x: i / (mobileLight ? 7 : 12) + rngC() * 0.08,
-          y: 0.16 + rngC() * 0.30,
-          rx: 130 + rngC() * 190,
-          ry: 20 + rngC() * 28,
-          speed: 0.005 + rngC() * 0.011,
-          alpha: 0.16 + rngC() * 0.20
-        }));
-        citadelEmbers = Array.from({ length: mobileLight ? 52 : 84 }, () => ({
-          x: rngC(), y: rngC(),
-          r: 1.0 + rngC() * 2.2,
-          spd: 0.04 + rngC() * 0.08,
-          drift: 0.4 + rngC() * 0.9,
-          phase: rngC() * Math.PI * 2,
-          hot: rngC() > 0.42
-        }));
-        bakeCitadelBuffer();
-        return;
-      }
 
       if (currentMapId === "tibet") {
         const rngT = mulberry32(3199 + Math.floor(terrainSeed * 83));
@@ -3897,111 +3497,6 @@
 
     let pvpStats = loadPvpStats();
     let rewardsState = loadRewardsState();
-
-    function loadReferralState() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(pKey("referral")) || "null");
-        if (parsed && typeof parsed === "object") {
-          return {
-            count: Math.max(0, Math.floor(Number(parsed.count) || 0)),
-            earnedGram: Math.max(0, Math.round((Number(parsed.earnedGram) || 0) * 10000) / 10000),
-            earnedStars: Math.max(0, Math.round((Number(parsed.earnedStars) || 0) * 100) / 100),
-            referredBy: String(parsed.referredBy || "")
-          };
-        }
-      } catch (_) {}
-      return { count: 0, earnedGram: 0, earnedStars: 0, referredBy: "" };
-    }
-
-    function saveReferralState() {
-      try { localStorage.setItem(pKey("referral"), JSON.stringify(referralState)); } catch (_) {}
-    }
-
-    let referralState = loadReferralState();
-    let referralBindInFlight = false;
-
-    function formatGramBonus(val) {
-      const n = Math.max(0, Number(val) || 0);
-      if (n === 0) return "0.00";
-      const s = n.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
-      const parts = s.split(".");
-      if (!parts[1]) return `${parts[0]}.00`;
-      return parts[1].length < 2 ? n.toFixed(2) : s;
-    }
-
-    function formatStarsBonus(val) {
-      const n = Math.max(0, Number(val) || 0);
-      if (n === 0) return "0.00";
-      const s = n.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
-      const parts = s.split(".");
-      if (!parts[1]) return `${parts[0]}.00`;
-      return parts[1].length < 2 ? n.toFixed(2) : s;
-    }
-
-    function getInviteLink() {
-      const code = `ref_${profileKey}`;
-      return `https://t.me/${BOT_USERNAME}?startapp=${encodeURIComponent(code)}`;
-    }
-
-    function readStartParamReferrer() {
-      try {
-        let raw = String(tg?.initDataUnsafe?.start_param || "").trim();
-        if (!raw) {
-          const qs = new URLSearchParams(window.location.search || "");
-          raw = String(qs.get("tgWebAppStartParam") || qs.get("startapp") || qs.get("ref") || "").trim();
-        }
-        if (!raw) return "";
-        if (raw.toLowerCase().startsWith("ref_")) raw = raw.slice(4);
-        if (/^\d{4,16}$/.test(raw)) raw = `tg_${raw}`;
-        if (!/^[a-zA-Z0-9_-]{3,64}$/.test(raw)) return "";
-        if (raw === "web_guest" || raw === profileKey) return "";
-        return raw;
-      } catch (_) { return ""; }
-    }
-
-    async function captureAndBindReferral() {
-      const fromUrl = readStartParamReferrer();
-      if (fromUrl && !referralState.referredBy) {
-        try { localStorage.setItem("anchor_pending_ref", fromUrl); } catch (_) {}
-      }
-      if (!LEADERBOARD_API_URL || !BACKEND_V25_ROUTES_ENABLED || !tgUserId) return false;
-      if (referralState.referredBy) {
-        try { localStorage.removeItem("anchor_pending_ref"); } catch (_) {}
-        return false;
-      }
-      let pendingRef = "";
-      try { pendingRef = String(localStorage.getItem("anchor_pending_ref") || fromUrl || "").trim(); } catch (_) { pendingRef = fromUrl; }
-      if (!pendingRef || pendingRef === profileKey || pendingRef === "web_guest" || referralBindInFlight) return false;
-      referralBindInFlight = true;
-      try {
-        const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
-        const headers = { "Content-Type": "application/json" };
-        if (tgInitData) headers["X-Telegram-Init-Data"] = tgInitData;
-        const res = await fetch(`${baseUrl}/referral/bind`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ playerId: profileKey, name: tgName || "Player", referrerId: pendingRef })
-        });
-        const data = await res.json().catch(() => null);
-        if (res.ok && data?.ok) {
-          try { localStorage.removeItem("anchor_pending_ref"); } catch (_) {}
-          if (data.profile && typeof applyServerProfile === "function") {
-            applyServerProfile(data.profile, { applyLives: false });
-          } else if (data.referredBy) {
-            referralState.referredBy = String(data.referredBy);
-            saveReferralState();
-            if (typeof renderProfilePage === "function") renderProfilePage();
-          }
-          return true;
-        }
-        if (res.status === 400) {
-          try { localStorage.removeItem("anchor_pending_ref"); } catch (_) {}
-        }
-      } catch (_) {} finally {
-        referralBindInFlight = false;
-      }
-      return false;
-    }
 
     function loadDeviceRegistry() {
       try {
@@ -4717,29 +4212,6 @@
           walletAddress = remoteWallet;
           localStorage.setItem(pKey("wallet"), walletAddress);
           if (typeof syncWalletUI === "function") syncWalletUI();
-        }
-      }
-      if (typeof referralState !== "undefined") {
-        let refChanged = false;
-        const rCount = Number.isFinite(Number(profile.referralCount)) ? Math.max(0, Math.floor(Number(profile.referralCount))) : null;
-        const rGram = Number.isFinite(Number(profile.referralEarnedGram)) ? Math.max(0, Math.round(Number(profile.referralEarnedGram) * 10000) / 10000) : null;
-        const rStars = Number.isFinite(Number(profile.referralEarnedStars)) ? Math.max(0, Math.round(Number(profile.referralEarnedStars) * 100) / 100) : null;
-        const rBy = typeof profile.referredBy === "string" ? profile.referredBy.trim() : "";
-        if (rCount !== null && rCount !== referralState.count) { referralState.count = rCount; refChanged = true; }
-        if (rGram !== null && rGram !== referralState.earnedGram) { referralState.earnedGram = rGram; refChanged = true; }
-        if (rStars !== null && rStars !== referralState.earnedStars) { referralState.earnedStars = rStars; refChanged = true; }
-        if (rBy && rBy !== referralState.referredBy) { referralState.referredBy = rBy; refChanged = true; }
-        if (rGram !== null && typeof rewardsState !== "undefined") {
-          const syncedAvail = Math.max(0, Math.round((rGram - (Number(rewardsState.claimedGram) || 0)) * 10000) / 10000);
-          if (syncedAvail !== rewardsState.availableGram) {
-            rewardsState.availableGram = syncedAvail;
-            try { localStorage.setItem(pKey("rewards"), JSON.stringify(rewardsState)); } catch (_) {}
-            refChanged = true;
-          }
-        }
-        if (refChanged) {
-          if (typeof saveReferralState === "function") saveReferralState();
-          if (typeof renderProfilePage === "function") renderProfilePage();
         }
       }
     }
@@ -6879,7 +6351,6 @@
       if (sbLbl) sbLbl.textContent = m.storyBtn;
       const sbBadge = document.getElementById("storySoonBadge");
       if (sbBadge) sbBadge.textContent = m.storySoon;
-      (document.getElementById("tabProfileText") || document.getElementById("openProfileBtn")).textContent = m.tabProfile;
       (document.getElementById("tabRatingText") || document.getElementById("openLeaderboardBtn")).textContent = m.tabRating;
       (document.getElementById("tabShopText") || document.getElementById("openShopBtn")).textContent = m.tabShop;
       (document.getElementById("tabSkinText") || document.getElementById("openSkinBtn")).textContent = m.skin;
@@ -6944,21 +6415,11 @@
       pSet("profilePvpLossesLbl", "Поражения", "Losses");
       pSet("profileBotTitle", "Общий рейтинг (боты)", "Overall rating (bots)");
       pSet("profileOpenLbBtn", "Топ-100", "Top-100");
-      pSet("profileRefTitle", "Пригласить друзей", "Invite friends");
-      pSet("profileRefCountLbl", "Приглашено", "Invited");
-      pSet("profileRefGramLbl", "GRAM (5%)", "GRAM (5%)");
-      pSet("profileRefStarsLbl", "Stars (5%)", "Stars (5%)");
-      pSet("copyRefLinkBtn", "📋 Копировать", "📋 Copy");
-      pSet("shareRefLinkBtn", "📤 Поделиться", "📤 Share");
-      pSet("profileRefNote",
-        "Делись своей ссылкой и получай 5% с каждого доната приглашённых друзей в GRAM и Telegram Stars.",
-        "Share your invite link and earn 5% from every GRAM and Telegram Stars purchase made by invited friends.");
       pSet("profileRewardsTitle", "Награды", "Rewards");
       pSet("profileRewardsLbl", "Доступно к выводу", "Available to withdraw");
-      pSet("profileRewardsStarsLbl", "Реферальный бонус Stars", "Referral Stars bonus");
       pSet("profileRewardsNote",
-        "Сюда автоматически начисляются 5% с донатов друзей (GRAM и Stars), а также сезонные награды за PvP и сюжет.",
-        "5% bonuses from friends' GRAM and Stars purchases, plus seasonal PvP and Story rewards, appear here automatically.");
+        "Сезонные награды за победы в онлайн-PvP и сюжетном режиме будут начисляться сюда.",
+        "Seasonal rewards for online PvP and Story Mode victories will appear here.");
       pSet("profileWalletBtn", "Кошелёк", "Wallet");
       pSet("storyPageTitle", "Сюжет · BLIND DUELS", "Story · BLIND DUELS");
       pSet("storyBackBtn", "Назад", "Back");
@@ -7029,7 +6490,6 @@
 
       const tP = nowMs * 0.001;
       const isTibet = currentMapId === "tibet";
-      const isCitadel = currentMapId === "citadel";
 
       // Logical virtual stage (380 x 260) scaled cleanly & centered without distortion
       const scale = Math.min(cw / 370, ch / 248);
@@ -7037,45 +6497,7 @@
       const oy = (ch - 260 * scale) * 0.5;
 
       // 1. Full-bleed painted showcase backdrop matching active map
-      if (isCitadel) {
-        const bg = pctx.createLinearGradient(0, 0, 0, ch);
-        bg.addColorStop(0.00, "#0b1224");
-        bg.addColorStop(0.28, "#26203a");
-        bg.addColorStop(0.58, "#7e4648");
-        bg.addColorStop(0.78, "#d48a54");
-        bg.addColorStop(1.00, "#1c1419");
-        pctx.fillStyle = bg;
-        pctx.fillRect(0, 0, cw, ch);
-
-        const sg = pctx.createRadialGradient(cw * 0.56, ch * 0.58, 6, cw * 0.56, ch * 0.58, Math.max(cw, ch) * 0.50);
-        sg.addColorStop(0, "rgba(255, 246, 218, 0.78)");
-        sg.addColorStop(0.32, "rgba(224, 134, 72, 0.30)");
-        sg.addColorStop(1, "rgba(0,0,0,0)");
-        pctx.fillStyle = sg;
-        pctx.fillRect(0, 0, cw, ch);
-
-        // Soft distant mountain range
-        pctx.fillStyle = "rgba(74, 46, 56, 0.62)";
-        pctx.beginPath();
-        pctx.moveTo(0, ch);
-        pctx.quadraticCurveTo(cw * 0.16, ch * 0.48, cw * 0.36, ch * 0.59);
-        pctx.quadraticCurveTo(cw * 0.55, ch * 0.66, cw * 0.74, ch * 0.51);
-        pctx.quadraticCurveTo(cw * 0.90, ch * 0.42, cw, ch * 0.54);
-        pctx.lineTo(cw, ch); pctx.closePath(); pctx.fill();
-
-        // Warm valley haze & seamless dark base fade
-        const vh = pctx.createLinearGradient(0, ch * 0.54, 0, ch * 0.74);
-        vh.addColorStop(0, "rgba(235, 168, 108, 0)");
-        vh.addColorStop(0.5, "rgba(224, 146, 94, 0.24)");
-        vh.addColorStop(1, "rgba(22, 14, 20, 0.72)");
-        pctx.fillStyle = vh;
-        pctx.fillRect(0, ch * 0.54, cw, ch * 0.20);
-        const baseFade = pctx.createLinearGradient(0, ch * 0.68, 0, ch);
-        baseFade.addColorStop(0, "rgba(22, 14, 20, 0.22)");
-        baseFade.addColorStop(1, "rgba(12, 8, 12, 0.88)");
-        pctx.fillStyle = baseFade;
-        pctx.fillRect(0, ch * 0.68, cw, ch * 0.32);
-      } else if (isTibet) {
+      if (isTibet) {
         const bg = pctx.createLinearGradient(0, 0, 0, ch);
         bg.addColorStop(0.00, "#5c8cb4");
         bg.addColorStop(0.42, "#a3c6df");
@@ -8615,30 +8037,8 @@
         ? `Очки: ${points} · ${wins}W / ${losses}L · ${bWr}%`
         : `Points: ${points} · ${wins}W / ${losses}L · ${bWr}%`) + bonusTxt);
 
-      const refCount = Math.max(0, Math.floor(Number(referralState?.count) || 0));
-      const refGram = Math.max(0, Number(referralState?.earnedGram) || 0);
-      const refStars = Math.max(0, Number(referralState?.earnedStars) || 0);
-      setTxt("profileRefCount", `${refCount}`);
-      setTxt("profileRefGram", formatGramBonus(refGram));
-      setTxt("profileRefStars", formatStarsBonus(refStars));
-      const refInput = document.getElementById("profileRefLink");
-      if (refInput) refInput.value = getInviteLink();
-      const refBoundEl = document.getElementById("profileRefBoundNote");
-      if (refBoundEl) {
-        if (referralState?.referredBy) {
-          refBoundEl.textContent = lang === "ru"
-            ? `✓ Вы пришли по приглашению (${referralState.referredBy})`
-            : `✓ Joined via invite (${referralState.referredBy})`;
-          refBoundEl.classList.add("show");
-        } else {
-          refBoundEl.textContent = "";
-          refBoundEl.classList.remove("show");
-        }
-      }
-
       const avail = Math.max(0, Number(rewardsState?.availableGram) || 0);
-      setTxt("profileRewardsAmount", `${formatGramBonus(avail)} GRAM`);
-      setTxt("profileRewardsStars", `${formatStarsBonus(refStars)} ⭐`);
+      setTxt("profileRewardsAmount", `${avail.toFixed(2)} GRAM`);
       const wStatus = document.getElementById("profileWalletStatus");
       if (wStatus) {
         wStatus.textContent = walletAddress
@@ -8649,86 +8049,11 @@
       const btn = document.getElementById("withdrawRewardsBtn");
       if (btn) {
         btn.textContent = lang === "ru" ? "Вывести награды" : "Withdraw rewards";
-        btn.classList.toggle("is-empty", avail <= 0 && refStars <= 0);
+        btn.classList.toggle("is-empty", avail <= 0);
       }
     }
 
-    async function copyInviteLink() {
-      const link = getInviteLink();
-      let copied = false;
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          await navigator.clipboard.writeText(link);
-          copied = true;
-        }
-      } catch (_) {}
-      if (!copied) {
-        try {
-          const inp = document.getElementById("profileRefLink");
-          if (inp) {
-            inp.value = link;
-            inp.focus();
-            inp.select();
-            inp.setSelectionRange(0, link.length);
-            copied = document.execCommand("copy");
-          }
-        } catch (_) {}
-      }
-      if (!copied) {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = link;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          copied = document.execCommand("copy");
-          ta.remove();
-        } catch (_) {}
-      }
-      triggerHaptic(copied ? "light" : "medium");
-      showToast(copied
-        ? (lang === "ru" ? "Пригласительная ссылка скопирована!" : "Invite link copied!")
-        : (lang === "ru" ? "Выдели и скопируй ссылку вручную" : "Please copy the link manually"),
-      copied ? "success" : "warn");
-    }
-
-    function shareInviteLink() {
-      const link = getInviteLink();
-      const text = lang === "ru"
-        ? "Залетай в дуэль лучников Anchor PVP! 🏹"
-        : "Join me in Anchor PVP archery duels! 🏹";
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
-      triggerHaptic("light");
-      try {
-        if (tg && typeof tg.openTelegramLink === "function") {
-          tg.openTelegramLink(shareUrl);
-          return;
-        }
-      } catch (_) {}
-      try {
-        if (typeof navigator.share === "function") {
-          navigator.share({ title: "Anchor PVP", text, url: link }).catch(() => {});
-          return;
-        }
-      } catch (_) {}
-      copyInviteLink();
-    }
-
-    document.getElementById("copyRefLinkBtn")?.addEventListener("click", copyInviteLink);
-    document.getElementById("shareRefLinkBtn")?.addEventListener("click", shareInviteLink);
-    document.getElementById("profileRefLink")?.addEventListener("click", (e) => {
-      try { e.target.select(); e.target.setSelectionRange(0, e.target.value.length); } catch (_) {}
-    });
-
-    function openProfilePage() {
-      renderProfilePage();
-      openPage("profilePage");
-      syncProfileFromServer({ force: false });
-      captureAndBindReferral();
-    }
-    document.getElementById("profileRankPill").addEventListener("click", openProfilePage);
-    document.getElementById("openProfileBtn")?.addEventListener("click", openProfilePage);
+    document.getElementById("profileRankPill").addEventListener("click", () => { renderProfilePage(); openPage("profilePage"); });
     document.getElementById("profileOpenLbBtn")?.addEventListener("click", () => {
       document.getElementById("profilePage")?.classList.remove("open");
       renderLeaderboard(); fetchRemoteLeaderboard(); openPage("leaderboardPage");
@@ -8739,8 +8064,7 @@
     });
     document.getElementById("withdrawRewardsBtn")?.addEventListener("click", () => {
       const avail = Math.max(0, Number(rewardsState?.availableGram) || 0);
-      const availStars = Math.max(0, Number(referralState?.earnedStars) || 0);
-      if (avail <= 0 && availStars <= 0) {
+      if (avail <= 0) {
         showToast(lang === "ru" ? "Пока нет доступных наград для вывода" : "No rewards available to withdraw yet", "warn");
         return;
       }
@@ -9972,489 +9296,6 @@
       ctx.fillRect(0, 0, w, h);
     }
 
-    function drawCitadelBackdrop(w, h) {
-      const pShift = ((cam.x / WORLD_WIDTH) - 0.5) * 2;
-      const horizonY = Math.min(h * 0.74, h * 0.67 + (cam.y - BASE_GROUND_Y) * -0.045);
-
-      // 1. Rich twilight-to-amber sunset sky (realistic atmospheric scattering)
-      const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0.00, "#0b1224");
-      sky.addColorStop(0.20, "#1c223c");
-      sky.addColorStop(0.38, "#3e2f4a");
-      sky.addColorStop(0.56, "#7a4950");
-      sky.addColorStop(0.70, "#bc724d");
-      sky.addColorStop(0.79, "#e4a86e");
-      sky.addColorStop(0.88, "#5d3b39");
-      sky.addColorStop(1.00, "#1a1419");
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, w, h);
-
-      // Faint early evening stars near zenith
-      for (let i = 0; i < 28; i++) {
-        const sx = (((i * 97.3) % 100) / 100) * w;
-        const sy = (((i * 41.7) % 100) / 100) * (h * 0.30);
-        const sa = 0.25 + Math.sin(timeSec * 1.4 + i * 2.3) * 0.14;
-        ctx.fillStyle = `rgba(241, 245, 249, ${sa.toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(sx, sy, (i % 3 === 0 ? 1.3 : 0.9), 0, Math.PI * 2); ctx.fill();
-      }
-
-      // 2. Low setting sun & soft atmospheric crepuscular rays
-      const sunX = w * 0.56 - pShift * 22;
-      const sunY = horizonY - Math.min(48, h * 0.055);
-      const sunHalo = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, Math.max(w, h) * 0.52);
-      sunHalo.addColorStop(0.00, "rgba(255, 249, 230, 0.94)");
-      sunHalo.addColorStop(0.10, "rgba(254, 215, 150, 0.68)");
-      sunHalo.addColorStop(0.28, "rgba(224, 134, 72, 0.30)");
-      sunHalo.addColorStop(0.60, "rgba(130, 62, 68, 0.10)");
-      sunHalo.addColorStop(1.00, "rgba(30, 18, 28, 0)");
-      ctx.fillStyle = sunHalo;
-      ctx.fillRect(0, 0, w, h);
-
-      // Soft crepuscular light shafts fanning over the valley
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      for (let i = 0; i < 5; i++) {
-        const ang = -Math.PI * 0.85 + i * 0.24 + Math.sin(timeSec * 0.18 + i) * 0.015;
-        const len = Math.max(w, h) * 0.72;
-        const spread = 0.08 + (i % 2) * 0.035;
-        const rg = ctx.createLinearGradient(sunX, sunY, sunX + Math.cos(ang) * len, sunY + Math.sin(ang) * len);
-        rg.addColorStop(0, "rgba(254, 215, 155, 0.085)");
-        rg.addColorStop(0.55, "rgba(234, 148, 86, 0.03)");
-        rg.addColorStop(1, "rgba(234, 148, 86, 0)");
-        ctx.fillStyle = rg;
-        ctx.beginPath();
-        ctx.moveTo(sunX, sunY);
-        ctx.lineTo(sunX + Math.cos(ang - spread) * len, sunY + Math.sin(ang - spread) * len);
-        ctx.lineTo(sunX + Math.cos(ang + spread) * len, sunY + Math.sin(ang + spread) * len);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-
-      ctx.fillStyle = "rgba(255, 250, 236, 0.94)";
-      ctx.beginPath();
-      ctx.arc(sunX, sunY, Math.min(w, h) * 0.048, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 3. Layered backlit sunset stratus clouds (cool violet top, warm gold underside)
-      const windPush = wind.dir * (0.35 + wind.level * 0.10);
-      for (const cl of citadelClouds) {
-        const cx = ((((cl.x + timeSec * cl.speed * windPush) % 1.45) + 1.45) % 1.45 - 0.225) * w;
-        const cy = cl.y * h * 0.92 + h * 0.06;
-        const rw = cl.rx * 1.12;
-        const rh = cl.ry * 0.72;
-        // Cool dusk cloud body
-        const topG = ctx.createLinearGradient(cx, cy - rh, cx, cy + rh);
-        topG.addColorStop(0.0, `rgba(42, 30, 52, ${(cl.alpha * 1.25).toFixed(2)})`);
-        topG.addColorStop(0.62, `rgba(98, 56, 68, ${(cl.alpha * 1.10).toFixed(2)})`);
-        topG.addColorStop(1.0, `rgba(244, 162, 97, ${(cl.alpha * 0.95).toFixed(2)})`);
-        ctx.fillStyle = topG;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
-        ctx.ellipse(cx - rw * 0.42, cy + rh * 0.14, rw * 0.62, rh * 0.76, 0, 0, Math.PI * 2);
-        ctx.ellipse(cx + rw * 0.44, cy + rh * 0.18, rw * 0.56, rh * 0.68, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Warm golden sunlit bottom rim
-        ctx.fillStyle = `rgba(253, 206, 146, ${(cl.alpha * 0.58).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.ellipse(cx + 4, cy + rh * 0.56, rw * 0.76, rh * 0.26, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 4. Far misty mountain ranges framing the fortress valley (smooth natural ridges)
-      const drawRidge = (shift, baseY, amp, freq, phase, cTop, cBot, rimCol) => {
-        const span = w * 1.32;
-        const x0 = -w * 0.16 - pShift * shift;
-        ctx.beginPath();
-        ctx.moveTo(x0, h);
-        const steps = 40;
-        const pts = [];
-        for (let i = 0; i <= steps; i++) {
-          const u = i / steps;
-          const x = x0 + u * span;
-          const hVal =
-            Math.sin(u * freq * Math.PI + phase) * amp * 0.52 +
-            Math.sin(u * freq * 2.15 * Math.PI + phase * 1.7) * amp * 0.28 +
-            Math.cos(u * freq * 4.2 * Math.PI + phase * 0.6) * amp * 0.12 +
-            Math.pow(Math.abs(u - 0.5) * 1.65, 1.35) * amp * 0.48; // valley dip near center
-          const y = baseY - Math.max(0, hVal + amp * 0.45);
-          pts.push([x, y]);
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(x0 + span, h);
-        ctx.closePath();
-        const rg = ctx.createLinearGradient(0, baseY - amp * 1.5, 0, baseY + 130);
-        rg.addColorStop(0, cTop);
-        rg.addColorStop(1, cBot);
-        ctx.fillStyle = rg;
-        ctx.fill();
-        if (rimCol) {
-          ctx.strokeStyle = rimCol;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          pts.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-          ctx.stroke();
-        }
-      };
-
-      drawRidge(18, horizonY + 18, Math.min(138, h * 0.16), 2.8, 0.9, "#7d545c", "#4b323e", "rgba(253, 200, 145, 0.24)");
-      // Valley haze band #1
-      const haze1 = ctx.createLinearGradient(0, horizonY - 40, 0, horizonY + 70);
-      haze1.addColorStop(0, "rgba(235, 168, 108, 0)");
-      haze1.addColorStop(0.55, "rgba(232, 162, 106, 0.28)");
-      haze1.addColorStop(1, "rgba(120, 74, 72, 0.24)");
-      ctx.fillStyle = haze1;
-      ctx.fillRect(0, horizonY - 40, w, 110);
-
-      drawRidge(36, horizonY + 36, Math.min(104, h * 0.125), 3.4, 2.6, "#583944", "#2e202c", "rgba(253, 190, 130, 0.22)");
-
-      // 5. Distant Arched Stone Viaduct spanning the misty valley
-      const viaY = horizonY - 4;
-      const viaX0 = -w * 0.08 - pShift * 42;
-      const viaW = w * 1.16;
-      const archCount = 12;
-      const pierStep = viaW / archCount;
-      ctx.save();
-      ctx.fillStyle = "rgba(62, 40, 48, 0.72)";
-      ctx.beginPath();
-      ctx.rect(viaX0, viaY, viaW, 9);
-      for (let i = 0; i < archCount; i++) {
-        const px = viaX0 + i * pierStep;
-        ctx.rect(px, viaY + 8, pierStep * 0.24, 96);
-        // Arch spandrel curve
-        ctx.moveTo(px + pierStep * 0.24, viaY + 8);
-        ctx.lineTo(px + pierStep, viaY + 8);
-        ctx.lineTo(px + pierStep, viaY + 30);
-        ctx.arc(px + pierStep * 0.62, viaY + 30, pierStep * 0.38, 0, Math.PI, true);
-        ctx.closePath();
-      }
-      ctx.fill();
-      ctx.strokeStyle = "rgba(253, 210, 155, 0.28)";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(viaX0, viaY); ctx.lineTo(viaX0 + viaW, viaY); ctx.stroke();
-      ctx.restore();
-
-      // 6. Grand Hillside Citadel Acropolis (intentional layered castle silhouette perched on rocky bluff!)
-      const acX = w * 0.50 - pShift * 56;
-      const acBaseY = horizonY + 26;
-      const acSc = Math.max(0.72, Math.min(1.18, w / 430));
-      ctx.save();
-      ctx.translate(acX, acBaseY);
-      ctx.scale(acSc, acSc);
-
-      // Rocky hill bluff supporting the citadel
-      const hillG = ctx.createLinearGradient(0, -40, 0, 80);
-      hillG.addColorStop(0, "#462d36");
-      hillG.addColorStop(1, "#221820");
-      ctx.fillStyle = hillG;
-      ctx.beginPath();
-      ctx.moveTo(-260, 80);
-      ctx.quadraticCurveTo(-190, -8, -118, -22);
-      ctx.lineTo(116, -24);
-      ctx.quadraticCurveTo(192, -6, 265, 80);
-      ctx.closePath();
-      ctx.fill();
-
-      const drawTurret = (tx, ty, tw, th, roofH, col, rim) => {
-        ctx.fillStyle = col;
-        ctx.fillRect(tx - tw * 0.5, ty - th, tw, th + 12);
-        // Subtle sunlit right/facing edge
-        ctx.fillStyle = rim;
-        ctx.fillRect(tx + tw * 0.5 - 2.2, ty - th, 2.2, th + 6);
-        // Corbel collar
-        ctx.fillStyle = col;
-        ctx.fillRect(tx - tw * 0.62, ty - th - 3, tw * 1.24, 5);
-        // Steep conical slate roof with slight concave flare (classic European citadel)
-        ctx.beginPath();
-        ctx.moveTo(tx - tw * 0.72, ty - th - 2);
-        ctx.quadraticCurveTo(tx - tw * 0.16, ty - th - roofH * 0.55, tx, ty - th - roofH);
-        ctx.quadraticCurveTo(tx + tw * 0.16, ty - th - roofH * 0.55, tx + tw * 0.72, ty - th - 2);
-        ctx.closePath();
-        ctx.fill();
-        // Tiny warm lit slit window
-        ctx.fillStyle = "rgba(253, 218, 128, 0.55)";
-        ctx.fillRect(tx - 1.4, ty - th * 0.68, 2.8, 6.5);
-      };
-
-      // Curtain walls linking keep and outer turrets
-      ctx.fillStyle = "#3c2631";
-      ctx.fillRect(-124, -46, 248, 34);
-      ctx.fillStyle = "rgba(253, 198, 138, 0.25)";
-      ctx.fillRect(-124, -46, 248, 2);
-
-      // Outer lower round turrets
-      drawTurret(-118, -22, 22, 54, 34, "#3b2530", "rgba(253, 198, 138, 0.26)");
-      drawTurret(116, -24, 24, 58, 36, "#3a242e", "rgba(253, 210, 148, 0.34)");
-      // Mid buttressed wings with pitched slate roofs
-      ctx.fillStyle = "#35212c";
-      ctx.fillRect(-84, -72, 58, 52);
-      ctx.fillRect(26, -78, 62, 58);
-      ctx.beginPath(); ctx.moveTo(-88, -72); ctx.lineTo(-55, -94); ctx.lineTo(-22, -72); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(22, -78); ctx.lineTo(57, -104); ctx.lineTo(92, -78); ctx.closePath(); ctx.fill();
-      // Central monumental Grand Keep & bell spire
-      ctx.fillStyle = "#311e29";
-      ctx.fillRect(-34, -122, 68, 106);
-      // Stepped side buttresses on Keep
-      ctx.fillRect(-41, -92, 8, 72);
-      ctx.fillRect(33, -96, 8, 76);
-      ctx.fillStyle = "rgba(253, 206, 148, 0.26)";
-      ctx.fillRect(31, -122, 3, 98);
-      // Tall pitched cathedral roof + slender spire + lantern crown
-      ctx.fillStyle = "#2c1b26";
-      ctx.beginPath();
-      ctx.moveTo(-39, -122);
-      ctx.quadraticCurveTo(-8, -158, 0, -196);
-      ctx.quadraticCurveTo(8, -158, 39, -122);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "rgba(253, 214, 152, 0.38)"; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(0, -196); ctx.quadraticCurveTo(8, -158, 38, -122); ctx.stroke();
-
-      // Inner keep turrets flanking the spire
-      drawTurret(-32, -88, 17, 60, 42, "#2e1d27", "rgba(253, 202, 142, 0.28)");
-      drawTurret(32, -90, 17, 64, 44, "#2c1b25", "rgba(253, 216, 156, 0.38)");
-
-      // Arched cathedral window cluster glowing softly in dusk
-      for (const [wx, wy, ww, wh] of [[-12, -104, 6, 14], [0, -108, 7, 18], [13, -104, 6, 14], [-58, -56, 4, 9], [-46, -56, 4, 9], [48, -60, 4, 10], [60, -60, 4, 10], [72, -60, 4, 9]]) {
-        const fl = 0.78 + Math.sin(timeSec * 1.9 + wx * 0.3) * 0.22;
-        ctx.fillStyle = `rgba(254, 224, 144, ${(0.72 * fl).toFixed(2)})`;
-        ctx.beginPath();
-        ctx.roundRect(wx - ww * 0.5, wy, ww, wh, [ww * 0.5, ww * 0.5, 0, 0]);
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // Warm golden valley mist separating acropolis from mid-ground town
-      const haze2 = ctx.createLinearGradient(0, horizonY - 12, 0, horizonY + 86);
-      haze2.addColorStop(0, "rgba(232, 158, 98, 0)");
-      haze2.addColorStop(0.5, "rgba(220, 142, 92, 0.24)");
-      haze2.addColorStop(1, "rgba(32, 20, 26, 0.44)");
-      ctx.fillStyle = haze2;
-      ctx.fillRect(0, horizonY - 12, w, 98);
-
-      // 7. Believable Mid-ground Pitched-Roof Medieval Town flanking the abyss view
-      const townSpan = w * 1.30;
-      const townStart = -w * 0.15 - pShift * 74;
-      const townBaseY = horizonY + 62;
-      for (let i = 0; i < citadelSkyTowersNear.length; i++) {
-        const b = citadelSkyTowersNear[i];
-        const bx = townStart + b.xNorm * townSpan - b.w * 0.5;
-        const slopeOff = Math.sin(b.xNorm * Math.PI * 2.2) * 14;
-        const houseW = 26 + (i % 4) * 8;
-        const houseH = 38 + (b.h * 0.38);
-        const by = townBaseY + slopeOff - houseH;
-        const roofH = 14 + (i % 3) * 8;
-
-        // House masonry body
-        ctx.fillStyle = i % 2 === 0 ? "#241923" : "#1f1620";
-        ctx.fillRect(bx, by, houseW, houseH + h * 0.4);
-        // Pitched gabled roof (varied angles & occasional rounded turret)
-        ctx.fillStyle = "#19111b";
-        if (i % 5 === 0) {
-          ctx.beginPath();
-          ctx.moveTo(bx - 3, by + 2);
-          ctx.quadraticCurveTo(bx + houseW * 0.5, by - roofH * 1.7, bx + houseW + 3, by + 2);
-          ctx.closePath(); ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.moveTo(bx - 4, by + 2);
-          ctx.lineTo(bx + houseW * 0.5, by - roofH);
-          ctx.lineTo(bx + houseW + 4, by + 2);
-          ctx.closePath(); ctx.fill();
-          // Tiny stone chimney with soft drifting smoke wisp on selected homes
-          if (i % 4 === 1) {
-            const chX = bx + houseW * 0.72, chY = by - roofH * 0.55;
-            ctx.fillRect(chX - 2, chY - 9, 4.5, 11);
-            for (let sm = 0; sm < 3; sm++) {
-              const smT = ((timeSec * 0.25 + sm * 0.33 + i * 0.17) % 1);
-              ctx.fillStyle = `rgba(180, 152, 148, ${(Math.sin(smT * Math.PI) * 0.14).toFixed(2)})`;
-              ctx.beginPath();
-              ctx.arc(chX + wind.dir * smT * (18 + wind.level * 3), chY - 12 - smT * 30, 3 + smT * 8, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        }
-        // Sun-facing warm roof edge highlight
-        ctx.strokeStyle = "rgba(253, 198, 138, 0.22)";
-        ctx.lineWidth = 1.0;
-        ctx.beginPath();
-        ctx.moveTo(bx + houseW * 0.5, by - (i % 5 === 0 ? roofH * 1.15 : roofH));
-        ctx.lineTo(bx + houseW + 3, by + 1);
-        ctx.stroke();
-
-        // Warm clustered candle-lit windows
-        for (const wn of b.wins.slice(0, 4)) {
-          const fl = 0.74 + Math.sin(timeSec * 2.1 + wn.phase) * 0.26;
-          ctx.fillStyle = `rgba(253, 212, 128, ${(0.58 * fl).toFixed(2)})`;
-          ctx.fillRect(bx + 4 + wn.rx * (houseW - 10), by + 8 + wn.ry * (houseH - 16), 2.8, 4.2);
-        }
-      }
-
-      // 8. Distant tiny gliding birds (rooks/ravens) silhouetted against the sunset
-      ctx.strokeStyle = "rgba(28, 18, 26, 0.68)";
-      ctx.lineWidth = 1.35;
-      for (let i = 0; i < 4; i++) {
-        const bx = ((((i * 0.23 + timeSec * (0.018 + i * 0.004)) % 1.2) + 1.2) % 1.2 - 0.1) * w;
-        const by = h * (0.28 + i * 0.045) + Math.sin(timeSec * 1.1 + i * 2) * 8;
-        const wing = Math.sin(timeSec * 6.2 + i * 1.8) * 3.8;
-        ctx.beginPath();
-        ctx.moveTo(bx - 6, by + wing);
-        ctx.quadraticCurveTo(bx - 2.5, by - 2.2, bx, by);
-        ctx.quadraticCurveTo(bx + 2.5, by - 2.2, bx + 6, by + wing);
-        ctx.stroke();
-      }
-
-      // 9. Soft foreground ground mist & warm wind-driven embers
-      const fgMist = ctx.createLinearGradient(0, townBaseY - 12, 0, h);
-      fgMist.addColorStop(0, "rgba(24, 16, 22, 0)");
-      fgMist.addColorStop(0.5, "rgba(26, 17, 22, 0.28)");
-      fgMist.addColorStop(1, "rgba(12, 9, 13, 0.68)");
-      ctx.fillStyle = fgMist;
-      ctx.fillRect(0, townBaseY - 12, w, h - (townBaseY - 12));
-
-      for (const em of citadelEmbers) {
-        const ex = ((((em.x + timeSec * em.spd * em.drift * wind.dir * (0.45 + wind.level * 0.14)) % 1) + 1) % 1) * w;
-        const ey = ((((em.y - timeSec * em.spd * 0.65) % 1) + 1) % 1) * h;
-        const a = 0.24 + Math.sin(timeSec * 4.5 + em.phase) * 0.20;
-        ctx.fillStyle = em.hot ? `rgba(253, 224, 71, ${a.toFixed(2)})` : `rgba(251, 146, 60, ${a.toFixed(2)})`;
-        ctx.beginPath(); ctx.arc(ex, ey, em.r * 0.9, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-
-    function drawCitadelAbyssBackdrop() {
-      const lX = ABYSS_CENTER - ABYSS_HALF_W - 22;
-      const rX = ABYSS_CENTER + ABYSS_HALF_W + 22;
-      const topY = BASE_GROUND_Y - 10;
-      const botY = BASE_GROUND_Y + 920;
-      const moatGrad = ctx.createLinearGradient(0, topY, 0, botY);
-      moatGrad.addColorStop(0.00, "rgba(74, 42, 46, 0.28)");
-      moatGrad.addColorStop(0.32, "#241926");
-      moatGrad.addColorStop(0.72, "#131c24");
-      moatGrad.addColorStop(1.00, "#0b141a");
-      ctx.fillStyle = moatGrad;
-      ctx.fillRect(lX, topY, rX - lX, botY - topY);
-
-      // Subtle rising moat river mist & warm reflected brazier shimmer
-      const mistY = BASE_GROUND_Y + 340;
-      const shimmer = 0.18 + Math.sin(timeSec * 2.2) * 0.06;
-      const mg = ctx.createLinearGradient(0, mistY - 110, 0, mistY + 140);
-      mg.addColorStop(0, "rgba(251, 146, 60, 0)");
-      mg.addColorStop(0.5, `rgba(148, 184, 188, ${(shimmer + 0.1).toFixed(2)})`);
-      mg.addColorStop(1, "rgba(251, 146, 60, 0.16)");
-      ctx.fillStyle = mg;
-      ctx.fillRect(lX, mistY - 110, rX - lX, 250);
-
-      // Faint dark river water surface lines deep inside moat
-      ctx.strokeStyle = "rgba(253, 210, 148, 0.20)";
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 4; i++) {
-        const wy = BASE_GROUND_Y + 410 + i * 26;
-        const off = Math.sin(timeSec * 1.4 + i * 1.7) * 18;
-        ctx.beginPath();
-        ctx.moveTo(ABYSS_CENTER - 70 + off, wy);
-        ctx.lineTo(ABYSS_CENTER + 70 + off, wy);
-        ctx.stroke();
-      }
-    }
-
-    function drawCitadelBridgeAndDetails() {
-      const lX = ABYSS_CENTER - ABYSS_HALF_W;
-      const rX = ABYSS_CENTER + ABYSS_HALF_W;
-      const lY = getGroundY(lX);
-      const rY = getGroundY(rX);
-
-      // Broken arched stone bridge stubs jutting from both moat walls
-      const drawBridgeStub = (edgeX, edgeY, dir) => {
-        ctx.save();
-        const stubLen = 68;
-        ctx.fillStyle = "#3a3332";
-        ctx.beginPath();
-        ctx.moveTo(edgeX - dir * 10, edgeY + 2);
-        ctx.lineTo(edgeX + dir * stubLen, edgeY + 12);
-        ctx.lineTo(edgeX + dir * (stubLen - 16), edgeY + 34);
-        ctx.quadraticCurveTo(edgeX + dir * 24, edgeY + 26, edgeX - dir * 10, edgeY + 58);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "rgba(254, 215, 170, 0.48)";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(edgeX - dir * 8, edgeY + 2);
-        ctx.lineTo(edgeX + dir * stubLen, edgeY + 12);
-        ctx.stroke();
-        // Hanging rusted iron drawbridge chain swaying with wind
-        const sway = wind.dir * (6 + wind.level * 1.8) + Math.sin(timeSec * 2.1 + dir) * 4;
-        ctx.strokeStyle = "#1c1917";
-        ctx.lineWidth = 3.2;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.moveTo(edgeX + dir * (stubLen - 8), edgeY + 16);
-        ctx.quadraticCurveTo(edgeX + dir * (stubLen - 6) + sway * 0.5, edgeY + 56, edgeX + dir * (stubLen - 12) + sway, edgeY + 94);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-      };
-      drawBridgeStub(lX, lY, 1);
-      drawBridgeStub(rX, rY, -1);
-
-      // Fluttering crimson/royal-blue siege pennants on ramparts
-      for (const pn of citadelPennants) {
-        ctx.save();
-        ctx.strokeStyle = "#292524"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(pn.x, pn.y + 2); ctx.lineTo(pn.x, pn.y - pn.h); ctx.stroke();
-        ctx.fillStyle = pn.trim;
-        ctx.beginPath(); ctx.arc(pn.x, pn.y - pn.h - 2, 3.2, 0, Math.PI * 2); ctx.fill();
-        const wLen = 28 + wind.level * 1.8;
-        const wDir = wind.dir;
-        const wave = Math.sin(timeSec * 5.2 + pn.phase) * 5;
-        ctx.fillStyle = pn.color;
-        ctx.beginPath();
-        ctx.moveTo(pn.x, pn.y - pn.h + 2);
-        ctx.quadraticCurveTo(pn.x + wDir * wLen * 0.55, pn.y - pn.h + 4 + wave, pn.x + wDir * wLen, pn.y - pn.h + 10 + wave * 0.7);
-        ctx.lineTo(pn.x + wDir * (wLen - 8), pn.y - pn.h + 14 + wave * 0.5);
-        ctx.lineTo(pn.x + wDir * wLen, pn.y - pn.h + 19 + wave * 0.8);
-        ctx.quadraticCurveTo(pn.x + wDir * wLen * 0.55, pn.y - pn.h + 18 + wave, pn.x, pn.y - pn.h + 18);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = pn.trim; ctx.lineWidth = 1.0; ctx.stroke();
-        ctx.restore();
-      }
-
-      // Blazing iron braziers (жаровни) flanking the moat
-      for (const br of citadelBraziers) {
-        const flick = 0.85 + Math.sin(timeSec * 14 + br.phase) * 0.15;
-        const wLean = wind.dir * (3 + wind.level * 1.1);
-        ctx.save();
-        // Stone plinth & iron bowl
-        ctx.fillStyle = "#292524";
-        ctx.fillRect(br.x - 10, br.y - 18, 20, 20);
-        ctx.fillStyle = "#18181b";
-        ctx.beginPath();
-        ctx.moveTo(br.x - 14, br.y - 26); ctx.lineTo(br.x + 14, br.y - 26);
-        ctx.lineTo(br.x + 9, br.y - 16); ctx.lineTo(br.x - 9, br.y - 16);
-        ctx.closePath(); ctx.fill();
-        // Warm flickering firelight radial halo
-        const fg = ctx.createRadialGradient(br.x + wLean * 0.4, br.y - 34, 2, br.x + wLean * 0.4, br.y - 34, 62 * flick);
-        fg.addColorStop(0.0, "rgba(254, 240, 138, 0.72)");
-        fg.addColorStop(0.35, "rgba(249, 115, 22, 0.36)");
-        fg.addColorStop(1.0, "rgba(234, 88, 12, 0)");
-        ctx.fillStyle = fg;
-        ctx.beginPath(); ctx.arc(br.x + wLean * 0.4, br.y - 34, 62 * flick, 0, Math.PI * 2); ctx.fill();
-        // Flame tongues
-        ctx.fillStyle = "#ea580c";
-        ctx.beginPath();
-        ctx.moveTo(br.x - 9, br.y - 26);
-        ctx.quadraticCurveTo(br.x - 4 + wLean * 0.6, br.y - 44 * flick, br.x + wLean, br.y - 52 * flick);
-        ctx.quadraticCurveTo(br.x + 6 + wLean * 0.4, br.y - 40 * flick, br.x + 9, br.y - 26);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath();
-        ctx.moveTo(br.x - 5, br.y - 26);
-        ctx.quadraticCurveTo(br.x + wLean * 0.4, br.y - 39 * flick, br.x + wLean * 0.7, br.y - 42 * flick);
-        ctx.quadraticCurveTo(br.x + 4 + wLean * 0.3, br.y - 34 * flick, br.x + 5, br.y - 26);
-        ctx.closePath(); ctx.fill();
-        ctx.restore();
-      }
-    }
-
     function drawBurningCityBackdrop(w, h) {
       // 1. Deep dark-fantasy twilight-to-inferno sky gradient
       const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -11079,7 +9920,7 @@
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
         ctx.stroke();
-        // На Утёсе и Цитадели — ярко-синяя пунктирная линия; на Тибете — без изменений
+        // На Утёсе пунктирная дуга прицела ярко-синяя; на Тибете без изменений
         ctx.fillStyle = isTibet ? (isPeak ? "#ea580c" : "#0c4a6e") : (isPeak ? "#38bdf8" : "#2563eb");
         ctx.strokeStyle = isTibet ? "#082f49" : (isPeak ? "#e0f2fe" : "#93c5fd");
         ctx.lineWidth = 2.0;
@@ -11992,9 +10833,7 @@
     function drawWorld() {
       const w = viewW(), h = viewH();
       const isTibet = currentMapId === "tibet";
-      const isCitadel = currentMapId === "citadel";
-      if (isCitadel) drawCitadelBackdrop(w, h);
-      else if (isTibet) drawTibetBackdrop(w, h);
+      if (isTibet) drawTibetBackdrop(w, h);
       else drawBurningCityBackdrop(w, h);
 
       const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
@@ -12006,8 +10845,7 @@
       ctx.translate(-cam.x, -cam.y);
 
       // 1. Deep chasm backdrop & fog behind cliff walls
-      if (isCitadel) drawCitadelAbyssBackdrop();
-      else if (isTibet) drawTibetAbyssBackdrop();
+      if (isTibet) drawTibetAbyssBackdrop();
       else drawAbyssBackdrop();
 
       // 2. Sculpted, textured cliff/snow relief buffer (clipped to visible camera window for mobile GPU speed)
@@ -12029,7 +10867,7 @@
           const fillH = Math.ceil((cam.y + halfVisH) - cliffBottomY + 200);
           const lEnd = cliffWallLeft.length ? cliffWallLeft[cliffWallLeft.length - 1].x : (ABYSS_CENTER - ABYSS_HALF_W);
           const rStart = cliffWallRight.length ? cliffWallRight[cliffWallRight.length - 1].x : (ABYSS_CENTER + ABYSS_HALF_W);
-          ctx.fillStyle = isCitadel ? "#0e0c11" : (isTibet ? "#0a0e1c" : "#020409");
+          ctx.fillStyle = isTibet ? "#0a0e1c" : "#020409";
           ctx.fillRect(-tc.padX, cliffBottomY, lEnd + tc.padX, fillH);
           ctx.fillRect(rStart, cliffBottomY, (WORLD_WIDTH + tc.padX) - rStart, fillH);
         }
@@ -12046,9 +10884,8 @@
         ctx.restore();
       }
 
-      // 4. Bridge / prayer flags, braziers, icicles, steaming thaw, ground snowdrift
-      if (isCitadel) drawCitadelBridgeAndDetails();
-      else if (isTibet) drawTibetBridgeAndDetails();
+      // 4. Bridge / prayer flags, icicles, steaming thaw, ground snowdrift
+      if (isTibet) drawTibetBridgeAndDetails();
       else drawBrokenBridgeAndDetails();
 
       // 5. Banners, aim traces, archers
@@ -12425,7 +11262,6 @@
     }
 
     recordTelemetry("visit"); updateHud(); renderLeaderboard(); requestAnimationFrame(loop);
-    captureAndBindReferral().catch(() => {});
     (() => {
       const sp = document.getElementById("splashScreen");
       if (!sp) return;
