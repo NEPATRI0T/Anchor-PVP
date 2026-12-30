@@ -4185,13 +4185,21 @@
       }
       if (Array.isArray(profile.items) && typeof ownedItems !== "undefined") {
         let added = false;
+        let gearChanged = false;
         for (const id of profile.items) {
           const itemId = String(id || "").trim();
           if (itemId && !ownedItems.includes(itemId)) {
             ownedItems.push(itemId);
             added = true;
+            const shopIt = typeof SHOP_ITEMS !== "undefined" ? SHOP_ITEMS.find((x) => x.id === itemId) : null;
+            if (shopIt && typeof gear !== "undefined") {
+              if (shopIt.slot === "armor" && !gear.armor) { gear.armor = shopIt.gearKey; gearChanged = true; }
+              if (shopIt.slot === "bow" && !gear.bow) { gear.bow = shopIt.gearKey; gearChanged = true; }
+              if (shopIt.slot === "arrow" && !gear.arrow) { gear.arrow = shopIt.gearKey; gearChanged = true; }
+            }
           }
         }
+        if (gearChanged && typeof saveGear === "function") saveGear();
         if (added) {
           if (typeof saveOwnedItems === "function") saveOwnedItems();
           if (typeof renderShop === "function") renderShop();
@@ -4592,8 +4600,17 @@
         }
         return;
       }
-      paymentInFlight = true;
       const resolvedSku = sku || (reason === "lives_refill" ? "lives_full" : itemId) || "lives_full";
+      const existingPending = loadPendingGramOrder();
+      if (existingPending && existingPending.txSent && existingPending.sku === resolvedSku && Date.now() - Number(existingPending.createdAt || 0) < 15 * 60 * 1000) {
+        showToast(
+          lang === "ru" ? "Оплата уже отправлена — проверяем сеть (повторно списывать не нужно)!" : "Payment already sent — checking blockchain (no need to pay again)!",
+          "warn"
+        );
+        await verifyPendingGramOrder({ silent: false, maxAttempts: 5 });
+        return;
+      }
+      paymentInFlight = true;
       const baseUrl = (LEADERBOARD_API_URL || "").replace(/\/$/, "");
       const connectedAddr = tonConnectUI.account?.address || walletAddress || "";
       try {
@@ -4627,7 +4644,7 @@
           if (orderData.amountNano) amountNano = String(orderData.amountNano);
           if (orderData.receiver) receiver = orderData.receiver;
           // Persist pending order BEFORE switching to wallet app so mobile backgrounding never loses it!
-          savePendingGramOrder({ orderId, sku: resolvedSku, walletAddress: connectedAddr, createdAt: Date.now() });
+          savePendingGramOrder({ orderId, sku: resolvedSku, walletAddress: connectedAddr, createdAt: Date.now(), txSent: false });
         }
 
         // 2. Ask user's TON Connect wallet to sign & send the transfer
@@ -4635,6 +4652,9 @@
           validUntil: Math.floor(Date.now() / 1000) + 300,
           messages: [{ address: receiver, amount: amountNano }]
         });
+        if (orderId) {
+          savePendingGramOrder({ orderId, sku: resolvedSku, walletAddress: connectedAddr, createdAt: Date.now(), txSent: true });
+        }
 
         // 3. Poll Worker /payments/gram/verify gently (every 4s, up to ~48s) with TonAPI + Toncenter fallback
         if (baseUrl && BACKEND_V25_ROUTES_ENABLED && orderId) {
