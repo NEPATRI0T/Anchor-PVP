@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — BLIND DUELS v31.2</title>
+  <title>Anchor PVP — BLIND DUELS v31.3</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -784,9 +784,58 @@
       padding: 12px 14px; border-radius: 13px;
       background: rgba(6, 14, 26, 0.68); border: 1px solid rgba(250, 204, 21, 0.26);
     }
-    .profile-rewards-lbl { font-size: 12px; font-weight: 700; color: #fde68a; }
-    .profile-rewards-amt { font-size: 20px; font-weight: 900; color: #fef08a; font-variant-numeric: tabular-nums; }
+    .profile-rewards-lbl { font-size: 11.5px; font-weight: 700; color: #fde68a; line-height: 1.2; }
+    .profile-rewards-amt { font-size: 18px; font-weight: 900; color: #fef08a; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
     .profile-withdraw-btn.is-empty { opacity: 0.78; }
+    /* Реферальная система 5% */
+    .profile-ref-card {
+      background: linear-gradient(150deg, rgba(14, 116, 144, 0.22), rgba(10, 22, 42, 0.94)) !important;
+      border-color: rgba(56, 189, 248, 0.4) !important;
+    }
+    .ref-badge-pill {
+      font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.44);
+      color: #7dd3fc; letter-spacing: 0.02em;
+    }
+    .ref-kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .ref-kpi {
+      background: rgba(6, 14, 26, 0.68);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 11px; padding: 8px 6px; text-align: center;
+      display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    }
+    .ref-kpi-label { font-size: 9px; font-weight: 700; color: #94a3b8; line-height: 1.15; }
+    .ref-kpi-val { font-size: 13px; font-weight: 900; color: #e0f2fe; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ref-kpi-val.gold { color: #fde68a; }
+    .ref-kpi-val.sky { color: #7dd3fc; }
+    .ref-link-box {
+      display: flex; align-items: center; gap: 6px;
+      padding: 9px 10px; border-radius: 11px;
+      background: rgba(4, 10, 20, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .ref-link-input {
+      flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent;
+      color: #bae6fd; font-size: 10px; font-weight: 700; font-family: inherit;
+    }
+    .ref-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ref-actions .btn-inline {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 9px 10px; font-size: 11.5px; font-weight: 800; border-radius: 11px;
+    }
+    .ref-actions .btn-ref-share {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      border-color: rgba(186, 230, 253, 0.45); color: #04101e;
+    }
+    .ref-note { font-size: 10.5px; color: #cbd5e1; line-height: 1.38; margin: 0; }
+    .ref-bound-note { font-size: 10px; font-weight: 700; color: #86efac; margin: 0; display: none; }
+    .ref-bound-note.show { display: block; }
+    .profile-rewards-stars {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 12px; border-radius: 10px; font-size: 11px; font-weight: 800;
+      color: #bae6fd; background: rgba(6, 14, 26, 0.56);
+      border: 1px solid rgba(56, 189, 248, 0.22); font-variant-numeric: tabular-nums;
+    }
 
     /* Броня в HUD (3 маленькие синие полоски с эмодзи: шлем / торс / ноги) */
     .armor-hud-row {
@@ -1205,7 +1254,7 @@
       <div id="playerArmorHud" class="armor-hud-row"></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v31.2</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v31.3</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -1255,7 +1304,7 @@
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v31.2</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v31.3</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
@@ -1412,6 +1461,38 @@
         <button id="profileOpenLbBtn" class="btn-inline" type="button">Топ-100</button>
       </div>
 
+      <div class="panel-card profile-ref-card">
+        <h3>
+          <span id="profileRefTitle">Пригласить друзей</span>
+          <span class="ref-badge-pill">5%</span>
+        </h3>
+        <div class="ref-kpi-row">
+          <div class="ref-kpi">
+            <div class="ref-kpi-label" id="profileRefCountLbl">Приглашено</div>
+            <div class="ref-kpi-val" id="profileRefCount">0</div>
+          </div>
+          <div class="ref-kpi">
+            <div class="ref-kpi-label" id="profileRefGramLbl">GRAM (5%)</div>
+            <div class="ref-kpi-val gold" id="profileRefGram">0.00</div>
+          </div>
+          <div class="ref-kpi">
+            <div class="ref-kpi-label" id="profileRefStarsLbl">Stars (5%)</div>
+            <div class="ref-kpi-val sky" id="profileRefStars">0.00</div>
+          </div>
+        </div>
+        <div class="ref-link-box">
+          <input id="profileRefLink" class="ref-link-input" type="text" readonly aria-label="Invite link" value="https://t.me/anchorpvp_bot" />
+        </div>
+        <div class="ref-actions">
+          <button id="copyRefLinkBtn" class="btn-inline" type="button">📋 Копировать</button>
+          <button id="shareRefLinkBtn" class="btn-inline btn-ref-share" type="button">📤 Поделиться</button>
+        </div>
+        <p id="profileRefNote" class="ref-note">
+          Делись своей ссылкой и получай 5% с каждого доната приглашённых друзей в GRAM и Telegram Stars.
+        </p>
+        <p id="profileRefBoundNote" class="ref-bound-note"></p>
+      </div>
+
       <div class="panel-card featured profile-rewards-card">
         <h3>
           <span id="profileRewardsTitle">Награды</span>
@@ -1421,8 +1502,12 @@
           <span id="profileRewardsLbl" class="profile-rewards-lbl">Доступно к выводу</span>
           <strong id="profileRewardsAmount" class="profile-rewards-amt">0.00 GRAM</strong>
         </div>
+        <div class="profile-rewards-stars">
+          <span id="profileRewardsStarsLbl">Реферальный бонус Stars</span>
+          <strong id="profileRewardsStars">0.00 ⭐</strong>
+        </div>
         <p id="profileRewardsNote" style="font-size:11px;color:#cbd5e1;line-height:1.4;">
-          Сезонные награды за победы в онлайн-PvP и сюжетном режиме будут начисляться сюда.
+          Сюда автоматически начисляются 5% с донатов друзей (GRAM и Stars), а также сезонные награды за PvP и сюжет.
         </p>
         <button id="withdrawRewardsBtn" class="btn-amber profile-withdraw-btn" type="button">Вывести награды</button>
       </div>
@@ -1753,7 +1838,7 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v31.2";
+    const APP_VERSION = "v31.3";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
@@ -1763,6 +1848,8 @@
     const LIVES_REFILL_STARS = 15;
     const REQUIRED_CHANNEL_HANDLE = "@archer_pvp";
     const REQUIRED_CHANNEL_URL = "https://t.me/archer_pvp";
+    const BOT_USERNAME = "anchorpvp_bot";
+    const REFERRAL_RATE = 0.05;
     const ACT2_UNLOCK_GRAM = 3;
     const ACT3_UNLOCK_GRAM = 3;
     const TON_CONNECT_MANIFEST_URL = "https://nepatri0t.github.io/Anchor-PVP/tonconnect-manifest.json";
@@ -1826,7 +1913,7 @@
         abyssHalfW: 132,
         nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v31.2", hudEn: "TIBET · v31.2",
+        hudRu: "ТИБЕТ · v31.3", hudEn: "TIBET · v31.3",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1836,7 +1923,7 @@
         abyssHalfW: 148,
         nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v31.2", hudEn: "CLIFFS · v31.2",
+        hudRu: "УТЁС · v31.3", hudEn: "CLIFFS · v31.3",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
       },
@@ -1846,7 +1933,7 @@
         abyssHalfW: 152,
         nameRu: "Цитадель", nameEn: "Citadel",
         arenaSubRu: "Арена · Крепостные стены", arenaSubEn: "Arena · Citadel Walls",
-        hudRu: "ЦИТАДЕЛЬ · v31.2", hudEn: "CITADEL · v31.2",
+        hudRu: "ЦИТАДЕЛЬ · v31.3", hudEn: "CITADEL · v31.3",
         kickerRu: "Бастион над крепостным рвом", kickerEn: "Bastion over the siege moat",
         headlineRu: "ЦИТАДЕЛЬ", headlineEn: "CITADEL"
       }
@@ -1861,7 +1948,7 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v31.2", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v31.3", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
         storyBtn: "Сюжетный режим", storySoon: "Акт 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
@@ -1906,7 +1993,7 @@
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v31.2", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v31.3", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
         storyBtn: "Story Mode", storySoon: "Acts 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
@@ -3805,6 +3892,111 @@
     let pvpStats = loadPvpStats();
     let rewardsState = loadRewardsState();
 
+    function loadReferralState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(pKey("referral")) || "null");
+        if (parsed && typeof parsed === "object") {
+          return {
+            count: Math.max(0, Math.floor(Number(parsed.count) || 0)),
+            earnedGram: Math.max(0, Math.round((Number(parsed.earnedGram) || 0) * 10000) / 10000),
+            earnedStars: Math.max(0, Math.round((Number(parsed.earnedStars) || 0) * 100) / 100),
+            referredBy: String(parsed.referredBy || "")
+          };
+        }
+      } catch (_) {}
+      return { count: 0, earnedGram: 0, earnedStars: 0, referredBy: "" };
+    }
+
+    function saveReferralState() {
+      try { localStorage.setItem(pKey("referral"), JSON.stringify(referralState)); } catch (_) {}
+    }
+
+    let referralState = loadReferralState();
+    let referralBindInFlight = false;
+
+    function formatGramBonus(val) {
+      const n = Math.max(0, Number(val) || 0);
+      if (n === 0) return "0.00";
+      const s = n.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+      const parts = s.split(".");
+      if (!parts[1]) return `${parts[0]}.00`;
+      return parts[1].length < 2 ? n.toFixed(2) : s;
+    }
+
+    function formatStarsBonus(val) {
+      const n = Math.max(0, Number(val) || 0);
+      if (n === 0) return "0.00";
+      const s = n.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+      const parts = s.split(".");
+      if (!parts[1]) return `${parts[0]}.00`;
+      return parts[1].length < 2 ? n.toFixed(2) : s;
+    }
+
+    function getInviteLink() {
+      const code = `ref_${profileKey}`;
+      return `https://t.me/${BOT_USERNAME}?startapp=${encodeURIComponent(code)}`;
+    }
+
+    function readStartParamReferrer() {
+      try {
+        let raw = String(tg?.initDataUnsafe?.start_param || "").trim();
+        if (!raw) {
+          const qs = new URLSearchParams(window.location.search || "");
+          raw = String(qs.get("tgWebAppStartParam") || qs.get("startapp") || qs.get("ref") || "").trim();
+        }
+        if (!raw) return "";
+        if (raw.toLowerCase().startsWith("ref_")) raw = raw.slice(4);
+        if (/^\d{4,16}$/.test(raw)) raw = `tg_${raw}`;
+        if (!/^[a-zA-Z0-9_-]{3,64}$/.test(raw)) return "";
+        if (raw === "web_guest" || raw === profileKey) return "";
+        return raw;
+      } catch (_) { return ""; }
+    }
+
+    async function captureAndBindReferral() {
+      const fromUrl = readStartParamReferrer();
+      if (fromUrl && !referralState.referredBy) {
+        try { localStorage.setItem("anchor_pending_ref", fromUrl); } catch (_) {}
+      }
+      if (!LEADERBOARD_API_URL || !BACKEND_V25_ROUTES_ENABLED || !tgUserId) return false;
+      if (referralState.referredBy) {
+        try { localStorage.removeItem("anchor_pending_ref"); } catch (_) {}
+        return false;
+      }
+      let pendingRef = "";
+      try { pendingRef = String(localStorage.getItem("anchor_pending_ref") || fromUrl || "").trim(); } catch (_) { pendingRef = fromUrl; }
+      if (!pendingRef || pendingRef === profileKey || pendingRef === "web_guest" || referralBindInFlight) return false;
+      referralBindInFlight = true;
+      try {
+        const baseUrl = LEADERBOARD_API_URL.replace(/\/$/, "");
+        const headers = { "Content-Type": "application/json" };
+        if (tgInitData) headers["X-Telegram-Init-Data"] = tgInitData;
+        const res = await fetch(`${baseUrl}/referral/bind`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ playerId: profileKey, name: tgName || "Player", referrerId: pendingRef })
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data?.ok) {
+          try { localStorage.removeItem("anchor_pending_ref"); } catch (_) {}
+          if (data.profile && typeof applyServerProfile === "function") {
+            applyServerProfile(data.profile, { applyLives: false });
+          } else if (data.referredBy) {
+            referralState.referredBy = String(data.referredBy);
+            saveReferralState();
+            if (typeof renderProfilePage === "function") renderProfilePage();
+          }
+          return true;
+        }
+        if (res.status === 400) {
+          try { localStorage.removeItem("anchor_pending_ref"); } catch (_) {}
+        }
+      } catch (_) {} finally {
+        referralBindInFlight = false;
+      }
+      return false;
+    }
+
     function loadDeviceRegistry() {
       try {
         const parsed = JSON.parse(localStorage.getItem("anchor_profiles_registry_v232") || "{}");
@@ -4519,6 +4711,29 @@
           walletAddress = remoteWallet;
           localStorage.setItem(pKey("wallet"), walletAddress);
           if (typeof syncWalletUI === "function") syncWalletUI();
+        }
+      }
+      if (typeof referralState !== "undefined") {
+        let refChanged = false;
+        const rCount = Number.isFinite(Number(profile.referralCount)) ? Math.max(0, Math.floor(Number(profile.referralCount))) : null;
+        const rGram = Number.isFinite(Number(profile.referralEarnedGram)) ? Math.max(0, Math.round(Number(profile.referralEarnedGram) * 10000) / 10000) : null;
+        const rStars = Number.isFinite(Number(profile.referralEarnedStars)) ? Math.max(0, Math.round(Number(profile.referralEarnedStars) * 100) / 100) : null;
+        const rBy = typeof profile.referredBy === "string" ? profile.referredBy.trim() : "";
+        if (rCount !== null && rCount !== referralState.count) { referralState.count = rCount; refChanged = true; }
+        if (rGram !== null && rGram !== referralState.earnedGram) { referralState.earnedGram = rGram; refChanged = true; }
+        if (rStars !== null && rStars !== referralState.earnedStars) { referralState.earnedStars = rStars; refChanged = true; }
+        if (rBy && rBy !== referralState.referredBy) { referralState.referredBy = rBy; refChanged = true; }
+        if (rGram !== null && typeof rewardsState !== "undefined") {
+          const syncedAvail = Math.max(0, Math.round((rGram - (Number(rewardsState.claimedGram) || 0)) * 10000) / 10000);
+          if (syncedAvail !== rewardsState.availableGram) {
+            rewardsState.availableGram = syncedAvail;
+            try { localStorage.setItem(pKey("rewards"), JSON.stringify(rewardsState)); } catch (_) {}
+            refChanged = true;
+          }
+        }
+        if (refChanged) {
+          if (typeof saveReferralState === "function") saveReferralState();
+          if (typeof renderProfilePage === "function") renderProfilePage();
         }
       }
     }
@@ -6722,11 +6937,21 @@
       pSet("profilePvpLossesLbl", "Поражения", "Losses");
       pSet("profileBotTitle", "Общий рейтинг (боты)", "Overall rating (bots)");
       pSet("profileOpenLbBtn", "Топ-100", "Top-100");
+      pSet("profileRefTitle", "Пригласить друзей", "Invite friends");
+      pSet("profileRefCountLbl", "Приглашено", "Invited");
+      pSet("profileRefGramLbl", "GRAM (5%)", "GRAM (5%)");
+      pSet("profileRefStarsLbl", "Stars (5%)", "Stars (5%)");
+      pSet("copyRefLinkBtn", "📋 Копировать", "📋 Copy");
+      pSet("shareRefLinkBtn", "📤 Поделиться", "📤 Share");
+      pSet("profileRefNote",
+        "Делись своей ссылкой и получай 5% с каждого доната приглашённых друзей в GRAM и Telegram Stars.",
+        "Share your invite link and earn 5% from every GRAM and Telegram Stars purchase made by invited friends.");
       pSet("profileRewardsTitle", "Награды", "Rewards");
       pSet("profileRewardsLbl", "Доступно к выводу", "Available to withdraw");
+      pSet("profileRewardsStarsLbl", "Реферальный бонус Stars", "Referral Stars bonus");
       pSet("profileRewardsNote",
-        "Сезонные награды за победы в онлайн-PvP и сюжетном режиме будут начисляться сюда.",
-        "Seasonal rewards for online PvP and Story Mode victories will appear here.");
+        "Сюда автоматически начисляются 5% с донатов друзей (GRAM и Stars), а также сезонные награды за PvP и сюжет.",
+        "5% bonuses from friends' GRAM and Stars purchases, plus seasonal PvP and Story rewards, appear here automatically.");
       pSet("profileWalletBtn", "Кошелёк", "Wallet");
       pSet("storyPageTitle", "Сюжет · BLIND DUELS", "Story · BLIND DUELS");
       pSet("storyBackBtn", "Назад", "Back");
@@ -8383,8 +8608,30 @@
         ? `Очки: ${points} · ${wins}W / ${losses}L · ${bWr}%`
         : `Points: ${points} · ${wins}W / ${losses}L · ${bWr}%`) + bonusTxt);
 
+      const refCount = Math.max(0, Math.floor(Number(referralState?.count) || 0));
+      const refGram = Math.max(0, Number(referralState?.earnedGram) || 0);
+      const refStars = Math.max(0, Number(referralState?.earnedStars) || 0);
+      setTxt("profileRefCount", `${refCount}`);
+      setTxt("profileRefGram", formatGramBonus(refGram));
+      setTxt("profileRefStars", formatStarsBonus(refStars));
+      const refInput = document.getElementById("profileRefLink");
+      if (refInput) refInput.value = getInviteLink();
+      const refBoundEl = document.getElementById("profileRefBoundNote");
+      if (refBoundEl) {
+        if (referralState?.referredBy) {
+          refBoundEl.textContent = lang === "ru"
+            ? `✓ Вы пришли по приглашению (${referralState.referredBy})`
+            : `✓ Joined via invite (${referralState.referredBy})`;
+          refBoundEl.classList.add("show");
+        } else {
+          refBoundEl.textContent = "";
+          refBoundEl.classList.remove("show");
+        }
+      }
+
       const avail = Math.max(0, Number(rewardsState?.availableGram) || 0);
-      setTxt("profileRewardsAmount", `${avail.toFixed(2)} GRAM`);
+      setTxt("profileRewardsAmount", `${formatGramBonus(avail)} GRAM`);
+      setTxt("profileRewardsStars", `${formatStarsBonus(refStars)} ⭐`);
       const wStatus = document.getElementById("profileWalletStatus");
       if (wStatus) {
         wStatus.textContent = walletAddress
@@ -8395,11 +8642,84 @@
       const btn = document.getElementById("withdrawRewardsBtn");
       if (btn) {
         btn.textContent = lang === "ru" ? "Вывести награды" : "Withdraw rewards";
-        btn.classList.toggle("is-empty", avail <= 0);
+        btn.classList.toggle("is-empty", avail <= 0 && refStars <= 0);
       }
     }
 
-    document.getElementById("profileRankPill").addEventListener("click", () => { renderProfilePage(); openPage("profilePage"); });
+    async function copyInviteLink() {
+      const link = getInviteLink();
+      let copied = false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(link);
+          copied = true;
+        }
+      } catch (_) {}
+      if (!copied) {
+        try {
+          const inp = document.getElementById("profileRefLink");
+          if (inp) {
+            inp.value = link;
+            inp.focus();
+            inp.select();
+            inp.setSelectionRange(0, link.length);
+            copied = document.execCommand("copy");
+          }
+        } catch (_) {}
+      }
+      if (!copied) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = link;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand("copy");
+          ta.remove();
+        } catch (_) {}
+      }
+      triggerHaptic(copied ? "light" : "medium");
+      showToast(copied
+        ? (lang === "ru" ? "Пригласительная ссылка скопирована!" : "Invite link copied!")
+        : (lang === "ru" ? "Выдели и скопируй ссылку вручную" : "Please copy the link manually"),
+      copied ? "success" : "warn");
+    }
+
+    function shareInviteLink() {
+      const link = getInviteLink();
+      const text = lang === "ru"
+        ? "Залетай в дуэль лучников Anchor PVP! 🏹"
+        : "Join me in Anchor PVP archery duels! 🏹";
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+      triggerHaptic("light");
+      try {
+        if (tg && typeof tg.openTelegramLink === "function") {
+          tg.openTelegramLink(shareUrl);
+          return;
+        }
+      } catch (_) {}
+      try {
+        if (typeof navigator.share === "function") {
+          navigator.share({ title: "Anchor PVP", text, url: link }).catch(() => {});
+          return;
+        }
+      } catch (_) {}
+      copyInviteLink();
+    }
+
+    document.getElementById("copyRefLinkBtn")?.addEventListener("click", copyInviteLink);
+    document.getElementById("shareRefLinkBtn")?.addEventListener("click", shareInviteLink);
+    document.getElementById("profileRefLink")?.addEventListener("click", (e) => {
+      try { e.target.select(); e.target.setSelectionRange(0, e.target.value.length); } catch (_) {}
+    });
+
+    document.getElementById("profileRankPill").addEventListener("click", () => {
+      renderProfilePage();
+      openPage("profilePage");
+      syncProfileFromServer({ force: false });
+      captureAndBindReferral();
+    });
     document.getElementById("profileOpenLbBtn")?.addEventListener("click", () => {
       document.getElementById("profilePage")?.classList.remove("open");
       renderLeaderboard(); fetchRemoteLeaderboard(); openPage("leaderboardPage");
@@ -8410,7 +8730,8 @@
     });
     document.getElementById("withdrawRewardsBtn")?.addEventListener("click", () => {
       const avail = Math.max(0, Number(rewardsState?.availableGram) || 0);
-      if (avail <= 0) {
+      const availStars = Math.max(0, Number(referralState?.earnedStars) || 0);
+      if (avail <= 0 && availStars <= 0) {
         showToast(lang === "ru" ? "Пока нет доступных наград для вывода" : "No rewards available to withdraw yet", "warn");
         return;
       }
@@ -12095,6 +12416,7 @@
     }
 
     recordTelemetry("visit"); updateHud(); renderLeaderboard(); requestAnimationFrame(loop);
+    captureAndBindReferral().catch(() => {});
     (() => {
       const sp = document.getElementById("splashScreen");
       if (!sp) return;
