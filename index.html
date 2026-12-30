@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — BLIND DUELS v32.1</title>
+  <title>Anchor PVP — BLIND DUELS v32.2</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -1256,7 +1256,7 @@
       <div id="playerArmorHud" class="armor-hud-row"></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v32.1</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v32.2</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -1307,7 +1307,7 @@
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v32.1</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v32.2</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
@@ -1651,42 +1651,15 @@
 
       <div class="panel-card">
         <h3>
-          <span id="pvpRoomTitle">Комната с другом</span>
-          <span class="tag-pill" style="background:rgba(56,189,248,0.18);border-color:rgba(56,189,248,0.45);color:#7dd3fc;">LIVE</span>
+          <span id="pvpBonusTitle">Твои характеристики в PvP</span>
+          <span class="tag-pill amber" id="pvpBonusTag">Сюжет</span>
         </h3>
-        <p id="pvpRoomDesc" style="color:#94a3b8;font-size:11.5px;">
-          Создай комнату и отправь другу код или ссылку — дуэль запустится автоматически!
-        </p>
-        <div class="input-row">
-          <input id="pvpRoomCodeInput" class="input-dark" type="text" maxlength="8" placeholder="Код комнаты (напр. AB12CD)" style="text-transform:uppercase;" autocomplete="off" />
-          <button id="joinRoomBtn" class="btn-inline" type="button">Войти</button>
+        <div id="pvpMyBonuses" style="font-size:12.5px;color:#e0f2fe;font-weight:800;padding:10px 12px;border-radius:11px;background:rgba(6,22,40,0.78);border:1px solid rgba(56,189,248,0.28);font-variant-numeric:tabular-nums;">
+          100 HP · +0 к урону
         </div>
-        <button id="createRoomBtn" class="btn" type="button">🏠 Создать комнату</button>
-        <div id="pvpRoomInfo" style="display:none;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(6,22,40,0.82);border:1px solid rgba(56,189,248,0.35);">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="font-size:11px;color:#94a3b8;font-weight:700;" id="pvpRoomCodeLbl">Код комнаты:</span>
-            <strong id="pvpRoomCodeVal" style="font-size:19px;letter-spacing:3px;color:#7dd3fc;font-variant-numeric:tabular-nums;">------</strong>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#fde047;font-weight:700;">
-            <span class="search-pulse"></span><span id="pvpRoomWaitText">Ждём подключения друга...</span>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button id="copyRoomCodeBtn" class="btn-inline" type="button">📋 Копировать</button>
-            <button id="shareRoomBtn" class="btn-inline" type="button" style="background:linear-gradient(135deg,#0284c7,#38bdf8);border-color:rgba(186,230,253,0.45);color:#04101e;">📤 Позвать</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="panel-card">
-        <h3>
-          <span id="pvpLocalTitle">Локальная дуэль (2 игрока)</span>
-          <span class="tag-pill" id="pvpLocalTag">Оффлайн</span>
-        </h3>
-        <p id="pvpLocalDesc" style="color:#94a3b8;font-size:12px;">
-          Играйте вдвоём по очереди на одном экране! Без траты жизней и без влияния на рейтинг.
+        <p id="pvpBonusNote" style="font-size:11px;color:#94a3b8;line-height:1.4;margin:0;">
+          Улучшения из сюжетного режима (Акт 1–3: +20 HP, +5 к урону за акт и вампиризм 5% за Акт 2) учитываются автоматически на обоих устройствах.
         </p>
-        <input id="pvpP2NameInput" class="input-dark" type="text" maxlength="20" placeholder="Имя второго игрока (Игрок 2)" />
-        <button id="startLocalPvpBtn" class="btn-secondary" type="button">Начать PvP на одном экране</button>
       </div>
     </div>
   </div>
@@ -1860,7 +1833,7 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v32.1";
+    const APP_VERSION = "v32.2";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
@@ -1935,7 +1908,7 @@
         abyssHalfW: 132,
         nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v32.1", hudEn: "TIBET · v32.1",
+        hudRu: "ТИБЕТ · v32.2", hudEn: "TIBET · v32.2",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1945,7 +1918,7 @@
         abyssHalfW: 148,
         nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v32.1", hudEn: "CLIFFS · v32.1",
+        hudRu: "УТЁС · v32.2", hudEn: "CLIFFS · v32.2",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
       },
@@ -1955,7 +1928,7 @@
         abyssHalfW: 152,
         nameRu: "Цитадель", nameEn: "Citadel",
         arenaSubRu: "Арена · Крепостные стены", arenaSubEn: "Arena · Citadel Walls",
-        hudRu: "ЦИТАДЕЛЬ · v32.1", hudEn: "CITADEL · v32.1",
+        hudRu: "ЦИТАДЕЛЬ · v32.2", hudEn: "CITADEL · v32.2",
         kickerRu: "Бастион над крепостным рвом", kickerEn: "Bastion over the siege moat",
         headlineRu: "ЦИТАДЕЛЬ", headlineEn: "CITADEL"
       }
@@ -1970,7 +1943,7 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v32.1", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v32.2", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
         storyBtn: "Сюжетный режим", storySoon: "Акт 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
@@ -2010,15 +1983,15 @@
           <div>• <strong>Карты:</strong> заснеженные горы Тибета (со смещённым ущельем), Пылающий утёс и Цитадель.</div>
           <div>• <strong>Рельеф:</strong> скалы и выступы блокируют стрелы — подбирай навес!</div>
           <div>• <strong>Жизни:</strong> до 15/15 (защита от спама рейтингом). +1 жизнь каждые 30 мин. Полное пополнение — 0.3 GRAM или 15 Stars.</div>
-          <div>• <strong>Режимы:</strong> PvP (локальная дуэль 2 игроков + онлайн), бой с ботом (55% / 80% / 94%) и Сюжет (SOON).</div>
-          <div>• <strong>Очки:</strong> победа +25, поражение −15 (минимум 0). Рейтинг показывает Топ-100 и твою позицию (100+).</div>
+          <div>• <strong>Режимы:</strong> онлайн-PvP (1×1 по рейтингу, с бонусами из сюжета), бой с ботом (55% / 80% / 94%) и Сюжет (Акт 1–3).</div>
+          <div>• <strong>Очки:</strong> победа +25 (−15 за поражение с ботом), в онлайн-PvP +30 / −15. Рейтинг показывает Топ-100 и твою позицию (100+).</div>
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v32.1", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v32.2", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
         storyBtn: "Story Mode", storySoon: "Acts 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
-        pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
+        pvpOnlineSoon: "Online PvP matchmaking is live!",
         tabProfile: "Profile", tabRating: "Rank", tabShop: "Shop", skin: "Armory", rules: "Rules",
         back: "Back", shopTitle: "Shop", shopSoon: "SOON", walletTitle: "Wallet & Payments", pvpTitle: "PvP Duel",
         slotCape: "Cape", slotTip: "Tip", slotFlag: "Flag", slotOwned: "Owned", power: "Power",
@@ -2055,8 +2028,8 @@
           <div>• <strong>Maps:</strong> snowy Tibet Peaks (off-center chasm), Burning Cliffs, and Citadel.</div>
           <div>• <strong>Terrain:</strong> crags and ridges block arrows — arc your shots!</div>
           <div>• <strong>Lives:</strong> up to 15/15 (anti-spam protection). +1 life every 30 min. Full refill for 0.3 GRAM or 15 Stars.</div>
-          <div>• <strong>Modes:</strong> PvP (local 2-player duel + online), Bot (55% / 80% / 94%), and Story (SOON).</div>
-          <div>• <strong>Points:</strong> win +25, loss −15 (min 0). Leaderboard shows Top 100 plus your rank (100+).</div>
+          <div>• <strong>Modes:</strong> Online PvP (ranked 1v1 with Story Mode bonuses), Bot (55% / 80% / 94%), and Story (Acts 1–3).</div>
+          <div>• <strong>Points:</strong> Bot +25 / −15, Online PvP +30 / −15. Leaderboard shows Top 100 plus your rank (100+).</div>
         `
       }
     };
@@ -4703,6 +4676,7 @@
       }
       if (profile.storyProgress) {
         applyServerStoryProgress(profile.storyProgress, { allowPush: true });
+        if (typeof renderPvpMyBonuses === "function") renderPvpMyBonuses();
       }
       if (Array.isArray(profile.items) && typeof ownedItems !== "undefined") {
         let added = false;
@@ -5923,9 +5897,29 @@
       } catch (_) { return ""; }
     }
 
+    function renderPvpMyBonuses() {
+      const el = document.getElementById("pvpMyBonuses");
+      const tagEl = document.getElementById("pvpBonusTag");
+      if (!el) return;
+      const mHp = 100 + (storyProgress.act1Cleared ? 20 : 0) + (storyProgress.act2Cleared ? 20 : 0) + (storyProgress.act3Cleared ? 20 : 0);
+      const dBon = (storyProgress.act1Cleared ? 5 : 0) + (storyProgress.act2Cleared ? 5 : 0) + (storyProgress.act3Cleared ? 5 : 0);
+      const hasVamp = Boolean(storyProgress.act2Cleared);
+      const vampTxt = hasVamp ? (lang === "ru" ? " · Вампиризм 5%" : " · 5% Lifesteal") : "";
+      el.textContent = (lang === "ru"
+        ? `${mHp} HP · +${dBon} к урону${vampTxt}`
+        : `${mHp} HP · +${dBon} dmg${vampTxt}`);
+      if (tagEl) {
+        const cleared = (storyProgress.act1Cleared ? 1 : 0) + (storyProgress.act2Cleared ? 1 : 0) + (storyProgress.act3Cleared ? 1 : 0);
+        tagEl.textContent = cleared > 0
+          ? (lang === "ru" ? `Акт ${cleared}/3` : `Act ${cleared}/3`)
+          : (lang === "ru" ? "База" : "Base");
+      }
+    }
+
     function applyPvpFighterState(f, pData, hp, armor, rubyUsed, posX) {
-      f.maxHp = 100;
-      f.hp = Math.max(0, Math.min(100, Number(hp ?? 100)));
+      const pMax = Math.max(100, Math.min(160, Math.round(Number(pData?.maxHp) || 100)));
+      f.maxHp = pMax;
+      f.hp = Math.max(0, Math.min(pMax, Number(hp ?? pMax)));
       f.dead = f.hp <= 0;
       f.armor = armor ? { head: Math.max(0, Number(armor.head) || 0), body: Math.max(0, Number(armor.body) || 0), legs: Math.max(0, Number(armor.legs) || 0) } : null;
       f.bowType = pData?.explosiveBow ? "silver_explosive" : "";
@@ -5936,6 +5930,8 @@
       f.flagColor = pData?.flagColor || null;
       f.scale = 1;
       f.dmgMult = 1;
+      f.dmgBonus = Math.max(0, Math.min(15, Math.round(Number(pData?.dmgBonus) || 0)));
+      f.vampirism = Boolean(pData?.vampirism);
       if (Number.isFinite(Number(posX))) f.x = Number(posX);
       f.y = getGroundY(f.x);
     }
@@ -7432,17 +7428,15 @@
       document.getElementById("rulesContent").innerHTML = m.rulesHtml;
       document.getElementById("replayTutorialBtn").textContent = m.tutReplay;
       (document.getElementById("arsenalToShopText") || document.getElementById("arsenalToShopBtn")).textContent = m.tabShop;
-      const pLT = document.getElementById("pvpLocalTag"); if (pLT) pLT.textContent = lang === "ru" ? "Оффлайн" : "Offline";
       syncPvpLobbyButtons();
-      const cRB = document.getElementById("createRoomBtn"); if (cRB) cRB.textContent = lang === "ru" ? "🏠 Создать комнату" : "🏠 Create room";
-      const rCI = document.getElementById("pvpRoomCodeInput"); if (rCI) rCI.placeholder = lang === "ru" ? "Код комнаты (напр. AB12CD)" : "Room code (e.g. AB12CD)";
       const pOD = document.getElementById("pvpOnlineDesc"); if (pOD) pOD.textContent = lang === "ru"
         ? "Рейтинговая дуэль 1×1 с живым игроком! Победа +30 очков PvP, поражение −15. Карта выбирается по твоему выбору в меню."
         : "Ranked 1v1 duel against a live player! Win +30 PvP pts, loss −15. Uses your selected map from the menu.";
-      const pRD = document.getElementById("pvpRoomDesc"); if (pRD) pRD.textContent = lang === "ru"
-        ? "Создай комнату и отправь другу код или ссылку — дуэль запустится автоматически!"
-        : "Create a room and share the code or link with a friend — the duel starts automatically!";
-      const pRW = document.getElementById("pvpRoomWaitText"); if (pRW) pRW.textContent = lang === "ru" ? "Ждём подключения друга..." : "Waiting for friend to join...";
+      const pBT = document.getElementById("pvpBonusTitle"); if (pBT) pBT.textContent = lang === "ru" ? "Твои характеристики в PvP" : "Your PvP stats";
+      const pBN = document.getElementById("pvpBonusNote"); if (pBN) pBN.textContent = lang === "ru"
+        ? "Улучшения из сюжетного режима (Акт 1–3: +20 HP, +5 к урону за акт и вампиризм 5% за Акт 2) учитываются автоматически на обоих устройствах."
+        : "Story Mode upgrades (Acts 1–3: +20 HP, +5 dmg per act, and 5% lifesteal for Act 2) apply automatically on both devices.";
+      if (typeof renderPvpMyBonuses === "function") renderPvpMyBonuses();
       const bmTitle = document.getElementById("botDiffModalTitle");
       if (bmTitle) bmTitle.textContent = m.botModalTitle;
       const bmSub = document.getElementById("botDiffModalSub");
@@ -9137,7 +9131,11 @@
 
     // Menu Navigation & Pages
     const openPage = (id) => { document.getElementById(id)?.classList.add("open"); syncTelegramBackButton(); };
-    document.getElementById("openPvpBtn").addEventListener("click", () => openPage("pvpPage"));
+    document.getElementById("openPvpBtn").addEventListener("click", () => {
+      if (typeof renderPvpMyBonuses === "function") renderPvpMyBonuses();
+      syncProfileFromServer({ force: false });
+      openPage("pvpPage");
+    });
     document.getElementById("openLeaderboardBtn").addEventListener("click", () => { renderLeaderboard(); fetchRemoteLeaderboard(); openPage("leaderboardPage"); });
     function syncAvatarEl(imgId, fallbackId) {
       const img = document.getElementById(imgId);
@@ -9418,11 +9416,11 @@
     });
     document.getElementById("closeLivesModalBtn").addEventListener("click", () => document.getElementById("livesModal").classList.remove("show"));
 
-    // PvP Lobby
-    document.getElementById("startLocalPvpBtn").addEventListener("click", startLocalPvpMatch);
-    document.getElementById("findOnlinePvpBtn").addEventListener("click", tryFindOnlinePvp);
-    document.getElementById("createRoomBtn").addEventListener("click", createPvpRoom);
-    document.getElementById("joinRoomBtn").addEventListener("click", () => joinPvpRoom(""));
+    // PvP Lobby (онлайн-матчмейкинг 1×1)
+    document.getElementById("startLocalPvpBtn")?.addEventListener("click", startLocalPvpMatch);
+    document.getElementById("findOnlinePvpBtn")?.addEventListener("click", tryFindOnlinePvp);
+    document.getElementById("createRoomBtn")?.addEventListener("click", createPvpRoom);
+    document.getElementById("joinRoomBtn")?.addEventListener("click", () => joinPvpRoom(""));
     document.getElementById("pvpBackBtn")?.addEventListener("click", () => {
       if (pvpQueueActive) cancelOnlinePvpQueue(true);
       if (pvpRoomPollTimer) { clearInterval(pvpRoomPollTimer); pvpRoomPollTimer = null; }
@@ -9658,17 +9656,21 @@
       arrow.active = false; arrow.trail = []; flightLaunchBoost = 0;
     }
 
-    function applyPlayerVampirism() {
-      if (!hasPlayerVampirism() || player.dead || player.hp <= 0) return 0;
-      const pMax = player.maxHp || getPlayerMaxHp();
-      if (player.hp >= pMax) return 0;
-      const heal = Math.max(1, Math.round(pMax * 0.05));
-      const actual = Math.min(heal, pMax - player.hp);
+    function applyPlayerVampirism(shooter = player) {
+      const f = shooter || player;
+      const vampActive = matchMode === "pvp_online"
+        ? Boolean(f.vampirism)
+        : (matchMode !== "pvp_local" && f === player && hasPlayerVampirism());
+      if (!vampActive || f.dead || f.hp <= 0) return 0;
+      const fMax = f.maxHp || (f === player ? getPlayerMaxHp() : 100);
+      if (f.hp >= fMax) return 0;
+      const heal = Math.max(1, Math.round(fMax * 0.05));
+      const actual = Math.min(heal, fMax - f.hp);
       if (actual <= 0) return 0;
-      player.hp = Math.min(pMax, player.hp + actual);
+      f.hp = Math.min(fMax, f.hp + actual);
       floatingTexts.push({
-        x: player.x,
-        y: player.y - 148 * (player.scale || 1),
+        x: f.x,
+        y: f.y - 148 * (f.scale || 1),
         text: `+${actual} HP`,
         isHead: false, small: true, color: "#4ade80", life: 88, maxLife: 88
       });
@@ -9676,8 +9678,8 @@
         const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 2.2;
         const spd = 1.2 + Math.random() * 2.8;
         sparkParticles.push({
-          x: player.x + (Math.random() - 0.5) * 24,
-          y: player.y - 68 + (Math.random() - 0.5) * 32,
+          x: f.x + (Math.random() - 0.5) * 24,
+          y: f.y - 68 + (Math.random() - 0.5) * 32,
           vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8,
           r: 1.8 + Math.random() * 2.2, life: 22, maxLife: 22,
           color: i % 2 === 0 ? "#4ade80" : "#bbf7d0"
@@ -9778,7 +9780,10 @@
           }
         }
       }
-      if (anyBlastHit && ownerId === "player" && !directTarget) applyPlayerVampirism();
+      if (anyBlastHit && !directTarget) {
+        if (matchMode === "pvp_online") applyPlayerVampirism(ownerId === "bot" ? bot : player);
+        else if (ownerId === "player") applyPlayerVampirism(player);
+      }
       updateHud();
       return anyBlastHit;
     }
@@ -9858,7 +9863,10 @@
 
         if (hit && hitTarget) {
           const isRuby = Boolean(ar.rubyGlow);
-          const baseDmg = ar.owner === "player" ? (DMG[hit.zone] + getPlayerDmgBonus()) : Math.round(DMG[hit.zone] * (ar.dmgMult || 1));
+          const shooterObj = ar.shooterId === "bot" ? bot : player;
+          const baseDmg = matchMode === "pvp_online"
+            ? (DMG[hit.zone] + Number(shooterObj.dmgBonus || 0))
+            : (ar.owner === "player" ? (DMG[hit.zone] + getPlayerDmgBonus()) : Math.round(DMG[hit.zone] * (ar.dmgMult || 1)));
           const res = isRuby
             ? applyRubyArrowHit(hitTarget, hit.zone, hit.hitX, hit.hitY)
             : applyZoneDamage(hitTarget, hit.zone, baseDmg, hit.hitX, hit.hitY);
@@ -9892,7 +9900,8 @@
               isHead: false, small: true, color: "#cbd5e1", life: 92, maxLife: 92
             });
           }
-          if (ar.owner === "player") applyPlayerVampirism();
+          if (matchMode === "pvp_online") applyPlayerVampirism(shooterObj);
+          else if (ar.owner === "player") applyPlayerVampirism(player);
           if (hitTarget.hp <= 0) {
             hitTarget.dead = true; deadTarget = hitTarget; spawnRagdollAt(hitTarget, ar.vx);
             hitIsKill = true;
@@ -13072,15 +13081,6 @@
 
     recordTelemetry("visit"); updateHud(); renderLeaderboard(); requestAnimationFrame(loop);
     captureAndBindReferral().catch(() => {});
-    (() => {
-      const inviteRoom = readStartParamRoom();
-      if (inviteRoom) {
-        setTimeout(() => {
-          openPage("pvpPage");
-          joinPvpRoom(inviteRoom);
-        }, 850);
-      }
-    })();
     (() => {
       const sp = document.getElementById("splashScreen");
       if (!sp) return;
