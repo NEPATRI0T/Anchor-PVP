@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — BLIND DUELS v31</title>
+  <title>Anchor PVP — BLIND DUELS v31.1</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -355,8 +355,9 @@
     }
     .map-btn {
       border: 0; background: transparent; color: #94a3b8;
-      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800;
+      border-radius: 999px; padding: 4px 8px; font-size: 10.5px; font-weight: 800;
       cursor: pointer; transition: background 0.16s, color 0.16s;
+      white-space: nowrap;
     }
     .map-btn.active {
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.38), rgba(56, 189, 248, 0.25));
@@ -428,6 +429,31 @@
     }
     body.map-tibet .card.center { border-color: rgba(125, 211, 252, 0.45); }
     body.map-tibet .mode-label { color: #bae6fd; }
+
+    /* Warm dusk fortress theme for Citadel (Цитадель) */
+    body.map-citadel .hero-kicker {
+      color: #fef3c7;
+      background: rgba(38, 22, 24, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-block;
+      backdrop-filter: blur(8px);
+      text-shadow: none;
+    }
+    body.map-citadel .hero-headline {
+      color: #fde68a;
+      background: none;
+      -webkit-text-fill-color: #fde68a;
+      text-shadow: 0 2px 18px rgba(154, 52, 18, 0.85), 0 1px 0 rgba(15, 10, 14, 0.92);
+    }
+    body.map-citadel .map-btn.active[data-map="citadel"] {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.48), rgba(180, 83, 9, 0.34));
+      color: #fef3c7;
+      box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.35);
+    }
+    body.map-citadel .card.center { border-color: rgba(251, 191, 36, 0.42); }
+    body.map-citadel .mode-label { color: #fde68a; }
 
     .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .tab-btn {
@@ -1179,7 +1205,7 @@
       <div id="playerArmorHud" class="armor-hud-row"></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v31</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v31.1</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -1229,7 +1255,7 @@
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v31</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v31.1</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
@@ -1263,6 +1289,10 @@
             <button type="button" class="map-btn" data-map="cliffs" id="mapBtnCliffs">
               <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
               <span id="mapBtnCliffsText">Утёс</span>
+            </button>
+            <button type="button" class="map-btn" data-map="citadel" id="mapBtnCitadel">
+              <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M4 21V9l2-1V4h2v2h2V4h4v2h2V4h2v4l2 1v12h-6v-5a2 2 0 0 0-4 0v5H4z"/></svg>
+              <span id="mapBtnCitadelText">Цитадель</span>
             </button>
           </div>
           <button id="profileRankPill" class="strip-pill" type="button">
@@ -1723,7 +1753,7 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v31";
+    const APP_VERSION = "v31.1";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
@@ -1796,7 +1826,7 @@
         abyssHalfW: 132,
         nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v31", hudEn: "TIBET · v31",
+        hudRu: "ТИБЕТ · v31.1", hudEn: "TIBET · v31.1",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1806,9 +1836,19 @@
         abyssHalfW: 148,
         nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v31", hudEn: "CLIFFS · v31",
+        hudRu: "УТЁС · v31.1", hudEn: "CLIFFS · v31.1",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
+      },
+      citadel: {
+        id: "citadel",
+        abyssCenter: 1160,
+        abyssHalfW: 152,
+        nameRu: "Цитадель", nameEn: "Citadel",
+        arenaSubRu: "Арена · Крепостные стены", arenaSubEn: "Arena · Citadel Walls",
+        hudRu: "ЦИТАДЕЛЬ · v31.1", hudEn: "CITADEL · v31.1",
+        kickerRu: "Бастион над крепостным рвом", kickerEn: "Bastion over the siege moat",
+        headlineRu: "ЦИТАДЕЛЬ", headlineEn: "CITADEL"
       }
     };
     let currentMapId = "tibet";
@@ -1821,7 +1861,7 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v31", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v31.1", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
         storyBtn: "Сюжетный режим", storySoon: "Акт 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
@@ -1866,7 +1906,7 @@
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v31", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v31.1", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
         storyBtn: "Story Mode", storySoon: "Acts 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
@@ -2061,13 +2101,17 @@
     function syncMapUI() {
       const mapCfg = MAPS[currentMapId] || MAPS.tibet;
       document.body.classList.toggle("map-tibet", currentMapId === "tibet");
+      document.body.classList.toggle("map-citadel", currentMapId === "citadel");
       document.querySelectorAll(".map-btn").forEach((b) => b.classList.toggle("active", b.dataset.map === currentMapId));
       const tTxt = document.getElementById("mapBtnTibetText");
       const cTxt = document.getElementById("mapBtnCliffsText");
+      const kTxt = document.getElementById("mapBtnCitadelText");
       if (tTxt) tTxt.textContent = lang === "ru" ? MAPS.tibet.nameRu : MAPS.tibet.nameEn;
       else { const tBtn = document.getElementById("mapBtnTibet"); if (tBtn) tBtn.textContent = lang === "ru" ? MAPS.tibet.nameRu : MAPS.tibet.nameEn; }
       if (cTxt) cTxt.textContent = lang === "ru" ? MAPS.cliffs.nameRu : MAPS.cliffs.nameEn;
       else { const cBtn = document.getElementById("mapBtnCliffs"); if (cBtn) cBtn.textContent = lang === "ru" ? MAPS.cliffs.nameRu : MAPS.cliffs.nameEn; }
+      if (kTxt) kTxt.textContent = lang === "ru" ? MAPS.citadel.nameRu : MAPS.citadel.nameEn;
+      else { const kBtn = document.getElementById("mapBtnCitadel"); if (kBtn) kBtn.textContent = lang === "ru" ? MAPS.citadel.nameRu : MAPS.citadel.nameEn; }
       const subEl = document.getElementById("menuArenaSub");
       const hudEl = document.getElementById("hudArenaLabel");
       const hkEl = document.getElementById("heroKicker");
@@ -2078,8 +2122,8 @@
       if (hhEl) hhEl.textContent = lang === "ru" ? mapCfg.headlineRu : mapCfg.headlineEn;
       if (tg && typeof tg.setHeaderColor === "function") {
         try {
-          tg.setHeaderColor(currentMapId === "tibet" ? "#6c9bbf" : "#04070e");
-          tg.setBackgroundColor(currentMapId === "tibet" ? "#b7d3e7" : "#04070e");
+          tg.setHeaderColor(currentMapId === "tibet" ? "#6c9bbf" : (currentMapId === "citadel" ? "#1e1624" : "#04070e"));
+          tg.setBackgroundColor(currentMapId === "tibet" ? "#b7d3e7" : (currentMapId === "citadel" ? "#14101a" : "#04070e"));
         } catch (_) {}
       }
       if (typeof syncAmbientWindAudio === "function") syncAmbientWindAudio();
@@ -2137,6 +2181,41 @@
 
     function buildTerrainProfile() {
       const rng = mulberry32(1337 + Math.floor(terrainSeed * 997));
+      if (currentMapId === "citadel") {
+        // Noble stepped castle ramparts / battlements flanking a deep siege moat
+        terrainProfile = {
+          isTibet: false,
+          isCitadel: true,
+          leftHighY: -52 - rng() * 24,
+          leftDropX: 540 + rng() * 140,
+          leftDropW: 90 + rng() * 40,
+          leftMidY: -6 + rng() * 14,
+          leftCragX: 820 + rng() * 80,
+          leftCragH: -(10 + rng() * 12),
+          leftCragW: 65 + rng() * 25,
+          leftBackPeakX: 170 + rng() * 60,
+          leftBackPeakH: -(24 + rng() * 18),
+
+          rightHighY: -46 - rng() * 26,
+          rightRiseX: 1620 + rng() * 110,
+          rightRiseW: 90 + rng() * 40,
+          rightMidY: -4 + rng() * 14,
+          rightCragX: 1470 + rng() * 75,
+          rightCragH: -(10 + rng() * 12),
+          rightCragW: 65 + rng() * 25,
+          rightBackPeakX: 2020 + rng() * 60,
+          rightBackPeakH: -(26 + rng() * 20),
+
+          p1: rng() * Math.PI * 2,
+          p2: rng() * Math.PI * 2,
+          p3: rng() * Math.PI * 2,
+          p4: rng() * Math.PI * 2,
+          a1: 4 + rng() * 2.5,
+          a2: 1.8 + rng() * 1.2,
+          a3: 0.7 + rng() * 0.5
+        };
+        return;
+      }
       if (currentMapId === "tibet") {
         // Vast rolling Tibetan high plateau (left ~1250px) with off-center glacial gorge (right side)
         terrainProfile = {
@@ -3295,9 +3374,237 @@
       terrainCanvas = { canvas: off, padX, topY };
     }
 
+    let citadelSkyTowersFar = [], citadelSkyTowersNear = [];
+    let citadelEmbers = [], citadelPennants = [], citadelBraziers = [], citadelClouds = [];
+
+    function bakeCitadelBuffer() {
+      const padX = 240, topY = BASE_GROUND_Y - 260, botY = BASE_GROUND_Y + 620;
+      const bw = WORLD_WIDTH + padX * 2, bh = botY - topY;
+      const off = document.createElement("canvas");
+      off.width = bw; off.height = bh;
+      const octx = off.getContext("2d");
+      octx.translate(padX, -topY);
+      const rng = mulberry32(7731 + Math.floor(terrainSeed * 613));
+
+      const leftEdgeX = ABYSS_CENTER - ABYSS_HALF_W;
+      const rightEdgeX = ABYSS_CENTER + ABYSS_HALF_W;
+
+      cliffWallLeft = [];
+      cliffWallRight = [];
+      for (let y = getGroundY(leftEdgeX); y <= botY; y += 22) {
+        cliffWallLeft.push({ x: leftEdgeX + (rng() - 0.5) * 6, y });
+      }
+      for (let y = getGroundY(rightEdgeX); y <= botY; y += 22) {
+        cliffWallRight.push({ x: rightEdgeX + (rng() - 0.5) * 6, y });
+      }
+
+      const drawBastionSide = (xStart, xEnd, isLeft) => {
+        const minX = Math.min(xStart, xEnd), maxX = Math.max(xStart, xEnd);
+        octx.save();
+        octx.beginPath();
+        octx.moveTo(xStart, botY);
+        const step = 14;
+        for (let x = xStart; isLeft ? x <= xEnd : x >= xEnd; x += isLeft ? step : -step) {
+          octx.lineTo(x, getGroundY(x));
+        }
+        octx.lineTo(xEnd, getGroundY(xEnd));
+        const wallPts = isLeft ? cliffWallLeft : cliffWallRight;
+        for (const pt of wallPts) octx.lineTo(pt.x, pt.y);
+        octx.lineTo(xEnd, botY);
+        octx.closePath();
+
+        // Warm weathered castle limestone-to-slate vertical gradient
+        const g = octx.createLinearGradient(0, BASE_GROUND_Y - 70, 0, botY);
+        g.addColorStop(0.00, "#5c534c");
+        g.addColorStop(0.14, "#453e3b");
+        g.addColorStop(0.38, "#2e292b");
+        g.addColorStop(0.72, "#1b181d");
+        g.addColorStop(1.00, "#0e0c11");
+        octx.fillStyle = g;
+        octx.fill();
+
+        // Clip inside fortress mass to paint ashlar stone courses & blind arches
+        octx.clip();
+
+        // Horizontal ashlar stone masonry courses
+        const courseH = 26;
+        for (let ry = BASE_GROUND_Y - 90; ry < botY; ry += courseH) {
+          const rowIdx = Math.floor((ry - (BASE_GROUND_Y - 90)) / courseH);
+          const offX = (rowIdx % 2) * 32;
+          octx.strokeStyle = "rgba(10, 8, 12, 0.55)";
+          octx.lineWidth = 1.6;
+          octx.beginPath(); octx.moveTo(minX - 10, ry); octx.lineTo(maxX + 10, ry); octx.stroke();
+          octx.strokeStyle = "rgba(253, 224, 171, 0.08)";
+          octx.lineWidth = 1.0;
+          octx.beginPath(); octx.moveTo(minX - 10, ry + 1.8); octx.lineTo(maxX + 10, ry + 1.8); octx.stroke();
+
+          for (let rx = minX - 40 + offX; rx < maxX + 40; rx += 64) {
+            const jitterW = (rng() - 0.5) * 14;
+            const bx = rx + jitterW;
+            const shade = rng();
+            if (shade > 0.72) {
+              octx.fillStyle = `rgba(254, 215, 170, ${(0.04 + rng() * 0.06).toFixed(3)})`;
+              octx.fillRect(bx + 2, ry + 2, 58, courseH - 4);
+            } else if (shade < 0.24) {
+              octx.fillStyle = `rgba(8, 6, 12, ${(0.12 + rng() * 0.14).toFixed(3)})`;
+              octx.fillRect(bx + 2, ry + 2, 58, courseH - 4);
+            }
+            octx.strokeStyle = "rgba(10, 8, 12, 0.52)";
+            octx.lineWidth = 1.3;
+            octx.beginPath(); octx.moveTo(bx, ry); octx.lineTo(bx, ry + courseH); octx.stroke();
+          }
+        }
+
+        // Dramatic recessed stone blind arches along lower bastion facade
+        const archSpacing = 172;
+        const archBaseY = BASE_GROUND_Y + 132;
+        const startA = isLeft ? 160 : rightEdgeX + 120;
+        const endA = isLeft ? leftEdgeX - 95 : WORLD_WIDTH - 120;
+        for (let ax = startA; ax <= endA; ax += archSpacing) {
+          const gy = getGroundY(ax);
+          const ay = Math.max(gy + 84, archBaseY);
+          const aw = 46, ah = 86;
+          octx.fillStyle = "rgba(8, 6, 12, 0.56)";
+          octx.beginPath();
+          octx.moveTo(ax - aw * 0.5, ay + ah);
+          octx.lineTo(ax - aw * 0.5, ay + aw * 0.45);
+          octx.arc(ax, ay + aw * 0.45, aw * 0.5, Math.PI, 0, false);
+          octx.lineTo(ax + aw * 0.5, ay + ah);
+          octx.closePath(); octx.fill();
+          octx.strokeStyle = "rgba(217, 165, 110, 0.22)";
+          octx.lineWidth = 2.0;
+          octx.stroke();
+          // Tiny warm arrow-slit lantern glow inside occasional arches
+          if (rng() > 0.35) {
+            const lg = octx.createRadialGradient(ax, ay + 42, 1, ax, ay + 42, 18);
+            lg.addColorStop(0, "rgba(253, 186, 116, 0.58)");
+            lg.addColorStop(1, "rgba(234, 88, 12, 0)");
+            octx.fillStyle = lg;
+            octx.beginPath(); octx.arc(ax, ay + 42, 18, 0, Math.PI * 2); octx.fill();
+            octx.fillStyle = "#fde68a";
+            octx.fillRect(ax - 2, ay + 34, 4, 15);
+          }
+        }
+
+        // Subtle weathering moss tufts along upper stone joints
+        for (let mx = minX + 20; mx < maxX - 20; mx += 78) {
+          if (rng() < 0.48) {
+            const my = getGroundY(mx) + 12 + rng() * 14;
+            octx.fillStyle = "rgba(63, 98, 52, 0.34)";
+            octx.beginPath(); octx.ellipse(mx, my, 12 + rng() * 14, 4 + rng() * 3, 0, 0, Math.PI * 2); octx.fill();
+          }
+        }
+
+        // Warm vertical moat edge highlight facing sunset chasm glow
+        const edgeX = isLeft ? leftEdgeX : rightEdgeX;
+        const eg = octx.createLinearGradient(edgeX + (isLeft ? -36 : 36), 0, edgeX, 0);
+        eg.addColorStop(0, "rgba(251, 146, 60, 0)");
+        eg.addColorStop(1, "rgba(251, 191, 36, 0.24)");
+        octx.fillStyle = eg;
+        octx.fillRect(edgeX - (isLeft ? 36 : 0), topY, 36, bh);
+        octx.restore();
+
+        // Crisp flagstone rampart coping deck + golden dusk rim-light
+        octx.save();
+        octx.strokeStyle = "#262122"; octx.lineWidth = 13; octx.lineJoin = "round"; octx.lineCap = "round";
+        octx.beginPath();
+        octx.moveTo(xStart, getGroundY(xStart) + 4);
+        for (let x = xStart; isLeft ? x <= xEnd : x >= xEnd; x += isLeft ? 10 : -10) {
+          octx.lineTo(x, getGroundY(x) + 4);
+        }
+        octx.lineTo(xEnd, getGroundY(xEnd) + 4);
+        octx.stroke();
+
+        octx.strokeStyle = "#8a7b6c"; octx.lineWidth = 5.5;
+        octx.beginPath();
+        octx.moveTo(xStart, getGroundY(xStart) + 1.5);
+        for (let x = xStart; isLeft ? x <= xEnd : x >= xEnd; x += isLeft ? 10 : -10) {
+          octx.lineTo(x, getGroundY(x) + 1.5);
+        }
+        octx.lineTo(xEnd, getGroundY(xEnd) + 1.5);
+        octx.stroke();
+
+        octx.strokeStyle = "rgba(254, 215, 170, 0.72)"; octx.lineWidth = 1.9;
+        octx.beginPath();
+        octx.moveTo(xStart, getGroundY(xStart) - 0.5);
+        for (let x = xStart; isLeft ? x <= xEnd : x >= xEnd; x += isLeft ? 10 : -10) {
+          octx.lineTo(x, getGroundY(x) - 0.5);
+        }
+        octx.lineTo(xEnd, getGroundY(xEnd) - 0.5);
+        octx.stroke();
+
+        // Decorative low rear parapet merlons (behind feet, subtle depth silhouette)
+        const merlonStart = isLeft ? -160 : rightEdgeX + 26;
+        const merlonEnd = isLeft ? leftEdgeX - 42 : WORLD_WIDTH + 160;
+        for (let bx = merlonStart; bx < merlonEnd; bx += 54) {
+          if (rng() < 0.14) continue; // occasional battle-worn gap
+          const by = getGroundY(bx);
+          octx.fillStyle = "rgba(38, 32, 34, 0.62)";
+          octx.fillRect(bx, by - 12, 26, 13);
+          octx.fillStyle = "rgba(253, 224, 171, 0.22)";
+          octx.fillRect(bx, by - 12, 26, 2);
+        }
+        octx.restore();
+      };
+
+      drawBastionSide(-padX, leftEdgeX, true);
+      drawBastionSide(WORLD_WIDTH + padX, rightEdgeX, false);
+
+      // Fixed iron braziers flanking the broken moat bridge
+      citadelBraziers = [
+        { x: leftEdgeX - 28, y: getGroundY(leftEdgeX - 28), phase: rng() * Math.PI * 2 },
+        { x: rightEdgeX + 28, y: getGroundY(rightEdgeX + 28), phase: rng() * Math.PI * 2 }
+      ];
+      citadelPennants = [
+        { x: leftEdgeX - 96, y: getGroundY(leftEdgeX - 96), h: 52, color: "#991b1b", trim: "#fde047", phase: rng() * Math.PI * 2 },
+        { x: rightEdgeX + 96, y: getGroundY(rightEdgeX + 96), h: 52, color: "#1d4ed8", trim: "#fde047", phase: rng() * Math.PI * 2 }
+      ];
+
+      terrainCanvas = { canvas: off, padX, topY };
+    }
+
     function rebuildVisualCaches() {
       buildTerrainProfile();
       const mobileLight = isTouchDevice();
+
+      if (currentMapId === "citadel") {
+        const rngC = mulberry32(5521 + Math.floor(terrainSeed * 97));
+        const makeCityRow = (count, minH, maxH, minW, maxW) => Array.from({ length: count }, (_, i) => {
+          const w = minW + rngC() * (maxW - minW);
+          const h = minH + rngC() * (maxH - minH);
+          const kindRoll = rngC();
+          const kind = kindRoll < 0.34 ? "spire" : (kindRoll < 0.68 ? "tower" : "wall");
+          const wins = [];
+          const rows = Math.max(1, Math.floor(h / 34));
+          const cols = Math.max(1, Math.floor(w / 18));
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (rngC() > 0.62) wins.push({ rx: (c + 0.5) / cols, ry: 0.2 + (r / rows) * 0.55, phase: rngC() * Math.PI * 2 });
+            }
+          }
+          return { xNorm: i / Math.max(1, count - 1), w, h, kind, wins, phase: rngC() * Math.PI * 2 };
+        });
+        citadelSkyTowersFar = makeCityRow(18, 95, 225, 34, 62);
+        citadelSkyTowersNear = makeCityRow(22, 62, 165, 30, 56);
+        citadelClouds = Array.from({ length: mobileLight ? 7 : 12 }, (_, i) => ({
+          x: i / (mobileLight ? 7 : 12) + rngC() * 0.08,
+          y: 0.16 + rngC() * 0.30,
+          rx: 130 + rngC() * 190,
+          ry: 20 + rngC() * 28,
+          speed: 0.005 + rngC() * 0.011,
+          alpha: 0.16 + rngC() * 0.20
+        }));
+        citadelEmbers = Array.from({ length: mobileLight ? 52 : 84 }, () => ({
+          x: rngC(), y: rngC(),
+          r: 1.0 + rngC() * 2.2,
+          spd: 0.04 + rngC() * 0.08,
+          drift: 0.4 + rngC() * 0.9,
+          phase: rngC() * Math.PI * 2,
+          hot: rngC() > 0.42
+        }));
+        bakeCitadelBuffer();
+        return;
+      }
 
       if (currentMapId === "tibet") {
         const rngT = mulberry32(3199 + Math.floor(terrainSeed * 83));
@@ -6490,6 +6797,7 @@
 
       const tP = nowMs * 0.001;
       const isTibet = currentMapId === "tibet";
+      const isCitadel = currentMapId === "citadel";
 
       // Logical virtual stage (380 x 260) scaled cleanly & centered without distortion
       const scale = Math.min(cw / 370, ch / 248);
@@ -6497,7 +6805,47 @@
       const oy = (ch - 260 * scale) * 0.5;
 
       // 1. Full-bleed painted showcase backdrop matching active map
-      if (isTibet) {
+      if (isCitadel) {
+        const bg = pctx.createLinearGradient(0, 0, 0, ch);
+        bg.addColorStop(0.00, "#0b1020");
+        bg.addColorStop(0.35, "#2a1b30");
+        bg.addColorStop(0.68, "#7e3f36");
+        bg.addColorStop(0.90, "#c87d44");
+        bg.addColorStop(1.00, "#24191c");
+        pctx.fillStyle = bg;
+        pctx.fillRect(0, 0, cw, ch);
+
+        const sg = pctx.createRadialGradient(cw * 0.54, ch * 0.62, 6, cw * 0.54, ch * 0.62, Math.max(cw, ch) * 0.48);
+        sg.addColorStop(0, "rgba(255, 240, 200, 0.72)");
+        sg.addColorStop(0.38, "rgba(217, 119, 6, 0.28)");
+        sg.addColorStop(1, "rgba(0,0,0,0)");
+        pctx.fillStyle = sg;
+        pctx.fillRect(0, 0, cw, ch);
+
+        // Seamless full-width dusk castle silhouette & dark ground fade below pedestal
+        pctx.fillStyle = "rgba(32, 20, 28, 0.56)";
+        pctx.beginPath();
+        pctx.moveTo(0, ch);
+        pctx.lineTo(0, ch * 0.62);
+        pctx.lineTo(cw * 0.14, ch * 0.62);
+        pctx.lineTo(cw * 0.18, ch * 0.56);
+        pctx.lineTo(cw * 0.25, ch * 0.63);
+        pctx.lineTo(cw * 0.42, ch * 0.60);
+        pctx.lineTo(cw * 0.50, ch * 0.53);
+        pctx.lineTo(cw * 0.58, ch * 0.60);
+        pctx.lineTo(cw * 0.78, ch * 0.58);
+        pctx.lineTo(cw * 0.85, ch * 0.52);
+        pctx.lineTo(cw * 0.92, ch * 0.61);
+        pctx.lineTo(cw, ch * 0.61);
+        pctx.lineTo(cw, ch);
+        pctx.closePath();
+        pctx.fill();
+        const baseFade = pctx.createLinearGradient(0, ch * 0.68, 0, ch);
+        baseFade.addColorStop(0, "rgba(22, 14, 20, 0)");
+        baseFade.addColorStop(1, "rgba(12, 8, 12, 0.85)");
+        pctx.fillStyle = baseFade;
+        pctx.fillRect(0, ch * 0.68, cw, ch * 0.32);
+      } else if (isTibet) {
         const bg = pctx.createLinearGradient(0, 0, 0, ch);
         bg.addColorStop(0.00, "#5c8cb4");
         bg.addColorStop(0.42, "#a3c6df");
@@ -9296,6 +9644,245 @@
       ctx.fillRect(0, 0, w, h);
     }
 
+    function drawCitadelBackdrop(w, h) {
+      // Royal indigo -> dusty plum -> burnt amber sunset sky
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0.00, "#0b1020");
+      sky.addColorStop(0.28, "#221a30");
+      sky.addColorStop(0.56, "#5a3236");
+      sky.addColorStop(0.78, "#a85a3a");
+      sky.addColorStop(0.92, "#d89252");
+      sky.addColorStop(1.00, "#3a2220");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Low dramatic sunset disk behind city spires
+      const pShift = ((cam.x / WORLD_WIDTH) - 0.5) * 2;
+      const sunX = w * 0.52 - pShift * 26;
+      const sunY = h * 0.61;
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, Math.max(w, h) * 0.42);
+      sunGlow.addColorStop(0.00, "rgba(255, 244, 214, 0.92)");
+      sunGlow.addColorStop(0.14, "rgba(253, 186, 116, 0.62)");
+      sunGlow.addColorStop(0.42, "rgba(217, 119, 6, 0.24)");
+      sunGlow.addColorStop(1.00, "rgba(124, 45, 18, 0)");
+      ctx.fillStyle = sunGlow;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "rgba(255, 248, 224, 0.92)";
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, Math.min(w, h) * 0.058, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Soft dusk cloud bands drifting with wind
+      const windPush = wind.dir * (0.4 + wind.level * 0.12);
+      for (const cl of citadelClouds) {
+        const cx = ((((cl.x + timeSec * cl.speed * windPush) % 1.35) + 1.35) % 1.35 - 0.175) * w;
+        const cy = cl.y * h;
+        const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, cl.rx);
+        cg.addColorStop(0, `rgba(254, 215, 170, ${(cl.alpha * 0.55).toFixed(2)})`);
+        cg.addColorStop(0.55, `rgba(124, 72, 82, ${(cl.alpha * 0.42).toFixed(2)})`);
+        cg.addColorStop(1, "rgba(40, 24, 38, 0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.ellipse(cx, cy, cl.rx, cl.ry, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const drawCityRow = (row, shiftMult, baseY, fillCol, rimCol, winAlpha) => {
+        const spanW = w * 1.28;
+        const startX = -w * 0.14 - pShift * shiftMult;
+        ctx.fillStyle = fillCol;
+        for (const b of row) {
+          const bx = startX + b.xNorm * spanW - b.w * 0.5;
+          const by = baseY - b.h;
+          ctx.fillStyle = fillCol;
+          if (b.kind === "spire") {
+            // Gothic keep tower + tall pointed spire
+            ctx.fillRect(bx, by + 28, b.w, b.h - 28 + h * 0.4);
+            ctx.beginPath();
+            ctx.moveTo(bx - 3, by + 30);
+            ctx.lineTo(bx + b.w * 0.5, by - 16);
+            ctx.lineTo(bx + b.w + 3, by + 30);
+            ctx.closePath(); ctx.fill();
+            // Subtle sunlit rim
+            ctx.strokeStyle = rimCol; ctx.lineWidth = 1.1;
+            ctx.beginPath(); ctx.moveTo(bx + b.w * 0.5, by - 16); ctx.lineTo(bx + b.w + 2, by + 30); ctx.stroke();
+          } else if (b.kind === "tower") {
+            // Battlemented square watchtower
+            ctx.fillRect(bx, by, b.w, b.h + h * 0.4);
+            const merW = Math.max(5, b.w / 5);
+            for (let mx = bx; mx < bx + b.w - 2; mx += merW * 1.55) {
+              ctx.fillRect(mx, by - 9, merW, 10);
+            }
+            ctx.fillStyle = rimCol;
+            ctx.fillRect(bx, by, b.w, 1.5);
+          } else {
+            // Curtain wall segment
+            ctx.fillRect(bx, by + 18, b.w + 18, b.h - 18 + h * 0.4);
+          }
+          // Tiny warm flickering castle windows
+          for (const wn of b.wins) {
+            const flicker = 0.72 + Math.sin(timeSec * 2.4 + wn.phase) * 0.28;
+            ctx.fillStyle = `rgba(253, 224, 138, ${(winAlpha * flicker).toFixed(2)})`;
+            ctx.fillRect(bx + wn.rx * b.w - 1.5, by + wn.ry * b.h, 3, 5);
+          }
+        }
+      };
+
+      const horizonY = Math.min(h * 0.76, h * 0.70 + (cam.y - BASE_GROUND_Y) * -0.05);
+      drawCityRow(citadelSkyTowersFar, 34, horizonY + 18, "#3e2634", "rgba(253, 186, 116, 0.28)", 0.42);
+      // Warm atmospheric mist veil between city layers
+      const veil = ctx.createLinearGradient(0, horizonY - 95, 0, horizonY + 75);
+      veil.addColorStop(0, "rgba(217, 119, 6, 0)");
+      veil.addColorStop(0.55, "rgba(217, 132, 74, 0.22)");
+      veil.addColorStop(1, "rgba(38, 22, 28, 0.42)");
+      ctx.fillStyle = veil;
+      ctx.fillRect(0, horizonY - 95, w, 170);
+      drawCityRow(citadelSkyTowersNear, 78, horizonY + 54, "#231924", "rgba(253, 186, 116, 0.36)", 0.72);
+
+      // Gentle drifting dusk embers in background
+      for (const em of citadelEmbers) {
+        const ex = ((((em.x + timeSec * em.spd * em.drift * wind.dir * (0.45 + wind.level * 0.14)) % 1) + 1) % 1) * w;
+        const ey = ((((em.y - timeSec * em.spd * 0.65) % 1) + 1) % 1) * h;
+        const a = 0.28 + Math.sin(timeSec * 4.5 + em.phase) * 0.22;
+        ctx.fillStyle = em.hot ? `rgba(253, 224, 71, ${a.toFixed(2)})` : `rgba(251, 146, 60, ${a.toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(ex, ey, em.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function drawCitadelAbyssBackdrop() {
+      const lX = ABYSS_CENTER - ABYSS_HALF_W - 22;
+      const rX = ABYSS_CENTER + ABYSS_HALF_W + 22;
+      const topY = BASE_GROUND_Y - 10;
+      const botY = BASE_GROUND_Y + 920;
+      const moatGrad = ctx.createLinearGradient(0, topY, 0, botY);
+      moatGrad.addColorStop(0.00, "rgba(74, 42, 46, 0.28)");
+      moatGrad.addColorStop(0.32, "#241926");
+      moatGrad.addColorStop(0.72, "#131c24");
+      moatGrad.addColorStop(1.00, "#0b141a");
+      ctx.fillStyle = moatGrad;
+      ctx.fillRect(lX, topY, rX - lX, botY - topY);
+
+      // Subtle rising moat river mist & warm reflected brazier shimmer
+      const mistY = BASE_GROUND_Y + 340;
+      const shimmer = 0.18 + Math.sin(timeSec * 2.2) * 0.06;
+      const mg = ctx.createLinearGradient(0, mistY - 110, 0, mistY + 140);
+      mg.addColorStop(0, "rgba(251, 146, 60, 0)");
+      mg.addColorStop(0.5, `rgba(148, 184, 188, ${(shimmer + 0.1).toFixed(2)})`);
+      mg.addColorStop(1, "rgba(251, 146, 60, 0.16)");
+      ctx.fillStyle = mg;
+      ctx.fillRect(lX, mistY - 110, rX - lX, 250);
+
+      // Faint dark river water surface lines deep inside moat
+      ctx.strokeStyle = "rgba(253, 210, 148, 0.20)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const wy = BASE_GROUND_Y + 410 + i * 26;
+        const off = Math.sin(timeSec * 1.4 + i * 1.7) * 18;
+        ctx.beginPath();
+        ctx.moveTo(ABYSS_CENTER - 70 + off, wy);
+        ctx.lineTo(ABYSS_CENTER + 70 + off, wy);
+        ctx.stroke();
+      }
+    }
+
+    function drawCitadelBridgeAndDetails() {
+      const lX = ABYSS_CENTER - ABYSS_HALF_W;
+      const rX = ABYSS_CENTER + ABYSS_HALF_W;
+      const lY = getGroundY(lX);
+      const rY = getGroundY(rX);
+
+      // Broken arched stone bridge stubs jutting from both moat walls
+      const drawBridgeStub = (edgeX, edgeY, dir) => {
+        ctx.save();
+        const stubLen = 68;
+        ctx.fillStyle = "#3a3332";
+        ctx.beginPath();
+        ctx.moveTo(edgeX - dir * 10, edgeY + 2);
+        ctx.lineTo(edgeX + dir * stubLen, edgeY + 12);
+        ctx.lineTo(edgeX + dir * (stubLen - 16), edgeY + 34);
+        ctx.quadraticCurveTo(edgeX + dir * 24, edgeY + 26, edgeX - dir * 10, edgeY + 58);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "rgba(254, 215, 170, 0.48)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(edgeX - dir * 8, edgeY + 2);
+        ctx.lineTo(edgeX + dir * stubLen, edgeY + 12);
+        ctx.stroke();
+        // Hanging rusted iron drawbridge chain swaying with wind
+        const sway = wind.dir * (6 + wind.level * 1.8) + Math.sin(timeSec * 2.1 + dir) * 4;
+        ctx.strokeStyle = "#1c1917";
+        ctx.lineWidth = 3.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(edgeX + dir * (stubLen - 8), edgeY + 16);
+        ctx.quadraticCurveTo(edgeX + dir * (stubLen - 6) + sway * 0.5, edgeY + 56, edgeX + dir * (stubLen - 12) + sway, edgeY + 94);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      };
+      drawBridgeStub(lX, lY, 1);
+      drawBridgeStub(rX, rY, -1);
+
+      // Fluttering crimson/royal-blue siege pennants on ramparts
+      for (const pn of citadelPennants) {
+        ctx.save();
+        ctx.strokeStyle = "#292524"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(pn.x, pn.y + 2); ctx.lineTo(pn.x, pn.y - pn.h); ctx.stroke();
+        ctx.fillStyle = pn.trim;
+        ctx.beginPath(); ctx.arc(pn.x, pn.y - pn.h - 2, 3.2, 0, Math.PI * 2); ctx.fill();
+        const wLen = 28 + wind.level * 1.8;
+        const wDir = wind.dir;
+        const wave = Math.sin(timeSec * 5.2 + pn.phase) * 5;
+        ctx.fillStyle = pn.color;
+        ctx.beginPath();
+        ctx.moveTo(pn.x, pn.y - pn.h + 2);
+        ctx.quadraticCurveTo(pn.x + wDir * wLen * 0.55, pn.y - pn.h + 4 + wave, pn.x + wDir * wLen, pn.y - pn.h + 10 + wave * 0.7);
+        ctx.lineTo(pn.x + wDir * (wLen - 8), pn.y - pn.h + 14 + wave * 0.5);
+        ctx.lineTo(pn.x + wDir * wLen, pn.y - pn.h + 19 + wave * 0.8);
+        ctx.quadraticCurveTo(pn.x + wDir * wLen * 0.55, pn.y - pn.h + 18 + wave, pn.x, pn.y - pn.h + 18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = pn.trim; ctx.lineWidth = 1.0; ctx.stroke();
+        ctx.restore();
+      }
+
+      // Blazing iron braziers (жаровни) flanking the moat
+      for (const br of citadelBraziers) {
+        const flick = 0.85 + Math.sin(timeSec * 14 + br.phase) * 0.15;
+        const wLean = wind.dir * (3 + wind.level * 1.1);
+        ctx.save();
+        // Stone plinth & iron bowl
+        ctx.fillStyle = "#292524";
+        ctx.fillRect(br.x - 10, br.y - 18, 20, 20);
+        ctx.fillStyle = "#18181b";
+        ctx.beginPath();
+        ctx.moveTo(br.x - 14, br.y - 26); ctx.lineTo(br.x + 14, br.y - 26);
+        ctx.lineTo(br.x + 9, br.y - 16); ctx.lineTo(br.x - 9, br.y - 16);
+        ctx.closePath(); ctx.fill();
+        // Warm flickering firelight radial halo
+        const fg = ctx.createRadialGradient(br.x + wLean * 0.4, br.y - 34, 2, br.x + wLean * 0.4, br.y - 34, 62 * flick);
+        fg.addColorStop(0.0, "rgba(254, 240, 138, 0.72)");
+        fg.addColorStop(0.35, "rgba(249, 115, 22, 0.36)");
+        fg.addColorStop(1.0, "rgba(234, 88, 12, 0)");
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(br.x + wLean * 0.4, br.y - 34, 62 * flick, 0, Math.PI * 2); ctx.fill();
+        // Flame tongues
+        ctx.fillStyle = "#ea580c";
+        ctx.beginPath();
+        ctx.moveTo(br.x - 9, br.y - 26);
+        ctx.quadraticCurveTo(br.x - 4 + wLean * 0.6, br.y - 44 * flick, br.x + wLean, br.y - 52 * flick);
+        ctx.quadraticCurveTo(br.x + 6 + wLean * 0.4, br.y - 40 * flick, br.x + 9, br.y - 26);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.moveTo(br.x - 5, br.y - 26);
+        ctx.quadraticCurveTo(br.x + wLean * 0.4, br.y - 39 * flick, br.x + wLean * 0.7, br.y - 42 * flick);
+        ctx.quadraticCurveTo(br.x + 4 + wLean * 0.3, br.y - 34 * flick, br.x + 5, br.y - 26);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+    }
+
     function drawBurningCityBackdrop(w, h) {
       // 1. Deep dark-fantasy twilight-to-inferno sky gradient
       const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -9908,6 +10495,7 @@
 
       const count = pts.length;
       const isTibet = currentMapId === "tibet";
+      const isCitadel = currentMapId === "citadel";
       for (let i = 0; i < count; i++) {
         const pt = pts[i];
         const fade = count <= 1 ? 1 : Math.max(0.45, 1 - (i / count) * 0.52);
@@ -9920,9 +10508,17 @@
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
         ctx.stroke();
-        // На Утёсе пунктирная дуга прицела ярко-синяя; на Тибете без изменений
-        ctx.fillStyle = isTibet ? (isPeak ? "#ea580c" : "#0c4a6e") : (isPeak ? "#38bdf8" : "#2563eb");
-        ctx.strokeStyle = isTibet ? "#082f49" : (isPeak ? "#e0f2fe" : "#93c5fd");
+        // На Утёсе — ярко-синяя; на Тибете — без изменений; на Цитадели — тёплое золото/слоновая кость
+        ctx.fillStyle = isTibet
+          ? (isPeak ? "#ea580c" : "#0c4a6e")
+          : isCitadel
+            ? (isPeak ? "#f59e0b" : "#fef08a")
+            : (isPeak ? "#38bdf8" : "#2563eb");
+        ctx.strokeStyle = isTibet
+          ? "#082f49"
+          : isCitadel
+            ? (isPeak ? "#fef3c7" : "#451a03")
+            : (isPeak ? "#e0f2fe" : "#93c5fd");
         ctx.lineWidth = 2.0;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
@@ -10833,7 +11429,9 @@
     function drawWorld() {
       const w = viewW(), h = viewH();
       const isTibet = currentMapId === "tibet";
-      if (isTibet) drawTibetBackdrop(w, h);
+      const isCitadel = currentMapId === "citadel";
+      if (isCitadel) drawCitadelBackdrop(w, h);
+      else if (isTibet) drawTibetBackdrop(w, h);
       else drawBurningCityBackdrop(w, h);
 
       const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
@@ -10845,7 +11443,8 @@
       ctx.translate(-cam.x, -cam.y);
 
       // 1. Deep chasm backdrop & fog behind cliff walls
-      if (isTibet) drawTibetAbyssBackdrop();
+      if (isCitadel) drawCitadelAbyssBackdrop();
+      else if (isTibet) drawTibetAbyssBackdrop();
       else drawAbyssBackdrop();
 
       // 2. Sculpted, textured cliff/snow relief buffer (clipped to visible camera window for mobile GPU speed)
@@ -10867,7 +11466,7 @@
           const fillH = Math.ceil((cam.y + halfVisH) - cliffBottomY + 200);
           const lEnd = cliffWallLeft.length ? cliffWallLeft[cliffWallLeft.length - 1].x : (ABYSS_CENTER - ABYSS_HALF_W);
           const rStart = cliffWallRight.length ? cliffWallRight[cliffWallRight.length - 1].x : (ABYSS_CENTER + ABYSS_HALF_W);
-          ctx.fillStyle = isTibet ? "#0a0e1c" : "#020409";
+          ctx.fillStyle = isCitadel ? "#0e0c11" : (isTibet ? "#0a0e1c" : "#020409");
           ctx.fillRect(-tc.padX, cliffBottomY, lEnd + tc.padX, fillH);
           ctx.fillRect(rStart, cliffBottomY, (WORLD_WIDTH + tc.padX) - rStart, fillH);
         }
@@ -10884,8 +11483,9 @@
         ctx.restore();
       }
 
-      // 4. Bridge / prayer flags, icicles, steaming thaw, ground snowdrift
-      if (isTibet) drawTibetBridgeAndDetails();
+      // 4. Bridge / prayer flags, braziers, icicles, steaming thaw, ground snowdrift
+      if (isCitadel) drawCitadelBridgeAndDetails();
+      else if (isTibet) drawTibetBridgeAndDetails();
       else drawBrokenBridgeAndDetails();
 
       // 5. Banners, aim traces, archers
