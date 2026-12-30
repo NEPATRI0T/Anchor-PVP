@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <title>Anchor PVP — BLIND DUELS v31.3</title>
+  <title>Anchor PVP — BLIND DUELS v31.4</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2304070e'/><path d='M16 5v22M9 13h14M10 19a6 6 0 0 0 12 0' stroke='%2338bdf8' stroke-width='2.6' stroke-linecap='round' fill='none'/></svg>" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
@@ -455,16 +455,17 @@
     body.map-citadel .card.center { border-color: rgba(251, 191, 36, 0.42); }
     body.map-citadel .mode-label { color: #fde68a; }
 
-    .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .sub-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
     .tab-btn {
       border: 1px solid rgba(125, 211, 252, 0.28); background: rgba(8, 20, 40, 0.84);
       backdrop-filter: blur(10px); color: #e0f2fe; border-radius: 12px;
-      padding: 9px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+      padding: 9px 3px; font-size: 11px; font-weight: 700; cursor: pointer;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       transition: background 0.15s, transform 0.12s, border-color 0.15s;
     }
     .tab-btn:active { transform: scale(0.96); }
     .tab-btn.shop-accent { border-color: rgba(251, 191, 36, 0.36); color: #fef08a; }
+    .tab-btn.profile-accent { border-color: rgba(56, 189, 248, 0.42); color: #bae6fd; background: rgba(10, 28, 52, 0.88); }
 
     /* Полноценные экраны (Рейтинг, Магазин, Арсенал, Кошелёк, PvP, Правила) */
     .full-page {
@@ -1174,7 +1175,8 @@
       .diff-chip { padding: 8px 4px; font-size: 10.5px; min-height: 36px; }
       .btn-pvp { padding: 13px 14px; font-size: 16px; min-height: 52px; }
       .btn-bot { min-height: 52px; font-size: 12.5px; }
-      .tab-btn { padding: 10px 3px; font-size: 10.5px; min-height: 40px; }
+      .tab-btn { flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 9.5px; line-height: 1.05; min-height: 46px; border-radius: 11px; }
+      .tab-btn .ico-sm { width: 15px; height: 15px; }
       .tutorial-tip { font-size: 11px; padding: 7px 11px; bottom: calc(var(--safe-bottom) + 78px); }
     }
 
@@ -1254,7 +1256,7 @@
       <div id="playerArmorHud" class="armor-hud-row"></div>
     </div>
     <div class="card center">
-      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v31.3</div>
+      <div class="mode-label" id="hudArenaLabel">ТИБЕТ · v31.4</div>
       <div id="pointsHudText" class="points-hud">Очки: 0 · 20с</div>
     </div>
     <div class="card bot-card">
@@ -1304,7 +1306,7 @@
   <div id="menuLayer" class="menu-layer">
     <div class="menu-top-bar">
       <div>
-        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v31.3</span></div>
+        <div class="brand-title">Anchor PVP <span style="font-size:11px;color:#38bdf8;font-weight:800;">v31.4</span></div>
         <div class="brand-sub" id="menuArenaSub">Арена · Горы Тибета</div>
       </div>
       <div class="top-right">
@@ -1380,6 +1382,10 @@
           <span class="tag-pill" id="storySoonBadge">Акт 1</span>
         </button>
         <div class="sub-tabs">
+          <button id="openProfileBtn" class="tab-btn profile-accent" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#7dd3fc;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span id="tabProfileText">Профиль</span>
+          </button>
           <button id="openLeaderboardBtn" class="tab-btn" type="button">
             <svg class="ico ico-sm" viewBox="0 0 24 24" style="color:#fde047;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
             <span id="tabRatingText">Рейтинг</span>
@@ -1838,7 +1844,7 @@
 
   <script>
     const ADMIN_TELEGRAM_ID = 5274203691;
-    const APP_VERSION = "v31.3";
+    const APP_VERSION = "v31.4";
     const CUSTOM_MUSIC_URL = "./got-theme.mp3";
     const LEADERBOARD_API_URL = "https://anchor-pvp-api.yanetrahalsya.workers.dev";
     const LEADERBOARD_LIMIT = 100;
@@ -1913,7 +1919,7 @@
         abyssHalfW: 132,
         nameRu: "Тибет", nameEn: "Tibet",
         arenaSubRu: "Арена · Горы Тибета", arenaSubEn: "Arena · Tibet Peaks",
-        hudRu: "ТИБЕТ · v31.3", hudEn: "TIBET · v31.3",
+        hudRu: "ТИБЕТ · v31.4", hudEn: "TIBET · v31.4",
         kickerRu: "Высокогорье · 4500–5200 м", kickerEn: "Highlands · 4500–5200 m",
         headlineRu: "СНЕГА ТИБЕТА", headlineEn: "TIBET PEAKS"
       },
@@ -1923,7 +1929,7 @@
         abyssHalfW: 148,
         nameRu: "Утёс", nameEn: "Cliffs",
         arenaSubRu: "Арена · Пылающий утёс", arenaSubEn: "Arena · Burning Cliffs",
-        hudRu: "УТЁС · v31.3", hudEn: "CLIFFS · v31.3",
+        hudRu: "УТЁС · v31.4", hudEn: "CLIFFS · v31.4",
         kickerRu: "Дуэль над горящим каньоном", kickerEn: "Duel over the burning canyon",
         headlineRu: "ПЕПЕЛ УТЁСА", headlineEn: "ASH CLIFFS"
       },
@@ -1933,7 +1939,7 @@
         abyssHalfW: 152,
         nameRu: "Цитадель", nameEn: "Citadel",
         arenaSubRu: "Арена · Крепостные стены", arenaSubEn: "Arena · Citadel Walls",
-        hudRu: "ЦИТАДЕЛЬ · v31.3", hudEn: "CITADEL · v31.3",
+        hudRu: "ЦИТАДЕЛЬ · v31.4", hudEn: "CITADEL · v31.4",
         kickerRu: "Бастион над крепостным рвом", kickerEn: "Bastion over the siege moat",
         headlineRu: "ЦИТАДЕЛЬ", headlineEn: "CITADEL"
       }
@@ -1948,11 +1954,11 @@
 
     const I18N = {
       ru: {
-        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v31.3", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
+        arenaSub: "Арена · Горы Тибета", hudArena: "ТИБЕТ · v31.4", heroKicker: "Высокогорье · 4500–5200 м", heroHeadline: "СНЕГА ТИБЕТА",
         lbTitle: "Рейтинг · Топ 100", ptsCol: "Очки", points: "Очки", fight: "С ботом", pvpLabel: "PvP Дуэль",
         storyBtn: "Сюжетный режим", storySoon: "Акт 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Онлайн-PvP скоро откроется — пока играй вдвоём на одном экране!",
-        tabRating: "Рейтинг", tabShop: "Магазин", skin: "Арсенал", rules: "Правила",
+        tabProfile: "Профиль", tabRating: "Рейтинг", tabShop: "Магазин", skin: "Арсенал", rules: "Правила",
         back: "Назад", shopTitle: "Магазин", shopSoon: "СКОРО", walletTitle: "Кошелёк и оплата", pvpTitle: "PvP Дуэль",
         slotCape: "Плащ", slotTip: "Наконечник", slotFlag: "Флаг", slotOwned: "Покупки", power: "Сила",
         tipTitle: "Прицел:", tipBody: "учитывай ветер (3–9)! Тяни и отпусти (20с). Голова 30 · Тело 20 · Ноги 10",
@@ -1993,11 +1999,11 @@
         `
       },
       en: {
-        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v31.3", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
+        arenaSub: "Arena · Tibet Peaks", hudArena: "TIBET · v31.4", heroKicker: "Highlands · 4500–5200 m", heroHeadline: "TIBET PEAKS",
         lbTitle: "Leaderboard · Top 100", ptsCol: "Pts", points: "Points", fight: "vs Bot", pvpLabel: "PvP Duel",
         storyBtn: "Story Mode", storySoon: "Acts 1–3", storyToast: "BLIND DUELS · NO QUARTER · CITY GATES!",
         pvpOnlineSoon: "Online PvP is coming soon — enjoy Local Duel on one screen for now!",
-        tabRating: "Rank", tabShop: "Shop", skin: "Armory", rules: "Rules",
+        tabProfile: "Profile", tabRating: "Rank", tabShop: "Shop", skin: "Armory", rules: "Rules",
         back: "Back", shopTitle: "Shop", shopSoon: "SOON", walletTitle: "Wallet & Payments", pvpTitle: "PvP Duel",
         slotCape: "Cape", slotTip: "Tip", slotFlag: "Flag", slotOwned: "Owned", power: "Power",
         tipTitle: "Aim:", tipBody: "watch the wind (3–9)! Drag & release (20s). Head 30 · Body 20 · Legs 10",
@@ -6873,6 +6879,7 @@
       if (sbLbl) sbLbl.textContent = m.storyBtn;
       const sbBadge = document.getElementById("storySoonBadge");
       if (sbBadge) sbBadge.textContent = m.storySoon;
+      (document.getElementById("tabProfileText") || document.getElementById("openProfileBtn")).textContent = m.tabProfile;
       (document.getElementById("tabRatingText") || document.getElementById("openLeaderboardBtn")).textContent = m.tabRating;
       (document.getElementById("tabShopText") || document.getElementById("openShopBtn")).textContent = m.tabShop;
       (document.getElementById("tabSkinText") || document.getElementById("openSkinBtn")).textContent = m.skin;
@@ -8714,12 +8721,14 @@
       try { e.target.select(); e.target.setSelectionRange(0, e.target.value.length); } catch (_) {}
     });
 
-    document.getElementById("profileRankPill").addEventListener("click", () => {
+    function openProfilePage() {
       renderProfilePage();
       openPage("profilePage");
       syncProfileFromServer({ force: false });
       captureAndBindReferral();
-    });
+    }
+    document.getElementById("profileRankPill").addEventListener("click", openProfilePage);
+    document.getElementById("openProfileBtn")?.addEventListener("click", openProfilePage);
     document.getElementById("profileOpenLbBtn")?.addEventListener("click", () => {
       document.getElementById("profilePage")?.classList.remove("open");
       renderLeaderboard(); fetchRemoteLeaderboard(); openPage("leaderboardPage");
